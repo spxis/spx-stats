@@ -35,6 +35,7 @@ Moved word for word from [AGENTS.md](../AGENTS.md) on 2026-10-30, so that file s
     server and the first browser render show UTC (no hydration mismatch), the browser then swaps in the local form, the tooltip
     keeps the UTC value. Never write "UTC" after a time by hand. `pnpm test:localtime`.
   - Build against the DS1 preview, never production: `SPX_REST_URL=http://127.0.0.1:7750/ pnpm build` (on a Mac `pnpm build` stops without it; `SPX_ALLOW_PROD_BUILD=1` overrides). Production egress is billed and each build reads it hundreds of times.
+  - **The closed site's invite page is a kept page too** (`app/[locale]/s/closed`, SPX-917): the gate rewrites a signed-out browser to it, so it follows the rules for `s/` and takes the address after sign-in from the browser. It has no address of its own (not in `ALWAYS_STATIC` or `PAGE_ROOTS`), so it needs no twin in `q/`. A rewrite to a kept page carries `CLOSED_HEADERS`, never `REFUSAL_HEADERS` (`no-store` would go out with the page).
   - Check a change with `pnpm build` (the route table shows `●` for kept pages, `ƒ` for `q/` and `(dyn)`) and `pnpm start`:
     a second request to the same address answers with `x-nextjs-cache: HIT`.
 - **Page weight: every public page stays under about 300 KB of HTML (about 50 KB gzipped).** Next sends each server-rendered element twice (in the

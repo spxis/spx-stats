@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.180.3", date: "2026-12-23", needsReview: true,
+    title: "The invite page is kept",
+    text: "While the site is invite only, a signed-out visitor now gets a stored copy of the invite page in English, French or Japanese instead of one drawn for each visit, so a crowd of visitors no longer makes the server work. Signing in still returns you to the page you asked for.",
+  },
   { version: "0.180.2", date: "2026-11-17", needsReview: true,
     title: "Security update to the web framework",
     text: "The site now runs on the latest patched release of its web framework, which closes several more security problems. Pages look and work as before." },
