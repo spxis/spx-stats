@@ -59,5 +59,5 @@ from (select franchise_id, venue_id, range_agg(span) as spans
 cross join lateral unnest(x.spans -
   coalesce((select range_agg(v.valid_during) from core.franchise_venue v where v.franchise_id = x.franchise_id), '{}'::datemultirange)) p(span);
 
-select count(*) as club_seasons_with_arenas from fphl_venues where venue_id is not null;
+select count(distinct team_season_id) as club_seasons_with_arenas from fphl_venues where venue_id is not null;
 commit;

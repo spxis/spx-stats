@@ -10,7 +10,7 @@ insert into meta.source (code, name, kind, licence, attribution, url) values
 on conflict (code) do nothing;
 
 insert into ref.league (league_code, sport_code, country_code, notes)
-values ('fphl', 'hockey', 'US', 'Independent Single-A minor professional hockey. First season 2010–11 as the Federal Hockey League.')
+values ('fphl', 'hockey', 'US', 'Independent Single-A minor professional hockey. First season 2010–11 as the Federal Hockey League. Sometimes branded Federal Professional Hockey League from 2015 to 2018.')
 on conflict (league_code) do nothing;
 insert into ref.league_name (league_code, valid_during, name, short_name) values
   ('fphl', daterange(null, date '2019-07-01'), 'Federal Hockey League', 'FHL'),
