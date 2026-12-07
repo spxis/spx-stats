@@ -63,6 +63,9 @@ if [ "$RAW" != "$HERE/olympics-raw" ]; then
   if have 1500free-m; then
   check "2024 men's 1500 m freestyle final: Finke 14:30.67 WR with 500 m split 289.1" "$(q "select concat_ws(' ', place, athlete_name, time_s, marks, splits -> 0 ->> 's') from api.olympic_result where games_year = 2024 and event_key = '1500free-m' and round_code = 'final' and place = 1")" "1 Bobby Finke 870.670 {WR} 289.1"
   fi
+  if have 200fly-m; then
+    check "2024 men's 200 m butterfly final: Marchand 1:51.21, 100 m split 53.46" "$(q "select concat_ws(' ', place, lane, athlete_name, time_s, splits -> 1 ->> 's') from api.olympic_result where games_year = 2024 and event_key = '200fly-m' and round_code = 'final' and place = 1")" "1 5 Léon Marchand 111.210 53.46"
+  fi
   A="$(ids)"; step; check "rerun keeps every id" "$(ids)" "$A"
   echo "passed $pass, failed $fail"; [ "$fail" = 0 ]; exit
 fi

@@ -138,6 +138,27 @@ class Swimming(unittest.TestCase):
         rows = races[(8, 1)]["rows"]
         self.assertEqual((rows[0]["place"], rows[0]["time_s"], rows[1]["name"], rows[1]["nation"]), (1, 66.3, "Regina Kari", "FIN"))
 
+    def test_headerless_1904_backstroke_final(self):
+        t = article("===Final===\n{| class=wikitable\n|-\n| colspan=3 | '''Final'''\n"
+                    "|-\n| [[Image:Med 1.png|Gold]] || {{flagIOCathlete|[[Walter Brack]]|GER|1904 Summer}} || 1:16.8\n"
+                    "|-\n| 5–6 || [[Edwin Swatek]] ||\n|}\n")
+        races, unparsed = P.parse_article(t, "100ydback-m", 1904)
+        first, last = races[(8, 1)]["rows"]
+        self.assertEqual((unparsed, first["name"], first["place"], first["time_s"]), ([], "Walter Brack", 1, 76.8))
+        self.assertEqual((last["place"], last["place_text"]), (None, "5-6"))
+
+    def test_semifinal_with_previous_heat_column(self):
+        t = article("===Semifinals===\n====Semifinal 2====\n{| class=wikitable\n"
+                    "! Rank !! Heat !! Lane !! Swimmer !! Time\n|-\n| 1 || 5 || 4 || [[Katinka Hosszú]] || 2:08.13\n|}\n")
+        races, unparsed = self.parse(t)
+        self.assertEqual((unparsed, list(races), races[(7, 2)]["place_scope"]), ([], [(7, 2)], "race"))
+
+    def test_single_column_qualification_key(self):
+        t = article("===Heats===\n'''Key'''\n{| class=wikitable\n|-bgcolor=lightblue\n| Advanced to Semifinal\n|}\n"
+                    "====Heat One====\n" + SWIM_HEADER + "|-\n| 1 || 4 || A || || 50.1 ||\n|}\n")
+        races, unparsed = self.parse(t)
+        self.assertEqual((unparsed, list(races)), ([], [(2, 1)]))
+
     def test_split_statistics_table(self):
         t = article("===Final===\n" + SWIM_HEADER + "|-\n| {{gold01}} || 4 || [[A B]] || {{flagIOC|CHN|2024 Summer}} || 46.40 ||\n|}\n"
                     "{| class=\"wikitable\"\n|+ Statistics\n! Name\n! 15 metre split (s)\n! 50 metre split (s)\n! 50–65 metre split (s)\n! Time (s)\n! Stroke rate\n"

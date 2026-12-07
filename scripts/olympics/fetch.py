@@ -77,7 +77,7 @@ def titles(raw):
     for a in meta["articles"]:
         if a.get("missing"): continue
         text = open(os.path.join(raw, a["file"]), encoding="utf-8").read()
-        want |= {x for x in PARSE.linked_titles(text)}
+        want |= PARSE.linked_titles(text, a["event"], a["year"])
     done = set()
     for f in os.listdir(raw):
         if f.startswith("titles-"): done |= set(json.load(open(os.path.join(raw, f), encoding="utf-8"))["requested"])

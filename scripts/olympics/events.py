@@ -30,6 +30,45 @@ for _k, _years in FREESTYLE.items():
     _d, _g = _k.split("free-")
     EVENTS[_k] = {"title": "Swimming at the {y} Summer Olympics – " + ("Men's" if _g == "m" else "Women's") + " " + _d + " metre freestyle", "years": _years}
 
+STROKES = {
+    "back": ("backstroke", {
+        "100-m": [y for y in GAMES if y >= 1908 and y != 1964],
+        "100-w": [y for y in GAMES if y >= 1924],
+        "200-m": [1900] + [y for y in GAMES if y >= 1964],
+        "200-w": [y for y in GAMES if y >= 1968],
+        "100yd-m": [1904],
+    }),
+    "breast": ("breaststroke", {
+        "200-m": [y for y in GAMES if y >= 1908],
+        "200-w": [y for y in GAMES if y >= 1924],
+        "400-m": [1912, 1920],
+        "100-m": [y for y in GAMES if y >= 1968],
+        "100-w": [y for y in GAMES if y >= 1968],
+        "440yd-m": [1904],
+    }),
+    "fly": ("butterfly", {
+        "100-m": [y for y in GAMES if y >= 1968],
+        "100-w": [y for y in GAMES if y >= 1956],
+        "200-m": [y for y in GAMES if y >= 1956],
+        "200-w": [y for y in GAMES if y >= 1968],
+    }),
+    "im": ("individual medley", {
+        "200-m": [1968, 1972] + [y for y in GAMES if y >= 1984],
+        "200-w": [1968, 1972] + [y for y in GAMES if y >= 1984],
+        "400-m": [y for y in GAMES if y >= 1964],
+        "400-w": [y for y in GAMES if y >= 1964],
+    }),
+}
+for _stroke, (_label, _events) in STROKES.items():
+    for _event, _years in _events.items():
+        _d, _g = _event.split("-")
+        _measure = _d.removesuffix("yd") + " yard" if _d.endswith("yd") else _d + " metre"
+        _division = "Men's" if _g == "m" else "Women's"
+        EVENTS[f"{_d}{_stroke}-{_g}"] = {
+            "title": "Swimming at the {y} Summer Olympics – " + f"{_division} {_measure} {_label}",
+            "years": _years,
+        }
+
 
 def titles(keys):
     out = []
