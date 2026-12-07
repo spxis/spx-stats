@@ -84,3 +84,66 @@ check 'the 1972–73 points series retains its basis and no invented game-win to
 check 'three of four 2020 matchups were unfinished' "$(q "select count(*) from core.series where source_key like 'wpmjhl:series:2019:%' and winner_team_season_id is null")" 3
 check '2026 Turnbull Cup: Niverville swept Virden' "$(q "select higher_seed_wins || '/' || lower_seed_wins from core.series where source_key='wpmjhl:series:2025:mjhl:NIVERVILLE:mjhl:VIRDEN' and round_label='Turnbull Cup Final'")" 4/0
 check 'data check 040' "$(psql_ < "$ROOT"/db/checks/040_*.sql)" ''
+
+if [ -n "$NATIONAL" ]; then
+  psql_ < "$NATIONAL"
+  q "create schema replay;
+     insert into ref.league (league_code,sport_code) values ('centennial','hockey');
+     insert into core.season (league_code,start_year,end_year,label) values ('centennial',1972,1973,'1973');
+     insert into core.franchise (sport_code,source_id,source_key)
+       values ('hockey',(select source_id from meta.source where code='wikipedia'),'wpcentennial:club:portage terriers');
+     insert into core.franchise_identity (franchise_id,valid_during,location,nickname,full_name,country_code,source_id)
+       select franchise_id,daterange(date '1972-07-01',date '1973-07-01'),'','', 'Portage Terriers','CA',source_id
+       from core.franchise where source_key='wpcentennial:club:portage terriers';
+     insert into core.team_season(franchise_id,season_id,franchise_identity_id,source_id)
+       select f.franchise_id,s.season_id,i.franchise_identity_id,f.source_id
+       from core.franchise f join core.franchise_identity i using(franchise_id)
+       cross join core.season s where f.source_key='wpcentennial:club:portage terriers'
+         and s.league_code='centennial' and s.start_year=1972;
+     create table replay.before as
+       select t.team_season_id from core.team_season t join core.season s using(season_id) where s.league_code='centennial';" >/dev/null
+  step 423_mjhl_centennial_cup
+  check '19 national editions and 21 MJHL entries' "$(q "select count(distinct season_id) || '/' || count(*) from core.team_season join core.season using(season_id) where league_code='centennial'")" 19/21
+  check '1973 national winners reused the existing tournament row and the active Portage franchise' "$(q "select f.source_key from core.team_season t join replay.before b using(team_season_id) join core.franchise f using(franchise_id)")" mjhl:PORTAGE
+  check '1992 host St. James and finalist Winkler both appeared' "$(q "select string_agg(i.full_name, '/' order by i.full_name) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where s.start_year=1991 and s.league_code='centennial'")" 'St. James Canadians/Winkler Flyers'
+  check 'Portage and Steinbach both entered in 2023' "$(q "select string_agg(i.full_name, '/' order by i.full_name) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where s.start_year=2022 and s.league_code='centennial'")" 'Portage Terriers/Steinbach Pistons'
+  check 'four national titles, including Niverville in 2026' "$(q "select count(*) || '/' || max(winner_name) filter (where start_year=2025) from core.award_winner w join core.award a using(award_id) join core.season s using(season_id) where a.code='centennial_cup'")" '4/Niverville Nighthawks'
+  check 'the cancelled 2020 tournament yielded no appearance' "$(q "select count(*) from core.season where league_code='centennial' and start_year=2019")" 0
+fi
+
+snapshot() {
+  q "select md5(string_agg(t::text, ',' order by t.team_season_id)) from core.team_season t;
+     select md5(string_agg(i::text, ',' order by i.franchise_identity_id)) from core.franchise_identity i;
+     select md5(string_agg(r::text, ',' order by r.series_id)) from core.series r;
+     select md5(string_agg(w::text, ',' order by w.award_winner_id)) from core.award_winner w;
+     select md5(string_agg(v::text, ',' order by v.venue_id)) from core.venue v;
+     select md5(string_agg(s::text, ',' order by s.team_season_id,s.as_of)) from core.standing s;"
+}
+before="$(snapshot)"
+step 420_mjhl_clubs
+step 421_mjhl_home_arenas
+step 422_mjhl_standings_playoffs
+if [ -n "$NATIONAL" ]; then
+  step 423_mjhl_centennial_cup
+fi
+check 'rerun preserves club seasons, identities, venues, standings, series and awards' "$(snapshot)" "$before"
+q "select count(*) as seasons from core.season where league_code='mjhl';
+   select count(distinct t.franchise_id) as clubs, count(*) as club_seasons, count(home_venue_id) as home_arenas
+   from core.team_season t join core.season s using(season_id) where s.league_code='mjhl';
+   select count(*) as club_items from core.external_id x join meta.source r using(source_id)
+   where r.code='wikidata' and x.entity_kind='franchise';
+   select count(*) as standings from core.standing where source_key like 'wpmjhl:standing:%';
+   select count(*) as series, count(*) filter (where higher_seed_wins is null) as without_win_total from core.series where source_key like 'wpmjhl:series:%';
+   select count(*) as regular_champions from core.award_winner where source_key like 'wpmjhl:regular:%';
+   select count(*) as playoff_champions from core.award_winner where source_key like 'wpmjhl:champion:%';"
+check 'data check 093' "$(psql_ < "$ROOT"/db/checks/093_*.sql)" ''
+check 'published MJHL divisions were assigned' "$(psql_ < "$ROOT"/db/checks/052_*.sql)" ''
+check 'data check 051' "$(psql_ < "$ROOT"/db/checks/051_*.sql)" ''
+for build in 165_champions_from_games 166_nfl_champions_from_wikipedia 172_champion_franchises \
+  175_team_brand 175_team_logo_extra 175_team_logo_fit 175_team_logo_join 179_abbreviations \
+  183_season_notes 190_player_index 191_team_season_index 192_team_index \
+  198_home_venue 199_game_venue 209_venue_game_summary 221_row_id_map; do
+  step "$build"
+done
+q 'select api.refresh();' >/dev/null
+check 'anon can read the 2026 MJHL championship winner' "$(q "set role anon; select count(*) from api.awards where league='mjhl' and year=2025")" 1

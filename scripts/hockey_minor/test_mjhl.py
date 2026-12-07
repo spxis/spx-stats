@@ -53,3 +53,19 @@ class ManitobaTest(unittest.TestCase):
 """
         self.assertEqual(list(M.season_playoffs(text, "Turnbull Cup Final")),
                          [("Turnbull Cup Final", "Brandon", "Fort Frances", 10, 2, "point", None, None)])
+
+    def test_national_field_excludes_the_roll_of_league_champions(self):
+        clubs = {
+            "Portage Terriers": {"article": "Portage Terriers", "aliases": ""},
+            "Winkler Flyers": {"article": "Winkler Flyers", "aliases": ""},
+        }
+        text = """==The playoffs==
+===Round Robin===
+{{#invoke:sports table|main|style=WL
+| team1 = PT
+| name_PT = [[Portage Terriers]]
+}}
+==Roll of league champions==
+:'''[[MJHL]]''': [[Winkler Flyers]]
+"""
+        self.assertEqual(M.cup_entrants(text, clubs), {"Portage Terriers"})

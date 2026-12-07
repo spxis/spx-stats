@@ -239,7 +239,7 @@ def competition(year, record, league, pages, clubs, finals):
     issues.extend(("standings", name) for name in bad)
     published = P.infobox_value(text, "season_champs")
     if published:
-        name = club_name(clubs, P.clean(published))
+        name = club_name(clubs, published)
         if name:
             regular.add(name)
 
@@ -374,4 +374,89 @@ def load(directory, fetched_on, write, dry=False, years=()):
                 f"{literal({'game': 'games won', 'point': 'points', 'goal': 'total goals'}.get(kind, kind))}, {literal(provenance)});")
         for section, issue in issues:
             statements.append(f"insert into {LEGACY}.unparsed values ('mjhl', {year}, {literal(section)}, {literal(issue)});")
+        write("\n".join([*statements, "commit;", ""]))
+
+
+def cup_entrants(text, clubs):
+    """Use the tournament field and finalist labels, excluding the roll of league winners."""
+    text = P.strip_comments(text)
+    entrants = set()
+    for body in P.templates(text, r"Infobox(?: ice hockey)? tournament(?: season)?"):
+        fields = P.kv_of(body)
+        for key in ("winners", "second", "host", "host_team"):
+            if name := club_name(clubs, P.clean(fields.get(key, ""))):
+                entrants.add(name)
+    for body in P.templates(text, r"#invoke:\s*sports table"):
+        for key, value in P.kv_of(body).items():
+            if re.fullmatch(r"name_[\w-]+|team-\d+", key):
+                if name := club_name(clubs, P.clean(value)):
+                    entrants.add(name)
+    path = None
+    found_league_entrant = False
+    for line in text.splitlines():
+        if heading := re.match(r"^={2,}\s*(.+?)\s*={2,}\s*$", line):
+            path = heading[1]
+            if name := club_name(clubs, P.clean(path)):
+                entrants.add(name)
+        if path in (LEAGUE, "MJHL") and not found_league_entrant:
+            for title, shown in re.findall(r"\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]", line):
+                if name := club_name(clubs, shown or title, title):
+                    entrants.add(name)
+                    found_league_entrant = True
+                    break
+        if path == "Teams" and (link := re.match(r"^\*\s*'*\[\[([^\]|]+)(?:\|([^\]]+))?\]\]", line)):
+            if name := club_name(clubs, link[2] or link[1], link[1]):
+                entrants.add(name)
+    return entrants
+
+
+def cup_finalists(text):
+    """Champion and finalist from the dated national tables, including old best-of-seven finals."""
+    for _, _, table in P.leaf_tables(P.strip_comments(text)):
+        _, rows = P.rows_of(table)
+        for kind, cells in rows:
+            if kind != "d" or len(cells) < 4:
+                continue
+            edition = re.fullmatch(r"\d{4}", P.clean(cells[0]))
+            if not edition or any("Cancelled" in cell for cell in cells):
+                continue
+            if not any("'''" in cell for cell in cells[1:3]):
+                continue
+            first, second = cells[1:3]
+            winner, runner = (second, first) if "'''" in second else (first, second)
+            yield int(edition[0]) - 1, P.clean(winner), P.clean(runner)
+
+
+def load_centennial(directory, fetched_on, write, dry=False, years=()):
+    with (Path(directory) / "centennial.json").open(encoding="utf-8") as stream:
+        pages = json.load(stream)
+    summary = pages["Centennial Cup"]
+    finals = {y: (winner, runner) for y, winner, runner in cup_finalists(summary["text"])}
+    eras = club_eras()
+    editions = {}
+    for title, record in pages.items():
+        if edition := re.match(r"^(\d{4}) ", title):
+            editions[int(edition[1]) - 1] = record
+    for year in years or sorted(editions):
+        record = editions[year]
+        if year not in finals:
+            continue
+        clubs = {club: row for club, row in clubs_by_year(eras, year).items()
+                 if club not in PROVINCIAL.get(year, ())}
+        winner, runner = (club_name(clubs, name) for name in finals[year])
+        entrants = cup_entrants(record["text"], clubs) | {club for club in (winner, runner) if club}
+        if not entrants:
+            continue
+        print(f"centennial-mjhl {year + 1}: {', '.join(sorted(entrants))}; champion={winner}")
+        if dry:
+            continue
+        statements = reset_season("centennial_mjhl", year)
+        statements.append(
+            f"insert into {LEGACY}.season (league, season, page_title, teams, fetched_on, champion, champion_basis) values "
+            f"('centennial_mjhl', {year}, {literal(record['resolved'])}, {len(entrants)}, {literal(fetched_on)}, "
+            f"{literal(winner)}, {literal(source(summary) if winner else None)});")
+        for club in sorted(entrants):
+            statements.append(
+                f"insert into {LEGACY}.team_season (league, season, team_name, link_title) values "
+                f"('centennial_mjhl', {year}, {literal(club)}, {literal(clubs[club]['article'])});")
         write("\n".join([*statements, "commit;", ""]))
