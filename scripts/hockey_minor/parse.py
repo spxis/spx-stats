@@ -421,6 +421,8 @@ def memorial_games(text):
     """Individual tournament results from score lists or the two game-box layouts, in source order."""
     hs = headings(text)
     games = []
+    bold_stages = [m for m in re.finditer(r"^'{3,5}([^'\n]+)'{3,5}\s*$", text, re.M)
+                   if re.search(r"final|tie.break|round.robin", m[1], re.I)]
     for pos, body in templates_at(text, r"(?:NHLPlayoffs|fieldhockeybox|Ice hockey box)\b"):
         path = heading_path(hs, pos)
         if not path or not re.search(r"schedule|tournament|scores|playoffs", path[0], re.I): continue
@@ -432,7 +434,9 @@ def memorial_games(text):
         a, b = map(int, score.groups())
         won = kv.get("won1")
         who = int(won) - 1 if won in ("1", "2") else (0 if a > b else 1)
-        games.append((pos, path[-1], teams[who], teams[1 - who], max(a, b), min(a, b)))
+        section_start = max((p for p, _level, _heading in hs if p < pos), default=0)
+        stage = next((m[1] for m in reversed(bold_stages) if section_start < m.start() < pos), path[-1])
+        games.append((pos, stage, teams[who], teams[1 - who], max(a, b), min(a, b)))
     if games: return [(r, w, l, a, b) for _, r, w, l, a, b in games]
 
     offset, stage = 0, None

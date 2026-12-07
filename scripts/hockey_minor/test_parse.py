@@ -623,6 +623,16 @@ class WesternHockeyTest(unittest.TestCase):
         self.assertEqual([(x["round"], x["wins1"], x["wins2"]) for x in rows],
                          [("Eastern Conference Tiebreaker", 0, 1)])
 
+    def test_memorial_game_boxes_preserve_the_printed_semifinal_stage(self):
+        text = """==Scores==
+{{Ice hockey box|team1=Ottawa|team2=Belleville|score=4–5}}
+'''Semi-final'''
+{{Ice hockey box|team1=Ottawa|team2=Belleville|score=4–2}}
+'''Final'''
+{{Ice hockey box|team1=Ottawa|team2=Calgary|score=7–6}}
+"""
+        self.assertEqual([row[0] for row in P.memorial_games(text)], ["Scores", "Semi-final", "Final"])
+
 
 if __name__ == "__main__":
     unittest.main()

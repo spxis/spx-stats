@@ -69,7 +69,7 @@ export HOCKEY_MINOR_RUN_DATE="$(q "select min(saved_on) from legacy_files.raw_ar
 python3 -I scripts/hockey_minor/season.py ohl --no-archive >/dev/null
 python3 -I scripts/hockey_minor/season.py memorial --no-archive >/dev/null
 q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('football','Football') on conflict do nothing;
-   insert into ref.league(league_code,sport_code) values ('mlb','baseball'),('cfl','football') on conflict do nothing;" >/dev/null
+   insert into ref.league(league_code,sport_code) values ('mlb','baseball'),('cfl','football'),('whl','hockey') on conflict do nothing;" >/dev/null
 
 loads() {
   for build in 247_ohl_clubs 248_ohl_home_arenas 249_ohl_standings_playoffs 250_memorial_cup; do
@@ -94,7 +94,7 @@ check "the 1935 default records the champion with no invented wins" "$(q "select
 check "2026 Robertson Cup, Kitchener 4–0" "$(q "select i.full_name || '/' || higher_seed_wins || '/' || lower_seed_wins from core.series r join core.team_season t on t.team_season_id=r.winner_team_season_id join core.franchise_identity i using(franchise_identity_id) where r.source_key like 'wpohl:series:2025:J. Ross Robertson Cup Final:%'")" "Kitchener Rangers/4/0"
 check "no final standings arithmetic regressions" "$(psql_ < db/checks/040_standings_games_played.sql)" ""
 check "no Ontario club missing published alignment" "$(q "select count(*) from ($(sed '/^[[:space:]]*--/d; s/;$//' db/checks/052_alignment_missing.sql)) x where league_code='ohl'")" 0
-check "93 Memorial Cup editions, 315 entrants, 466 series and 91 champions" "$(q "select (select count(*) from core.season where league_code='memorial') || '/' || (select count(*) from core.team_season t join core.season s using(season_id) where s.league_code='memorial') || '/' || (select count(*) from core.series where source_key like 'wpmemorial:series:%') || '/' || (select count(*) from core.award_winner where source_key like 'wpmemorial:champion:%')")" 93/315/466/91
+check "93 Memorial Cup editions, 315 entrants, 467 series and 91 champions" "$(q "select (select count(*) from core.season where league_code='memorial') || '/' || (select count(*) from core.team_season t join core.season s using(season_id) where s.league_code='memorial') || '/' || (select count(*) from core.series where source_key like 'wpmemorial:series:%') || '/' || (select count(*) from core.award_winner where source_key like 'wpmemorial:champion:%')")" 93/315/467/91
 check "1967 championship bracket and champions list produce one final" "$(q "select string_agg(round_name || ':' || winner_wins || '/' || loser_wins, ',' order by round_name) from legacy_wikipedia_hockey_minor.series where league='memorial' and season=1966 and winner='Toronto Marlboros' and loser='Port Arthur Marrs'")" "Final:4/1"
 check "the 1934 Eastern final preserves aggregate goals and unknown game wins" "$(q "select round_label || '/' || (higher_seed_wins is null) from core.series where source_key like 'wpmemorial:series:1933:Eastern Final:%'")" "Memorial Cup Eastern Final (total goals 19–4)/true"
 check "102 Ontario appearances in the national tournament" "$(q "select count(*) from legacy_wikipedia_hockey_minor.team_season where league='memorial' and affiliation='ohl'")" 102
