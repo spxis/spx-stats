@@ -26,7 +26,18 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx \
   -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+ready=0
+for _ in $(seq 1 60); do
+  if docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" = 0 ]; then
+  docker logs --tail 25 "$NAME" >&2
+  exit 1
+fi
 docker exec "$NAME" mkdir -p /work/db
 docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
 docker cp "$BUILD_DIR" "$NAME:/work/db/build"
