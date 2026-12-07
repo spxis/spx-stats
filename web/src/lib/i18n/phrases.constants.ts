@@ -1201,7 +1201,7 @@ export const PHRASES = {
   "season.tableOnly": "The final standings are on file for this season; the sources give no game-by-game results.",
   "season.tableAndPlayoffs": "The final standings and the playoffs are on file for this season; the sources give no regular-season game results.",
   "ncaaf.eyebrow": "NCAA Division I FBS",
-  "ncaaf.note": "The Football Bowl Subdivision (Division I-A until 2006), from the 2000 season. Games against teams outside the subdivision count in the records, as the NCAA counts them; those opponents appear in the games but are not teams of this league. Its records are kept apart from the NFL's.",
+  "ncaaf.note": "The archive covers top-level college football from the {first} season. Games against teams from outside the top level count in the records. Those opponents appear in the games and have no league standing. College football records are kept apart from the NFL's.",
   "ncaaf.credit": "College football results, standings, conferences and champions are from the season and team-season articles of {wikipedia}, used under the {licence} licence.",
   "ncaaf.outside": "{team} is not a Football Bowl Subdivision team. It appears here only as an opponent of FBS teams, so this page covers only those games, and its record is not in the league's standings.",
   "ncaaf.champWon": "Won the {game}.",
