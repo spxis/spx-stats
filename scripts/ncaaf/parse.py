@@ -114,12 +114,14 @@ def conf_of_template(title):
 # ---------------------------------------------------------------- season article
 def parse_season(text):
     out = {}
-    for name, inner in templates(text, r"Infobox NCAA Division I[^|{}]*season"):
+    for name, inner in templates(text, r"Infobox (?:NCAA Division I[^|{}]*season|college football season)"):
         n, pos, named = args_of(inner)
-        out["number_of_teams"] = named.get("number_of_teams")
+        out["number_of_teams"] = clean(named.get("number_of_teams"))
+        out["number_of_bowls"] = clean(named.get("number_of_bowls"))
         out["system"] = clean(named.get("championship_system"))
-        out["champions"] = clean(named.get("champions"))
-        out["champions_link"] = first_link(named.get("champions"))[0]
+        out["champions"] = clean(named.get("champions") or named.get("champion"))
+        titles = r"\[\[(\d{4} [^\]|#]+ football team)(?=[|\]#])"
+        out["champion_titles"] = list(dict.fromkeys(t for k in ("champions", "champion", "ap_poll", "coaches_poll") for t in re.findall(titles, strip_junk(named.get(k, "")))))
         out["championship_bowl"] = clean(named.get("championship_bowl"))
         out["bowl_start"] = clean(named.get("bowl_start"))
         out["regular_season"] = clean(named.get("regular_season"))
@@ -132,12 +134,17 @@ def parse_standings(text, y, tpl_title):
     """-> rows [{team_title, team_text, conference, division, cw, cl, ct, w, l, t, div_champ, conf_champ, natl_champ, ...}]."""
     conf = conf_of_template(tpl_title)
     rows, division, rank = [], None, 0
+    top_division = None
     for name, inner in templates(text, r"CFB standings (?:start|entry|end)"):
         n, pos, named = args_of(inner)
         kind = n.lower().split()[-1]
         if kind == "start":
             continue
         if kind == "end":
+            note = clean(named.get("special-note"))
+            designation = re.search(r"(?:^|\.\s+)([^.]+?) were I-A (?:and|while) the other teams were (?:classified as )?I-AA\b", note)
+            if designation:
+                top_division = {flat(team) for team in re.split(r",|\band\b", designation[1]) if team.strip()}
             continue
         if "division-name" in named and not pos:
             division = clean(named["division-name"]) or None
@@ -170,7 +177,7 @@ def parse_standings(text, y, tpl_title):
                      "conference": conf, "division": division, "rank": rank, "dw": dw, "dl": dl, "cw": cw, "cl": cl, "ct": ct, "w": w, "l": l, "t": t,
                      "div_champ": flag("div-champ"), "conf_champ": flag("conf-champ"), "natl_champ": flag("natl-champ"),
                      "co_champ": flag("co-champions")})
-    return rows
+    return rows if top_division is None else [r for r in rows if flat(r["team_text"]) in top_division]
 
 
 # ---------------------------------------------------------------- team-season articles
@@ -261,6 +268,12 @@ def opponent_of(oraw, y):
     return first_link(oraw)
 
 
+def lower_division(text, y):
+    """The lead names the lower division as the team's competition that season."""
+    lead = strip_junk((text or "").partition("\n==")[0])
+    return bool(re.search(r"\b(?:during|in) the \[\[" + str(y) + r" NCAA Division I(?:-AA| FCS) football season(?=[|\]])", lead))
+
+
 def parse_team(text, y, my_title):
     """-> (infobox dict, [view dict], [unparsed strings]) of a team-season article."""
     info, views, bad = {}, [], []
@@ -288,7 +301,8 @@ def parse_team(text, y, my_title):
         wl = wl_raw[:1] or None
         if wl_raw.startswith("cancel") or wl_raw.startswith("postpone") or re.search(r"cancel|postpone|no contest", clean(named.get("score")), re.I): continue          # never played
         vacated = wl == "v"
-        if vacated: wl = None
+        forfeited = wl == "f" or bool(re.search(r"\bforfeit\w*\b", clean(named.get("score")), re.I))
+        if vacated or forfeited: wl = None
         if sc is None and not clean(named.get("score")): continue            # scheduled, never played (no score)
         if d is None or sc is None or not otext:
             bad.append(f"{my_title}: {clean(named.get('date'))} / {otext} / {clean(named.get('score'))}")
@@ -315,8 +329,8 @@ def parse_team(text, y, my_title):
 
 
 # ---------------------------------------------------------------- compact schedules ({{CFB schedule | date | time | at | opponent | site | city | tv | W 1-0 | attendance ...}})
-_DATE_CELL = re.compile(r"^\W*(?:<s>)?\s*(?:\{\{\s*[Tt]ooltip\s*\|(?:\d=)?)?\s*(?:\{\{[^|}]*\|)?\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}")
-_RESULT = re.compile(r"^\W*([WLT])\s+(\d+)\s*" + DASH + r"\s*(\d+)", re.I)
+_DATE_CELL = re.compile(r"^\W*(?:<s>)?\s*(?:\{\{\s*[Tt]ooltip\s*\|\s*(?:2=[^|{}]+\|\s*|\d=)?)?\s*(?:\{\{[^|}]*\|)?\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}")
+_RESULT = re.compile(r"^\W*([WLT])\s*(\d+)(?:\s*" + DASH + r"\s*|\s+)(\d+)", re.I)
 _TIME = re.compile(r"^\W*(?:\d{1,2}(?::\d\d)?\s*[ap]\.?\s*m\.?|noon|tba|tbd|\d{1,2}:\d\d)", re.I)
 
 
@@ -337,6 +351,7 @@ def parse_compact(text, y, my_title):
                 continue
             m = _RESULT.match(clean(row[res]))
             wl, a_, b_ = m.group(1).lower(), int(m.group(2)), int(m.group(3))
+            if re.search(r"\bforfeit\w*\b", clean(row[res]), re.I): wl = None
             if wl == "w" and a_ < b_ or wl == "l" and a_ > b_: a_, b_ = b_, a_
             ot = bool(re.search(r"\bOT\b|overtime", clean(row[res]), re.I))
             loc, opp_i = "home", None

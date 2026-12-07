@@ -1,4 +1,4 @@
--- NCAA Division I-A / FBS college football (2000 on) from English Wikipedia (CC BY-SA 4.0): every game the teams' season articles log
+-- NCAA Division I-A / FBS college football from English Wikipedia (CC BY-SA 4.0): every game the teams' season articles log
 -- (regular season, conference championship games and bowl games), each season's published standings, the conferences and divisions, the
 -- national champion, and every program's names by season, parsed by scripts/ncaaf/ into legacy_wikipedia_ncaaf (migration 159), season by season.
 -- College football is a league of its own ('ncaaf'): its records are never added to the NFL's. A season is the year it starts in (2005 = the
@@ -14,8 +14,8 @@
 --     where it equals the sum of the games (regular season and bowls), the NFL's rule.
 --   * A conference championship game is a regular-season game; a bowl game, a College Football Playoff game and the BCS National Championship
 --     Game are phase 'playoffs'. A neutral-site game lists its two teams in name order (away first): Wikipedia does not say which is "home".
---   * The national champion is the winner of the national championship game (the BCS title game 1998-2013, the Playoff's from 2014); a title
---     the NCAA vacated (USC, 2004) is kept with that said in the note. No poll champion ("mythical") is recorded.
+--   * From 1992, the national champion is the winner of the designated title game. Before the Bowl Coalition, use the season article's
+--     named champions, including split titles. A title the NCAA vacated (USC, 2004) is kept with that said in the note.
 -- Why Wikipedia: the NCAA's, ESPN's and Sports Reference's sites are excluded by their terms. CollegeFootballData is a cross-check only: no
 -- value from it is copied here. Recap links in the articles are not followed.
 -- Run from the repo root (it reads db/seed/ncaaf_program.csv and ncaaf_conference.csv). Runs after 229. Safe to rerun as seasons arrive
@@ -28,7 +28,7 @@ insert into ref.country (country_code, name) values ('US', 'United States') on c
 insert into meta.source (code, name, kind, licence, attribution, url, covers_from, retrieved_on, notes)
 values ('wikipedia', 'Wikipedia', 'website', 'CC BY-SA 4.0',
         'College football season, standings-template and team-season articles from English Wikipedia (en.wikipedia.org), CC BY-SA 4.0; text by the articles'' editors, see each article''s history.',
-        'https://en.wikipedia.org', date '2000-08-26', current_date,
+        'https://en.wikipedia.org', coalesce((select min(game_date) from legacy_wikipedia_ncaaf.game), date '2000-08-26'), current_date,
         'College football (NCAA Division I-A / FBS) results from the "<year> NCAA Division I-A (FBS) football season" conference standings templates and each "<year> <team> football team" article''s schedule table (regular season, conference championship games and bowl games), raw wikitext fetched 2026-10-29. The NCAA''s, ESPN''s and Sports Reference''s sites were not used.')
 on conflict (code) do update set
   retrieved_on = current_date,
@@ -47,9 +47,9 @@ values ('ncaaf', daterange(null, date '2006-03-01'), 'NCAA Division I-A', 'I-A')
 on conflict do nothing;
 insert into core.award (league_code, code, name, kind, description, first_season, source_id)
 values ('ncaaf', 'ncaaf_championship', 'National Championship', 'championship',
-        'The national champion of Division I-A / FBS football: the winner of the national championship game (the Bowl Championship Series title game to 2013, the College Football Playoff''s from 2014). No poll champion is recorded.',
-        2000, (select source_id from src))
-on conflict (code) do nothing;
+        'National champions named in the season article before 1992, then winners of the designated national championship game.',
+        coalesce((select min(season) from legacy_wikipedia_ncaaf.season), 2000), (select source_id from src))
+on conflict (code) do update set description = excluded.description, first_season = least(core.award.first_season, excluded.first_season);
 
 -- Take back what an earlier run wrote (a game is not deleted wholesale: it keeps its id, see below).
 delete from core.standing where source_id = (select source_id from src) and source_key like 'wpncaaf:%';
@@ -171,17 +171,6 @@ create temp table ncaafr as
 select franchise_id from core.franchise_league where league_code = 'ncaaf'
 union select franchise_id from core.franchise where source_id = (select source_id from src) and source_key like 'ncaaf:%';
 
--- An identity keeps its franchise_identity_id on a rerun: the id of each one deleted below goes to ingest.row_id_map (a key already there keeps its first id)
--- and ingest.identity_id_for (migration 146) gives it back to the identity with the same franchise and first day.
-insert into ingest.row_id_map (tbl, natural_key, row_id)
-select 'core.franchise_identity', i.franchise_id || '/' || coalesce(lower(i.valid_during)::text, ''), i.franchise_identity_id
-from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ncaafr)
-on conflict (tbl, natural_key) do nothing;
-update core.team_season ts set franchise_identity_id = null
-where franchise_identity_id in (select franchise_identity_id from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ncaafr));
-delete from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ncaafr);
-delete from core.franchise_league l where l.source_id = (select source_id from src) and l.league_code = 'ncaaf';
-
 -- One identity for each run of seasons under one name. A program that is missing from some seasons (a team outside the division is only here in the
 -- seasons it played a team of it) keeps its name through the gap: the identity lasts until the program's next name begins.
 create temp table isl as
@@ -199,6 +188,28 @@ select i.*,
             else btrim(left(i.full_name, length(i.full_name) - length(split_part(i.full_name, ' ', array_length(string_to_array(i.full_name, ' '), 1))))) end as location
 from isl i
 window w as (partition by i.franchise_id order by i.first_yr);
+
+-- Remember existing ids by their first day. Rekey the remembered id when a backfill
+-- extends exactly one identity with the same name backward.
+create temp table old_identity as
+select franchise_identity_id, franchise_id, full_name, lower(valid_during) first_day
+from core.franchise_identity where source_id = (select source_id from src) and franchise_id in (select franchise_id from ncaafr);
+insert into ingest.row_id_map (tbl, natural_key, row_id)
+select 'core.franchise_identity', franchise_id || '/' || coalesce(first_day::text, ''), franchise_identity_id from old_identity
+on conflict (tbl, natural_key) do nothing;
+update ingest.row_id_map m set natural_key = p.new_key
+from (select p.franchise_id || '/' || make_date(p.first_yr, 3, 1) as new_key,
+             p.franchise_id || '/' || min(i.first_day) as old_key, min(i.franchise_identity_id) as row_id
+      from isl2 p join old_identity i on i.franchise_id = p.franchise_id and i.full_name = p.full_name
+        and i.first_day <@ daterange(make_date(p.first_yr, 3, 1), p.end_on)
+      group by p.franchise_id, p.first_yr
+      having count(*) = 1 and min(i.first_day) > make_date(p.first_yr, 3, 1)) p
+where m.tbl = 'core.franchise_identity' and m.natural_key = p.old_key and m.row_id = p.row_id
+  and not exists (select 1 from ingest.row_id_map o where o.tbl = m.tbl and o.natural_key = p.new_key);
+update core.team_season set franchise_identity_id = null where franchise_identity_id in (select franchise_identity_id from old_identity);
+delete from core.franchise_identity where franchise_identity_id in (select franchise_identity_id from old_identity);
+delete from core.franchise_league where source_id = (select source_id from src) and league_code = 'ncaaf';
+
 -- seasons start on 1 March, as in the other leagues' steps
 insert into core.franchise_identity (franchise_identity_id, franchise_id, valid_during, location, nickname, full_name, country_code, source_id)
 overriding system value
@@ -328,31 +339,34 @@ join core.team_season ts on ts.franchise_id = n.franchise_id and ts.season_id = 
 join gsum g on g.yr = n.yr and g.fid = n.franchise_id and (g.w, g.l, g.t) = (n.w, n.l, coalesce(n.t, 0))
 on conflict do nothing;
 
--- The national champion: the winner of the national championship game, found by the parser (legacy season.champion). The team season is the
--- program's that year; a title the season's infobox says was vacated is kept and says so.
-insert into core.award_winner (award_id, season_id, team_season_id, winner_name, note, source_id, source_key)
-select a.award_id, s.season_id, t.team_season_id, coalesce(i.full_name, w.champion),
-       case when w.infobox_champions ~* 'vacat' then 'Won the national championship game; the title was later vacated (' || w.champion_basis || ')'
-            else 'Won the national championship game (' || w.champion_basis || ')' end,
-       (select source_id from src), 'wpncaaf:champ:' || w.season
-from wss w
+-- The parser gives the title game's winner, or flags each team named in the infobox before there was a designated title game.
+create temp table national_champion as
+select season, champion as team_name, 'wpncaaf:champ:' || season as source_key,
+       case when infobox_champions ~* 'vacat' then 'Won the national championship game; the title was later vacated (' || champion_basis || ')'
+            else 'Won the national championship game (' || champion_basis || ')' end as note
+from wss where champion is not null
+union all
+select s.season, s.team_name, 'wpncaaf:champ:' || s.season || ':poll:' || m.program,
+       'Named national champion in the season article'
+from wsd s join wss w using (season) join am m on m.yr = s.season and m.nm = s.team_name
+where s.season < 1992 and w.champion is null and s.natl_champ;
+create temp table champion_winner as
+select a.award_id, s.season_id, t.team_season_id, coalesce(i.full_name, w.team_name) as winner_name, w.note, w.source_key
+from national_champion w
 join core.season s on s.league_code = 'ncaaf' and s.start_year = w.season
 join core.award a on a.code = 'ncaaf_championship'
-join am on am.yr = w.season and am.nm = w.champion
+join am on am.yr = w.season and am.nm = w.team_name
 join core.team_season t on t.season_id = s.season_id and t.franchise_id = am.franchise_id
-left join core.franchise_identity i on i.franchise_identity_id = t.franchise_identity_id
-where w.champion is not null
+left join core.franchise_identity i on i.franchise_identity_id = t.franchise_identity_id;
+insert into core.award_winner (award_id, season_id, team_season_id, winner_name, note, source_id, source_key)
+select award_id, season_id, team_season_id, winner_name, note, (select source_id from src), source_key from champion_winner
 on conflict (award_id, season_id, winner_name, source_id) do update
 set note = excluded.note, team_season_id = excluded.team_season_id, source_key = excluded.source_key;
 delete from core.award_winner x where x.source_id = (select source_id from src) and x.source_key like 'wpncaaf:champ:%'
-  and not exists (select 1 from wss w join am on am.yr = w.season and am.nm = w.champion
-                  join core.season s on s.league_code = 'ncaaf' and s.start_year = w.season
-                  join core.team_season t on t.season_id = s.season_id and t.franchise_id = am.franchise_id
-                  left join core.franchise_identity i on i.franchise_identity_id = t.franchise_identity_id
-                  where x.source_key = 'wpncaaf:champ:' || w.season and x.winner_name = coalesce(i.full_name, w.champion));
+  and not exists (select 1 from champion_winner w where w.source_key = x.source_key and w.winner_name = x.winner_name);
 insert into meta.data_issue (source_id, entity_kind, entity_key, issue, resolution)
-select (select source_id from src), 'season', w.season::text, 'NCAAF: no national championship game found in the team articles', 'No champion recorded'
-from wss w where w.champion is null;
+select (select source_id from src), 'season', w.season::text, 'NCAAF: no national champion matched to a team season', 'No champion recorded'
+from wss w where not exists (select 1 from national_champion n where n.season = w.season);
 
 -- A name the legacy rows give that no franchise answers cannot happen (every name is its own program unless the seed folds it); the counts say so.
 select 'seasons' k, count(*)::bigint n from seasons

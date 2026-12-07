@@ -25,7 +25,11 @@ D() { docker exec -i "$NAME" psql -U postgres -d spx_stats -X -q "$@"; }
 H() { psql -h 127.0.0.1 -p "$PORT" -U postgres -d spx_stats -X -q -t -A -v ON_ERROR_STOP=1 "$@"; }
 D -c "create role anon nologin; create role authenticated nologin; create role ingest_writer nologin; create role service_role nologin; create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists unaccent; create schema if not exists api;" >/dev/null
 for f in $(ls "$REPO"/db/migrations/*.sql | sort); do
-  case "$f" in *131_drop_turso_tables_production.sql|*149_stat_reference_rls.sql) continue;; esac
+  case "$f" in
+    *131_drop_turso_tables_production.sql|*149_stat_reference_rls.sql) continue;;
+    *197_stat_reference_rls.sql)
+      D -v ON_ERROR_STOP=1 -c 'select api.stat_reference_begin(); alter table api.stat_reference_build rename to stat_reference; alter index api.stat_reference_build_key rename to stat_reference_key;' >/dev/null;;
+  esac
   D -v ON_ERROR_STOP=1 < "$f" >/dev/null 2>&1 || { echo "migration $f failed"; exit 1; }
 done
 ok "every migration applies"
@@ -78,4 +82,16 @@ eq "outside team is not a member of the league" "$(H -c "select count(*) from co
 eq "divisions" "$(H -c "select count(*) from core.division where league_code = 'ncaaf'")" "2"
 eq "log conflicts logged" "$(H -c "select count(*) from meta.data_issue where issue like 'NCAAF: Wikipedia''s two logs%'")" "3"
 H -f "$REPO/db/checks/052_alignment_missing.sql" > "$REPO/.ncaaf-chk.tmp"; eq "check 052 stays empty for the league" "$(wc -c < "$REPO/.ncaaf-chk.tmp" | tr -d ' ')" "0"; rm -f "$REPO/.ncaaf-chk.tmp"
+
+alpha_id() { H -c "select i.franchise_identity_id from core.franchise_identity i where full_name = 'Alpha Aces'"; }
+before=$(alpha_id)
+LOAD 1991 "Syracuse Orangemen"
+H -c "update legacy_wikipedia_ncaaf.season set champion = null, champion_basis = null where season = 1991;
+  update legacy_wikipedia_ncaaf.standing set natl_champ = true where season = 1991 and team_name in ('Alpha Aces', 'Beta Bears');"
+BUILD
+eq "a backfill extending an existing name keeps its id" "$(alpha_id)" "$before"
+eq "the same program and name reach back to the new season" "$(H -c "select lower(valid_during) from core.franchise_identity where full_name = 'Alpha Aces'")" "1991-03-01"
+eq "a pre-Coalition season can have two named champions" "$(H -c "select count(*) from core.award_winner where source_key like 'wpncaaf:champ:1991:poll:%' and team_season_id is not null")" "2"
+BUILD
+eq "the extended identity keeps its id on a rerun" "$(alpha_id)" "$before"
 echo "$pass passed, $fail failed"; [ "$fail" = 0 ]

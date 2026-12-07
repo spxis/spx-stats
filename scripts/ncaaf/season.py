@@ -39,13 +39,21 @@ def build(y):
     for t in tpl:
         tx = read("template", "Template:" + t, y)
         files.append(("template", F.fname("Template:" + t)))
-        if tx: standings += P.parse_standings(tx, y, t)
+        if tx:
+            standings += P.parse_standings(tx, y, t)
+            files += [("team", F.fname(title)) for title in F.team_titles(y, tx)]
     resolved = {}
     for r in standings:
         if r["team_title"]:
             e = log.get(f"{y}/team/{F.fname(r['team_title'])}")
             if e: resolved[r["team_title"]] = e["title"]
+    if y < 2000:
+        standings = [r for r in standings if not r["team_title"] or not P.lower_division(read("team", r["team_title"], y), y)]
     season = P.Season(y, standings, resolved)
+    if y < 1992:
+        champions = {season.by_title[t] for t in info.get("champion_titles", []) if t in season.by_title}
+        for r in standings:
+            r["natl_champ"] = r.get("team_name") in champions
     views, infos, unp, titles, missing = {}, {}, [], {}, []
     for r in standings:
         if not r.get("team_name"):
@@ -53,7 +61,6 @@ def build(y):
         nm, t = r["team_name"], r["team_title"]
         titles[nm] = t
         tx = read("team", t, y)
-        files.append(("team", F.fname(t)))
         if tx is None: missing.append(nm); views[nm] = []; infos[nm] = {}; continue
         inf, vs, bad = P.parse_team(tx, y, t)
         views[nm], infos[nm] = vs, inf
@@ -79,6 +86,7 @@ def build(y):
 def champion_of(b):
     """The national champion: the winner of the national championship game. The game is the one the season infobox names ('championship_bowl',
     e.g. '2006 Rose Bowl'); failing that, a game whose name says National Championship. -> (team name, basis) or (None, None)."""
+    if b["y"] < 1992: return None, None
     po = [g for g in b["games"] if g["phase"] == "playoffs" and g["home_pts"] != g["away_pts"]]
     cb = (b["info"].get("championship_bowl") or "")
     m = re.match(r"\s*(\d{4})\s+(.*?)\s*$", cb)
@@ -97,16 +105,20 @@ def sql_for(b):
     y, S = b["y"], "legacy_wikipedia_ncaaf"
     info, log = b["info"], b["log"]
     champ, basis = champion_of(b)
-    rev = lambda sub, title: (log.get(f"{y}/{sub}/{F.fname(title)}") or {}).get("revid")
+    meta = lambda sub, title: log.get(f"{y}/{sub}/{F.fname(title)}", {})
+    title = F.season_title(y)
+    page = meta("season", title)
     out = ["begin;"] + [f"delete from {S}.{t} where season = {y};" for t in ("game", "standing", "team_season", "unparsed", "season")]
     out.append(f"insert into {S}.season (season, page_title, revid, fetched_on, teams, champion, champion_basis, infobox_champions, system, bowl_start) values "
-               f"({y}, {q(F.season_title(y))}, {n(rev('season', F.season_title(y)))}, {q(F.RUN_DATE)}, {len(b['standings'])}, {q(champ)}, {q(basis)}, {q(info.get('champions'))}, {q(info.get('system'))}, {q(info.get('bowl_start'))});")
+               f"({y}, {q(page.get('title', title))}, {n(page.get('revid'))}, {q(page.get('fetched_on', F.RUN_DATE))}, {len(b['standings'])}, {q(champ)}, {q(basis)}, {q(info.get('champions'))}, {q(info.get('system'))}, {q(info.get('bowl_start'))});")
     rows = {}
     for r in b["standings"]:
         nm = r.get("team_name")
         if not nm: continue
         inf = b["infos"].get(nm, {})
-        rows[nm] = (r["team_text"], b["titles"][nm], rev("team", b["titles"][nm]), "fbs", r["conference"], r["division"], inf.get("conference"), inf.get("division"))
+        title = b["titles"][nm]
+        page = meta("team", title)
+        rows[nm] = (r["team_text"], page.get("title", title), page.get("revid"), "fbs", r["conference"], r["division"], inf.get("conference"), inf.get("division"))
     for nm in b["outside"]:
         rows.setdefault(nm, (b["outside_school"].get(nm), None, None, "other", None, None, None, None))
     for nm, (school, title, rv, cl, conf, div, iconf, idiv) in sorted(rows.items()):
@@ -132,7 +144,8 @@ def archive_sql(b):
         if not os.path.exists(p): continue
         data = open(p, "rb").read()
         name = f"wikipedia-ncaaf/{y}/{sub}/{f}"
-        out.append(f"insert into legacy_files.raw_archive (name, saved_on, sha256, data) values ({q(name)}, {q(F.RUN_DATE)}, {q(hashlib.sha256(data).hexdigest())}, decode('{data.hex()}', 'hex')) on conflict (name) do nothing;")
+        saved_on = b["log"].get(f"{y}/{sub}/{f}", {}).get("fetched_on", F.RUN_DATE)
+        out.append(f"insert into legacy_files.raw_archive (name, saved_on, sha256, data) values ({q(name)}, {q(saved_on)}, {q(hashlib.sha256(data).hexdigest())}, decode('{data.hex()}', 'hex')) on conflict (name) do nothing;")
     return "\n".join(out) + "\n"
 
 
@@ -145,7 +158,9 @@ def psql(sql):
 def summary(b):
     g = b["games"]
     reg = sum(1 for x in g if x["phase"] == "regular")
-    champ, basis = champion_of(b)
+    champ, _ = champion_of(b)
+    if b["y"] < 1992:
+        champ = ", ".join(r["team_name"] for r in b["standings"] if r.get("team_name") and r["natl_champ"]) or None
     return (f"{b['y']}: teams={len(b['standings'])} missing-pages={len(b['missing'])} games={len(g)} (regular {reg}, postseason {len(g) - reg}) "
             f"vs-outside={sum(1 for x in g if not x['inside'])} outside-teams={len(b['outside'])} conflicts={sum(1 for x in g if x['conflict'])} "
             f"unparsed={len(b['unparsed'])} record-differences={len(b['diff'])} champion={champ}")

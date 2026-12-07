@@ -15,6 +15,9 @@ Opponents outside the division (FCS and lower) are not fetched: the FBS team's o
 """
 import datetime, json, os, re, ssl, sys, time, urllib.error, urllib.parse, urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "daily"))
+from sources import guard_url
+
 UA = "spx-stats/0.1 (https://github.com/spxis/spx-stats)"
 GAP = 2.5
 BATCH = 10
@@ -28,11 +31,16 @@ _last = [0.0]
 def fname(title): return re.sub(r"[^A-Za-z0-9._-]+", "_", title) + ".wikitext"
 
 
-def season_title(y): return f"{y} NCAA Division I-A football season" if y <= 2005 else f"{y} NCAA Division I FBS football season"
+def season_title(y):
+    if y < 1973: return f"{y} NCAA University Division football season"
+    if y < 1978: return f"{y} NCAA Division I football season"
+    if y <= 2005: return f"{y} NCAA Division I-A football season"
+    return f"{y} NCAA Division I FBS football season"
 
 
 def _get(params):
     url = API + "?" + urllib.parse.urlencode(dict(params, format="json", formatversion="2", maxlag="5"))
+    guard_url(url)
     delay = 10
     for _ in range(8):
         w = GAP - (time.time() - _last[0])
