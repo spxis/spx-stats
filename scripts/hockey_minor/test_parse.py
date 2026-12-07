@@ -581,6 +581,46 @@ class MemorialCup(unittest.TestCase):
                            ("Erie Otters", "Erie Otters"), 4, 3)])
 
 
+class QuebecHockeyTest(unittest.TestCase):
+    def test_division_and_overall_tables_use_one_club_spelling(self):
+        text = """==Standings==
+{| class="wikitable"
+! Division Telus Centre !! GP !! W !! L !! OTL !! SL !! PTS !! GF !! GA
+|-
+| [[Quebec Remparts|Québec Remparts]] || 68 || 49 || 16 || 1 || 2 || 101 || 284 || 203
+|}
+{| class="wikitable"
+! Overall !! GP !! W !! L !! OTL !! SL !! PTS !! GF !! GA
+|-
+| [[Quebec Remparts]] || 68 || 49 || 16 || 1 || 2 || 101 || 284 || 203
+|}
+"""
+        rows, errors = P.qmjhl_standings(text)
+        self.assertEqual(errors, [])
+        self.assertEqual([(r["team"], r["division"]) for r in rows],
+                         [("Quebec Remparts", "Division Telus Centre"), ("Quebec Remparts", "Overall")])
+
+    def test_historical_best_of_nine_series_preserves_five_wins(self):
+        text = """==Playoffs==
+;Quarterfinals
+* Hull Olympiques defeated Shawinigan Cataractes 5 games to 0.
+;Finals
+* Hull Olympiques defeated Drummondville Voltigeurs 5 games to 0.
+"""
+        rows = P.ohl_prose_series(text, semicolon_rounds=True)
+        self.assertEqual([(r["round"], r["ww"], r["lw"]) for r in rows], [("Quarterfinals", 5, 0), ("Finals", 5, 0)])
+
+    def test_trophy_game_wins_omit_ties(self):
+        text = """{| class="wikitable"
+! Season !! Champion !! <small>Games won</small> !! Finalist
+|-
+| [[1971–72 QMJHL season|1971–72]] || [[Cornwall Royals]] (1) || 4–2–1 || Quebec Remparts
+|}
+"""
+        self.assertEqual(P.trophy_finals(text, "Games won")[1971],
+                         ("Cornwall Royals", "Cornwall Royals", "Quebec Remparts", None, 4, 2))
+
+
 class WesternHockeyTest(unittest.TestCase):
     def test_sports_table_puts_overtime_and_shootout_losses_in_the_record(self):
         text = """==Conference standings==
