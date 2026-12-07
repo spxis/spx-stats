@@ -200,8 +200,10 @@ def round_name(raw):
         return 'Quarterfinals'
     if 'semifinal' in n or n == 'round3':
         return 'Semifinals'
-    if 'wildcard' in n or 'preliminary' in n or n in ('round1', 'firstround'):
-        return 'Preliminary' if 'wildcard' in n or 'preliminary' in n else 'First Round'
+    if any(label in n for label in ('wildcard', 'preliminary', 'qualifying', 'playin')):
+        return 'Preliminary'
+    if n in ('round1', 'firstround'):
+        return 'First Round'
     if 'final' in n or n == 'round4':
         return 'Final'
     return 'Playoffs'
@@ -209,6 +211,7 @@ def round_name(raw):
 
 SCORE = r'(\d+)\s*(?:[-–— ]*games?[-–— ]*)?(?:[-–—:]\s*|to\s+)(?:\s*to\s*[- ]*)?(\d+|none)'
 SCORE_RE = re.compile(SCORE, re.I)
+OUTSIDE_CUP = re.compile(r'\[\[(?:\d{4} )?(?:ANAVET|Abbott|Centennial|Royal Bank|Western Canada|Memorial) Cup', re.I)
 
 
 def score_of(text):
@@ -222,9 +225,11 @@ def score_of(text):
 
 def club_cell_series(cell, own, year, eras):
     for part in LINE_BREAK.split(cell):
+        if OUTSIDE_CUP.search(part):
+            break
         links = LINK.findall(part)
         text = visible(part)
-        m = re.match(r'^(Won|Lost)\s+(quarter[- ]?finals?|semi[- ]?finals?|(?:league )?finals?|preliminary|wild[- ]?card|first round)\b', text, re.I)
+        m = re.match(r'^(Won|Lost)\s+(quarter[- ]?finals?|semi[- ]?finals?|(?:league )?finals?|preliminary|wild[- ]?card|first round|qualifying round|play[- ]in (?:round|rd))\b', text, re.I)
         score = score_of(text)
         if m and links:
             other = team_in(links[-1], year, eras)
@@ -247,7 +252,7 @@ def club_list_series(text, own_by_year, eras_by_year):
                 if line.strip():
                     break
                 continue
-            if re.search(r'\[\[(?:ANAVET|Abbott|Centennial|Royal Bank|Western Canada|Memorial) Cup', line, re.I):
+            if OUTSIDE_CUP.search(line):
                 break
             m = re.search(r'(.+?)\s+(?:defeated|beat)\s+(.+?)\s*[, ]\s*'+SCORE, visible(line.lstrip(':')), re.I)
             if not m or not score_of(m[0]):
@@ -256,6 +261,8 @@ def club_list_series(text, own_by_year, eras_by_year):
             if not all(names) or own not in names or names[0] == names[1]:
                 continue
             games.append((*names, *score_of(m[0])))
+            if re.search(r'\bSA?JHL champions\b', visible(line), re.I):
+                break
         endpoint = round_name(visible(blocks[index + 1]))
         if endpoint == 'Playoffs' and re.search(r'\bwon (?:league|SA?JHL)\b', visible(blocks[index + 1]), re.I):
             endpoint = 'Final'

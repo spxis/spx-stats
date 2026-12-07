@@ -69,7 +69,7 @@ export HOCKEY_MINOR_RUN_DATE="$(q "select min(saved_on) from legacy_files.raw_ar
 python3 -I scripts/hockey_minor/season.py ohl --no-archive >/dev/null
 python3 -I scripts/hockey_minor/season.py memorial --no-archive >/dev/null
 q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('football','Football') on conflict do nothing;
-   insert into ref.league(league_code,sport_code) values ('mlb','baseball'),('cfl','football'),('whl','hockey') on conflict do nothing;" >/dev/null
+   insert into ref.league(league_code,sport_code) values ('mlb','baseball'),('cfl','football'),('whl','hockey'),('sjhl','hockey') on conflict do nothing;" >/dev/null
 
 loads() {
   for build in 247_ohl_clubs 248_ohl_home_arenas 249_ohl_standings_playoffs 250_memorial_cup; do

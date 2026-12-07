@@ -22,10 +22,10 @@ create temp table memorial_whl_seed (like memorial_seed);
 
 create temp table memorial_clubs as
 select w.season, w.team_name, s.season_id,
-       coalesce(west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
-       coalesce(west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
-       coalesce(m.display, west.display, w.team_name) as full_name,
-       coalesce(m.location, west.location) as location, coalesce(m.nickname, west.nickname) as nickname
+       coalesce(sjhl.franchise, west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
+       coalesce(sjhl.country, west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
+       coalesce(sjhl.display, m.display, west.display, w.team_name) as full_name,
+       coalesce(sjhl.location, m.location, west.location) as location, coalesce(sjhl.nickname, m.nickname, west.nickname) as nickname
 from legacy_wikipedia_hockey_minor.team_season w
 join core.season s on s.league_code = w.league and s.start_year = w.season
 left join memorial_seed m on w.affiliation = 'ohl' and w.team_name = m.club and w.season between m.first_year and m.last_year
@@ -36,6 +36,13 @@ left join lateral (
   where c.league = 'whl' and c.season = w.season and w.affiliation = 'whl'
     and (c.team_name = w.team_name or c.link_title = w.affiliation_links)
 ) west on true
+left join lateral (
+  select f.source_key as franchise, i.country_code as country, i.full_name as display, i.location, i.nickname
+  from core.season js join core.team_season t using (season_id)
+  join core.franchise f using (franchise_id) join core.franchise_identity i using (franchise_identity_id)
+  where js.league_code = 'sjhl' and js.start_year = w.season and i.full_name = w.team_name
+    and (w.season, w.team_name) in ((1968, 'Regina Pats'), (1969, 'Weyburn Red Wings'))
+) sjhl on true
 cross join lateral (
   select coalesce(m.franchise, case w.team_name when 'Cornwall Royals' then 'ohl:SARNIA'
                                              when 'Montreal Junior Canadiens' then 'ohl:MONTREAL' end,

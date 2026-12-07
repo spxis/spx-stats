@@ -22,7 +22,7 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx \
   -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
 psql_() { docker exec -i "$NAME" psql -U postgres -d spx -v ON_ERROR_STOP=1 -X -q -t -A "$@"; }
 
 # cut FILE END-REGEX: from the first "-- An identity keeps" line to the first line matching END-REGEX
@@ -32,7 +32,7 @@ cut_() {
   [ -n "$out" ] && echo "$out" | grep -q 'identity_id_for' && echo "$out" | grep -q 'row_id_map' || { echo "could not cut the SQL out of $1" >&2; exit 1; }
   printf '%s\n' "$out"
 }
-F140="$(cut_ "$B/140_mlb_from_retrosheet.sql" 'group by franchise_id;$')"
+F140="$(cut_ "$B/140_mlb_from_retrosheet.sql" '^order by x.franchise_id, x.first_year;$')"
 F145="$(cut_ "$B/145_nhl_from_nhlapi.sql" 'group by franchise_id;$')"
 F146="$(cut_ "$B/146_cfl_from_wikipedia.sql" 'where not r.covered;$')"
 F150="$(cut_ "$B/150_nfl_from_nflverse.sql" 'group by franchise_id;$')"
@@ -111,6 +111,7 @@ run140() {
 create temp table src as select 2::smallint as source_id;
 create temp table fr as select * from (values (1, 'AAA'), (2, 'BBB'), (3, 'CCC')) v(franchise_id, retro);
 create temp table defunct as select 'CCC'::text as team_id;
+create temp table fold (team_id text, into_team_id text);
 $F140
 SQL
   } | psql_ -o /dev/null

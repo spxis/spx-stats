@@ -63,9 +63,24 @@ class SjhlTests(unittest.TestCase):
         self.assertEqual(list(sjhl.club_list_series(wiki.replace('\n\n:', '\n:'), own, {1992: self.clubs})),
                          [(1992, ('Final', 'Flin Flon Bombers', 'Nipawin Hawks', 4, 0))])
 
+    def test_year_prefixed_national_tournament_stops_club_playoff_run(self):
+        wiki = "\n".join([
+            "*2001 ''Won league''",
+            ":Nipawin Hawks defeated [[Flin Flon Bombers]] ''4-games-to-1''",
+            ":Second in [[2001 Royal Bank Cup]] round robin",
+            ":Flin Flon Bombers defeated [[Nipawin Hawks]] ''4–0'' in semifinal",
+        ])
+        self.assertEqual(list(sjhl.club_list_series(wiki, {2000: 'Nipawin Hawks'}, {2000: self.clubs})),
+                         [(2000, ('Final', 'Nipawin Hawks', 'Flin Flon Bombers', 4, 1))])
+
     def test_named_matchup_without_score_stays_unknown(self):
         actual = list(sjhl.club_cell_series('Won league finals against [[Nipawin Hawks]]', 'Flin Flon Bombers', 1992, self.clubs))
         self.assertEqual(actual, [('Final', 'Flin Flon Bombers', 'Nipawin Hawks', None, None)])
+
+    def test_qualifying_series_keeps_published_wins(self):
+        cell = 'Lost qualifying round against [[Flin Flon Bombers]] (3:0)'
+        self.assertEqual(list(sjhl.club_cell_series(cell, 'Nipawin Hawks', 2012, self.clubs)), [
+            ('Preliminary', 'Flin Flon Bombers', 'Nipawin Hawks', 3, 0)])
 
     def test_late_three_round_bracket_uses_quarters_semis_final(self):
         wiki = '''== Post-season ==
