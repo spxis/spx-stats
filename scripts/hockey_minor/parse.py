@@ -354,11 +354,11 @@ def ohl_prose_series(text):
     return out
 
 
-def robertson_finals(text):
-    """Champions and reported finals from the J. Ross Robertson Cup's season table."""
+def trophy_finals(text, score_heading="Series"):
+    """Champions and results from an Ontario or Eastern Canada trophy season table."""
     out = {}
     for _start, _end, body in leaf_tables(text):
-        if not re.search(r"^!\s*Season\s*!!\s*Champion\s*!!\s*Series", body, re.M): continue
+        if not re.search(r"^!\s*Season\s*!!\s*Champion\s*!!\s*" + re.escape(score_heading), body, re.M): continue
         for kind, cells in rows_of(body)[1]:
             if kind != "d" or len(cells) < 4: continue
             ym = re.match(r"(\d{4})[–-]\d{2,4}$", clean(cells[0]))

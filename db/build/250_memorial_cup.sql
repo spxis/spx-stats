@@ -65,7 +65,9 @@ from memorial_entered c join core.team_season ts using (season_id, franchise_id)
 
 create temp table memorial_series as
 select a.season_id, a.team_season_id as winner_ts, b.team_season_id as loser_ts, w.round_no,
-       'Memorial Cup ' || w.round_name as label, w.winner_wins, w.loser_wins,
+       'Memorial Cup ' || w.round_name ||
+         case when w.format = 'total goals' then format(' (total goals %s–%s)', w.winner_goals, w.loser_goals) else '' end as label,
+       w.winner_wins, w.loser_wins,
        'wpmemorial:series:' || w.season || ':' || w.round_name || ':' ||
          least(a.franchise_key, b.franchise_key) || ':' || greatest(a.franchise_key, b.franchise_key) as source_key
 from legacy_wikipedia_hockey_minor.series w
@@ -78,7 +80,7 @@ delete from core.series r where r.source_id = (select source_id from memorial_so
 insert into core.series (season_id, round_label, round_number, higher_seed_team_season_id, lower_seed_team_season_id,
                          winner_team_season_id, higher_seed_wins, lower_seed_wins, source_id, source_key)
 select season_id, label, round_no, winner_ts, loser_ts,
-       case when winner_wins <> loser_wins then winner_ts end, winner_wins, loser_wins,
+       case when winner_wins <> loser_wins or winner_wins is null then winner_ts end, winner_wins, loser_wins,
        (select source_id from memorial_source), source_key
 from memorial_series
 on conflict (source_id, source_key) do update

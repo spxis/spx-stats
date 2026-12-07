@@ -528,7 +528,7 @@ class Ohl(unittest.TestCase):
 |-
 | [[1934–35 OHA season|1934–35]] || [[Kitchener Greenshirts]] || ''Default'' || [[Oshawa Generals|Oshawa Majors]] ||
 |}"""
-        self.assertEqual(P.robertson_finals(text)[1934],
+        self.assertEqual(P.trophy_finals(text)[1934],
                          ("Kitchener Greenshirts", "Kitchener Greenshirts", "Oshawa Majors", "Oshawa Generals", None, None))
 
 

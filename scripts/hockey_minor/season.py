@@ -254,7 +254,7 @@ def run(league, y, dry=False):
                     x["round"] = "Quarterfinals (voided)"
         cup = os.path.join(F.CACHE, "league", F.F.fname("J. Ross Robertson Cup"))
         with open(cup, encoding="utf-8") as f:
-            result = P.robertson_finals(f.read()).get(y)
+            result = P.trophy_finals(f.read()).get(y)
         if result:
             w, wl, l, ll, ww, lw = result
             cup_final, finalist = clubs.find(w, wl), clubs.find(l, ll)
@@ -434,7 +434,7 @@ def run(league, y, dry=False):
     psql("\n".join(out) + "\n")
 
 
-def memorial(y, finalists, dry=False):
+def memorial(y, finalists, eastern, dry=False):
     """Load one national tournament in the same minor-hockey legacy tables."""
     files, text = F.fetch_memorial(y) if y not in (2020, 2021) else ([], "")
     if text is None:
@@ -449,16 +449,21 @@ def memorial(y, finalists, dry=False):
         if y <= 1974: raw_season = P.oha_season(raw_season, y - 1)
         ohl = Clubs(P.parse_standings(P.strip_comments(raw_season), ohl=True)[0], ohl=True)
 
+        def ontario(name, link):
+            if not link:
+                return ohl.find(name)
+            return ohl.by_link.get(lk(link)) or next((n for n in ohl.names if P.loose(n) == P.loose(name)), None)
+
         def entrant(name, link):
             # In a Memorial Cup record, the same franchise uses the name it wore in the Ontario table.
-            club = ohl.find(name, link)
+            club = ontario(name, link)
             if club:
                 participants[club] = (link, club)
                 return club
-            if link:
-                existing = next((n for n, (t, _ohl) in participants.items() if lk(t) == lk(link)), None)
-                if existing:
-                    return existing
+            key = lk(link or name)
+            existing = next((n for n, (t, _ohl) in participants.items() if lk(t or n) == key), None)
+            if existing:
+                return existing
             if name not in participants or not participants[name][0]:
                 participants[name] = (link, None)
             return name
@@ -467,10 +472,21 @@ def memorial(y, finalists, dry=False):
         champion, runner = [entrant(*e) for e in entrants[:2]]
         if y < 1972:
             results[("Final", champion, runner)] = (a, b, None, None, "List of Memorial Cup champions")
+            eastern_pair = set()
+            result = eastern.get(y - 1)
+            if result:
+                w, wl, l, ll, ww, lw = result
+                if ontario(w, wl) or ontario(l, ll):
+                    ew, el = entrant(w, wl), entrant(l, ll)
+                    eastern_pair = {ew, el}
+                    wins = (None, None, ww, lw) if y == 1934 else (ww, lw, None, None)
+                    results[("Eastern Final", ew, el)] = (*wins, "George Richardson Memorial Trophy")
+                    if y == 1957:
+                        bad.append("Eastern final: trophy table gives four wins to one with a tie; tournament article lists four wins and a tie")
             for rd, ta, la, wa, tb, lb, wb in P.bracket_series(P.strip_comments(text), marked_ties=True)[0]:
-                if not (ohl.find(ta, la) or ohl.find(tb, lb)): continue
+                if not (ontario(ta, la) or ontario(tb, lb)): continue
                 a_team, b_team = entrant(ta, la), entrant(tb, lb)
-                if {a_team, b_team} == {champion, runner}: continue
+                if {a_team, b_team} in ({champion, runner}, eastern_pair): continue
                 tw, tl, ww, lw = (a_team, b_team, wa, wb) if wa >= wb else (b_team, a_team, wb, wa)
                 results[(rd, tw, tl)] = (ww, lw, None, None, f"{y} Memorial Cup playoff tree")
         else:
@@ -522,11 +538,12 @@ def memorial(y, finalists, dry=False):
                    f"values ('memorial',{yr},{q(name)},{q(link)},{q('ohl' if ontario else None)});")
     stages = {"Round Robin": 1, "Tiebreaker": 2, "Semifinal": 3, "Final": 4}
     if y < 1972:
-        rounds = dict.fromkeys(rd for rd, _w, _l in results if rd != "Final")
-        stages = {rd: i for i, rd in enumerate((*rounds, "Final"), 1)}
+        rounds = dict.fromkeys(rd for rd, _w, _l in results if rd not in ("Final", "Eastern Final"))
+        stages = {rd: i for i, rd in enumerate((*rounds, "Eastern Final", "Final"), 1)}
     for (rd, w, l), (ww, lw, goals_w, goals_l, src) in results.items():
+        basis = "total goals" if ww is None else "games won"
         out.append(f"insert into {S}.series values ('memorial',{yr},{q(rd)},{stages.get(rd, 2)},{q(w)},{q(l)},"
-                   f"{ww},{lw},{n(goals_w)},{n(goals_l)},{q('games won')},{q(src)});")
+                   f"{n(ww)},{n(lw)},{n(goals_w)},{n(goals_l)},{q(basis)},{q(src)});")
     for issue in bad:
         out.append(f"insert into {S}.unparsed values ('memorial',{yr},'results',{q(issue)});")
     psql("\n".join(out + ["commit;"]) + "\n")
@@ -546,8 +563,10 @@ def main(args):
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
+        text = F.F.page("league", "George Richardson Memorial Trophy")
+        eastern = P.trophy_finals(text, "Total") | P.trophy_finals(text)
         for y in args.years or range(1934, 2027):
-            memorial(y, finalists, args.dry)
+            memorial(y, finalists, eastern, args.dry)
     else:
         F.fetch_league(args.league)
         for y in args.years or F.years(args.league):

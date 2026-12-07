@@ -126,6 +126,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a and a[0] == "memorial":
         F.page("league", "List of Memorial Cup champions")
+        F.page("league", "George Richardson Memorial Trophy")
         for y in ([int(x) for x in a[1:]] or years("ohl")):
             if 1934 <= y <= 2026 and y not in (2020, 2021):
                 fetch_memorial(y)

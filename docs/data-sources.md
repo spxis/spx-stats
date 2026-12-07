@@ -102,7 +102,7 @@ Moved word for word from [AGENTS.md](../AGENTS.md) on 2026-10-30, so that file s
   games won, and the archive retains the printed records where a number is inconsistent or missing. In 1978–79 the Emms semifinal was a
   three-team round robin after the league voided the Windsor–London quarterfinal result.
   The Memorial Cup (`memorial`) reuses the Ontario franchises in a separate national competition. `season.py memorial` reads the annual
-  Cup articles and champions list. Build `250` loads the finals, published early national playdowns involving an Ontario club, and tournament-stage
+  Cup articles, champions list and George Richardson Memorial Trophy table. Build `250` loads the finals, published early national playdowns involving an Ontario club, and tournament-stage
   game-win totals from 1972 onward. A tied round-robin matchup has no series winner. The 1981 tournament article and champions list disagree
   on the final score. Both readings are recorded. Individual awards and season leaders follow the AHL and ECHL scope and are omitted.
   Archive the source cache before applying the generated load. `season.py ... --sql-out FILE` writes the SQL without a database connection.
