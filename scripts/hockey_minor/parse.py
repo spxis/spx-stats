@@ -114,7 +114,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, nahl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -122,7 +122,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
-        junior = ohl or whl
+        junior = ohl or whl or nahl
         if junior and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
@@ -132,7 +132,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
             if key and key not in idx: idx[key] = i
-        if "w" not in idx or "l" not in idx or "gf" not in idx: continue
+        if "w" not in idx or "l" not in idx or not ("gf" in idx or nahl and "pts" in idx): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
@@ -154,9 +154,10 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
                 continue
             if len(cells) < max(idx.values()) + 1 and not (junior and len(cells) > ti and "[[" in cells[ti]):
                 continue
-            name, link, aff = team_of(cells[ti])
-            if junior and link and re.search(r"\]\]\s+\w", cells[ti]):
-                name = clean(re.split(r"<ref|<sup", MARK.sub("", cells[ti]), maxsplit=1)[0]).strip(" *†‡")
+            cell = re.sub(r"^\s*'{2,5}([a-z]{1,3})'{2,5}\s*[-–—]\s*", "", cells[ti], flags=re.I) if nahl else cells[ti]
+            name, link, aff = team_of(cell)
+            if junior and link and re.search(r"\]\]\s+\w", cell):
+                name = clean(re.split(r"<ref|<sup", MARK.sub("", cell), maxsplit=1)[0]).strip(" *†‡")
             if not name: continue
             aff_links = None
             if v2: aff, aff_links = affiliation_of(cells[ti])
@@ -292,6 +293,106 @@ def bracket_series(text, marked_ties=False):
                     if bb: ta, la, tb, lb = tb, lb, ta, la
                 out.append((name, ta, la, sa, tb, lb, sb))
     return out, odd
+
+
+def nahl_clubs(text, league_article=False):
+    """Team, division, arena and city from a season's Teams table."""
+    hs = headings(text)
+    for start, _, body in leaf_tables(text):
+        path = heading_path(hs, start)
+        if not any(t.lower() == ("current teams" if league_article else "teams") for t in path):
+            continue
+        division = None
+        for _, cells in rows_of(body)[1]:
+            if league_article:
+                if len(cells) == 1 or len(cells) > 3 and re.fullmatch(r"Central|East|Midwest|South|Mountain", clean(cells[0])):
+                    division = clean(cells[0]) + " Division"
+                    cells = cells[1:]
+                if division and len(cells) >= 3 and cells[0].lstrip("'").startswith("[["):
+                    team, link, _ = team_of(cells[0])
+                    yield team, link, division, cells[2], cells[1]
+                continue
+            if len(cells) == 1 and re.fullmatch(r".+ Division", clean(cells[0])):
+                division = clean(cells[0])
+            if division and len(cells) == 3 and cells[0].lstrip().startswith("[["):
+                team, link, _ = team_of(cells[0])
+                yield team, link, division, cells[1], cells[2]
+
+
+def nahl_regular_champions(text):
+    """The named winner in the league's season register, ignoring its record in small type."""
+    for _, _, body in leaf_tables(text):
+        rows = rows_of(body)[1]
+        if not rows or "Regular Season Champion" not in rows[0][1]:
+            continue
+        index = rows[0][1].index("Regular Season Champion")
+        for kind, cells in rows[1:]:
+            if kind == "d" and len(cells) > index:
+                year = re.search(r"\b\d{4}(?=[–-])", cells[1])
+                if year:
+                    yield int(year[0]), team_of(cells[index])[:2]
+
+
+def nahl_round(label):
+    name = re.sub(r"\s*\(Best[ -]of[ -]\d+\)", "", clean(label), flags=re.I).strip()
+    name = name.replace("–", "-")
+    if re.fullmatch(r"(?:Robertson Cup )?Finals?|Championship", name, re.I):
+        return "Robertson Cup Final"
+    return re.sub(r"\b(Semifinal|Quarterfinal|Division Final)s?\b", r"\1s", name, flags=re.I)
+
+
+def nahl_bracket_series(text):
+    """NAHL brackets may give wins, game scores, or a round-robin score matrix."""
+    out, bad = [], []
+    for body in templates(text, BRACKET_NAME):
+        kv = kv_of(body)
+        rounds = {}
+        for key, value in kv.items():
+            m = re.fullmatch(r"(rd\d+[a-z]?)-team(\d+)", key)
+            if m and clean(value):
+                rounds.setdefault(m[1], {})[int(m[2])] = team_of(value)[:2]
+        for rd, teams in rounds.items():
+            label = nahl_round(kv.get(rd, rd.upper()))
+            number = int(re.search(r"\d+", rd)[0])
+            robin = "round robin" in label.lower()
+            single = bool(re.search(r"best-of-1\b|consolation|third place", clean(kv.get(rd, "")), re.I))
+            best = re.search(r"best-of-(\d+)", clean(kv.get(rd, "")), re.I)
+            max_wins = (int(best[1]) + 1) // 2 if best else None
+
+            def score(slot, game=None):
+                key = f"{rd}-score{slot}" + (f"-{game}" if game is not None else "")
+                return intof(clean(kv.get(key, "")))
+
+            for a in sorted(teams):
+                opponents = [b for b in sorted(teams) if b > a] if robin else [a + 1] if a % 2 and a + 1 in teams else []
+                for b in opponents:
+                    if robin:
+                        ga, gb = score(a, b), score(b, a)
+                        if ga is None and gb is None:
+                            continue
+                        games = [(ga, gb)]
+                    else:
+                        games = [(score(a, n), score(b, n)) for n in range(1, 10)
+                                 if f"{rd}-score{a}-{n}" in kv or f"{rd}-score{b}-{n}" in kv]
+                        games = [(ga, gb) for ga, gb in games if ga is not None or gb is not None]
+                        if not games and single:
+                            games = [(score(a), score(b))]
+                    if games:
+                        if any(ga is None or gb is None for ga, gb in games):
+                            bad.append(f"{label}: {teams[a][0]} v {teams[b][0]} has an incomplete game score")
+                            continue
+                        wa, wb = (sum(ga > gb for ga, gb in games), sum(ga < gb for ga, gb in games))
+                    else:
+                        wa, wb = score(a), score(b)
+                    if wa is None or wb is None:
+                        bad.append(f"{label}: {teams[a][0]} v {teams[b][0]} has no published win totals")
+                        continue
+                    if not robin and (wa == wb or max_wins and max(wa, wb) != max_wins):
+                        bad.append(f"{label}: {teams[a][0]} v {teams[b][0]} gives {wa}–{wb} wins")
+                        if wa == wb:
+                            continue
+                    out.append((label, number, teams[a], teams[b], wa, wb))
+    return out, bad
 
 
 PROSE = re.compile(r"^[*:#\s]*(?P<w>.+?)\s+(?:defeated|beat|won (?:over|against)|eliminated)\s+(?P<l>.+?)\s*,?\s*(?:(?P<a>\d+)\s*(?:games?\s*)?(?:to|[-–])\s*(?P<b>\d+)|(?P<ga>\d+)\s*(?:goals?)?\s*to\s*(?P<gb>\d+)\s*goals)", re.I)
@@ -466,7 +567,7 @@ def memorial_games(text):
 
 def champion_of(text):
     """-> (name, link) from the infobox's finals_champ."""
-    m = re.search(r"^\s*\|\s*finals_champ\s*=\s*(.+)$", text, re.I | re.M)
+    m = re.search(r"^\s*\|\s*finals_champ\s*=[^\S\n]*(.*)$", text, re.I | re.M)
     if not m: return None, None
     t = m.group(1)
     mm = re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", t)
@@ -475,7 +576,7 @@ def champion_of(text):
 
 
 def infobox_value(text, key):
-    m = re.search(r"^\s*\|\s*" + key + r"\s*=\s*(.+)$", text, re.I | re.M)
+    m = re.search(r"^\s*\|\s*" + key + r"\s*=[^\S\n]*(.*)$", text, re.I | re.M)
     return clean(m.group(1)) if m and clean(m.group(1)) else None
 
 
