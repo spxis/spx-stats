@@ -169,8 +169,8 @@ def club_records(text):
             record = {P.COLS[key]: number(plain(val)) for key, val in values.items() if key in P.COLS}
             if record.get("gp") is None or record.get("w") is None or record.get("l") is None:
                 continue
-            finish = plain(re.split(BREAK, values.get("FINISH", values.get("RESULTS", "")), flags=re.I)[0])
-            yield int(year[1]), record, finish, plain(values.get("DIVISION", "")), values.get("PLAYOFFS", values.get("RESULT", ""))
+            places = [plain(value) for value in re.split(BREAK, values.get("FINISH", values.get("RESULTS", "")), flags=re.I)]
+            yield int(year[1]), record, places, plain(values.get("DIVISION", "")), values.get("PLAYOFFS", values.get("RESULT", ""))
 
 
 def club_standing(record, finish, division):
@@ -342,6 +342,7 @@ def season_rows(cache, league_article, club_finder, selected):
                 issues.append(("champion", f"Unmapped final: {final_table[0]} / {final_table[1]}"))
 
         published_bracket = bool(results)
+        club_first = set()
         for team, (article, resolved, franchise) in teams.items():
             extra = {
                 ("bchl:RICHMOND", "Richmond Sockeyes"): "Richmond Sockeyes",
@@ -355,10 +356,10 @@ def season_rows(cache, league_article, club_finder, selected):
             if franchise == "bchl:MERRITT" and year < 1973:
                 sources = ["Kamloops Rockets"]
             for source in sources:
-                for rec_year, record, finish, div, cell in records.get(source, ()):
+                for rec_year, record, places, div, cell in records.get(source, ()):
                     if rec_year != year:
                         continue
-                    row = club_standing(record, finish, div)
+                    row = club_standing(record, places[0], div)
                     if row:
                         existing = league_rows.get(team)
                         if not existing:
@@ -368,8 +369,9 @@ def season_rows(cache, league_article, club_finder, selected):
                                 if existing.get(key) is None and row.get(key) is not None:
                                     existing[key] = row[key]
                                     existing["src"] = season_page["title"] + "; " + source if season_page else source
-                    if re.fullmatch(r"1st[ ,]+(?:OMJHL|OJHL|BCJHL|BCHL)", finish, re.I):
-                        regular.add(team)
+                    if year != 2020 and any(re.fullmatch(r"1st(?: of \d+)?[ ,]+(?:OMJHL|OJHL|BCJHL|BCHL)", place, re.I)
+                                            for place in places):
+                        club_first.add(team)
                     candidates = historical_series(cell) if not published_bracket and year < 2020 else ()
                     for label, opponent, link, a, b, won, default in candidates:
                         other = find(opponent, link)
@@ -402,6 +404,10 @@ def season_rows(cache, league_article, club_finder, selected):
             elif row["division"] == "Overall" and row["conference"] == conference:
                 row["src"] = "conference rank: " + row["src"]
             row["division"], row["conference"] = division, conference
+        if not regular and len(club_first) == 1:
+            regular.update(club_first)
+        elif club_first - regular:
+            issues.append(("regular champion", "Club histories name a different league leader: " + ", ".join(sorted(club_first - regular))))
         if not regular and year < 1972 and len(league_rows) == len(teams) and all(
             r["division"] == "Overall" and not r["conference"] for r in league_rows.values()
         ):

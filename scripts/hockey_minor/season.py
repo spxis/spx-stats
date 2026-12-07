@@ -13,6 +13,7 @@ Source: English Wikipedia (CC BY-SA 4.0), action=raw, one request per 2.5 s. DS1
 reads SQL on stdin) points the loader at a scratch database instead.
 """
 import argparse, csv, hashlib, os, re, subprocess, sys, unicodedata
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch as F, parse as P   # noqa: E402  (this folder's own modules)
@@ -630,8 +631,14 @@ def bchl(years, dry):
     league_article = F.F.page("league", F.LEAGUES["bchl"][3])
     if not league_article:
         raise RuntimeError("The BCHL league article is missing")
+    cup_article = F.F.page("league", "Centennial Cup")
+    if not cup_article:
+        raise RuntimeError("The Centennial Cup article is missing")
+    root = Path(F.CACHE)
+    for folder in ("clubs", "history", "revisions", "national"):
+        if not any((root / folder).glob("*.json")):
+            raise FileNotFoundError(f"The BCHL source cache has no {folder} responses")
     if not dry and not NO_ARCHIVE:
-        root = B.Path(F.CACHE)
         archive(f"wikipedia-hockey-minor/bchl/{F.RUN_DATE}",
                 sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()))
     selected = [(year, F.season_title("bchl", year)) for year in years]
@@ -664,9 +671,6 @@ def bchl(years, dry):
             out.append(f"insert into {S}.unparsed values ('bchl', {year}, {q(kind)}, {q(issue)});")
         psql("\n".join(out + ["commit;", ""]))
 
-    cup_article = F.F.page("league", "Centennial Cup")
-    if not cup_article:
-        raise RuntimeError("The Centennial Cup article is missing")
     for year, page, teams, entrants, champ, finalist, ww, lw in B.national_rows(F.CACHE, cup_article, Clubs, regular_seasons):
         revision = page["revisions"][0]["revid"]
         print(f"centennial {year}: BCHL entrants={', '.join(sorted(entrants))}; champion={champ}")

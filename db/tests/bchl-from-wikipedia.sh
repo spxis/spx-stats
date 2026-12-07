@@ -78,10 +78,11 @@ step 363_bchl_national_cup
 step 178_alignment
 check "BCHL history has 41 franchises and 832 club seasons" "$(q "select count(distinct t.franchise_id) || '/' || count(*) from core.team_season t join core.season s using(season_id) where s.league_code='bchl'")" 41/832
 check "783 standings and 425 league playoff matchups" "$(q "select (select count(*) from core.standing where source_key like 'wpbchl:standing:%') || '/' || (select count(*) from core.series where source_key like 'wpbchl:series:%')")" 783/425
-check "63 playoff champions and 31 regular-season winners" "$(q "select count(*) filter (where a.kind='championship') || '/' || count(*) filter (where a.kind='team_award') from core.award_winner w join core.award a using(award_id) where a.league_code='bchl'")" 63/31
+check "63 playoff champions and 32 regular-season winners" "$(q "select count(*) filter (where a.kind='championship') || '/' || count(*) filter (where a.kind='team_award') from core.award_winner w join core.award a using(award_id) where a.league_code='bchl'")" 63/32
 check "all five Alberta club memberships start in February 2024" "$(q "select count(*) from core.franchise_league where league_code='bchl' and lower(valid_during)='2024-02-01'")" 5
 check "2023–24 Surrey won the Fred Page Cup final 4–2" "$(q "select higher_seed_wins || '/' || lower_seed_wins from core.series where source_key like 'wpbchl:series:2023:Fred Page Cup Final:%'")" 4/2
 check "2024–25 Brooks has a published conference rank and division membership" "$(q "select st.conference_rank || '/' || d.name from core.standing st join core.team_season t using(team_season_id) join core.division d using(division_id) where st.source_key='wpbchl:standing:2024:bchl:BROOKS' and st.division_rank is null")" '2/Interior East Division'
+check "2006–07 Penticton finished first overall in its club history" "$(q "select winner_name from core.award_winner where source_key like 'wpbchl:champion:regular:2006:%'")" 'Penticton Vees'
 check "2025–26 West Kelowna won the regular season" "$(q "select winner_name from core.award_winner where source_key like 'wpbchl:champion:regular:2025:%'")" 'West Kelowna Warriors'
 check "2020–21 five pods and no playoffs" "$(q "select count(distinct d.name) || '/' || (select count(*) from core.series where source_key like 'wpbchl:series:2020:%') from core.team_season t join core.season s using(season_id) join core.division d using(division_id) where s.league_code='bchl' and s.start_year=2020")" 5/0
 check "2025–26 Interior East is part of the Interior Conference" "$(q "select d.name || '/' || c.name from core.team_season t join core.season s using(season_id) join core.division d on d.division_id=t.division_id join core.conference c on c.conference_id=t.conference_id join core.franchise f on f.franchise_id=t.franchise_id where s.league_code='bchl' and s.start_year=2025 and f.source_key='bchl:BROOKS'")" 'Interior East Division/Interior Conference'
@@ -124,4 +125,5 @@ q "select 'clubs with an arena',count(*) from core.team_season t join core.seaso
    select 'national editions and entries',count(distinct s.season_id),count(*) from core.season s join core.team_season t using(season_id)
     join core.team_season_affiliation a using(team_season_id) where s.league_code='centennial' and a.parent_league_code='bchl';
    select 'archive files',count(*) from legacy_files.raw_archive;"
+check "anon sees the 1973–74 White Rock move" "$(q "set role anon; select count(*) from api.season_note where league='bchl' and year=1973 and note_en like '%White Rock Centennials%'")" 1
 echo "$passed BCHL checks passed"
