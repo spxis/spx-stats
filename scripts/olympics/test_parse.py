@@ -33,6 +33,9 @@ class Times(unittest.TestCase):
         self.assertEqual(P.to_seconds("12.2, OR"), 12.2)
         self.assertEqual(P.to_seconds("10.59 (10.581)"), 10.59)
         self.assertEqual(P.to_seconds("1:02.5"), 62.5)
+        self.assertEqual(P.to_seconds("27:50,57"), 1670.57)
+        self.assertEqual(P.to_seconds("8:57.80Q"), 537.8)
+        self.assertEqual(P.to_seconds("4:05.49 (.485)"), 245.49)
         for t in ("Unknown", "DNS", "(11.9)", "", "-"):
             self.assertIsNone(P.to_seconds(t), t)
 
@@ -95,6 +98,25 @@ class Article(unittest.TestCase):
     def test_unknown_round_is_reported(self):
         races, unparsed = self.rows(article("===Mystery===\n" + HEADER + "|-\n| 1 || 4 || A || {{flagIOC|JAM|2000 Summer}} || 0.1 || 9.9 ||\n|}\n"))
         self.assertEqual((len(races), len(unparsed)), (0, 1))
+
+    def test_numbered_heat_and_multirow_header(self):
+        t = article('===Heat 2===\n {| class=wikitable\n! colspan=6| Date: Sunday\n|-\n'
+                    '! colspan=2| Place !! rowspan=2| Athlete !! rowspan=2| Lane !! rowspan=2| Time !! rowspan=2| Notes\n'
+                    '|-\n! Heat !! Overall\n|-\n| 1 || 3 || [[A B]] || 4 || 13.21 || Q\n|}\n')
+        races, unparsed = self.rows(t)
+        row, = races[(2, 2)]["rows"]
+        self.assertEqual((unparsed, row["place"], row["name"], row["lane"], row["time_s"], row["marks"]),
+                         ([], 1, "A B", 4, 13.21, ["Q"]))
+
+    def test_intermediate_splits_resolve_wikidata_alias(self):
+        t = article("===Final===\n" + HEADER + "|-\n| 1 || || [[Kidane Tadesse]] || {{ERI}} || || 27:30.0 ||\n|}\n"
+                    "===Splits===\n{| class=wikitable\n! Intermediate !! Athlete !! Nation !! Mark\n"
+                    "|-\n| 2000 m || [[Kidane Tadese]] || {{ERI}} || 5:27.32\n|}\n")
+        title_map = {title: {"qid": "Q123", "missing": False, "disambiguation": False} for title in ("Kidane Tadesse", "Kidane Tadese")}
+        races, unparsed = P.parse_article(t, "10000m-m", 2008, title_map)
+        self.assertEqual(unparsed, [])
+        self.assertEqual(races[(8, 1)]["rows"][0]["splits"], [{"m": 2000, "s": 327.32}])
+        self.assertEqual(P.linked_titles(t, "10000m-m", 2008), set(title_map))
 
 
 SWIM_HEADER = "{| class=\"wikitable\"\n! Rank !! Lane !! Swimmer !! Nation !! Time !! Notes\n"

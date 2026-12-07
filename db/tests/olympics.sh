@@ -73,6 +73,11 @@ if [ "$RAW" != "$HERE/olympics-raw" ]; then
   if have 4x100medley-m; then
     check "2024 men's 4x100 m medley final: China 3:27.46, Pan 45.92" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name', relay_legs -> 3 ->> 'time_s') from api.olympic_result where games_year = 2024 and event_key = '4x100medley-m' and round_code = 'final' and place = 1")" "CHN 207.460 Pan Zhanle 45.92"
   fi
+  if have 200m-m; then
+    check "2024 men's 200 m final: Tebogo 19.46, lane 7" "$(q "select concat_ws(' ', athlete_name, time_s, lane, marks) from api.olympic_result where games_year = 2024 and event_key = '200m-m' and round_code = 'final' and place = 1")" "Letsile Tebogo 19.460 7 {AR,WL}"
+    check "2012 men's 800 m final: Rudisha 1:40.91, 400 m split 49.28" "$(q "select concat_ws(' ', athlete_name, time_s, splits -> 0 ->> 's') from api.olympic_result where games_year = 2012 and event_key = '800m-m' and round_code = 'final' and place = 1")" "David Rudisha 100.910 49.28"
+    check "2024 men's 4x100 m final: Canada 37.50, De Grasse anchored" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name') from api.olympic_result where games_year = 2024 and event_key = '4x100m-m' and round_code = 'final' and place = 1")" "CAN 37.500 Andre De Grasse"
+  fi
   A="$(ids)"; step; check "rerun keeps every id" "$(ids)" "$A"
   echo "passed $pass, failed $fail"; [ "$fail" = 0 ]; exit
 fi

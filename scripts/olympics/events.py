@@ -90,6 +90,32 @@ for _event, _years in SWIM_RELAYS.items():
         "years": _years,
     }
 
+TRACK = {
+    "200m": ("200 metres", 1900, 1948),
+    "400m": ("400 metres", 1896, 1964),
+    "110h": ("110 metres hurdles", 1896, None),
+    "100h": ("100 metres hurdles", None, 1972),
+    "400h": ("400 metres hurdles", [1900, 1904, 1908] + [y for y in GAMES if y >= 1920], 1984),
+    "800m": ("800 metres", 1896, [1928] + [y for y in GAMES if y >= 1960]),
+    "1500m": ("1500 metres", 1896, 1972),
+    "3000st": ("3000 metres steeplechase", 1920, 2008),
+    "5000m": ("5000 metres", 1912, 1996),
+    "10000m": ("10,000 metres", 1912, 1988),
+    "4x100m": ("4 × 100 metres relay", 1912, 1928),
+    "4x400m": ("4 × 400 metres relay", 1912, 1972),
+}
+for _event, (_label, _men, _women) in TRACK.items():
+    for _g, _division, _years in (("m", "Men's", _men), ("w", "Women's", _women)):
+        if _years is not None:
+            EVENTS[f"{_event}-{_g}"] = {
+                "title": "Athletics at the {y} Summer Olympics – " + f"{_division} {_label}",
+                "years": [y for y in GAMES if y >= _years] if isinstance(_years, int) else _years,
+            }
+EVENTS["4x400m-x"] = {
+    "title": "Athletics at the {y} Summer Olympics – Mixed 4 × 400 metres relay",
+    "years": [2020, 2024],
+}
+
 
 def titles(keys):
     out = []
