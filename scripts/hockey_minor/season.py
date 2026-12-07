@@ -2,6 +2,7 @@
 """One minor-league hockey season at a time: fetch -> archive the raw wikitext -> parse -> load legacy_wikipedia_hockey_minor (migration 158).
 
   season.py LEAGUE [--dry] [--no-archive] [--sql-out FILE] [YEAR ...]
+  season.py ajhl --sql-out FILE [YEAR ...]
   season.py memorial [--dry] [--no-archive] [--sql-out FILE] [CUP YEAR ...]
   season.py --extras [--dry] [--no-archive]                archive the league articles (the league article, the list of seasons)
 
@@ -439,29 +440,37 @@ def run(league, y, dry=False):
     for u in unparsed[:5]: print("   unparsed:", u)
     if dry: return
 
-    out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
-    out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
-               f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(pt if ptext else None)}, {len(clubs.names)}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
-    seen_ts = set()
-    for r in std:
-        if r["team"] in seen_ts: continue
-        seen_ts.add(r["team"])
-        out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
     basis_standing = "standings table"
     snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl else None
     if snapshot:
         date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
         month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))
         basis_standing += f": as of {int(date[3]):04}-{month:02}-{int(date[2]):02}"
+    write_season(league, y, F.season_title(league, y), pt if ptext else None,
+                 {name: next(r for r in std if r["team"] == name) for name in clubs.names}, std, series, games, unparsed,
+                 champ, cl_, basis, basis_standing)
+
+
+def write_season(league, y, page, playoffs, teams, std, series, games, unparsed,
+                 champion, champion_link, champion_basis, basis_standing="standings table", regular_champions=()):
+    """Replace one season's source rows. A club may be known without a standings row."""
+    out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
+    out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
+               f"({q(league)}, {y}, {q(page)}, {q(playoffs)}, {len(teams)}, {q(F.RUN_DATE)}, {q(champion)}, {q(champion_link)}, {q(champion_basis if champion else None)});")
+    if regular_champions:
+        names = ", ".join(map(q, regular_champions))
+        out.append(f"update {S}.season set regular_champions = array[{names}] where league = {q(league)} and season = {y};")
+    for name, r in teams.items():
+        out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(name)}, {q(r.get('link'))}, {q(r.get('affiliation'))}, {q(r.get('affiliation_links'))});")
     for r in std:
-        basis = basis_standing if r["rank"] is not None else "group membership"
+        basis = r.get("src", basis_standing) if r["rank"] is not None else "group membership"
         if r.get("conference_order"):
             basis = "conference " + basis
         out.append("insert into %s.standing values (%s,%d,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);" % (
             S, q(league), y, q(r["team"]), q(r["division"] or ("Overall" if league in IHL else "League")), q(r["conference"]), r["rank"] or 0, n(r.get("gp")), n(r.get("w")), n(r.get("l")), n(r.get("t")),
-            n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r["affiliation"]), q(basis)))
+            n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r.get("affiliation")), q(basis)))
     for s in series:
-        out.append(f"insert into {S}.series values ({q(league)}, {y}, {q(s['round'])}, {s['no']}, {q(s['winner'])}, {q(s['loser'])}, {n(s['ww'])}, {n(s['lw'])}, "
+        out.append(f"insert into {S}.series values ({q(league)}, {y}, {q(s['round'])}, {n(s['no'])}, {q(s['winner'])}, {q(s['loser'])}, {n(s['ww'])}, {n(s['lw'])}, "
                    f"{n(s.get('gw'))}, {n(s.get('gl'))}, {q(s['kind'])}, {q(s['src'])}) on conflict do nothing;")
     seq = {}
     for g in games:
@@ -624,6 +633,9 @@ def main(args):
         eastern = P.trophy_finals(text, "Total") | P.trophy_finals(text)
         for y in args.years or range(1934, 2027):
             memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl)
+    elif args.league == "ajhl":
+        from ajhl import run as run_ajhl
+        run_ajhl(F.CACHE, args.years, args.dry, write_season)
     else:
         F.fetch_league(args.league)
         for y in args.years or F.years(args.league):
@@ -637,10 +649,12 @@ if __name__ == "__main__":
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")
+    if args.league == "ajhl" and not (args.dry or args.sql_out):
+        cli.error("AJHL replay requires --dry or --sql-out")
     if args.sql_out:
         NO_ARCHIVE = True
         psql = args.sql_out.write

@@ -114,7 +114,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, goals_required=True):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -132,7 +132,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
             if key and key not in idx: idx[key] = i
-        if "w" not in idx or "l" not in idx or "gf" not in idx: continue
+        if "w" not in idx or "l" not in idx or (goals_required and "gf" not in idx): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
