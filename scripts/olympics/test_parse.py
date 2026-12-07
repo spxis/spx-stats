@@ -180,5 +180,36 @@ class Swimming(unittest.TestCase):
         self.assertEqual((row["status"], row["time_s"], row["marks"]), ("DQ", None, []))
 
 
+class Relays(unittest.TestCase):
+    def test_swim_legs_and_team_only_result(self):
+        text = article("===Final===\n{| class=wikitable\n! Rank !! Lane !! Nation !! Swimmers !! Time\n"
+                       "|-\n| {{gold1}} || 4 || {{flagIOC|USA|2008 Summer}} || [[Michael Phelps]] (47.51)<br>[[Garrett Weber-Gale]] (47.02)<br>[[Cullen Jones]] (47.65)<br>[[Jason Lezak]] (46.06) || 3:08.24\n"
+                       "|-\n| — || 5 || {{flagIOC|AUS|2008 Summer}} || ? || DNS\n|}\n")
+        races, unparsed = P.parse_article(text, "4x100free-m", 2008)
+        winner, dns = races[(8, 1)]["rows"]
+        self.assertEqual((unparsed, winner["name"], winner["link_title"], winner["time_s"]), ([], "USA", None, 188.24))
+        self.assertEqual(winner["relay_legs"][3], {"leg": 4, "name": "Jason Lezak", "link_title": "Jason Lezak", "time_s": 46.06})
+        self.assertEqual((dns["status"], dns["relay_legs"]), ("DNS", []))
+        self.assertEqual(len(P.linked_titles(text, "4x100free-m", 2008)), 4)
+
+    def test_unlinked_relay_athlete_and_preliminary_swimmer(self):
+        legs = P.relay_roster("{{flagIOCathlete|[[A One]], B Two, [[C Three]], and [[D Four]]|ITA|1960 Summer}}")
+        self.assertEqual([(leg["leg"], leg["name"], leg["link_title"]) for leg in legs],
+                         [(1, "A One", "A One"), (2, "B Two", None), (3, "C Three", "C Three"), (4, "D Four", "D Four")])
+        legs = P.relay_roster("[[A One]]<br>[[B Two]]<br>[[C Three]]<br>[[D Four]]<br>([[E Five]])")
+        self.assertEqual((legs[-1]["leg"], legs[-1]["name"]), (None, "E Five"))
+
+    def test_team_and_leg_rows_in_one_table(self):
+        text = article("===Final===\n{| class=wikitable\n"
+                       '! rowspan="2"| Rank !! rowspan="2"| Lane !! rowspan="2"| Country !! rowspan="2"| Competitor !! Leg !! Overall !! rowspan="2"| Notes\n'
+                       '|-\n! Time !! Time\n'
+                       '|-\n| {{Background color|GhostWhite}} rowspan="2"| {{gold1}} || 5 || colspan="3"| {{flagIOC|CHN|2024 Summer}} || 3:27.46 || rowspan=2|\n'
+                       '|-\n| <small>5-4</small> || {{flagIOC|CHN|2024 Summer}} || [[Pan Zhanle]] || 45.92 || 3:27.46\n|}\n')
+        races, unparsed = P.parse_article(text, "4x100medley-m", 2024)
+        team, = races[(8, 1)]["rows"]
+        self.assertEqual((unparsed, team["place"], team["name"], team["time_s"]), ([], 1, "CHN", 207.46))
+        self.assertEqual(team["relay_legs"], [{"leg": 4, "name": "Pan Zhanle", "link_title": "Pan Zhanle", "time_s": 45.92, "cumulative_s": 207.46}])
+
+
 if __name__ == "__main__":
     unittest.main(argv=[sys.argv[0]] + sys.argv[1:])

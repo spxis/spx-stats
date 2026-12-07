@@ -32,3 +32,11 @@ event_key,sport,gender,distance_m,stroke
 200im-w,swimming,women,200,medley
 400im-m,swimming,men,400,medley
 400im-w,swimming,women,400,medley
+4x50ydfree-m,swimming,men,,freestyle
+4x100free-m,swimming,men,400,freestyle
+4x100free-w,swimming,women,400,freestyle
+4x200free-m,swimming,men,800,freestyle
+4x200free-w,swimming,women,800,freestyle
+4x100medley-m,swimming,men,400,medley
+4x100medley-w,swimming,women,400,medley
+4x100medley-x,swimming,mixed,400,medley

@@ -22,15 +22,15 @@ def strip_refs(t):
     return REF.sub("", t)
 
 
-def split_args(body):
+def split_args(body, separator="|"):
     """Split a template body at top-level pipes (links are protected)."""
     out, cur, depth = [], "", 0
     i = 0
     while i < len(body):
         two = body[i:i + 2]
-        if two == "[[": depth += 1; cur += two; i += 2; continue
-        if two == "]]": depth -= 1; cur += two; i += 2; continue
-        if body[i] == "|" and depth == 0: out.append(cur); cur = ""; i += 1; continue
+        if two in ("[[", "{{"): depth += 1; cur += two; i += 2; continue
+        if two in ("]]", "}}"): depth -= 1; cur += two; i += 2; continue
+        if body[i] == separator and depth == 0: out.append(cur); cur = ""; i += 1; continue
         cur += body[i]; i += 1
     out.append(cur)
     return out
@@ -42,7 +42,7 @@ def expand(t):
         def sub(m):
             a = [x.strip() for x in split_args(m.group(1))]
             n = a[0].lower()
-            if n in ("abbr", "athabbr", "tooltip"): return a[1] if len(a) > 1 else ""
+            if n in ("abbr", "athabbr", "tooltip", "ill", "interlanguage link"): return a[1] if len(a) > 1 else ""
             if n == "sort": return a[2] if len(a) > 2 else ""
             if n in ("strikethrough", "small", "nowrap", "nobr", "big"): return a[1] if len(a) > 1 else ""
             mm = re.fullmatch(r"(gold|silver|bronze)0*([123])", n)
@@ -123,7 +123,7 @@ def attr_split(cell):
         if two in ("[[", "{{"): depth += 1; i += 2; continue
         if two in ("]]", "}}"): depth -= 1; i += 2; continue
         if cell[i] == "|" and depth == 0:
-            left = cell[:i]
+            left = re.sub(r"\{\{\s*background color\s*\|[^{}]*\}\}", "", cell[:i], flags=re.I)
             if re.fullmatch(r"\s*(?:[\w:-]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s|\"']*)\s*)+", left):
                 rs = re.search(r"rowspan\s*=\s*\"?(\d+)", left, re.I)
                 cs = re.search(r"colspan\s*=\s*\"?(\d+)", left, re.I)
@@ -203,11 +203,13 @@ def header_map(cells):
         t = re.sub(r"\s+", " ", t)
         if re.fullmatch(r"(rank|place|pos\.?|position|pl\.?)", t): m.setdefault("place", i)
         elif t.startswith("lane"): m.setdefault("lane", i)
-        elif t in ("athlete", "name", "competitor", "runner", "sprinter", "athletes", "player", "swimmer", "swimmers"): m.setdefault("name", i)
-        elif t in ("nation", "country", "noc", "team", "nationality"): m.setdefault("nation", i)
+        elif t in ("athlete", "name", "names", "competitor", "competitors", "runner", "runners", "sprinter", "athletes", "player", "swimmer", "swimmers"): m.setdefault("name", i)
+        elif t == "team": m.setdefault("team", i)
+        elif t in ("nation", "country", "noc", "nationality"): m.setdefault("nation", i)
         elif t.startswith("reaction") or t in ("react", "rt", "reac."): m.setdefault("reaction", i)
         elif t == "heat": m.setdefault("heat", i)
-        elif t.startswith("time") or t == "result":
+        elif re.fullmatch(r"leg\s+[1-4]", t): m.setdefault("leg_times", {})[int(t[-1])] = i
+        elif t.startswith("time") and not t.startswith("time behind") or t == "result":
             if re.search(r"\(h\)|hand|manual", t + " " + raw.lower()): m.setdefault("time_hand", i)
             elif re.search(r"\(a\)|auto|electronic", t + " " + raw.lower()): m.setdefault("time", i)
             else: m.setdefault("time", i)
@@ -303,17 +305,69 @@ def marks_of(raw):
     return out
 
 
-def row_fields(cells, hm, year):
+def is_relay(key):
+    return bool(re.match(r"^\d+x\d", key))
+
+
+def relay_roster(cell):
+    """Read names and lap durations in the order the article lists them."""
+    cell = strip_refs(cell)
+    flag = re.fullmatch(r"\s*\{\{\s*flag(?:ioc)?athlete\s*\|(.+)\}\}\s*", cell, re.I | re.S)
+    roster = split_args(flag.group(1))[0] if flag else cell
+    unbulleted = re.fullmatch(r"\s*\{\{\s*(?:unbulleted list|ubl|flatlist|plainlist)\s*\|(.+)\}\}\s*", roster, re.I | re.S)
+    if unbulleted:
+        parts = split_args(unbulleted.group(1))
+    elif flag and "<br" not in roster.lower():
+        roster = re.sub(r"\]\]\s+and\s+(?=\[\[)", "]], ", roster)
+        parts = split_args(roster, ",")
+    else:
+        parts = re.split(r"<br\s*/?>|\{\{\s*br\s*\}\}|\n\s*[*#]\s*|(?:,\s*(?:and\s+)?|\s+and\s+)(?=\[\[)", roster, flags=re.I)
+    legs = []
+    for part in parts:
+        part = re.sub(r"^\s*(?:[*#]|\band\b)\s*", "", part, flags=re.I)
+        shown = plain(part)
+        if not shown or re.fullmatch(r"[-—?]+|unknown|n/a|dns|dnf|dq|dsq", shown, re.I):
+            continue
+        split = re.search(r"\(((?:\d{1,2}:)?\d{1,2}(?:\.\d{1,3})?)\)", shown)
+        name, title, _ = athlete_of(part)
+        if not title and split:
+            name = shown[:split.start()].strip()
+        if name:
+            leg = None if shown.startswith("(") and shown.endswith(")") else 1 + sum(x["leg"] is not None for x in legs)
+            legs.append({"leg": leg, "name": name, "link_title": title,
+                         "time_s": to_seconds(split.group(1)) if split else None})
+    if sum(x["leg"] is not None for x in legs) > 4:
+        for leg in legs:
+            leg["leg"] = None
+    return legs
+
+
+RELAY_BREAKS = re.compile(r"<br\s*/?>", re.I)
+
+
+def row_fields(cells, hm, year, relay=False):
     """Fields of one data row by the header map, or None when the row has too few cells."""
     def cell(k):
         i = hm.get(k)
         return cells[i] if isinstance(i, int) and i < len(cells) else None
-    out = {"cells": {}, "splits": None}
-    name_c, nat_c = cell("name"), cell("nation")
+    out = {"cells": {}, "splits": None, "relay_legs": None}
+    name_c, team_c = cell("name"), cell("team")
+    nat_c = cell("nation") or team_c
+    if relay:
+        roster = name_c or ""
+        out["relay_legs"] = relay_roster(roster)
+        for leg in out["relay_legs"]:
+            idx = hm.get("leg_times", {}).get(leg["leg"])
+            if idx is not None and idx < len(cells):
+                leg["time_s"] = to_seconds(plain(cells[idx])) or leg["time_s"]
+        nat = nation_of(nat_c or "") or athlete_of(roster)[2] or nation_of(roster)
+        name_c = plain(team_c or "") or plain(nat_c or "") or nat or ""
     if name_c is None: return None
-    nm, link, code = athlete_of(name_c)
-    nat = nation_of(nat_c) if nat_c is not None else None
-    nat = nat or code or nation_of(name_c)
+    if relay:
+        nm, link = name_c, None
+    else:
+        nm, link, code = athlete_of(name_c)
+        nat = (nation_of(nat_c) if nat_c is not None else None) or code or nation_of(name_c)
     out.update(name=nm, link_title=link, nation=nat, nation_text=plain(nat_c) if nat_c is not None else None)
     pc = cell("place")
     pt = plain(pc) if pc is not None else None
@@ -330,6 +384,12 @@ def row_fields(cells, hm, year):
     rt = plain(rc) if rc is not None else ""
     out["reaction_s"] = float(rt) if re.fullmatch(r"\d?\.\d{2,3}", rt) else None
     tc, th = cell("time"), cell("time_hand")
+    if relay and tc:
+        tc, *split_cells = RELAY_BREAKS.split(tc)
+        if len(split_cells) == 4:
+            for leg in out["relay_legs"]:
+                if leg["leg"]:
+                    leg["time_s"] = to_seconds(plain(split_cells[leg["leg"] - 1]))
     tt = plain(tc) if tc is not None else ""
     out["time_text"] = tt or None
     out["time_s"] = to_seconds(tt)
@@ -353,6 +413,31 @@ def row_fields(cells, hm, year):
     out["heat_col"] = int(ht) if re.fullmatch(r"\d{1,2}", ht) else None
     out["cells"] = {str(i): c.strip() for i, c in enumerate(cells)}
     return out
+
+
+def expanded_relay_rows(rows, headers, year):
+    """A team summary followed by rows labelled lane-leg with leg and cumulative times."""
+    heads = [plain(c).lower() for c in headers]
+    fields = header_map(headers)
+    leg_time, overall_time = heads.index("leg"), heads.index("overall")
+    fields["time"] = overall_time
+    teams = {}
+    for _, cells in rows:
+        lane = plain(cells[fields["lane"]]) if len(cells) > fields["lane"] else ""
+        if lane.isdigit():
+            teams[lane] = row_fields(cells, {k: v for k, v in fields.items() if k != "name"}, year, relay=True)
+            continue
+        match = re.fullmatch(r"(\d{1,2})-([1-4])", lane)
+        if not match or match.group(1) not in teams or len(cells) <= overall_time:
+            continue
+        name, title, _ = athlete_of(cells[fields["name"]])
+        if name:
+            teams[match.group(1)]["relay_legs"].append({
+                "leg": int(match.group(2)), "name": name, "link_title": title,
+                "time_s": to_seconds(plain(cells[leg_time])),
+                "cumulative_s": to_seconds(plain(cells[overall_time])),
+            })
+    return list(teams.values())
 
 
 def parse_infobox(text):
@@ -441,6 +526,15 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
     else:
         unparsed.append({"event": key, "year": year, "section": section, "note": "table without a header row"}); return
     hm = header_map(hdr_cells)
+    relay = is_relay(key)
+    if relay and "name" not in hm:
+        for i, c in enumerate(hdr_cells):
+            if plain(c).lower() == "final":
+                hm["name"] = i
+                break
+    first_header = rows[hdr_i][1] if hdr_i is not None else hdr_cells
+    first_labels = {plain(c).lower() for c in first_header}
+    expanded_relay = relay and {"leg", "overall", "lane", "competitor"} <= first_labels
     split_cols = []
     for i, c in enumerate(hdr_cells):
         m = re.match(r"^(\d+)(?:\s*-\s*(\d+))?\s*(?:metres?|meters?|m)\b.*split", plain(c), re.I)
@@ -457,7 +551,8 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
                     sl.append({"m": a, "s": to_seconds(v)} if b is None else {"m": b, "from": a, "s": to_seconds(v), "interval": True})
             if sl: tbl_seq.setdefault("splits", []).append({"rcode": rcode, "name": nm, "link": link, "splits": sl, "section": section})
         return
-    if "name" not in hm or "time" not in hm and "time_hand" not in hm and "place" not in hm:
+    if (("name" not in hm and not (relay and ("nation" in hm or "team" in hm)))
+            or not any(k in hm for k in ("time", "time_hand", "place"))):
         unparsed.append({"event": key, "year": year, "section": section, "note": "no athlete or time column: " + " | ".join(plain(c) for c in hdr_cells)[:120]}); return
     rcode, heat_no = None, None
     for lvl, title in reversed(path):
@@ -478,14 +573,14 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
     round_label = next((plain(t) for l, t in reversed(path) if classify(t) == rcode and trailing_int(t) is None), plain(path[-1][1]))
     if forced_final: round_label = "Final"
     wind_row = None
-    data = []
-    for hdr, cells in rows[n:]:
+    data = expanded_relay_rows(rows[n:], first_header, year) if expanded_relay else []
+    for hdr, cells in ([] if expanded_relay else rows[n:]):
         if hdr and not any(plain(c) for c in cells): continue
         joined = " ".join(cells)
         if re.search(r"\bwind\b", joined, re.I) and not re.search(r"\[\[", cells[0] if cells else ""):
             wind_row = wind_of(plain_keep_nbsp(joined)); continue
         if not any(plain(c) for c in cells): continue
-        f = row_fields(cells, hm, year)
+        f = row_fields(cells, hm, year, relay)
         if f is None or len(cells) < len(hdr_cells) - 1:
             unparsed.append({"event": key, "year": year, "section": section, "note": "row does not fit the header: " + plain(joined)[:120]}); continue
         data.append(f)
@@ -562,7 +657,8 @@ def read_titles(raw):
 
 def linked_titles(text, key="x", year=0):
     races, _ = parse_article(text, key, year)
-    return {f["link_title"] for r in races.values() for f in r["rows"] if f["link_title"]}
+    return {entry["link_title"] for r in races.values() for f in r["rows"]
+            for entry in [f, *(f["relay_legs"] or [])] if entry["link_title"]}
 
 
 def batches(lst, n=150):
@@ -594,15 +690,15 @@ def main(raw, out_sql, out_json=None):
         lv = []
         for r in rs:
             for n, f in enumerate(r["rows"], 1):
-                if f["link_title"]:
-                    used.add(f["link_title"])
-                lv.append("(%s,%d,%d,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)" % (
+                used.update(x["link_title"] for x in [f, *(f["relay_legs"] or [])] if x["link_title"])
+                lv.append("(%s,%d,%d,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)" % (
                     q(a["event"]), a["year"], r["round_ord"], r["race_no"], n, q(f["lane"]), q(f["place"]), q(f["place_text"]), q(f["name"]), q(f["link_title"]),
                     q(f["nation"]), q(f["nation_text"]), q(f["reaction_s"]), q(f["time_text"]), q(f["time_s"]), q(f["time_hand_text"]), q(f["time_hand_s"]),
                     q(f["notes"]), qa(f["marks"]), q(f["status"]), q(json.dumps(f["cells"], ensure_ascii=False)) + "::jsonb",
-                    "null" if f["splits"] is None else q(json.dumps(f["splits"])) + "::jsonb"))
+                    "null" if f["splits"] is None else q(json.dumps(f["splits"])) + "::jsonb",
+                    "null" if f["relay_legs"] is None else q(json.dumps(f["relay_legs"], ensure_ascii=False)) + "::jsonb"))
         for b in batches(lv):
-            body.append("insert into legacy_wikipedia_olympics.line (event_key, games_year, round_ord, race_no, row_ord, lane, place, place_text, name, link_title, nation, nation_text, reaction_s, time_text, time_s, time_hand_text, time_hand_s, notes, marks, status, cells, splits) values\n" + ",\n".join(b) + ";")
+            body.append("insert into legacy_wikipedia_olympics.line (event_key, games_year, round_ord, race_no, row_ord, lane, place, place_text, name, link_title, nation, nation_text, reaction_s, time_text, time_s, time_hand_text, time_hand_s, notes, marks, status, cells, splits, relay_legs) values\n" + ",\n".join(b) + ";")
         counts[(a["event"], a["year"])] = {r["round_code"]: 0 for r in rs}
         race_counts[(a["event"], a["year"])] = len(rs)
         for r in rs: counts[(a["event"], a["year"])][r["round_code"]] += len(r["rows"])

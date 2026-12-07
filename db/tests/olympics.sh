@@ -31,7 +31,7 @@ docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
 docker cp "$REPO/db/build" "$NAME:/work/db/build"
 psql_ -c "create role anon nologin; create role authenticated nologin; create role ingest_writer nologin; create role service_role nologin; create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists unaccent;" >/dev/null
 for f in $(ls "$REPO"/db/migrations/*.sql | sort); do
-  case "$(basename "$f")" in 131_*|149_*) continue;; esac     # production only / needs api.stat_reference
+  case "$(basename "$f")" in 131_*|149_*|197_*) continue;; esac     # production only / needs a populated api.stat_reference
   psql_ -1 -o /dev/null < "$f" 2>/dev/null || { bad "migration $(basename "$f") applies"; }
 done
 ok "migrations applied"
@@ -65,6 +65,13 @@ if [ "$RAW" != "$HERE/olympics-raw" ]; then
   fi
   if have 200fly-m; then
     check "2024 men's 200 m butterfly final: Marchand 1:51.21, 100 m split 53.46" "$(q "select concat_ws(' ', place, lane, athlete_name, time_s, splits -> 1 ->> 's') from api.olympic_result where games_year = 2024 and event_key = '200fly-m' and round_code = 'final' and place = 1")" "1 5 Léon Marchand 111.210 53.46"
+  fi
+  if have 4x100free-m; then
+    check "2008 men's 4x100 m free final: USA 3:08.24, Lezak 46.06" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name', relay_legs -> 3 ->> 'time_s') from api.olympic_result where games_year = 2008 and event_key = '4x100free-m' and round_code = 'final' and place = 1")" "USA 188.240 Jason Lezak 46.06"
+    check "Alain Bernard's relay leg matches by Wikidata" "$(q "select concat_ws(' ', relay_legs -> 3 ->> 'qid', (relay_legs -> 3 ->> 'person_id') is not null) from api.olympic_result where games_year = 2008 and event_key = '4x100free-m' and round_code = 'final' and nation_ioc = 'FRA'")" "Q297477 t"
+  fi
+  if have 4x100medley-m; then
+    check "2024 men's 4x100 m medley final: China 3:27.46, Pan 45.92" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name', relay_legs -> 3 ->> 'time_s') from api.olympic_result where games_year = 2024 and event_key = '4x100medley-m' and round_code = 'final' and place = 1")" "CHN 207.460 Pan Zhanle 45.92"
   fi
   A="$(ids)"; step; check "rerun keeps every id" "$(ids)" "$A"
   echo "passed $pass, failed $fail"; [ "$fail" = 0 ]; exit

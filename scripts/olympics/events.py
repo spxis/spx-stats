@@ -69,6 +69,27 @@ for _stroke, (_label, _events) in STROKES.items():
             "years": _years,
         }
 
+SWIM_RELAYS = {
+    "4x50ydfree-m": [1904],
+    "4x100free-m": [1964, 1968, 1972] + [y for y in GAMES if y >= 1984],
+    "4x100free-w": [y for y in GAMES if y >= 1912],
+    "4x200free-m": [y for y in GAMES if y >= 1908],
+    "4x200free-w": [y for y in GAMES if y >= 1996],
+    "4x100medley-m": [y for y in GAMES if y >= 1960],
+    "4x100medley-w": [y for y in GAMES if y >= 1960],
+    "4x100medley-x": [2020, 2024],
+}
+for _event, _years in SWIM_RELAYS.items():
+    _d, _g = _event.split("-")
+    _length = _d.split("x")[1]
+    _stroke = "freestyle" if "free" in _length else "medley"
+    _measure = "50 yard" if _length.startswith("50yd") else _length[:3] + " metre"
+    _division = {"m": "Men's", "w": "Women's", "x": "Mixed"}[_g]
+    EVENTS[_event] = {
+        "title": "Swimming at the {y} Summer Olympics – " + f"{_division} 4 × {_measure} {_stroke} relay",
+        "years": _years,
+    }
+
 
 def titles(keys):
     out = []
