@@ -58,7 +58,7 @@ for file in db/migrations/*.sql; do
 done
 psql_ < "$ARCHIVE"
 check "all archived files match their stored SHA-256" "$(q "select count(*) from legacy_files.raw_archive where sha256 <> encode(sha256(data), 'hex')")" 0
-check "WHL archive contains 193 source and metadata files" "$(q "select count(*) from legacy_files.raw_archive")" 193
+check "WHL archive contains 194 source and metadata files" "$(q "select count(*) from legacy_files.raw_archive")" 194
 export HOCKEY_MINOR_RUN_DATE="$(q "select min(saved_on) from legacy_files.raw_archive")"
 
 # Start from the already loaded Ontario hand-off, with Cup-only franchises.
@@ -85,7 +85,8 @@ q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('footb
 step 196_title_not_awarded
 check "61 seasons, 26 franchises and 1,035 club seasons" "$(q "select count(distinct s.season_id) || '/' || count(distinct t.franchise_id) || '/' || count(t.team_season_id) from core.season s left join core.team_season t using(season_id) where s.league_code='whl'")" 61/26/1035
 check "1,001 club seasons have a home arena" "$(q "select count(*) from core.team_season join core.season using(season_id) where league_code='whl' and home_venue_id is not null")" 1001
-check "45 club Wikidata IDs" "$(q "select count(*) from core.external_id x join core.franchise f on f.franchise_id=x.entity_id join meta.source s on s.source_id=x.source_id where x.entity_kind='franchise' and f.source_key like 'whl:%' and s.code='wikidata'")" 45
+check "43 club Wikidata IDs" "$(q "select count(*) from core.external_id x join core.franchise f on f.franchise_id=x.entity_id join meta.source s on s.source_id=x.source_id where x.entity_kind='franchise' and f.source_key like 'whl:%' and s.code='wikidata'")" 43
+check "items shared by separate franchise histories are unassigned" "$(q "select count(*) from core.external_id x join core.franchise f on f.franchise_id=x.entity_id where x.entity_kind='franchise' and f.source_key like 'whl:%' and x.external_key in ('Q1285869','Q1982998','Q1369987','Q1428764')")" 0
 check "943 Canadian Hockey League affiliations" "$(q "select count(*) from core.team_season_affiliation a join core.team_season t using(team_season_id) join core.season s using(season_id) where s.league_code='whl' and a.parent_league_code='chl'")" 943
 check "three distinct WHL Edmonton Oil Kings lineages" "$(q "select count(distinct franchise_id) from core.franchise_identity join core.franchise using(franchise_id) where full_name='Edmonton Oil Kings' and source_key like 'whl:%'")" 3
 check "Calgary Buffaloes and Tri-City Americans share a franchise" "$(q "select string_agg(i.full_name, '/' order by s.start_year) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) join core.franchise f on f.franchise_id=t.franchise_id where s.league_code='whl' and s.start_year in (1966,1988) and f.source_key='whl:TRICITY'")" "Calgary Buffaloes/Tri-City Americans"
