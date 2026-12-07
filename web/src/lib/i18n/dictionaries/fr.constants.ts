@@ -123,6 +123,7 @@ export const FR: Dictionary = {
   "league.heldNoResult": "Disputés, sans résultat",
   "league.champions": "Champions",
   "league.noChampions": "Aucun champion inscrit pour l’instant.",
+  "ncaaf.note": "Les archives couvrent le football universitaire de premier niveau à partir de la saison {first}. Les matchs contre des équipes hors du premier niveau comptent dans les fiches. Ces adversaires apparaissent dans les matchs, mais ne figurent pas au classement de la ligue. Les dossiers du football universitaire sont tenus à part de ceux de la NFL.",
   "bars.aria": "Matchs et résultats par saison",
   "bars.tip": "{games} matchs, {finals} avec résultat",
 

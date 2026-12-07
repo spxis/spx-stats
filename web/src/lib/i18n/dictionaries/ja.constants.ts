@@ -123,6 +123,7 @@ export const JA: Dictionary = {
   "league.heldNoResult": "開催済み・結果なし",
   "league.champions": "優勝チーム",
   "league.noChampions": "優勝チームの記録はまだありません。",
+  "ncaaf.note": "このアーカイブには、{first}年シーズン以降の大学フットボール最上位レベルの記録を収めています。最上位レベル以外のチームとの試合も成績に含みます。これらの対戦相手は試合には登場しますが、リーグの順位表には載りません。大学フットボールの記録はNFLの記録とは別に保管しています。",
   "bars.aria": "シーズンごとの試合数と結果",
   "bars.tip": "{games}試合、うち{finals}試合に結果あり",
 
