@@ -40,14 +40,16 @@ create temp table nahl_ids (franchise_key text, qid text primary key, article_ti
 -- Reuse the USHL franchise where its published history explicitly continues the same NAHL club.
 -- A source key already established by this build always wins on a rerun.
 create temp table nahl_existing as
-select i.franchise_key, f.franchise_id
+select i.franchise_key, min(f.franchise_id) as franchise_id
 from nahl_ids i
 join core.external_id x on x.external_key = i.qid and x.entity_kind = 'franchise'
   and x.source_id = (select source_id from nahl_sources where code = 'wikidata')
 join core.franchise f on f.franchise_id = x.entity_id and f.source_key like 'ushl:%'
 where i.franchise_key in ('nahl:YOUNGSTOWN', 'nahl:USNTDP', 'nahl:BARONS2', 'nahl:DANVILLE')
   and not exists (select 1 from core.franchise own where own.source_key = i.franchise_key
-                  and own.source_id = (select source_id from nahl_sources where code = 'wikipedia'));
+                  and own.source_id = (select source_id from nahl_sources where code = 'wikipedia'))
+group by i.franchise_key
+having count(distinct f.franchise_id) = 1;
 create unique index on nahl_existing (franchise_key);
 
 insert into core.franchise (sport_code, source_id, source_key)

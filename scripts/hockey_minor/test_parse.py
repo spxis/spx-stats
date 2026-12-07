@@ -634,5 +634,59 @@ class WesternHockeyTest(unittest.TestCase):
         self.assertEqual([row[0] for row in P.memorial_games(text)], ["Scores", "Semi-final", "Final"])
 
 
+class NahlSourceTest(unittest.TestCase):
+    def test_season_titles_follow_league_name_changes(self):
+        self.assertEqual([F.season_title("nahl", y) for y in (1975, 1984, 1992, 1999)],
+                         ["1975–76 GLJHL season", "1984–85 NAJHL season", "1992–93 NAHL season", "1999–2000 NAHL season"])
+
+    def test_clinch_letters_do_not_change_team_or_division(self):
+        rows, bad = P.parse_standings("""==Regular season==
+===North Division===
+{|
+! Team !! GP !! W !! L !! OL !! SL !! Pts
+|-
+| '''xyz''' – [[Team A]] || 56 || 43 || 9 || 2 || 2 || 90
+|}
+""", nahl=True)
+        self.assertEqual(bad, [])
+        self.assertEqual([(r["team"], r["division"], r["otl"], r["sol"], r["pts"]) for r in rows],
+                         [("Team A", "North Division", 2, 2, 90)])
+
+    def test_bracket_reads_game_wins_single_game_and_round_robin(self):
+        text = """{{12TeamBracket-semifinal-RR
+|RD1=Division Finals<br>(Best-of-3)
+|RD1-team1=[[Club A]] |RD1-score1-1=4 |RD1-score1-2=1 |RD1-score1-3=3*
+|RD1-team2=[[Club B]] |RD1-score2-1=1 |RD1-score2-2=2 |RD1-score2-3=2
+|RD1-team3=Club C
+|RD2=Semifinal<br>(Round Robin)
+|RD2-team1=Club A |RD2-score1-2=2 |RD2-score1-3=3
+|RD2-team2=Club D |RD2-score2-1=2
+|RD2-team3=Club C |RD2-score3-1=1
+|RD3=Championship<br>(Best-of-1)
+|RD3-team1=Club A |RD3-score1=6
+|RD3-team2=Club C |RD3-score2=4
+}}"""
+        series, bad = P.nahl_bracket_series(text)
+        self.assertEqual(bad, [])
+        self.assertEqual([(name, a[0], b[0], wa, wb) for name, _, a, b, wa, wb in series],
+                         [("Division Finals", "Club A", "Club B", 2, 1),
+                          ("Semifinals (Round Robin)", "Club A", "Club D", 0, 0),
+                          ("Semifinals (Round Robin)", "Club A", "Club C", 1, 0),
+                          ("Robertson Cup Final", "Club A", "Club C", 1, 0)])
+
+    def test_summary_wins_are_not_goal_scores(self):
+        series, bad = P.nahl_bracket_series("""{{8TeamBracket
+|RD1=Championship<br>(Best-of-3)
+|RD1-team1=Club A |RD1-score1=2
+|RD1-team2=Club B |RD1-score2=1
+}}""")
+        self.assertEqual(bad, [])
+        self.assertEqual(series[0][-2:], (2, 1))
+
+    def test_empty_infobox_field_does_not_read_the_next_field(self):
+        self.assertEqual(P.champion_of("| finals_champ = \n| finals_runner-up = Club A\n"), (None, None))
+        self.assertIsNone(P.infobox_value("| season_champs = \n| MVP = A Player\n", "season_champs"))
+
+
 if __name__ == "__main__":
     unittest.main()

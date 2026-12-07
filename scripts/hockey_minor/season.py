@@ -522,8 +522,13 @@ def run_nahl(y, text, dry):
     for row in unparsed: print("   unparsed:", row)
     if dry: return
 
-    with open(os.path.join(F.CACHE, "fetched-sources.json"), encoding="utf-8") as f:
-        revision = json.load(f)[F.season_title("nahl", y)]["revision_id"]
+    manifest = os.path.join(F.CACHE, "fetched-sources.json")
+    revision = None
+    if os.path.isfile(manifest):
+        with open(manifest, encoding="utf-8") as f:
+            revision = json.load(f).get(F.season_title("nahl", y), {}).get("revision_id")
+    if revision is None:
+        print(f"   no archived revision ID for {F.season_title('nahl', y)}")
     write_season("nahl", y, std, series.values(), [], unparsed, champion, cl, "season infobox",
                  revision=revision, regular=regular)
 
@@ -533,9 +538,9 @@ def write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
     out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
     out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
                f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(playoffs_title)}, {len({r['team'] for r in std})}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
-    if revision is not None:
+    if league == "nahl":
         regular_champions = f"array[{q(regular)}]" if regular else "null"
-        out.append(f"update {S}.season set revision_id = {revision}, regular_champions = {regular_champions} where league = {q(league)} and season = {y};")
+        out.append(f"update {S}.season set revision_id = {n(revision)}, regular_champions = {regular_champions} where league = {q(league)} and season = {y};")
     seen_ts = set()
     for r in std:
         if r["team"] in seen_ts: continue
