@@ -119,6 +119,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False, ushl=False):
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
     rows, bad = [], []
+    required = {"w", "l", "gp", "pts"} if ushl else {"w", "l", "gf"}
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
@@ -132,7 +133,6 @@ def parse_standings(text, v2=False, ohl=False, whl=False, ushl=False):
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
             if key and key not in idx: idx[key] = i
-        required = {"w", "l", "gp", "pts"} if ushl else {"w", "l", "gf"}
         if not required.issubset(idx): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
@@ -257,7 +257,7 @@ def expand_sections(text, pages):
 BRACKET_NAME = r"(?:[^{}|\n]*[Bb]racket[^{}|\n]*|#invoke:\s*Build bracket)"
 
 
-def bracket_series(text, marked_ties=False):
+def bracket_series(text, marked_ties=False, game_scores=False):
     """Series from bracket templates ({{8TeamBracket}}, {{AHLBracket 1992-1995}}, {{#invoke:Build bracket}}): per round, the teams listed (slots in order)
     meet two by two; the score is games won, or goals in a total-goals round.
     -> (series, unpaired): series are (round name, team A, link A, score A, team B, link B, score B)."""
@@ -266,8 +266,13 @@ def bracket_series(text, marked_ties=False):
         kv = kv_of(body)
         rounds = {}
         for k, v in kv.items():
-            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)", k)
-            if m: rounds.setdefault(int(m.group(1)), {}).setdefault(int(m.group(3)), {})[m.group(2)] = v
+            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)(?:-(\d+))?" if game_scores else r"rd(\d+)-(team|score)(\d+)", k)
+            if m:
+                slot = rounds.setdefault(int(m[1]), {}).setdefault(int(m[3]), {})
+                if game_scores and m[4]:
+                    slot.setdefault("games", {})[int(m[4])] = intof(clean(v))
+                else:
+                    slot[m[2]] = v
         for rd in sorted(rounds):
             name = clean(kv.get(f"rd{rd}", "")) or f"Round {rd}"
             if marked_ties:
@@ -284,6 +289,14 @@ def bracket_series(text, marked_ties=False):
                     mm = re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", s["team"])
                     return (clean(s["team"]), mm.group(1).strip() if mm else None, intof(clean(s.get("score", ""))))
                 (ta, la, sa), (tb, lb, sb) = side(a), side(b)
+                if game_scores and (a.get("games") or b.get("games")):
+                    ax = {i: g for i, g in a.get("games", {}).items() if g is not None}
+                    bx = {i: g for i, g in b.get("games", {}).items() if g is not None}
+                    if not ax or ax.keys() != bx.keys():
+                        odd.append(f"{name}: {ta} v {tb}: incomplete per-game scores")
+                        continue
+                    sa = sum(ax[i] > bx[i] for i in ax)
+                    sb = sum(bx[i] > ax[i] for i in ax)
                 if not ta or not tb or sa is None or sb is None: continue
                 if marked_ties and sa == sb:
                     ba, bb = [any(s.get(k, "").startswith("'''") for k in ("team", "score")) for s in (a, b)]
@@ -817,12 +830,136 @@ def tidy_round(name):
     return (n[:1].upper() + n[1:]) if n else n
 
 
+def ushl_round(name):
+    """One label for the same Clark Cup round in brackets, game boxes and club histories."""
+    name = re.sub(r"\(\s*best[ -]of[ -]?(?:\d+|[a-z]+)\s*\)", "", name, flags=re.I)
+    name = tidy_round(re.sub(r"\b(semi|quarter)[ -]final", r"\1final", name, flags=re.I))
+    if re.fullmatch(r"(?:Clark Cup )?(?:championship|finals?)(?: game)?", name, re.I):
+        return "Clark Cup Final"
+    terms = {"Quarterfinal": "Quarterfinals", "Semifinal": "Semifinals", "Final": "Finals"}
+    return " ".join(terms.get(word.title(), word.title()) for word in name.split())
+
+
+def ushl_club_playoffs(text, season):
+    """A club article's playoff cell for one USHL season."""
+    for _, _, table in leaf_tables(text):
+        rows = rows_of(table)[1]
+        if not any(kind == "h" and any(clean(c).strip().lower() in ("playoffs", "postseason") for c in cells)
+                   for kind, cells in rows):
+            continue
+        for kind, cells in rows:
+            if kind != "d" or len(cells) < 4 or not re.fullmatch(rf"{season}{DASH}\d{{2,4}}", clean(cells[0])):
+                continue
+            return re.sub(r"<ref\b[^>]*?/>|<ref\b[^>]*>.*?</ref>", "", cells[-1], flags=re.S | re.I)
+    return ""
+
+
+def ushl_club_series(raw):
+    """Explicit matchup and game wins from a club's season-by-season playoff cell."""
+    result = []
+    for m in re.finditer(r"(Won|Lost)\s+(?:the\s+)?"
+                         r"((?:Clark Cup\s+)?(?:quarter[ -]?finals?|semi[ -]?finals?|finals?|championship|first round))"
+                         r"\s*'*,?\s*(\d+)\s*" + DASH + r"\s*(\d+)\s*,?\s+vs[.,]?\s*"
+                         r"\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]", raw, re.I):
+        won = m[1].lower() == "won"
+        a, b = int(m[3]), int(m[4])
+        if 0 <= min(a, b) < max(a, b) <= 4 and won == (a > b):
+            result.append((ushl_round(m[2]), m[6] or m[5], m[5], a, b))
+    return result
+
+
+def ushl_club_round_robin(raw):
+    """Individual game scores in a club's early Clark Cup round robin."""
+    if not re.search(r"in Clark Cup round[ -]robin", raw, re.I):
+        return []
+    return [(m[5] or m[4], m[4], int(m[2]), int(m[3]))
+            for m in re.finditer(r"\b([WL]),\s*(\d+)\s*" + DASH + r"\s*(\d+)\s+vs\.\s+"
+                                 r"\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]", raw)
+            if (m[1] == "W") == (int(m[2]) > int(m[3])) and m[2] != m[3]]
+
+
+def ushl_flyers_series(text, season):
+    """The Flyers' dated USHL-only playoff results, before the Canadian playdowns."""
+    section = re.search(rf"^\*{season + 1}\s+[^\n]+\n((?::[^\n]+\n)+)", text, re.M)
+    if not section:
+        return []
+    results = []
+    for line in section[1].splitlines():
+        m = re.search(r"Flyers''' defeated \[\[([^\]]+)\]\] ''(\d+)-games-to-(\d+|none)''", line)
+        if not m or len(results) >= 3:
+            break
+        opponent, a, b = m.groups()
+        results.append((("Quarterfinals", "Semifinals", "Clark Cup Final")[len(results)], opponent, opponent,
+                        int(a), int(b) if b != "none" else 0))
+    return results if len(results) == 3 and "USHL CHAMPIONS" in section[1].splitlines()[2] else []
+
+
+def ushl_2007_games(text):
+    """Opening best-of-seven series and the single-game divisional round robins in 2007."""
+    hs = headings(text)
+    result = []
+    for start, _, table in leaf_tables(text):
+        path = heading_path(hs, start)
+        opening = "Opening Round" in path
+        if "Clark Cup Playoffs" not in path or not (opening or "Quarterfinals" in path):
+            continue
+        wins = {}
+        for kind, cells in rows_of(table)[1]:
+            if kind != "d" or len(cells) < 5 or not DATE_RE.match(clean(cells[0])):
+                continue
+            a, b = clean(cells[1]), clean(cells[3])
+            ag, bg = intof(clean(cells[2])), intof(clean(cells[4]))
+            if not a or not b or ag is None or bg is None or ag == bg:
+                continue
+            w, l = (a, b) if ag > bg else (b, a)
+            if opening:
+                wins[w] = wins.get(w, 0) + 1
+                wins.setdefault(l, 0)
+            else:
+                result.append(dict(round="Divisional Round Robin", winner=w, loser=l, ww=1, lw=0,
+                                   gw=max(ag, bg), gl=min(ag, bg), kind="single game", src="season game table"))
+        if opening and len(wins) == 2:
+            w, l = sorted(wins, key=wins.get, reverse=True)
+            if wins[w] == 4 and wins[l] < 4:
+                result.append(dict(round="Opening Round", winner=w, loser=l, ww=wins[w], lw=wins[l],
+                                   kind="games won", src="season game table"))
+    return result
+
+
+def ushl_champion_rows(text, heading):
+    """Named winners of the USHL league article's senior, Anderson Cup or Clark Cup table."""
+    section = re.search(r"^===\s*" + re.escape(heading) + r"\s*===\s*$(.*?)(?=^={2,3}[^=]|\Z)", text, re.M | re.S)
+    result = {}
+    for _, _, table in leaf_tables(section[1] if section else ""):
+        for kind, cells in rows_of(table)[1]:
+            if kind != "d" or len(cells) != 2:
+                continue
+            year = re.fullmatch(r"(\d{4})(?:[–-]\d{2,4})?", clean(cells[0]))
+            if not year:
+                continue
+            start = int(year[1]) - (len(clean(cells[0])) == 4)
+            raw = re.sub(r"<ref\b[^>]*?/>|<ref\b[^>]*>.*?</ref>", "", cells[1], flags=re.S | re.I)
+            names = [team_of(re.sub(r"^\s*and\s+", "", part, flags=re.I))[:2]
+                     for part in re.split(r"<br\s*/?>", raw, flags=re.I)]
+            result[start] = [(name, link) for name, link in names if name and not re.search(r"not awarded|no playoffs", name, re.I)]
+    return result
+
+
+def ushl_listed_regular(text, season):
+    """The Anderson Cup column of the USHL junior seasons list."""
+    for _, _, table in leaf_tables(text):
+        for kind, cells in rows_of(table)[1]:
+            if kind == "d" and len(cells) == 8 and re.fullmatch(rf"{season}{DASH}\d{{2,4}}", clean(cells[1])):
+                return team_of(re.sub(r"<small>.*?</small>|\{\{small\|.*?\}\}", "", cells[6], flags=re.I))[:2]
+    return None, None
+
+
 def round_stage(name):
     """How far into the playoffs a round is, from its name (0 wild card ... 6 the final), so the two conferences' brackets, which name their rounds differently, line up; None when it is not told."""
     n = (name or "").lower()
     if re.search(r"wild ?card|^preliminary|tie.?breaker", n): return 0
     if (re.search(r"(kelly|riley) cup", n) and re.search(r"\bfinals?\b", n)
-        or re.fullmatch(r"(?:(?:kelly|riley|turner|(?:j\. ross )?robertson|ed chynoweth|president's) cup)(?: finals?)?|(?:the )?finals?|(?:whl|wchl) championship", n)): return 6
+        or re.fullmatch(r"(?:(?:kelly|riley|turner|clark|(?:j\. ross )?robertson|ed chynoweth|president's) cup)(?: finals?)?|(?:the )?finals?|(?:whl|wchl) championship", n)): return 6
     if re.search(r"conference final", n): return 5
     if re.search(r"(?:division|regional) final", n): return 4
     if re.search(r"semifinal|second round", n): return 3

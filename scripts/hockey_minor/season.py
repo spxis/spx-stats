@@ -21,7 +21,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl", "ohl", "whl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl", "whl", "ushl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -60,10 +60,11 @@ def lk(s):
 class Clubs:
     """The clubs of one season, as the standings name them; finds the one a bracket, a sentence or a game box means."""
 
-    def __init__(self, rows, ohl=False):
+    def __init__(self, rows, ohl=False, ushl=False):
         self.names = []
         self.by_link = {}
         self.ohl = ohl
+        self.ushl = ushl
         for r in rows:
             if r["team"] not in self.names: self.names.append(r["team"])
             if r["link"]: self.by_link.setdefault(lk(r["link"]), r["team"])
@@ -71,6 +72,8 @@ class Clubs:
     def find(self, name, link=None):
         if link and lk(link) in self.by_link: return self.by_link[lk(link)]
         if name in self.names: return name
+        if self.ushl and lk(name) in ("team usa", "usntdp", "us ntdp", "usa ntdp"):
+            return self.by_link.get("usa hockey national team development program")
         flat = {re.sub(r"[^a-z0-9]", "", x.lower()): x for x in self.names}
         if name and re.sub(r"[^a-z0-9]", "", name.lower()) in flat: return flat[re.sub(r"[^a-z0-9]", "", name.lower())]
         if name and name.isupper() and 2 <= len(name) <= 4:      # "WBS" for Wilkes-Barre/Scranton
@@ -99,6 +102,84 @@ def listed_champions(league):
     return _LISTED[league]
 
 
+def ushl_early_series(season, clubs, standings, text, unparsed, dry):
+    """Recover early game-win totals from club histories, or just the published finalists."""
+    results = {}
+    conflicts = set()
+    for team, title in {r["team"]: r["link"] for r in standings if r["link"]}.items():
+        files = []
+        article = F.F.page("club", title, files)
+        if not dry and not NO_ARCHIVE:
+            archive(f"wikipedia-hockey-minor/ushl/{season}", files)
+        if not article:
+            continue
+        playoff_cell = P.ushl_club_playoffs(article, season)
+        rows = P.ushl_club_series(playoff_cell)
+        if team == "Thunder Bay Flyers" and season in (1987, 1988):
+            rows += P.ushl_flyers_series(article, season)
+        matchups = [(*row, "games won") for row in rows]
+        matchups.extend(("Round Robin", *row, "single game") for row in P.ushl_club_round_robin(playoff_cell))
+        for rd, name, link, a, b, kind in matchups:
+            other = clubs.find(name, link) or clubs.find(re.sub(r"\bJr\.?(?=\s|$)", "Junior", name))
+            if not other or other == team:
+                unparsed.append(("playoffs", f"{title}: {rd} opponent {name} is unmatched"))
+                continue
+            winner, loser, high, low = (team, other, a, b) if a > b else (other, team, b, a)
+            key = (rd, frozenset((winner, loser)))
+            previous = results.get(key)
+            score = ("gw", "gl") if kind == "single game" else ("ww", "lw")
+            if previous and (previous["winner"], previous[score[0]], previous[score[1]]) != (winner, high, low):
+                conflicts.add(key)
+                unparsed.append(("playoffs", f"{rd}: {previous['src']} gives {previous['winner']} "
+                                 f"{previous[score[0]]}–{previous[score[1]]}; {title} gives {winner} {high}–{low}"))
+            elif kind == "single game":
+                results[key] = dict(round=rd, winner=winner, loser=loser, ww=1, lw=0, gw=high, gl=low,
+                                    kind=kind, src=title)
+            else:
+                results[key] = dict(round=rd, winner=winner, loser=loser, ww=high, lw=low, kind=kind, src=title)
+    for key in conflicts:
+        del results[key]
+    name, link = P.champion_of(text)
+    cn = clubs.find(name, link)
+    runner = clubs.find(P.infobox_value(text, "finals_runner-up"))
+    if cn and runner and cn != runner:
+        key = ("Clark Cup Final", frozenset((cn, runner)))
+        if key not in results:
+            results[key] = dict(round=key[0], winner=cn, loser=runner, ww=None, lw=None,
+                                kind="result only", src="season infobox")
+    return list(results.values())
+
+
+def ushl_titles(text, season, clubs, final, unparsed):
+    """The three USHL trophy lists and the season article's two title fields."""
+    league = F.F.page("league", "United States Hockey League")
+    regular = P.ushl_champion_rows(league, "Anderson Cup Champions").get(season, [])
+    listed = P.ushl_champion_rows(league, "Semi-Pro Champions" if season < 1979 else "Clark Cup Champions").get(season, [])
+    cup = F.F.page("league", "List of USHL Champions")
+    cup_listed = P.ushl_champion_rows(cup, "Semi-Pro Era (1961–79)" if season < 1979 else "Junior Era (1979–present)").get(season, [])
+    infobox, link = P.champion_of(text)
+    champion = final or clubs.find(infobox, link)
+    basis = "the playoff results" if final else "the season article's infobox"
+    for label, (name, title) in [("season infobox", (infobox, link))] + [
+            (label, row) for label, rows in (("league article", listed), ("List of USHL Champions", cup_listed)) for row in rows]:
+        club = clubs.find(name, title)
+        if club and not champion:
+            champion, basis = club, label
+        elif club and club != champion:
+            unparsed.append(("champion", f"{label} names {club}; {basis} names {champion}"))
+    regular_clubs = sorted({c for name, title in regular if (c := clubs.find(name, title))})
+    if season >= 1979 and not regular_clubs:
+        club = clubs.find(P.infobox_value(text, "season_champs"))
+        regular_clubs = [club] if club else []
+    if season >= 1979:
+        seasons = F.F.page("league", "List of USHL seasons")
+        listed_regular = clubs.find(*P.ushl_listed_regular(seasons, season))
+        if listed_regular and regular_clubs and listed_regular not in regular_clubs:
+            unparsed.append(("regular champion", f"The Anderson Cup table names {', '.join(regular_clubs)}; "
+                             f"the list of seasons names {listed_regular}"))
+    return champion, basis, regular_clubs
+
+
 def run(league, y, dry=False):
     files, text = F.fetch_season(league, y)
     if text is None:
@@ -106,6 +187,7 @@ def run(league, y, dry=False):
     text = P.strip_comments(text)
     ohl = league == "ohl"
     whl = league == "whl"
+    ushl = league == "ushl"
     if ohl and y < 1974:
         text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
@@ -131,7 +213,7 @@ def run(league, y, dry=False):
     ptext_x = P.expand_named(ptext, tpls)
     full = P.expand_sections(text_x, pages)
 
-    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=league == "ushl")
+    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=ushl)
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -154,12 +236,12 @@ def run(league, y, dry=False):
                 division = r["division"]
                 division_ranks[division] = division_ranks.get(division, 0) + 1
                 r["rank"] = division_ranks[division]
-    clubs = Clubs(std, ohl=ohl)
+    clubs = Clubs(std, ohl=ohl, ushl=ushl)
     unparsed = [("standings", b) for b in bad]
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or ushl, game_scores=ushl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -175,7 +257,32 @@ def run(league, y, dry=False):
                     unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb}")); continue
                 w, l, ww, lw = (a, b2, sa, sb) if sa >= sb else (b2, a, sb, sa)
                 if sa == sb and league not in IHL and not whl: unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb} (a tie)")); continue
-                series.append(dict(round=rd, no=i, winner=w, loser=l, ww=ww, lw=lw, src="bracket template"))
+                s = dict(round=rd, no=i, winner=w, loser=l, ww=ww, lw=lw, src="bracket template")
+                if ushl and y == 2006: # The Final Four was a single-elimination tournament.
+                    s.update(ww=1, lw=0, gw=ww, gl=lw, kind="single game")
+                series.append(s)
+    if ushl and y == 2006:
+        for s in P.ushl_2007_games(text):
+            w, l = clubs.find(s["winner"]), clubs.find(s["loser"])
+            if w and l and w != l:
+                series.append(dict(s, winner=w, loser=l))
+    if ushl and 1979 <= y <= 1988 and not series:
+        series = ushl_early_series(y, clubs, std, text, unparsed, dry)
+    if ushl and y == 1993:
+        # The trophy lists and both club histories give Omaha the title. The Des Moines
+        # season-by-season table gives the individual series result as a 2–3 loss.
+        files = []
+        article = F.F.page("club", "Des Moines Buccaneers", files)
+        if not dry and not NO_ARCHIVE:
+            archive(f"wikipedia-hockey-minor/ushl/{y}", files)
+        for rd, other, link, a, b in P.ushl_club_series(P.ushl_club_playoffs(article, y)):
+            if rd == "Clark Cup Final" and (winner := clubs.find(other, link)) and b > a:
+                loser = clubs.find("Des Moines Buccaneers")
+                previous = next((s for s in series if P.ushl_round(s["round"]) == rd), None)
+                if loser and previous:
+                    unparsed.append(("final", f"The season bracket gives {previous['winner']} "
+                                     f"{previous['ww']}–{previous['lw']}; the Des Moines club article gives {winner} {b}–{a}"))
+                    previous.update(winner=winner, loser=loser, ww=b, lw=a, src="Des Moines Buccaneers")
     if ohl or whl:
         for x in P.ohl_prose_series(text):
             w, l = clubs.find(x["winner"], x["wl"]), clubs.find(x["loser"], x["ll"])
@@ -309,6 +416,9 @@ def run(league, y, dry=False):
                 unparsed.append(("final", f"Club unmatched in trophy article: {w} / {l}"))
 
     if league in TIDY_ROUNDS:
+        if ushl:
+            for x in series:
+                x["round"] = P.ushl_round(x["round"])
         if ohl or whl:
             for x in series:
                 x["round"] = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", x["round"], flags=re.I)
@@ -317,8 +427,12 @@ def run(league, y, dry=False):
                 x["round"] = re.sub(r"\b(semi|quarter)[ -]final", r"\1final", x["round"], flags=re.I)
         for x in series: x["round"] = P.tidy_round(x["round"])
         for x in series: x["round"] = " ".join(w[:1].upper() + w[1:] for w in x["round"].split())
-        stages = {x["round"]: P.round_stage(x["round"]) for x in series}
-        if whl and not br:
+        stages = {x["round"]: 0 if ushl and x["round"] == "Round Robin" else P.round_stage(x["round"]) for x in series}
+        if ushl and y == 2006:
+            stage_order = ("Opening Round", "Division Round Robin", "Semifinals", "Clark Cup Final")
+            for x in series:
+                x["no"] = stage_order.index(x["round"]) + 1
+        elif whl and not br:
             names = list(dict.fromkeys(x["round"] for x in series if stages[x["round"]] != 6))
             for x in series:
                 x["no"] = len(names) + 1 if stages[x["round"]] == 6 else names.index(x["round"]) + 1
@@ -412,9 +526,12 @@ def run(league, y, dry=False):
         if champ: cl_, basis = ll, f"the league's list of seasons"
     if not champ and final:
         champ, basis = final, "the winner of the last playoff series"
-    elif champ and final and final != champ:
+    elif champ and final and final != champ and not ushl:
         print(f"   champion differs: {basis} {champ}, final series {final}")
         unparsed.append(("champion", f"{basis} names {champ}; the last playoff series was won by {final}"))
+    if ushl:
+        clark = next((s["winner"] for s in series if s["round"] == "Clark Cup Final"), None)
+        champ, basis, regular_champions = ushl_titles(text, y, clubs, clark, unparsed)
 
     # checks: a league plays only itself, so wins = losses (+ nothing) and goals for = goals against
     sw, sl = sum(r["w"] or 0 for r in std), sum(r["l"] or 0 for r in std)
@@ -442,6 +559,9 @@ def run(league, y, dry=False):
     out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
     out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
                f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(pt if ptext else None)}, {len(clubs.names)}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
+    if ushl and regular_champions:
+        winners = ", ".join(q(name) for name in regular_champions)
+        out.append(f"update {S}.season set regular_champions = array[{winners}] where league = 'ushl' and season = {y};")
     seen_ts = set()
     for r in std:
         if r["team"] in seen_ts: continue
