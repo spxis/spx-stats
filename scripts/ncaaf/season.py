@@ -53,7 +53,9 @@ def build(y):
         elif tx:
             tx = P.season_section(tx, y)
         team_texts[t] = tx
-    if y < 2000:
+    # The early standings can mix NCAA levels. From 1986, the Division I-A
+    # standings are the membership list, even when an article links to I-AA.
+    if y < 1986:
         standings = [r for r in standings if not P.lower_division(team_texts.get(r["team_title"]), y)]
     season = P.Season(y, standings, resolved)
     if y < 1992:
