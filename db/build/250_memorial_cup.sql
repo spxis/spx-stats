@@ -1,5 +1,5 @@
 -- National junior championship. Its finals, playdowns and round-robin results have their own seasons.
--- Ontario entrants reuse their league franchise and identity. Other clubs are Cup participants only.
+-- Ontario and WHL entrants reuse their league franchise and identity. Run after 251 for WHL data.
 begin;
 
 create temp table memorial_source as select source_id from meta.source where code = 'wikipedia';
@@ -17,17 +17,42 @@ on conflict (league_code, start_year) do nothing;
 create temp table memorial_seed (club text, league text, first_year int, last_year int, franchise text,
                                  country text, display text, note text, location text, nickname text);
 \copy memorial_seed from 'db/seed/hockey_ohl_club.csv' with (format csv, header true)
+create temp table memorial_whl_seed (like memorial_seed);
+\copy memorial_whl_seed from 'db/seed/hockey_whl_club.csv' with (format csv, header true)
+
 create temp table memorial_clubs as
 select w.season, w.team_name, s.season_id,
-       coalesce(m.franchise, case w.team_name when 'Cornwall Royals' then 'ohl:SARNIA'
-                                          when 'Montreal Junior Canadiens' then 'ohl:MONTREAL' end,
-                'wpmemorial:club:' || lower(replace(coalesce(w.link_title, w.team_name), '–', '-'))) as franchise_key,
-       case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end as country,
-       coalesce(m.display, w.team_name) as full_name, m.location, m.nickname
+       coalesce(west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
+       coalesce(west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
+       coalesce(m.display, west.display, w.team_name) as full_name,
+       coalesce(m.location, west.location) as location, coalesce(m.nickname, west.nickname) as nickname
 from legacy_wikipedia_hockey_minor.team_season w
 join core.season s on s.league_code = w.league and s.start_year = w.season
 left join memorial_seed m on w.affiliation = 'ohl' and w.team_name = m.club and w.season between m.first_year and m.last_year
+left join lateral (
+  select b.franchise, b.country, b.display, b.location, b.nickname
+  from legacy_wikipedia_hockey_minor.team_season c
+  join memorial_whl_seed b on b.club = c.team_name and c.season between b.first_year and b.last_year
+  where c.league = 'whl' and c.season = w.season and w.affiliation = 'whl'
+    and (c.team_name = w.team_name or c.link_title = w.affiliation_links)
+) west on true
+cross join lateral (
+  select coalesce(m.franchise, case w.team_name when 'Cornwall Royals' then 'ohl:SARNIA'
+                                             when 'Montreal Junior Canadiens' then 'ohl:MONTREAL' end,
+                'wpmemorial:club:' || lower(replace(coalesce(w.link_title, w.team_name), '–', '-'))) as franchise_key
+) old
 where w.league = 'memorial';
+
+do $$
+begin
+  if exists (
+    select 1 from memorial_clubs c join legacy_wikipedia_hockey_minor.team_season t
+      on t.league = 'memorial' and (t.season, t.team_name) = (c.season, c.team_name)
+    where t.affiliation = 'whl' and c.franchise_key = c.original_key
+  ) then
+    raise exception 'A WHL Memorial Cup entrant has no league franchise mapping';
+  end if;
+end $$;
 
 insert into core.franchise (sport_code, source_id, source_key)
 select distinct 'hockey', (select source_id from memorial_source), franchise_key
@@ -52,6 +77,15 @@ from (select franchise_id, full_name, country, location, nickname,
 cross join lateral unnest(x.eras -
   coalesce((select range_agg(i.valid_during) from core.franchise_identity i where i.franchise_id = x.franchise_id), '{}'::datemultirange)) p(era);
 
+-- Keep the tournament team-season ID if an earlier load used a Cup-only franchise.
+update core.team_season t
+set franchise_id = c.franchise_id, franchise_identity_id = i.franchise_identity_id
+from memorial_entered c
+join core.franchise old on old.source_key = c.original_key and old.source_id = (select source_id from memorial_source)
+join core.franchise_identity i on i.franchise_id = c.franchise_id and i.valid_during @> make_date(c.season, 11, 15)
+where c.original_key <> c.franchise_key and t.season_id = c.season_id and t.franchise_id = old.franchise_id
+  and t.source_id = (select source_id from memorial_source);
+
 insert into core.team_season (franchise_id, season_id, franchise_identity_id, source_id)
 select c.franchise_id, c.season_id, i.franchise_identity_id, (select source_id from memorial_source)
 from memorial_entered c
@@ -69,7 +103,7 @@ select a.season_id, a.team_season_id as winner_ts, b.team_season_id as loser_ts,
          case when w.format = 'total goals' then format(' (total goals %s–%s)', w.winner_goals, w.loser_goals) else '' end as label,
        w.winner_wins, w.loser_wins,
        'wpmemorial:series:' || w.season || ':' || w.round_name || ':' ||
-         least(a.franchise_key, b.franchise_key) || ':' || greatest(a.franchise_key, b.franchise_key) as source_key
+         least(a.original_key, b.original_key) || ':' || greatest(a.original_key, b.original_key) as source_key
 from legacy_wikipedia_hockey_minor.series w
 join memorial_teams a on a.season = w.season and a.team_name = w.winner
 join memorial_teams b on b.season = w.season and b.team_name = w.loser
