@@ -44,6 +44,9 @@ HYBRID = """{{CFB standings start|1985 Missouri Valley Conference football stand
 eq("only I-A members of a hybrid conference", [r["team_text"] for r in P.parse_standings(HYBRID, 1985, "1985 Missouri Valley Conference football standings")], ["Tulsa", "Wichita State"])
 eq("a hybrid standings note can use classified as", len(P.parse_standings(HYBRID.replace("and the other teams were I-AA", "while the other teams were classified as I-AA"), 1985, "1985 Missouri Valley Conference football standings")), 2)
 eq("a team can also be identified as I-AA in its own article", P.lower_division("The Bearcats represented Cincinnati during the [[1983 NCAA Division I-AA football season]].", 1983), True)
+eq("a lower tier before the I-A split", P.lower_division("Boise State competed in the [[1977 NCAA Division II football season]].", 1977), True)
+decade = "==1976==\nOld season\n==1977==\nLead\n===Schedule===\nThis season\n==1978==\nNext season\n"
+eq("a decade article contributes only its matching year's schedule", P.season_section(decade, 1977).strip(), "Lead\n===Schedule===\nThis season")
 
 POLL_SEASON = """{{Infobox NCAA Division I-A season
 |number_of_bowls=19
@@ -69,6 +72,9 @@ COMPACT_1987 = """{{CFB schedule
 _, compact_1987, unparsed_1987 = P.parse_team(COMPACT_1987, 1987, "1987 Akron Zips football team")
 eq("compact results with unspaced letters, spaced scores or holiday tooltips", ([(g["date"].day, g["pts"], g["opp_pts"]) for g in compact_1987], unparsed_1987),
    ([(20, 6, 10), (27, 13, 7), (29, 9, 3)], []))
+eq("overseas all-star exhibitions are outside the college record",
+   [bool(P.NOT_A_TEAM.search(name)) for name in ("Japanese University East All-Star", "All-Japan University West", "Utah State Aggies")],
+   [True, True, False])
 
 TEAM = """{{Infobox college sports team season
 |year=2005

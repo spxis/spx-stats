@@ -271,7 +271,17 @@ def opponent_of(oraw, y):
 def lower_division(text, y):
     """The lead names the lower division as the team's competition that season."""
     lead = strip_junk((text or "").partition("\n==")[0])
-    return bool(re.search(r"\b(?:during|in) the \[\[" + str(y) + r" NCAA Division I(?:-AA| FCS) football season(?=[|\]])", lead))
+    below = r"(?:Division I-AA|Division I FCS|Division II|Division III|College Division)"
+    return bool(re.search(rf"\b(?:during|in) the \[\[{y} NCAA {below} football season(?=[|\]])", lead))
+
+
+def season_section(text, y):
+    """Take the section for the requested year when a season redirects to a decade article."""
+    start = re.search(rf"^(={{2,6}})\s*{y}\s*\1\s*$", text, re.M)
+    if not start: return None
+    body = text[start.end():]
+    end = re.search(rf"^={{{2},{len(start[1])}}}(?!=).*?(?<![=])=+\s*$", body, re.M)
+    return body[:end.start()] if end else body
 
 
 def parse_team(text, y, my_title):
@@ -428,7 +438,7 @@ def program_of(name, y):
     return slug(name)
 
 
-NOT_A_TEAM = re.compile(r"stadium$|spring game|^fcs$|^ncaa division|championship game$|scrimmage|alumni|exhibition|\b(?:tbd|tba)\b|^bye$", re.I)
+NOT_A_TEAM = re.compile(r"stadium$|spring game|^fcs$|^ncaa division|championship game$|scrimmage|alumni|exhibition|\ball[- ]stars?\b|^all-japan university\b|\b(?:tbd|tba)\b|^bye$", re.I)
 
 
 class Season:

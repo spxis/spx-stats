@@ -39,10 +39,14 @@ create temp table src as select source_id from meta.source where code = 'wikiped
 
 insert into ref.league (league_code, sport_code, country_code, founded_on, notes)
 values ('ncaaf', 'american_football', 'US', date '1869-11-06',
-        'NCAA Division I football: the Football Bowl Subdivision (FBS), called Division I-A until 2006; a league of its own, not NFL seasons')
+        'Top-level NCAA football: University Division, Division I, Division I-A, then the Football Bowl Subdivision (FBS)')
 on conflict (league_code) do nothing;
+update ref.league_name set valid_during = daterange(date '1978-03-01', date '2006-03-01')
+where league_code = 'ncaaf' and name = 'NCAA Division I-A' and valid_during = daterange(null, date '2006-03-01');
 insert into ref.league_name (league_code, valid_during, name, short_name)
-values ('ncaaf', daterange(null, date '2006-03-01'), 'NCAA Division I-A', 'I-A'),
+values ('ncaaf', daterange(date '1970-03-01', date '1973-03-01'), 'NCAA University Division', 'University Division'),
+       ('ncaaf', daterange(date '1973-03-01', date '1978-03-01'), 'NCAA Division I', 'Division I'),
+       ('ncaaf', daterange(date '1978-03-01', date '2006-03-01'), 'NCAA Division I-A', 'I-A'),
        ('ncaaf', daterange(date '2006-03-01', null), 'NCAA Division I FBS', 'FBS')
 on conflict do nothing;
 insert into core.award (league_code, code, name, kind, description, first_season, source_id)

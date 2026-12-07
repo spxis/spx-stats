@@ -42,13 +42,19 @@ def build(y):
         if tx:
             standings += P.parse_standings(tx, y, t)
             files += [("team", F.fname(title)) for title in F.team_titles(y, tx)]
-    resolved = {}
+    resolved, team_texts = {}, {}
     for r in standings:
-        if r["team_title"]:
-            e = log.get(f"{y}/team/{F.fname(r['team_title'])}")
-            if e: resolved[r["team_title"]] = e["title"]
+        t = r["team_title"]
+        if not t: continue
+        title = log.get(f"{y}/team/{F.fname(t)}", {}).get("title", t)
+        tx = read("team", t, y)
+        if re.fullmatch(rf"{y} .+ football (?:team|season)", title):
+            resolved[t] = title
+        elif tx:
+            tx = P.season_section(tx, y)
+        team_texts[t] = tx
     if y < 2000:
-        standings = [r for r in standings if not r["team_title"] or not P.lower_division(read("team", r["team_title"], y), y)]
+        standings = [r for r in standings if not P.lower_division(team_texts.get(r["team_title"]), y)]
     season = P.Season(y, standings, resolved)
     if y < 1992:
         champions = {season.by_title[t] for t in info.get("champion_titles", []) if t in season.by_title}
@@ -60,7 +66,7 @@ def build(y):
             unp.append(("standings", f"{r['team_text']}: no team-season article linked")); continue
         nm, t = r["team_name"], r["team_title"]
         titles[nm] = t
-        tx = read("team", t, y)
+        tx = team_texts[t]
         if tx is None: missing.append(nm); views[nm] = []; infos[nm] = {}; continue
         inf, vs, bad = P.parse_team(tx, y, t)
         views[nm], infos[nm] = vs, inf
