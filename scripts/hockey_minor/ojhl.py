@@ -352,18 +352,25 @@ def seasons(league, years, dry, write, quote):
                 break
 
         # A season or league table takes precedence over a sparse club article.
-        standings_names = {row["team"] for row in rows}
+        standings_by_name = {row["team"]: row for row in rows}
         leaders = regular_leaders(history, year, league)
         regular = []
         for (name, link), points, bold in leaders:
             name = "Wellington Dukes" if name == "Welington Dukes" else name
             if bold:
                 regular.append(name)
-            if year == 2019 and name not in standings_names:
+            if year == 2019:
                 label = {"Wellington Dukes": "East", "Pickering Panthers": "North",
                          "Toronto Jr. Canadiens": "South", "Oakville Blades": "West"}[name]
-                rows.append(dict(team=name, division=label + " Division", conference=None, rank=1, pts=points,
-                                 src=f"division leaders: enwiki:{title}@{rev}", overall_winner=bold))
+                existing = standings_by_name.get(name)
+                if existing:
+                    existing.update(division=label + " Division", rank=1)
+                    if existing.get("pts") is not None and existing["pts"] != points:
+                        issues.append(("standings", f"{name}: league history prints {points} points; "
+                                                    f"club history prints {existing['pts']}"))
+                else:
+                    rows.append(dict(team=name, division=label + " Division", conference=None, rank=1, pts=points,
+                                     src=f"division leaders: enwiki:{title}@{rev}", overall_winner=bold))
         if not regular:
             winners = {row["team"] for row in rows if row.get("overall_winner")}
             # The Junior B club tables give ranks for only part of each field.
