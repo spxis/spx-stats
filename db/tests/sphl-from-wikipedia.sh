@@ -142,6 +142,9 @@ for build in 165_champions_from_games 166_nfl_champions_from_wikipedia 172_champ
   step "$build"
 done
 q "select api.refresh()" >/dev/null
+check "four season notes, including two linked to their clubs" "$(q "
+  select count(*) || '/' || count(n.franchise_id)
+  from core.season_note n join core.season s using(season_id) where s.league_code='sphl'")" 4/2
 check "anon sees the 2026 champion and the 2019–20 title gap" "$(q "
   set role anon;
   select (select champion from api.season_summary where league='sphl' and year=2025)
