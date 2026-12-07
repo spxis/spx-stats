@@ -10,6 +10,7 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   whl   Western major junior hockey, 1966-67 onward (CMJHL, WCJHL, WCHL, WHL)
   qmjhl Quebec and Maritimes major junior hockey, 1969-70 onward (QMJHL)
   ushl  the United States Hockey League, 1961-62 onward (senior and junior eras)
+  sphl  the Southern Professional Hockey League, 2004-05 onward (SPHL)
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -51,6 +52,7 @@ LEAGUES = {
               ["List of QMJHL seasons", "Gilles-Courteau Trophy", "Canadian Hockey League"], ""),
     "ushl": (1961, 2026, "USHL", "United States Hockey League",
              ["List of USHL seasons", "List of USHL Champions"], ""),
+    "sphl": (2004, 2026, "SPHL", "SPHL", [], ""),
 }
 
 

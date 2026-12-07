@@ -730,5 +730,67 @@ class USHL(unittest.TestCase):
         self.assertEqual(P.ushl_club_round_robin(cell), [("Dubuque", "Dubuque Fighting Saints (1980–2001)", 11, 5)])
 
 
+class Sphl(unittest.TestCase):
+    def test_tooltip_headers_in_an_overall_standings_table(self):
+        text = """==Regular season==
+===Final standings===
+{| class="wikitable"
+! Team !! {{tooltip|GP|Games played}} !! {{tooltip|W|Wins}} !! {{tooltip|L|Losses}}
+! {{tooltip|OTL|Overtime losses}} !! {{tooltip|GF|Goals for}} !! {{tooltip|GA|Goals against}} !! {{tooltip|Pts|Points}}
+|-
+| [[Knoxville Ice Bears]]<sup>‡</sup> || 52 || 32 || 16 || 4 || 199 || 169 || '''68'''
+|}
+"""
+        rows, errors = P.parse_standings(text, sphl=True)
+        self.assertEqual(errors, [])
+        row, = rows
+        self.assertEqual((row["team"], row["division"], row["conference"], row["rank"], row["gp"], row["pts"]),
+                         ("Knoxville Ice Bears", "Overall", None, 1, 52, 68))
+
+    def test_bracket_counts_wins_from_played_games_and_leaves_byes_open(self):
+        text = """{{6TeamBracket
+| RD1-team1=[[Columbus Cottonmouths]]
+| RD1-score1-1=4
+| RD1-team2=[[Fayetteville FireAntz]]
+| RD1-score2-1=2
+| RD1-team3=[[Knoxville Ice Bears]]
+| RD2-team1=[[Columbus Cottonmouths]]
+| RD2-score1-1=5
+| RD2-score1-2=3
+| RD2-score1-3=X
+| RD2-team2=[[Macon Trax]]
+| RD2-score2-1=1
+| RD2-score2-2=2
+| RD2-score2-3=X
+}}"""
+        rows, errors = P.bracket_series(text, sphl=True)
+        self.assertEqual(errors, [])
+        self.assertEqual([(r[0], r[1], r[3], r[4], r[6]) for r in rows],
+                         [("Semifinals", "Columbus Cottonmouths", 1, "Fayetteville FireAntz", 0),
+                          ("President's Cup Final", "Columbus Cottonmouths", 2, "Macon Trax", 0)])
+
+    def test_season_start_year_and_cancelled_trophy(self):
+        text = """==Champions==
+===President's Cup===
+{| class="wikitable"
+! Season !! Winner !! Runner-up
+|-
+| [[2019–20 SPHL season|2020]] || colspan=2|Not awarded
+|-
+| [[2020–21 SPHL season|2021]] || [[Pensacola Ice Flyers]] || Macon Mayhem
+|}
+===William B. Coffey Trophy===
+{| class="wikitable"
+! Season !! Winner !! Title
+|-
+| [[2020–21 SPHL season|2020–21]] || [[Macon Mayhem]] || 2
+|}
+"""
+        self.assertEqual(P.sphl_award_winners(text, "President's Cup"),
+                         {2020: ("Pensacola Ice Flyers", "Pensacola Ice Flyers")})
+        self.assertEqual(P.sphl_award_winners(text, "William B. Coffey Trophy"),
+                         {2020: ("Macon Mayhem", "Macon Mayhem")})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -73,6 +73,20 @@ def leaf_tables(text):
     return out
 
 
+def sphl_teams(text):
+    """The season's club/city/arena table, including clubs without a standings row yet."""
+    hs = headings(text)
+    for pos, _, body in leaf_tables(text):
+        if heading_path(hs, pos) != ["Teams"]:
+            continue
+        _, rows = rows_of(body)
+        header = next((list(map(clean, cells)) for kind, cells in rows if kind == "h"), [])
+        if header[:3] == ["Team", "City", "Arena"]:
+            return [(clean(cells[0]), team_of(cells[0])[1], clean(cells[1]), cells[2])
+                    for kind, cells in rows if kind == "d" and len(cells) >= 3]
+    return []
+
+
 CONF_LINE = re.compile(r"^(?:;\s*|'''\s*)([A-Za-z ]+? Conference)\s*(?:'''\s*)?(?:<br\s*/?>)?\s*$", re.M)
 
 
@@ -114,7 +128,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False, sphl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -124,11 +138,11 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
         junior = ohl or whl or qmjhl or ushl
-        if junior and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
+        if (junior or sphl) and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
         if not head: continue
-        names = [clean(re.sub(r"\{\{\s*abbr\s*\|\s*([^|{}]*)\|[^{}]*\}\}", r"\1", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", x), flags=re.I)).upper().replace("%", "").replace(".", "").strip() for x in head]
+        names = [clean(re.sub(r"\{\{\s*(?:abbr|tooltip)\s*\|\s*([^|{}]*)\|[^{}]*\}\}", r"\1", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", x), flags=re.I)).upper().replace("%", "").replace(".", "").strip() for x in head]
         idx = {}
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
@@ -141,7 +155,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
             div = clean(head[ti])
         if v2 and re.fullmatch(r"(?:east coast hockey league|echl)(?: standings)?", div or "", re.I): div = "Overall"     # one table for the whole league: no division
         conf = group_names(hs, start, text)
-        if junior:
+        if junior or sphl:
             labels = [label for label in (*path, clean(cap), div or "")
                       if OHL_GROUP.fullmatch(label) or qmjhl and re.match(r"Division\s+\w", label, re.I)]
             conf = next((label.title() for label in reversed(labels) if label.lower().endswith("conference")), None)
@@ -273,25 +287,40 @@ def expand_sections(text, pages):
 BRACKET_NAME = r"(?:[^{}|\n]*[Bb]racket[^{}|\n]*|#invoke:\s*Build bracket)"
 
 
-def bracket_series(text, marked_ties=False, game_scores=False):
+def bracket_series(text, marked_ties=False, game_scores=False, sphl=False):
     """Series from bracket templates ({{8TeamBracket}}, {{AHLBracket 1992-1995}}, {{#invoke:Build bracket}}): per round, the teams listed (slots in order)
-    meet two by two; the score is games won, or goals in a total-goals round.
+    meet two by two; the score is games won, or goals in a total-goals round. USHL brackets (game_scores) and SPHL brackets (sphl) can list
+    individual game scores instead.
     -> (series, unpaired): series are (round name, team A, link A, score A, team B, link B, score B)."""
     out, odd = [], []
     for body in templates(text, BRACKET_NAME):
         kv = kv_of(body)
         rounds = {}
         for k, v in kv.items():
-            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)(?:-(\d+))?" if game_scores else r"rd(\d+)-(team|score)(\d+)", k)
-            if m:
-                slot = rounds.setdefault(int(m[1]), {}).setdefault(int(m[3]), {})
-                if game_scores and m[4]:
-                    slot.setdefault("games", {})[int(m[4])] = intof(clean(v))
-                else:
-                    slot[m[2]] = v
+            if game_scores:
+                m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)(?:-(\d+))?", k)
+                if m:
+                    slot = rounds.setdefault(int(m[1]), {}).setdefault(int(m[3]), {})
+                    if m[4]:
+                        slot.setdefault("games", {})[int(m[4])] = intof(clean(v))
+                    else:
+                        slot[m[2]] = v
+                continue
+            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)(?:-(\d+))?", k)
+            if not m or (m[4] and (not sphl or m[2] != "score")):
+                continue
+            slot = rounds.setdefault(int(m[1]), {}).setdefault(int(m[3]), {})
+            slot[f"game{m[4]}" if m[4] else m[2]] = v
         for rd in sorted(rounds):
-            name = clean(kv.get(f"rd{rd}", "")) or f"Round {rd}"
-            if marked_ties:
+            label = kv.get(f"rd{rd}", "")
+            if sphl:
+                label = re.split(r"<br\s*/?>", label, maxsplit=1)[0]
+                if rd == max(rounds):
+                    label = "President's Cup Final"
+                elif not label:
+                    label = "Semifinals" if len(rounds) == 2 else {1: "Quarterfinals", 2: "Semifinals"}.get(rd, "")
+            name = clean(label) or f"Round {rd}"
+            if marked_ties or sphl:
                 # Keep the published slots: a bye in slot 2 does not pair slot 1 with slot 3.
                 pairs = [(rounds[rd][n], rounds[rd].get(n + 1, {})) for n in sorted(rounds[rd]) if n % 2]
             else:
@@ -313,6 +342,12 @@ def bracket_series(text, marked_ties=False, game_scores=False):
                         continue
                     sa = sum(ax[i] > bx[i] for i in ax)
                     sb = sum(bx[i] > ax[i] for i in ax)
+                if sphl and sa is None and sb is None:
+                    results = [(intof(clean(a[k])), intof(clean(b[k]))) for k in a.keys() & b.keys() if k.startswith("game")]
+                    played = [(ga, gb) for ga, gb in results if ga is not None and gb is not None]
+                    if played:
+                        sa = sum(ga > gb for ga, gb in played)
+                        sb = sum(gb > ga for ga, gb in played)
                 if not ta or not tb or sa is None or sb is None: continue
                 if marked_ties and sa == sb:
                     ba, bb = [any(s.get(k, "").startswith("'''") for k in ("team", "score")) for s in (a, b)]
@@ -803,6 +838,24 @@ def listed_champions(text):
             name = clean(last)
             if name: out[int(ym.group(1))] = (name, lm.group(1).strip() if lm else None)
     return out
+
+
+def sphl_award_winners(text, heading):
+    """The SPHL article lists Cup winners by ending year and Coffey winners by season."""
+    hs = headings(text)
+    winners = {}
+    for pos, _, body in leaf_tables(text):
+        if heading not in heading_path(hs, pos):
+            continue
+        _, rows = rows_of(body)
+        for kind, cells in rows:
+            if kind != "d" or len(cells) < 3:
+                continue
+            year = re.fullmatch(r"(\d{4})(?:[–-]\d{2})?", clean(cells[0]))
+            if year:
+                name, link, _ = team_of(cells[1])
+                winners[int(year[1]) - (heading == "President's Cup")] = (name, link)
+    return winners
 
 
 def turner_finals(text):

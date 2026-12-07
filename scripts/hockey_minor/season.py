@@ -21,7 +21,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl", "ohl", "whl", "qmjhl", "ushl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl", "whl", "qmjhl", "ushl", "sphl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -94,6 +94,9 @@ def listed_champions(league):
     """The champion column of the league's list of seasons (an infobox is missing in the early articles)."""
     if league not in _LISTED:
         _LISTED[league] = {}
+        if league == "sphl":
+            text = F.F.page("league", F.LEAGUES[league][3])
+            _LISTED[league] = P.sphl_award_winners(P.strip_comments(text or ""), "President's Cup")
         for t in F.LEAGUES[league][4]:
             f = os.path.join(F.CACHE, "league", F.F.fname(t))
             if t.startswith("List of") and os.path.exists(f):
@@ -192,6 +195,7 @@ def run(league, y, dry=False):
         # The 2008–09 article includes a WHL bracket and game boxes before its own playoffs.
         text = re.sub(r"^==\s*WHL Playoffs\s*==.*?(?=^==\s*QMJHL Playoffs\s*==)", "", text, flags=re.M | re.S)
     ushl = league == "ushl"
+    sphl = league == "sphl"
     if ohl and y < 1974:
         text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
@@ -228,7 +232,7 @@ def run(league, y, dry=False):
     if qmjhl:
         std, bad = P.qmjhl_standings(text)
     else:
-        std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=ushl)
+        std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=ushl, sphl=sphl)
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -251,12 +255,17 @@ def run(league, y, dry=False):
                 division = r["division"]
                 division_ranks[division] = division_ranks.get(division, 0) + 1
                 r["rank"] = division_ranks[division]
-    clubs = Clubs(std, ohl=ohl, ushl=ushl)
+    teams = list(std)
+    if sphl:
+        published = Clubs(std)
+        teams.extend(dict(team=name, link=link, affiliation=None)
+                     for name, link, _, _ in P.sphl_teams(text) if not published.find(name, link))
+    clubs = Clubs(teams, ohl=ohl, ushl=ushl)
     unparsed = [("standings", b) for b in bad]
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or qmjhl or ushl, game_scores=ushl)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or qmjhl or ushl, game_scores=ushl, sphl=sphl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -443,7 +452,7 @@ def run(league, y, dry=False):
         if ushl:
             for x in series:
                 x["round"] = P.ushl_round(x["round"])
-        if ohl or whl or qmjhl:
+        if ohl or whl or qmjhl or sphl:
             for x in series:
                 x["round"] = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", x["round"], flags=re.I)
         if whl:
@@ -540,14 +549,14 @@ def run(league, y, dry=False):
         label = last["round"]
         if league in IHL:
             if P.round_stage(label) == 6: final = last["winner"]
-        elif re.search(r"(calder|kelly|riley) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
+        elif re.search(r"(calder|kelly|riley|president's) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
             final = last["winner"]
     if cup_final and (not champ or ohl or whl or qmjhl):
         champ, basis = cup_final, cup_title if ohl or whl or qmjhl else "the Turner Cup article"
     if not champ:
         ln, ll = listed_champions(league).get(y, (None, None))
         champ = clubs.find(ln, ll) if ln else None
-        if champ: cl_, basis = ll, f"the league's list of seasons"
+        if champ: cl_, basis = ll, "SPHL article's President's Cup table" if sphl else "the league's list of seasons"
     if not champ and final:
         champ, basis = final, "the winner of the last playoff series"
     elif champ and final and final != champ and not ushl:
@@ -587,12 +596,15 @@ def run(league, y, dry=False):
         winners = ", ".join(q(name) for name in regular_champions)
         out.append(f"update {S}.season set regular_champions = array[{winners}] where league = 'ushl' and season = {y};")
     seen_ts = set()
-    for r in std:
+    for r in teams:
         if r["team"] in seen_ts: continue
         seen_ts.add(r["team"])
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
     basis_standing = "standings table"
     snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl or qmjhl else None
+    if sphl:
+        snapshot = re.search(r"^===\s*(?:Final )?Standings\s*===\s*<small>As of ("
+                             + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I | re.M)
     if snapshot:
         date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
         month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))

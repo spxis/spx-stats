@@ -1,6 +1,6 @@
 #!/bin/bash
-# The AHL's NHL affiliations (migration 160, db/build/232_ahl_affiliation.sql) on a scratch Postgres that has every migration of the repository applied (the files that
-# only production or a later api object can take are skipped), the rows scripts/hockey_minor/season.py loads for 1940-41, 1985-86 and 2018-19 (db/tests/ahl-fixture.sql),
+# The AHL's NHL affiliations (migration 160, db/build/232_ahl_affiliation.sql) on a scratch Postgres with the migrations this fixture can apply,
+# the rows scripts/hockey_minor/season.py loads for 1940-41, 1985-86 and 2018-19 (db/tests/ahl-fixture.sql),
 # the AHL build (229) and a small NHL made here: one franchise per code the fixture names, each with an identity carrying its abbreviation for the years it played.
 # Checks: a code is placed on the NHL franchise whose identity carries it that season (two codes in a season are two rows, in order); "independent" has no parent; a code no
 # identity carries that season, and a code two franchises carry, keep their label with no parent and are logged in meta.data_issue, never guessed; a rerun (twice more)

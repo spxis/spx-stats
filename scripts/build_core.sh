@@ -9,11 +9,12 @@ PSQL=(psql -v ON_ERROR_STOP=1 -q -At "$@")
 builds=()
 for f in "$D"/db/build/[0-9]*.sql; do
   case "${f##*/}" in
-    196_title_not_awarded.sql|250_memorial_cup.sql) ;; # These steps need the junior leagues and their franchises.
-    256_qmjhl_standings_playoffs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql" "$D/db/build/196_title_not_awarded.sql");;
+    183_season_notes.sql|196_title_not_awarded.sql|250_memorial_cup.sql) ;; # 183 and 196 refer to leagues built below; the Cup reuses the junior leagues' franchises.
+    256_qmjhl_standings_playoffs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");;
     *) builds+=("$f");;
   esac
 done
+builds+=("$D/db/build/183_season_notes.sql" "$D/db/build/196_title_not_awarded.sql")
 for f in "${builds[@]}"; do
   printf '%s ' "$(basename "$f")"
   start=$(date +%s)
