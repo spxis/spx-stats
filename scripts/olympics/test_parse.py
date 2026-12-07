@@ -60,6 +60,7 @@ class Cells(unittest.TestCase):
         self.assertEqual(P.marks_of("{{abbr|Q|Qualified for quarterfinals by place}}, {{abbr|SB|Season best}}"), ["Q", "SB"])
         self.assertEqual(P.marks_of("{{WR|athletics|eq=y}} (h), {{WR|athletics}} (a)"), ["WR"])
         self.assertEqual(P.marks_of("'''Q'''"), ["Q"])
+        self.assertEqual(P.marks_of("'''QQ'''"), ["QQ"])
         self.assertEqual(P.marks_of("{{AthAbbr|NR|Afghan}}"), ["NR"])
         self.assertEqual(P.marks_of("Photo-finish shows 10.275"), [])
 
@@ -107,6 +108,12 @@ class Article(unittest.TestCase):
         row, = races[(2, 2)]["rows"]
         self.assertEqual((unparsed, row["place"], row["name"], row["lane"], row["time_s"], row["marks"]),
                          ([], 1, "A B", 4, 13.21, ["Q"]))
+
+    def test_source_footer_is_skipped(self):
+        t = article("===Final===\n" + HEADER + "|-\n| 1 || 4 || A || {{JAM}} || 0.1 || 9.9 ||\n"
+                    "|-\n| colspan=7 | Source:<ref>Event results reference</ref>\n|}\n")
+        races, unparsed = self.rows(t)
+        self.assertEqual((unparsed, len(races[(8, 1)]["rows"])), ([], 1))
 
     def test_intermediate_splits_resolve_wikidata_alias(self):
         t = article("===Final===\n" + HEADER + "|-\n| 1 || || [[Kidane Tadesse]] || {{ERI}} || || 27:30.0 ||\n|}\n"

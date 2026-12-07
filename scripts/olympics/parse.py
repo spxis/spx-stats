@@ -277,7 +277,7 @@ def wind_of(text):
 NUM = re.compile(r"^\d{1,2}(?:\.\d{1,3})?$")
 CLOCK = re.compile(r"^(\d{1,2}):(\d{2}(?:\.\d+)?)$")
 STATUS = re.compile(r"\b(DNS|DNF|DQ|DSQ|NM|DNQ|ND)\b|disqualif|(did not start)|(did not finish)", re.I)
-MARK = re.compile(r"(?<![A-Za-z])(Q|q|qR|QR|qB|WR|OR|NR|AR|CR|PB|SB|WL|EL|NU20R|TR|ER|AF|SA|OC|AS|WJ|QSO|WD|QS|qs|QF|qf|AM)(?![A-Za-z])")
+MARK = re.compile(r"(?<![A-Za-z])(Q|q|QQ|qq|qR|QR|qB|WR|OR|NR|AR|CR|PB|SB|WL|EL|NU20R|TR|ER|AF|SA|OC|AS|WJ|QSO|WD|QS|qs|QF|qf|AM)(?![A-Za-z])")
 
 
 def to_seconds(s):
@@ -656,6 +656,8 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
     data = expanded_relay_rows(rows[n:], first_header, year) if expanded_relay else []
     for hdr, cells in ([] if expanded_relay else rows[n:]):
         if hdr and not any(plain(c) for c in cells): continue
+        if cells and len(set(cells)) == 1 and plain(cells[0]).lower().startswith("source:"):
+            continue
         joined = " ".join(cells)
         if re.search(r"\bwind\b", joined, re.I) and not re.search(r"\[\[", cells[0] if cells else ""):
             wind_row = wind_of(plain_keep_nbsp(joined)); continue
