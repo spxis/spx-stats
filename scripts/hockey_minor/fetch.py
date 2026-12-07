@@ -12,6 +12,7 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   ushl  the United States Hockey League, 1961-62 onward (senior and junior eras)
   sphl  the Southern Professional Hockey League, 2004-05 onward (SPHL)
   nahl  North American Tier II junior hockey, 1975-76 onward (GLJHL, NAJHL, NAHL)
+  fphl  Federal Prospects Hockey League, 2010-11 onward (Federal Hockey League through 2018-19)
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -56,6 +57,7 @@ LEAGUES = {
     "sphl": (2004, 2026, "SPHL", "SPHL", [], ""),
     "nahl": (1975, 2026, "NAHL", "North American Hockey League",
              ["List of NAHL seasons", "America West Hockey League"], ""),
+    "fphl": (2010, 2026, "FPHL", "Federal Prospects Hockey League", [], ""),
 }
 
 
@@ -74,6 +76,8 @@ def season_title(league, y):
         name = "CMJHL" if y == 1966 else "WCHL"
     if league == "nahl" and y < 1992:
         name = "GLJHL" if y < 1984 else "NAJHL"
+    if league == "fphl" and y < 2019:
+        name = "FHL"
     return f"{year} {name} season"
 
 
@@ -112,6 +116,9 @@ def section_pages(text):
 def fetch_season(league, y):
     """Fetch the season article, its standings templates and the pages it transcludes a section of. Returns (files relative to CACHE, text or None)."""
     files = []
+    if league == "fphl" and y in (2020, 2021, 2022):
+        # English Wikipedia covers these seasons in the league history.
+        return files, F.page("league", LEAGUES[league][3], files)
     text = F.page("season", season_title(league, y), files)
     if text is None: return [], None
     for t in template_titles(text):

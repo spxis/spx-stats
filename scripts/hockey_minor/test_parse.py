@@ -846,5 +846,76 @@ class NahlSourceTest(unittest.TestCase):
         self.assertIsNone(P.infobox_value("| season_champs = \n| MVP = A Player\n", "season_champs"))
 
 
+class FederalTests(unittest.TestCase):
+    def test_division_headers_and_split_wins(self):
+        text = """== Regular season ==
+{| class="wikitable"
+! colspan="11" | Continental Division
+|-
+! Team !! GP !! W !! L !! OW !! SW !! OL !! GF !! GA !! Pts !! %
+|-
+| [[Columbus River Dragons]] || 56 || 28 || 16 || 4 || 2 || 4 || 192 || 159 || 100 || .617
+|-
+! colspan="11" | Empire Division
+|-
+! Team !! GP !! W !! L !! OW !! SW !! OL !! GF !! GA !! Pts !! %
+|-
+| [[Binghamton Black Bears]] || 56 || 44 || 6 || 3 || 2 || 1 || 289 || 141 || 143 || .851
+|}
+"""
+        rows, bad = P.parse_standings(text, fphl=True)
+        self.assertEqual(bad, [])
+        self.assertEqual([(r["division"], r["rank"], r["w"], r["rw"], r["sow"], r["pct"]) for r in rows],
+                         [("Continental Division", 1, 34, 28, 2, ".617"), ("Empire Division", 1, 49, 44, 2, ".851")])
+
+    def test_first_round_and_single_game_play_in(self):
+        text = """== Commissioners Cup playoffs ==
+=== Wild Card ===
+*[[Blue Ridge Bobcats]] defeated [[Baton Rouge Zydeco]] 5–2
+=== First Round ===
+* (1) '''[[New Jersey Outlaws]]''' - (6) [[Cape Cod Bluefins]] 3:0
+* (2) '''[[Some Club]]''' received a bye to the final.
+=== Final ===
+* [[Binghamton Black Bears]] defeated [[Carolina Thunderbirds]] 3 games to none
+"""
+        rows = P.ohl_prose_series(text, fphl=True)
+        self.assertEqual([(r["round"], r["ww"], r["lw"]) for r in rows],
+                         [("Wild Card", 1, 0), ("First Round", 3, 0), ("Final", 3, 0)])
+
+    def test_league_table_distinguishes_cancelled_and_replacement_cups(self):
+        text = """==Championship==
+{| class="wikitable"
+!Year
+!Winner
+!Runner-up
+!Result
+|-
+|2020
+|colspan=3| Not awarded
+|-
+|2021{{efn|Called the Ignite Cup.}} || [[Columbus River Dragons]] || Elmira Enforcers ||align=center| 3-0
+|}
+"""
+        self.assertEqual(P.fphl_finals(text),
+                         {2020: ("Columbus River Dragons", "Columbus River Dragons", "Elmira Enforcers", None, 3, 0)})
+
+    def test_open_season_alignment_is_separate_from_standings(self):
+        text = """==Teams==
+{| class="wikitable"
+|-
+|colspan=5 | '''Eastern Conference'''
+|-
+|colspan=5 | '''Great Lakes Division'''
+|-
+! Team !! Home arena !! Capacity !! City !! Joined League
+|-
+| [[Motor City Rockers]] || [[Yack Arena]] || 3,800 || [[Wyandotte, Michigan]] || 2022
+|}
+"""
+        self.assertEqual(P.parse_standings(text, fphl=True), ([], []))
+        self.assertEqual([(r["team"], r["conference"], r["division"]) for r in P.fphl_alignment(text)],
+                         [("Motor City Rockers", "Eastern Conference", "Great Lakes Division")])
+
+
 if __name__ == "__main__":
     unittest.main()

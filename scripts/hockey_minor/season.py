@@ -12,7 +12,7 @@ and the checks, and writes nothing. The core tables are built from these rows by
 Source: English Wikipedia (CC BY-SA 4.0), action=raw, one request per 2.5 s. DS1 is reached with scripts/daily/ds1.sh; HOCKEY_MINOR_PSQL (a command that
 reads SQL on stdin) points the loader at a scratch database instead.
 """
-import argparse, hashlib, json, os, re, subprocess, sys, unicodedata
+import argparse, csv, hashlib, json, os, re, subprocess, sys, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch as F, parse as P   # noqa: E402  (this folder's own modules)
@@ -21,7 +21,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl", "ohl", "whl", "qmjhl", "ushl", "sphl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl", "whl", "qmjhl", "ushl", "sphl", "fphl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -183,6 +183,29 @@ def ushl_titles(text, season, clubs, final, unparsed):
     return champion, basis, regular_clubs
 
 
+def fphl_seed(name):
+    with open(os.path.join(HERE, "..", "..", "db", "seed", f"hockey_fphl_{name}.csv"), encoding="utf-8") as source:
+        return list(csv.DictReader(source))
+
+
+def wiki_key(title, revision=None):
+    return f"enwiki:{title}@{revision}" if revision else f"enwiki:{title}"
+
+
+def fphl_club_rows(y):
+    """Named club records where Wikipedia has no published league standings table."""
+    rows = []
+    for row in fphl_seed("club_standing"):
+        if int(row["season"]) != y:
+            continue
+        values = {k: int(row[k]) if row[k] else None for k in ("gp", "w", "l", "otl", "sol", "pts", "gf", "ga", "rw", "otw", "league_rank")}
+        rank = row["league_rank"] if row["division"] == "Overall" else row["division_rank"]
+        rows.append(dict(team=row["team"], link=None, affiliation=None, conference=None,
+                         division=row["division"], rank=int(rank) if rank else None, pct=row["pct"] or None,
+                         source_key=wiki_key(row["article_title"], row["revision_id"]), **values))
+    return rows
+
+
 def run(league, y, dry=False):
     files, text = F.fetch_season(league, y)
     if text is None:
@@ -200,6 +223,10 @@ def run(league, y, dry=False):
         text = re.sub(r"^==\s*WHL Playoffs\s*==.*?(?=^==\s*QMJHL Playoffs\s*==)", "", text, flags=re.M | re.S)
     ushl = league == "ushl"
     sphl = league == "sphl"
+    fphl = league == "fphl"
+    page_title = F.season_title(league, y)
+    if fphl and y in (2020, 2021, 2022):
+        page_title, text = F.LEAGUES[league][3], ""
     if ohl and y < 1974:
         text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
@@ -236,7 +263,7 @@ def run(league, y, dry=False):
     if qmjhl:
         std, bad = P.qmjhl_standings(text)
     else:
-        std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=ushl, sphl=sphl)
+        std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=ushl, sphl=sphl, fphl=fphl)
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -264,12 +291,18 @@ def run(league, y, dry=False):
         published = Clubs(std)
         teams.extend(dict(team=name, link=link, affiliation=None)
                      for name, link, _, _ in P.sphl_teams(text) if not published.find(name, link))
+    if fphl and not std:
+        std = fphl_club_rows(y) or list(P.fphl_alignment(text))
+        names = {r["team"] for r in std}
+        teams = std + [dict(team=r["name"], link=r["article_title"], affiliation=None)
+                       for r in fphl_seed("club") if int(r["first_season"]) <= y <= int(r["last_season"])
+                       and r["name"] not in names]
     clubs = Clubs(teams, ohl=ohl, ushl=ushl)
     unparsed = [("standings", b) for b in bad]
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or qmjhl or ushl, game_scores=ushl, sphl=sphl)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or qmjhl or ushl or fphl, game_scores=ushl, sphl=sphl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -313,8 +346,8 @@ def run(league, y, dry=False):
                     unparsed.append(("final", f"The season bracket gives {previous['winner']} "
                                      f"{previous['ww']}–{previous['lw']}; the Des Moines club article gives {winner} {b}–{a}"))
                     previous.update(winner=winner, loser=loser, ww=b, lw=a, src="Des Moines Buccaneers")
-    if ohl or whl or qmjhl:
-        for x in P.ohl_prose_series(text, semicolon_rounds=qmjhl):
+    if ohl or whl or qmjhl or fphl:
+        for x in P.ohl_prose_series(text, semicolon_rounds=qmjhl, fphl=fphl):
             w, l = clubs.find(x["winner"], x["wl"]), clubs.find(x["loser"], x["ll"])
             if not w or not l:
                 unparsed.append(("playoffs", x["src"])); continue
@@ -452,6 +485,30 @@ def run(league, y, dry=False):
             if not cup_final or not finalist:
                 unparsed.append(("final", f"Club unmatched in trophy article: {w} / {l}"))
 
+    if fphl:
+        for row in fphl_seed("cup_series"):
+            if int(row["season"]) == y:
+                series.append(dict(round=row["round"], no=0, winner=row["winner"], loser=row["loser"],
+                                   ww=int(row["wins"]), lw=int(row["losses"]),
+                                   src=wiki_key(row["article_title"], row["revision_id"])))
+        cup_title = F.LEAGUES[league][3]
+        result = P.fphl_finals(F.F.save("league", cup_title)).get(y)
+        if result:
+            winner, wl, loser, ll, ww, lw = result
+            cup_final, finalist = clubs.find(winner, wl), clubs.find(loser, ll)
+            if cup_final and finalist:
+                label = "Ignite Cup Final" if y == 2020 else "Commissioner's Cup Final"
+                final = next((s for s in series if P.round_stage(P.tidy_round(s["round"])) == 6), None)
+                if final is None:
+                    series.append(dict(round=label, no=0, winner=cup_final, loser=finalist, ww=ww, lw=lw, src=cup_title))
+                elif (final["winner"], final["loser"], final["ww"], final["lw"]) == (cup_final, finalist, ww, lw):
+                    final["round"] = label
+                else:
+                    unparsed.append(("final", f"Season article gives {final['winner']} {final['ww']}–{final['lw']}; "
+                                              f"league table gives {winner} {ww}–{lw}"))
+            else:
+                unparsed.append(("final", f"Club unmatched in league championship table: {winner} / {loser}"))
+
     if league in TIDY_ROUNDS:
         if ushl:
             for x in series:
@@ -555,8 +612,8 @@ def run(league, y, dry=False):
             if P.round_stage(label) == 6: final = last["winner"]
         elif re.search(r"(calder|kelly|riley|president's) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
             final = last["winner"]
-    if cup_final and (not champ or ohl or whl or qmjhl):
-        champ, basis = cup_final, cup_title if ohl or whl or qmjhl else "the Turner Cup article"
+    if cup_final and (not champ or ohl or whl or qmjhl or fphl):
+        champ, basis = cup_final, cup_title if ohl or whl or qmjhl or fphl else "the Turner Cup article"
     if not champ:
         ln, ll = listed_champions(league).get(y, (None, None))
         champ = clubs.find(ln, ll) if ln else None
@@ -571,13 +628,14 @@ def run(league, y, dry=False):
         champ, basis, regular_champions = ushl_titles(text, y, clubs, clark, unparsed)
 
     # checks: a league plays only itself, so wins = losses (+ nothing) and goals for = goals against
-    sw, sl = sum(r["w"] or 0 for r in std), sum(r["l"] or 0 for r in std)
+    sw, sl = sum(r.get("w") or 0 for r in std), sum(r.get("l") or 0 for r in std)
     gf, ga = sum(r.get("gf") or 0 for r in std), sum(r.get("ga") or 0 for r in std)
     flags = []
     sl += sum((r.get("otl") or 0) + (r.get("sol") or 0) for r in std)
     st = sum(r.get("t") or 0 for r in std)
-    if std and sw != sl and sw != sl + st: flags.append(f"wins {sw} != losses {sl}")
-    if std and gf != ga: flags.append(f"GF {gf} != GA {ga}")
+    complete = std and not (fphl and any(r.get("gp") is None for r in teams))
+    if complete and sw != sl and sw != sl + st: flags.append(f"wins {sw} != losses {sl}")
+    if complete and gf != ga: flags.append(f"GF {gf} != GA {ga}")
     gw = {}
     for g in games:
         wnr = g["home"] if g["home_pts"] > g["away_pts"] else g["away"]
@@ -593,9 +651,28 @@ def run(league, y, dry=False):
     for u in unparsed[:5]: print("   unparsed:", u)
     if dry: return
 
+    source_key, season_extra = None, ()
+    if fphl:
+        metadata_path = os.path.join(F.CACHE, "fetched.json")
+        revisions = {}
+        if os.path.isfile(metadata_path):
+            with open(metadata_path, encoding="utf-8") as source:
+                revisions = json.load(source)
+        source_key = wiki_key(page_title, revisions.get(page_title, {}).get("revid"))
+        regular_name, regular_link = P.champion_of(text, "season_champs")
+        regular = clubs.find(regular_name, regular_link)
+        regular_key = source_key if regular else None
+        if regular is None:
+            printed = next((r for r in fphl_seed("regular_champion") if int(r["season"]) == y), None)
+            if printed:
+                regular = clubs.find(printed["champion"])
+                regular_key = wiki_key(printed["article_title"], printed["revision_id"])
+        regular_champions = [regular] if regular else None
+        season_extra = (("article_source_key", q(source_key)), ("regular_champion_key", q(regular_key)))
     write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
                  pt if ptext else None, basis_standing_date(text, sphl) if ohl or whl or qmjhl or sphl else None,
-                 teams=teams, n_teams=len(clubs.names), regular_champions=regular_champions if ushl else None)
+                 teams=teams, n_teams=len(clubs.names), regular_champions=regular_champions if ushl or fphl else None,
+                 page_title=page_title, source_key=source_key, season_extra=season_extra)
 
 
 def basis_standing_date(text, sphl=False):
@@ -689,10 +766,12 @@ def run_nahl(y, text, dry):
 
 
 def write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
-                 playoffs_title=None, snapshot=None, teams=None, n_teams=None, regular_champions=None, revision=None):
+                 playoffs_title=None, snapshot=None, teams=None, n_teams=None, regular_champions=None, revision=None,
+                 page_title=None, source_key=None, season_extra=()):
+    fphl = league == "fphl"
     out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
-    out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
-               f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(playoffs_title)}, {len({r['team'] for r in std}) if n_teams is None else n_teams}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
+    out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis{''.join(', ' + c for c, _ in season_extra)}) values "
+               f"({q(league)}, {y}, {q(page_title or F.season_title(league, y))}, {q(playoffs_title)}, {len({r['team'] for r in std}) if n_teams is None else n_teams}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)}{''.join(', ' + v for _, v in season_extra)});")
     if league == "nahl" or regular_champions:
         winners = f"array[{', '.join(q(name) for name in regular_champions)}]" if regular_champions else "null"
         revision_sql = f"revision_id = {n(revision)}, " if league == "nahl" else ""
@@ -706,12 +785,21 @@ def write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
     if snapshot:
         basis_standing += f": as of {snapshot}"
     for r in std:
-        basis = basis_standing if r["rank"] is not None else "group membership"
+        basis = basis_standing if r["rank"] is not None or fphl and r.get("gp") is not None else "group membership"
         if r.get("conference_order"):
             basis = "conference " + basis
-        out.append("insert into %s.standing values (%s,%d,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);" % (
-            S, q(league), y, q(r["team"]), q(r["division"] or ("Overall" if league in IHL else "League")), q(r["conference"]), r["rank"] or 0, n(r.get("gp")), n(r.get("w")), n(r.get("l")), n(r.get("t")),
-            n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r["affiliation"]), q(basis)))
+        if not fphl:
+            out.append("insert into %s.standing values (%s,%d,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);" % (
+                S, q(league), y, q(r["team"]), q(r["division"] or ("Overall" if league in IHL else "League")), q(r["conference"]), r["rank"] or 0, n(r.get("gp")), n(r.get("w")), n(r.get("l")), n(r.get("t")),
+                n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r["affiliation"]), q(basis)))
+            continue
+        columns = "league, season, team, division, conference, rank_in_table, gp, w, l, t, otl, sol, pts, gf, ga, link_title, affiliation, src"
+        columns += ", regulation_wins, overtime_wins, shootout_wins, points_pct, printed_league_rank, article_source_key"
+        values = [q(league), str(y), q(r["team"]), q(r["division"] or ("Overall" if league in IHL else "League")),
+                  q(r["conference"]), str(r["rank"] or 0), *(n(r.get(k)) for k in ("gp", "w", "l", "t", "otl", "sol", "pts", "gf", "ga")),
+                  q(r["link"]), q(r["affiliation"]), q(basis)]
+        values += [*(n(r.get(k)) for k in ("rw", "otw", "sow", "pct", "league_rank")), q(r.get("source_key", source_key))]
+        out.append(f"insert into {S}.standing ({columns}) values ({','.join(values)});")
     for s in series:
         out.append(f"insert into {S}.series values ({q(league)}, {y}, {q(s['round'])}, {s['no']}, {q(s['winner'])}, {q(s['loser'])}, {n(s['ww'])}, {n(s['lw'])}, "
                    f"{n(s.get('gw'))}, {n(s.get('gl'))}, {q(s['kind'])}, {q(s['src'])}) on conflict do nothing;")
