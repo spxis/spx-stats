@@ -91,6 +91,8 @@ Swimming relays use one result row per team, with `relay_legs` holding the athle
 
 Athletics also includes the 200 m, 400 m, 100/110 m and 400 m hurdles, 800 m, 1500 m, 3000 m steeplechase, 5000 m, 10,000 m, and 4 × 100 m and 4 × 400 m relays. An intermediate table names the athlete whose split it prints. An athlete's split is attached to their result in that race. For example, David Rudisha's 2012 men's 800 m final gives 49.28 at 400 m and 1:40.91 at the finish. The 2024 men's 4 × 100 m results name Andre De Grasse on Canada's 37.50 winning team.
 
+Four Seoul 1988 distance articles give the results of eliminated runners together. Those rows carry the indicated qualifying round and retain the printed overall rank in `place_text`. Heat assignments, times for advancing runners in those rounds, and within-heat places are absent from those tables.
+
 To add an event: a line in `scripts/olympics/events.py` and `db/seed/olympic_event.csv`, then fetch, parse, load, build.
 
 - **Betting lines** (`core.betting_line`, a Turso table, never production; John, 2026-11-03: "get all betting odds onto Turso", "all the lines we can", holes stay holes). Lines only, as a source published them: no wagers, no member data, nothing estimated, nothing copied from a source that is not allowed. Three sources are in:

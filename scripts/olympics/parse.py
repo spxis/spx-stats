@@ -227,6 +227,7 @@ def header_map(cells):
 
 HEAD = re.compile(r"^(={2,6})\s*(.*?)\s*\1\s*$")
 RESULT_HEADINGS = {"result", "results", "ranking"}
+NON_QUALIFIERS = re.compile(r"non[- ]qualifiers", re.I)
 
 
 def classify(title):
@@ -492,6 +493,7 @@ def parse_article(text, key, year, titles=None, split_titles=None):
             if lvl == 2:
                 if plain(title).lower() in RESULT_HEADINGS: in_results, seen_results, last_round = True, True, None
                 elif key == "10000m-m" and year == 1996 and plain(title).lower() == "qualification": in_results, last_round = True, None
+                elif year == 1988 and NON_QUALIFIERS.fullmatch(plain(title)): in_results, last_round = True, None
                 elif (seen_results or not has_results) and classify(title): in_results = True
                 else: in_results = False
             if classify(title): last_round = classify(title)
@@ -513,7 +515,10 @@ def parse_article(text, key, year, titles=None, split_titles=None):
             below = "\n".join(below_lines)
             section = " > ".join(plain(p[1]) for p in path)
             scheduled_final = path and plain(path[0][1]).lower() == "schedule" and any(classify(t) == "final" for _, t in path[1:])
-            skip = (not in_results and not scheduled_final) or any(re.search(r"summary|overall|record|non-qualifiers", plain(p[1]), re.I) for p in path)
+            skip = (not in_results and not scheduled_final) or any(
+                re.search(r"summary|overall|record", plain(title), re.I) or (year != 1988 and NON_QUALIFIERS.fullmatch(plain(title)))
+                for _, title in path
+            )
             if not skip:
                 handle_table(body, above, below, path, section, key, year, races, unparsed, tbl_seq, last_round)
             i = j
@@ -581,10 +586,12 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
             if field != "heat" or "place" not in hm:
                 hm.setdefault(field, column)
     relay = is_relay(key)
+    non_qualifiers = year == 1988 and any(NON_QUALIFIERS.fullmatch(plain(title)) for _, title in path)
     result_header = None
     if "name" not in hm and "place" in hm and "time" in hm:
         for i, c in enumerate(hdr_cells):
-            if re.fullmatch(r"final|(?:heat|race)\s+\d+", plain(c), re.I):
+            if (re.fullmatch(r"final|(?:heat|race)\s+\d+", plain(c), re.I)
+                    or non_qualifiers and (classify(plain(c)) or NON_QUALIFIERS.fullmatch(plain(c)))):
                 hm["name"] = i
                 result_header = plain(c)
                 break
@@ -631,6 +638,8 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
     for lvl, title in reversed(path):
         c = classify(title)
         if c: rcode = c; break
+    if non_qualifiers:
+        rcode = "semifinals" if re.search(r"semi[- ]?finals?", section + " " + above + " " + (result_header or ""), re.I) else "heats"
     if rcode is None and re.fullmatch(r"(?:heat|group)\s+\d+", plain(path[-1][1]), re.I):
         rcode = "heats"
     rcode = rcode or last_round
@@ -670,6 +679,8 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
         f = row_fields(cells, hm, year, relay)
         if f is None or not f["name"] or len(cells) < len(hdr_cells) - 1:
             unparsed.append({"event": key, "year": year, "section": section, "note": "row does not fit the header: " + plain(joined)[:120]}); continue
+        if non_qualifiers:
+            f["place"] = None
         f["splits"] = splits_of(cells, split_cols) or None
         data.append(f)
     if not data: return
@@ -691,7 +702,7 @@ def handle_table(body, above, below, path, section, key, year, races, unparsed, 
         else:
             tbl_seq[rcode] = tbl_seq.get(rcode, 0) + 1
             groups[heat_no or tbl_seq[rcode]] = data
-        scope = "race"
+        scope = "round" if non_qualifiers else "race"
     for no, fs in groups.items():
         rk = (ord_, no)
         if rk in races:

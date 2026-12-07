@@ -115,6 +115,14 @@ class Article(unittest.TestCase):
         races, unparsed = self.rows(t)
         self.assertEqual((unparsed, len(races[(8, 1)]["rows"])), ([], 1))
 
+    def test_nonqualifiers_without_heat_assignments(self):
+        text = "==Non-qualifiers==\n* Eliminated in the semi-finals\n{| class=wikitable\n! Rank !! Semifinals !! Time\n"
+        text += "|-\n| 16. || {{flagIOCathlete|[[Salvatore Antibo]]|ITA|1988 Summer}} || 13:25.64\n|}\n"
+        races, unparsed = P.parse_article(text, "5000m-m", 1988)
+        result, = races[(7, 1)]["rows"]
+        self.assertEqual((unparsed, races[(7, 1)]["place_scope"], result["place"], result["place_text"], result["time_s"]),
+                         ([], "round", None, "16.", 805.64))
+
     def test_intermediate_splits_resolve_wikidata_alias(self):
         t = article("===Final===\n" + HEADER + "|-\n| 1 || || [[Kidane Tadesse]] || {{ERI}} || || 27:30.0 ||\n|}\n"
                     "===Splits===\n{| class=wikitable\n! Intermediate !! Athlete !! Nation !! Mark\n"
