@@ -1,0 +1,79 @@
+franchise_key,first_year,last_year,venue,city,country,article_title,qid
+ahl:CHIWOLVES,1994,2000,Allstate Arena,Rosemont,US,Chicago Wolves,Q1336027
+ahl:GRGRIFFINS,1996,2000,Van Andel Arena,Grand Rapids,US,Grand Rapids Griffins,Q1539206
+ahl:HOUSTON,1994,2000,The Summit (Houston),Houston,US,Houston Aeros (1994–2013),Q2435324
+ahl:MANITOBA,1994,1995,Saint Paul Civic Center,St. Paul,US,Minnesota Moose,Q85802941
+ahl:MANITOBA,1996,2000,Winnipeg Arena,Winnipeg,CA,Manitoba Moose,Q1165024
+ahl:MILADMIRALS,1980,1980,Wilson Park Recreation Center,Milwaukee,US,1980–81 IHL season,
+ahl:MILADMIRALS,1988,2000,Bradley Center,Milwaukee,US,Bradley Center,Q737976
+ahl:UTAHGRIZ,1994,1994,McNichols Sports Arena,Denver,US,Utah Grizzlies (1995–2005),Q2081796
+ahl:UTAHGRIZ,1995,1996,Delta Center,Salt Lake City,US,Utah Grizzlies (1995–2005),Q82294
+ahl:UTAHGRIZ,1997,2000,Maverik Center,West Valley City,US,Utah Grizzlies (1995–2005),Q1911946
+ahl:WASHLIONS,1952,1957,Cincinnati Gardens,Cincinnati,US,Cincinnati Mohawks,Q1092220
+echl:EVANSVILLE,2007,2009,L. C. Walker Arena,Muskegon,US,Muskegon Lumberjacks (2008–2010),Q6456391
+echl:KALAMAZOO,2007,2008,Wings Stadium,Kalamazoo,US,Kalamazoo Wings,Q3569335
+echl:KOMETS,1985,1989,IMA Sports Arena,Flint,US,Flint Spirits,Q7166936
+echl:KOMETS,1990,2009,Allen County War Memorial Coliseum,Fort Wayne,US,Fort Wayne Komets,Q1144284
+echl:MALLARDS,2009,2009,TaxSlayer Center,Moline,US,Quad City Mallards,Q1655326
+ihl:ATLANTAKNIGHTS,1992,1995,Omni Coliseum,Atlanta,US,Atlanta Knights,Q1970067
+ihl:ATLANTAKNIGHTS,1996,1997,Colisée de Québec,Québec City,CA,Quebec Rafales,Q600226
+ihl:BLOOMINGTON,2007,2009,U.S. Cellular Coliseum,Bloomington,US,Bloomington PrairieThunder,Q7863112
+ihl:CHATHAM,1949,1963,Chatham Memorial Arena,Chatham,CA,Chatham Maroons (IHL),Q5087680
+ihl:CINCYIHL,1992,1996,Cincinnati Gardens,Cincinnati,US,Cincinnati Cyclones,Q1092220
+ihl:CINCYIHL,1997,2000,Heritage Bank Center,Cincinnati,US,Cincinnati Cyclones,Q2790698
+ihl:COLUMBUS,1966,1976,Taft Coliseum,Columbus,US,Columbus Checkers,Q7080813
+ihl:COLUMBUS,1977,1977,Hara Arena,Dayton,US,Dayton Owls,Q5653501
+ihl:COLUMBUS,1977,1979,DeltaPlex Arena,Grand Rapids,US,Grand Rapids Owls (1977–1980),Q5254544
+ihl:DAYTON2009,2009,2009,Hara Arena,Dayton,US,Dayton Gems (2009–2012),Q5653501
+ihl:DAYTONGEMS,1964,1979,Hara Arena,Dayton,US,Dayton Gems,Q5653501
+ihl:DENVERMAVERICKS,1959,1959,Denver Coliseum,Denver,US,Denver Mavericks,Q5259698
+ihl:DENVERMAVERICKS,1959,1962,Minneapolis Arena,Minneapolis,US,Minneapolis Millers (IHL),Q6867963
+ihl:DESMOINES,1963,1974,Des Moines Ice Arena,Des Moines,US,Des Moines Oak Leafs,Q4982399
+ihl:DETROITAUTO,1945,1950,Olympia Stadium,Detroit,US,Detroit Auto Club,Q1201545
+ihl:DETROITGOODYEAR,1945,1948,Olympia Stadium,Detroit,US,Detroit Bright's Goodyears,Q1201545
+ihl:FLINT1969,1969,1984,IMA Sports Arena,Flint,US,Flint Generals (1969–1985),Q7166936
+ihl:FLINT1993,2007,2009,Perani Arena,Flint,US,Flint Generals,Q7166936
+ihl:GRROCKETS,1950,1955,DeltaPlex Arena,Grand Rapids,US,Grand Rapids Rockets,Q5254544
+ihl:GRROCKETS,1956,1956,Veterans Memorial Fieldhouse,Huntington,US,Huntington Hornets,Q7923648
+ihl:GRROCKETS,1957,1957,Louisville Gardens,Louisville,US,Louisville Rebels,Q6689481
+ihl:ICEDOGS,1990,1994,San Diego Sports Arena,San Diego,US,San Diego Gulls (1990–1995),Q3106621
+ihl:ICEDOGS,1995,1995,Los Angeles Memorial Sports Arena,Los Angeles,US,Long Beach Ice Dogs,Q1571403
+ihl:ICEDOGS,1996,1999,Long Beach Sports Arena,Long Beach,US,Long Beach Ice Dogs,Q1757660
+ihl:INDYCHECKERS,1989,1996,Arizona Veterans Memorial Coliseum,Phoenix,US,Phoenix Roadrunners (IHL),Q670890
+ihl:INDYCHIEFS,1955,1961,Indiana Farmers Coliseum,Indianapolis,US,Indianapolis Chiefs,Q14688354
+ihl:INDYICE,1988,1988,Indiana Farmers Coliseum,Indianapolis,US,Indianapolis Ice,Q14688354
+ihl:INDYICE,1996,1996,Indiana Farmers Coliseum,Indianapolis,US,1996–97 IHL season,Q14688354
+ihl:JOHNSTOWN,1953,1954,Cambria County War Memorial Arena,Johnstown,US,Johnstown Jets,Q5025256
+ihl:KALAMAZOO1974,1974,1999,Wings Stadium,Kalamazoo,US,Kalamazoo Wings (1974–2000),Q3569335
+ihl:KOMETS1952,1952,1989,Allen County War Memorial Coliseum,Fort Wayne,US,Fort Wayne Komets,Q1144284
+ihl:KOMETS1952,1990,1990,Knickerbocker Arena,Albany,US,Albany Choppers,Q1143334
+ihl:LASVEGAS,1993,1998,Thomas & Mack Center,Las Vegas,US,Las Vegas Thunder,Q686525
+ihl:LOUISVILLEBLADES,1948,1948,Louisville Gardens,Louisville,US,Louisville Blades,Q6689481
+ihl:LOUISVILLESTARS,1953,1953,Louisville Gardens,Louisville,US,Louisville Shooting Stars,Q6689481
+ihl:MARION,1953,1953,Veterans Memorial Coliseum (Marion),Marion,US,Marion Barons,Q7923645
+ihl:MUSKEGON,1960,1991,L. C. Walker Arena,Muskegon,US,Muskegon Zephyrs,Q6456391
+ihl:MUSKEGON,1992,1993,Richfield Coliseum,Richfield,US,Cleveland Lumberjacks,Q2982682
+ihl:MUSKEGON,1994,2000,Gund Arena,Cleveland,US,Cleveland Lumberjacks,Q387157
+ihl:OMAHA,1959,1962,Ak-Sar-Ben (arena),Omaha,US,Omaha Knights (IHL),Q4700018
+ihl:OMAHA,1963,1973,Toledo Sports Arena,Toledo,US,Toledo Blades,Q7814188
+ihl:OMAHA,1974,1974,Metro Ice Arena,Lansing,US,Lansing Lancers,Q6824587
+ihl:ORLANDOIHL,1995,2000,Orlando Arena,Orlando,US,Orlando Solar Bears (IHL),Q481794
+ihl:PEORIAPRANCERS,1982,1995,Carver Arena,Peoria,US,Peoria Rivermen (IHL),Q3375001
+ihl:PEORIAPRANCERS,1996,1997,Freeman Coliseum,San Antonio,US,San Antonio Dragons,Q3087349
+ihl:PORTHURONFLAGS,1962,1980,McMorran Arena,Port Huron,US,Port Huron Flags,Q6802397
+ihl:PORTHURONICE,2007,2009,McMorran Arena,Port Huron,US,Port Huron Icehawks,Q6802397
+ihl:SAGINAWGEARS,1972,1982,Saginaw Civic Center,Saginaw,US,Saginaw Gears (IHL),Q5302611
+ihl:SALTLAKE,1984,1990,Salt Palace (arena),Salt Lake City,US,Salt Lake Golden Eagles,Q17030210
+ihl:SALTLAKE,1991,1993,Delta Center,Salt Lake City,US,Salt Lake Golden Eagles,Q82294
+ihl:SALTLAKE,1994,2000,The Palace of Auburn Hills,Auburn Hills,US,Detroit Vipers,Q1327633
+ihl:SANFRANCISCO,1995,1995,Cow Palace,Daly City,US,San Francisco Spiders,Q604015
+ihl:SARNIA,1949,1950,Sarnia Arena,Sarnia,CA,Sarnia Sailors,Q7424336
+ihl:STPAUL,1959,1962,Roy Wilkins Auditorium,St. Paul,US,St. Paul Saints (IHL),Q7373495
+ihl:TOLEDOGOAL,1974,1985,Toledo Sports Arena,Toledo,US,Toledo Goaldiggers,Q7814188
+ihl:TOLEDOGOAL,1990,2000,Kemper Arena,Kansas City,US,Kansas City Blades,Q1489399
+ihl:TOLEDOMERC,1947,1961,Toledo Sports Arena,Toledo,US,Toledo Mercurys,Q7814188
+ihl:TOLEDOMERCNORTH,1948,1948,Toledo Sports Arena,Toledo,US,Toledo Mercurys,Q7814188
+ihl:TROY,1951,1958,Hobart Arena,Troy,US,Troy Bruins,Q5874658
+ihl:WINDSORBULLDOGS,1963,1963,Windsor Arena,Windsor,CA,Windsor Bulldogs,Q8024565
+ihl:WINDSORGOT,1945,1949,Windsor Arena,Windsor,CA,Windsor Gotfredsons,Q8024565
+ihl:WINDSORHETTCHE,1949,1951,Olympia Stadium,Detroit,US,Detroit Hettche,Q1201545

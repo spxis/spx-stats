@@ -137,10 +137,16 @@ select franchise_id from am union select franchise_id from core.franchise_league
 insert into ingest.row_id_map (tbl, natural_key, row_id)
 select 'core.franchise_identity', i.franchise_id || '/' || coalesce(lower(i.valid_during)::text, ''), i.franchise_identity_id
 from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ahlfr)
+  and not exists (select 1 from core.franchise_league other where other.franchise_id = i.franchise_id
+                  and other.league_code in ('ihl', 'ihl2') and other.valid_during && i.valid_during)
 on conflict (tbl, natural_key) do nothing;
 update core.team_season ts set franchise_identity_id = null
-where franchise_identity_id in (select franchise_identity_id from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ahlfr));
-delete from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ahlfr);
+where franchise_identity_id in (select franchise_identity_id from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ahlfr)
+  and not exists (select 1 from core.franchise_league other where other.franchise_id = i.franchise_id
+                  and other.league_code in ('ihl', 'ihl2') and other.valid_during && i.valid_during));
+delete from core.franchise_identity i where i.source_id = (select source_id from src) and i.franchise_id in (select franchise_id from ahlfr)
+  and not exists (select 1 from core.franchise_league other where other.franchise_id = i.franchise_id
+                  and other.league_code in ('ihl', 'ihl2') and other.valid_during && i.valid_during);
 delete from core.franchise_league l where l.source_id = (select source_id from src) and l.league_code = 'ahl';
 
 create temp table last_season as select max(yr) y from nm;
@@ -187,7 +193,9 @@ from (select a.franchise_id, u.rng
             coalesce((select range_agg(l.valid_during) from core.franchise_league l where l.franchise_id = a.franchise_id), '{}'::datemultirange)) as u(rng)) p
 where not isempty(p.rng);
 -- When a franchise began and ended: the first and last season it played in the league (no end while it still plays).
-update core.franchise f set founded_on = x.d0, folded_on = x.d1
+update core.franchise f set founded_on = case when exists (
+    select 1 from core.franchise_league other where other.franchise_id = f.franchise_id and other.league_code in ('ihl', 'ihl2')
+  ) then least(f.founded_on, x.d0) else x.d0 end, folded_on = x.d1
 from (select ts.franchise_id, make_date(min(s.start_year), 7, 1) d0,
              case when max(s.start_year) = (select max(start_year) from core.season where league_code = 'ahl') then null else make_date(max(s.start_year) + 1, 7, 1) end d1
       from core.team_season ts join core.season s using (season_id) where s.league_code = 'ahl' group by ts.franchise_id) x
