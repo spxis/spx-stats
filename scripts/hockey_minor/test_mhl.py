@@ -48,3 +48,14 @@ class MaritimeTests(unittest.TestCase):
         self.assertEqual(list(mhl.season_series(text, 2025)), [])
         self.assertEqual(list(mhl.history_series("Lost Div. Finals 2-0 ([[Fredericton Red Wings]])", False)),
                          [((5, "Semifinal"), 0, 2, "Fredericton Red Wings", "Fredericton Red Wings")])
+
+    def test_national_field_with_regional_only_team(self):
+        text = """{{8TeamBracket
+| RD1=Regionals | RD2=Semi-finals
+| RD1-team1=Truro Bearcats | RD1-score1=1 | RD1-team2=Valley Wildcats | RD1-score2=4
+| RD2-team1=Valley Wildcats | RD2-score1=2 | RD2-team2=North York Rangers | RD2-score2=4
+}}
+{{5TeamRR | team-1 = Summerside Western Capitals | team-2 = North York Rangers }}
+"""
+        clubs = mhl.clubs_by_year(mhl.club_eras(), 2025)
+        self.assertEqual(mhl.national_entrants(text, clubs), {"Valley Wildcats", "Summerside Western Capitals"})

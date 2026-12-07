@@ -339,3 +339,61 @@ def load(directory, fetched_on, write, dry=False, years=()):
         for section, issue in sorted(issues):
             statements.append(f"insert into {LEGACY}.unparsed values ('mhl', {year}, {literal(section)}, {literal(issue)});")
         write("\n".join([*statements, "commit;", ""]))
+
+
+def national_entrants(text, clubs):
+    """Include clubs in a national field or semifinal, excluding regional-only playdowns."""
+    from mjhl import cup_entrants
+
+    text = P.strip_comments(text)
+    entrants = cup_entrants(text, clubs)
+    before_roll = re.split(r"^==\s*Roll of League Champions", text, maxsplit=1, flags=re.M | re.I)[0]
+    for body in P.templates(before_roll, r"\d+TeamRR|Infobox(?: ice hockey)? tournament(?: season)?"):
+        for field, value in P.kv_of(body).items():
+            if re.fullmatch(r"team-\d+|third|fourth", field):
+                if name := club_name(clubs, P.clean(value), P.team_of(value)[1]):
+                    entrants.add(name)
+    for label, first, fl, _, second, sl, _ in P.bracket_series(before_roll, marked_ties=True)[0]:
+        if re.search(r"regional|callaghan|fred page", label, re.I) or not re.search(r"semi|final", label, re.I):
+            continue
+        for name, link in ((first, fl), (second, sl)):
+            if club := club_name(clubs, name, link):
+                entrants.add(club)
+    return entrants
+
+
+def load_centennial(directory, fetched_on, write, dry=False, years=()):
+    """Replay the published national field using the minor-hockey staging schema."""
+    from mjhl import cup_finalists
+
+    with (Path(directory) / "centennial.json").open(encoding="utf-8") as stream:
+        pages = json.load(stream)
+    summary = pages["Centennial Cup"]
+    finals = {year: (winner, runner) for year, winner, runner in cup_finalists(summary["text"])}
+    eras = club_eras()
+    for title, record in pages.items():
+        if not (edition := re.match(r"^(\d{4}) ", title)):
+            continue
+        year = int(edition[1]) - 1
+        if year not in finals or (years and year not in years):
+            continue
+        clubs = clubs_by_year(eras, year)
+        winner, runner = (club_name(clubs, name) for name in finals[year])
+        entrants = national_entrants(record.get("text") or "", clubs)
+        entrants.update(club for club in (winner, runner) if club)
+        if not entrants:
+            continue
+        print(f"centennial-mhl {year + 1}: {', '.join(sorted(entrants))}; champion={winner}")
+        if dry:
+            continue
+        statements = reset_season("centennial_mhl", year)
+        statements.append(
+            f"insert into {LEGACY}.season (league, season, page_title, teams, fetched_on, revision_id, article_source_key, "
+            f"champion, champion_basis) values ('centennial_mhl', {year}, {literal(record['resolved'])}, {len(entrants)}, "
+            f"{literal(fetched_on)}, {literal(record.get('revid'))}, {literal(source(record) if record.get('revid') else None)}, "
+            f"{literal(winner)}, {literal(source(summary) if winner else None)});")
+        for club in sorted(entrants):
+            statements.append(
+                f"insert into {LEGACY}.team_season (league, season, team_name, link_title) values "
+                f"('centennial_mhl', {year}, {literal(club)}, {literal(clubs[club]['article'])});")
+        write("\n".join([*statements, "commit;", ""]))

@@ -1,10 +1,11 @@
 #!/bin/bash
 # Replay archived English Wikipedia data on a disposable Postgres.
-# Usage: bash db/tests/mhl-from-wikipedia.sh <archive SQL> <MHL load SQL>
+# Usage: SCRATCH_PORT=7744 bash db/tests/mhl-from-wikipedia.sh ARCHIVE LEAGUE NATIONAL
 set -euo pipefail
 
 ARCHIVE="${1:?pass archive SQL}"
 LEAGUE="${2:?pass MHL load SQL}"
+NATIONAL="${3:?pass Centennial Cup load SQL}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 NAME="${SCRATCH_NAME:-spx-scratch-mhl-test}"
 PORT="${SCRATCH_PORT:?set SCRATCH_PORT to an assigned scratch port}"
@@ -83,18 +84,60 @@ check 'data check 040' "$(psql_ < "$ROOT"/db/checks/040_*.sql)" ''
 check 'data check 051' "$(psql_ < "$ROOT"/db/checks/051_*.sql)" ''
 check 'data check 052' "$(psql_ < "$ROOT"/db/checks/052_*.sql)" ''
 
+psql_ < "$NATIONAL"
+q "create schema replay;
+   insert into ref.league (league_code,sport_code) values ('centennial','hockey');
+   insert into core.season (league_code,start_year,end_year,label) values
+     ('centennial',1996,1997,'1997'),('centennial',2025,2026,'2026');
+   insert into core.franchise (sport_code,source_id,source_key)
+     values ('hockey',(select source_id from meta.source where code='wikipedia'),'wpcentennial:club:summerside western capitals');
+   insert into core.franchise_identity (franchise_id,valid_during,location,nickname,full_name,country_code,source_id)
+     select franchise_id,daterange(date '1996-07-01',date '1997-07-01'),'','', 'Summerside Western Capitals','CA',source_id
+     from core.franchise where source_key='wpcentennial:club:summerside western capitals';
+   insert into core.team_season(franchise_id,season_id,franchise_identity_id,source_id)
+     select f.franchise_id,s.season_id,i.franchise_identity_id,f.source_id
+     from core.franchise f join core.franchise_identity i using(franchise_id)
+     cross join core.season s where f.source_key='wpcentennial:club:summerside western capitals'
+       and s.league_code='centennial' and s.start_year=1996;
+   create table replay.before as
+     select t.team_season_id from core.team_season t join core.season s using(season_id) where league_code='centennial';" >/dev/null
+step 483_mhl_centennial_cup
+check '26 national editions and 30 MHL appearances' "$(q "select count(distinct t.season_id) || '/' || count(*) from core.team_season t join core.team_season_affiliation a using(team_season_id) where a.parent_league_code='mhl'")" 26/30
+check 'the 1997 Summerside appearance preserves its existing national tournament ID' "$(q "select f.source_key from core.team_season t join replay.before b using(team_season_id) join core.franchise f using(franchise_id)")" mhl:SUMMERSIDE
+check 'the 1997 and 2002 Royal Bank Cup winners' "$(q "select string_agg(winner_name,'/' order by s.start_year) from core.award_winner w join core.award a using(award_id) join core.season s using(season_id) where a.code='centennial_cup'")" 'Summerside Western Capitals/Halifax Oland Exports'
+check 'Summerside counted as a national entrant only after joining the MHL' "$(q "select count(*) from core.team_season t join core.season s using(season_id) join core.franchise f using(franchise_id) where s.league_code='centennial' and s.start_year<1991 and f.source_key='mhl:SUMMERSIDE'")" 0
+check 'the 1983 national semifinal includes Halifax, but 1982 regional playdowns do not' "$(q "select string_agg(s.end_year::text,'/' order by s.end_year) from core.team_season t join core.season s using(season_id) join core.franchise f using(franchise_id) where s.league_code='centennial' and s.start_year in (1981,1982) and f.source_key='mhl:CRUSHERS'")" 1983
+check '2026 host Summerside and league winner Truro both entered' "$(q "select string_agg(i.full_name,'/' order by i.full_name) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where s.league_code='centennial' and s.start_year=2025")" 'Summerside Western Capitals/Truro Bearcats'
+
 snapshot() {
   q "select md5(string_agg(t::text, ',' order by t.team_season_id)) from core.team_season t;
      select md5(string_agg(i::text, ',' order by i.franchise_identity_id)) from core.franchise_identity i;
      select md5(string_agg(v::text, ',' order by v.venue_id)) from core.venue v;
      select md5(string_agg(r::text, ',' order by r.series_id)) from core.series r;
      select md5(string_agg(w::text, ',' order by w.award_winner_id)) from core.award_winner w;
-     select md5(string_agg(s::text, ',' order by s.team_season_id,s.as_of)) from core.standing s;"
+     select md5(string_agg(s::text, ',' order by s.team_season_id,s.as_of)) from core.standing s;
+     select md5(string_agg(a::text, ',' order by a.team_season_id,a.position)) from core.team_season_affiliation a;"
 }
 before="$(snapshot)"
 step 480_mhl_clubs
 step 481_mhl_home_arenas
 step 482_mhl_standings_playoffs
+step 483_mhl_centennial_cup
 check 'rerun preserves clubs, arenas, standings, series and awards' "$(snapshot)" "$before"
 q "select count(distinct t.franchise_id), count(*), count(t.home_venue_id)
    from core.team_season t join core.season s using(season_id) where s.league_code='mhl';"
+
+q "select count(*) from core.standing where source_key like 'wpmhl:standing:%';
+   select count(*), count(higher_seed_wins) from core.series where source_key like 'wpmhl:series:%';
+   select count(*) from core.award_winner where source_key like 'wpmhl:regular:%';
+   select count(*) from core.award_winner where source_key like 'wpmhl:champion:%';"
+for build in 165_champions_from_games 166_nfl_champions_from_wikipedia 172_champion_franchises \
+  175_team_brand 175_team_logo_extra 175_team_logo_fit 175_team_logo_join 179_abbreviations \
+  190_player_index 191_team_season_index 192_team_index 198_home_venue 199_game_venue \
+  209_venue_game_summary 221_row_id_map; do
+  step "$build"
+done
+q 'select api.refresh();' >/dev/null
+check 'data check 053 after API refresh' "$(psql_ < "$ROOT"/db/checks/053_*.sql)" ''
+check 'data check 093' "$(psql_ < "$ROOT"/db/checks/093_*.sql)" ''
+check 'anon can read the 2026 MHL championship winner' "$(q "set role anon; select count(*) from api.awards where league='mhl' and year=2025 and kind='championship'")" 1

@@ -1106,10 +1106,11 @@ def main(args):
             raise SystemExit("MJHL reads an archived MediaWiki cache. Use --sql-out or --dry.")
         load = mjhl.load if args.league == "mjhl" else mjhl.load_centennial
         load(F.CACHE, F.RUN_DATE, psql, args.dry, args.years)
-    elif args.league == "mhl":
-        from mhl import load
+    elif args.league in ("mhl", "centennial-mhl"):
+        import mhl
         if not (args.dry or args.sql_out):
             raise SystemExit("MHL reads an archived MediaWiki cache. Use --sql-out or --dry.")
+        load = mhl.load if args.league == "mhl" else mhl.load_centennial
         load(F.CACHE, F.RUN_DATE, psql, args.dry, args.years)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
@@ -1139,7 +1140,7 @@ if __name__ == "__main__":
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--with-qmjhl", action="store_true", help="include QMJHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl", "sjhl", "mjhl", "centennial-mjhl", "mhl"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl", "sjhl", "mjhl", "centennial-mjhl", "mhl", "centennial-mhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")
