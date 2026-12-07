@@ -10,7 +10,9 @@ builds=()
 for f in "$D"/db/build/[0-9]*.sql; do
   case "${f##*/}" in
     183_season_notes.sql|196_title_not_awarded.sql|250_memorial_cup.sql) ;; # 183 and 196 refer to leagues built below; the Cup reuses the junior leagues' franchises.
-    256_qmjhl_standings_playoffs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");;
+    360_bchl_clubs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");;
+    363_bchl_national_cup.sql) ;; # National finalists reuse the AJHL franchises built in 380.
+    380_ajhl_clubs.sql) builds+=("$f" "$D/db/build/363_bchl_national_cup.sql");;
     *) builds+=("$f");;
   esac
 done

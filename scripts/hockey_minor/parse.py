@@ -128,12 +128,12 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False, sphl=False, nahl=False, fphl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False, sphl=False, nahl=False, fphl=False, goals_required=True):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
     rows, bad = [], []
-    required = {"w", "l", "gp", "pts"} if ushl else {"w", "l", "gf"}
+    required = {"w", "l", "gp", "pts"} if ushl else {"w", "l", "gf"} if goals_required else {"w", "l"}
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path) and not (fphl and "Teams" in path): continue
