@@ -21,7 +21,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl", "ohl", "whl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl", "whl", "qmjhl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -106,6 +106,10 @@ def run(league, y, dry=False):
     text = P.strip_comments(text)
     ohl = league == "ohl"
     whl = league == "whl"
+    qmjhl = league == "qmjhl"
+    if qmjhl:
+        # The 2008–09 article includes a WHL bracket and game boxes before its own playoffs.
+        text = re.sub(r"^==\s*WHL Playoffs\s*==.*?(?=^==\s*QMJHL Playoffs\s*==)", "", text, flags=re.M | re.S)
     if ohl and y < 1974:
         text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
@@ -128,10 +132,21 @@ def run(league, y, dry=False):
         tt = F.fetch_template(t, [])
         if tt: tpls[t] = P.strip_comments(tt)
     text_x = P.expand_named(text, tpls)
+    if qmjhl:
+        # Several articles place each playoff round at the same heading level.
+        # Keep those rounds together but stop before the national tournament and awards.
+        for pos, level, title in P.headings(text_x):
+            if level == 2 and P.ROOT_HEAD.fullmatch(title):
+                text_x = re.split(r"^==\s*(?:Playoff (?:scoring|leading)|Memorial Cup|All.star teams|Trophies|See also|References)",
+                                  text_x[pos:], maxsplit=1, flags=re.M | re.I)[0]
+                break
     ptext_x = P.expand_named(ptext, tpls)
     full = P.expand_sections(text_x, pages)
 
-    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl)
+    if qmjhl:
+        std, bad = P.qmjhl_standings(text)
+    else:
+        std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl)
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -159,7 +174,7 @@ def run(league, y, dry=False):
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl or qmjhl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -170,18 +185,21 @@ def run(league, y, dry=False):
                     tb = "Windsor Gotfredsons" if tb == "Windsor" else tb
                 if league == "ihl" and y == 1949:
                     ta, tb = (re.sub(r"^DT ", "Detroit ", t) for t in (ta, tb))
+                if qmjhl and y == 1996:
+                    ta, tb = ("Victoriaville" if t == "Victroiaville" else t for t in (ta, tb))
                 a, b2 = clubs.find(ta, la), clubs.find(tb, lb)
                 if not a or not b2:
                     unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb}")); continue
                 w, l, ww, lw = (a, b2, sa, sb) if sa >= sb else (b2, a, sb, sa)
-                if sa == sb and league not in IHL and not whl: unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb} (a tie)")); continue
+                if sa == sb and league not in IHL and not (whl or qmjhl): unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb} (a tie)")); continue
                 series.append(dict(round=rd, no=i, winner=w, loser=l, ww=ww, lw=lw, src="bracket template"))
-    if ohl or whl:
-        for x in P.ohl_prose_series(text):
+    if ohl or whl or qmjhl:
+        for x in P.ohl_prose_series(text, semicolon_rounds=qmjhl):
             w, l = clubs.find(x["winner"], x["wl"]), clubs.find(x["loser"], x["ll"])
             if not w or not l:
                 unparsed.append(("playoffs", x["src"])); continue
             if w == l: continue
+            how = how or "sentences"
             if whl and x.get("kind") == "points" and x["ww"] is None and x["gl"] == 0 and x["gw"] % 2 == 0:
                 # A shutout in a two-points-per-win series cannot include a tie.
                 x.update(ww=x["gw"] // 2, lw=0)
@@ -231,6 +249,11 @@ def run(league, y, dry=False):
             if not a or not b2:
                 unparsed.append(("playoffs", f"{x['round']}: {x['team1']} {x['wins1']} - {x['wins2']} {x['team2']}")); continue
             w, l, ww, lw = (a, b2, x["wins1"], x["wins2"]) if x["wins1"] > x["wins2"] else (b2, a, x["wins2"], x["wins1"])
+            if qmjhl:
+                rd = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", P.tidy_round(x["round"]), flags=re.I)
+                siblings = {s["round"] for s in series if P.round_stage(P.tidy_round(s["round"])) == P.round_stage(rd)}
+                if P.round_stage(rd) is not None and len(siblings) == 1:
+                    x["round"] = next(iter(siblings))
             if whl and re.search(r"tie.?breaker", x["round"], re.I):
                 series.append(dict(round=x["round"], no=0, winner=w, loser=l, ww=ww, lw=lw, src=x["src"]))
                 continue
@@ -275,18 +298,19 @@ def run(league, y, dry=False):
                     elif (bracket_final["ww"], bracket_final["lw"]) != (ww, lw):
                         unparsed.append(("final", f"Season article gives {bracket_final['ww']}–{bracket_final['lw']}; the Turner Cup article gives {ww}–{lw}"))
 
-    if ohl or whl:
+    if ohl or whl or qmjhl:
         if ohl and y == 1978:
             # The published bracket puts a three-team round robin into a two-slot template.
             series = [s for s in series if not (s["round"] == "Semifinals" and s["winner"] == "Niagara Falls Flyers")]
             for x in series:
                 if {x["winner"], x["loser"]} == {"London Knights", "Windsor Spitfires"}:
                     x["round"] = "Quarterfinals (voided)"
-        cup_title = "Ed Chynoweth Cup" if whl else "J. Ross Robertson Cup"
-        round_title = "President's Cup Final" if whl and y < 2007 else cup_title + " Final"
+        cup_title = "Gilles-Courteau Trophy" if qmjhl else "Ed Chynoweth Cup" if whl else "J. Ross Robertson Cup"
+        round_title = ("President's Cup Final" if whl and y < 2007 or qmjhl and y < 2022
+                       else cup_title + " Final")
         cup = os.path.join(F.CACHE, "league", F.F.fname(cup_title))
         with open(cup, encoding="utf-8") as f:
-            result = (P.whl_finals if whl else P.trophy_finals)(f.read()).get(y)
+            result = (P.whl_finals(f.read()) if whl else P.trophy_finals(f.read(), "Games won" if qmjhl else "Series")).get(y)
         if result:
             w, wl, l, ll, ww, lw = result
             cup_final, finalist = clubs.find(w, wl), clubs.find(l, ll)
@@ -309,7 +333,7 @@ def run(league, y, dry=False):
                 unparsed.append(("final", f"Club unmatched in trophy article: {w} / {l}"))
 
     if league in TIDY_ROUNDS:
-        if ohl or whl:
+        if ohl or whl or qmjhl:
             for x in series:
                 x["round"] = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", x["round"], flags=re.I)
         if whl:
@@ -325,7 +349,7 @@ def run(league, y, dry=False):
         elif series and all(v is not None for v in stages.values()):
             rank = {v: i for i, v in enumerate(sorted(set(stages.values())), 1)}
             for x in series: x["no"] = rank[stages[x["round"]]]
-        elif ohl or whl:
+        elif ohl or whl or qmjhl:
             names = list(dict.fromkeys(x["round"] for x in series))
             for x in series:
                 if x["round"] == "Memorial Cup Host Super Series":
@@ -371,8 +395,8 @@ def run(league, y, dry=False):
             sweep = s["ww"] // 2 if s["lw"] == 0 and s["ww"] % 2 == 0 else None
             s.update(goals=True, kind="points", gw=s["ww"], gl=s["lw"], ww=sweep, lw=0 if sweep is not None else None)
             continue
-        stated = s["round"].lower() in goal_lines and not (ohl or whl)
-        s["goals"] = stated or s["ww"] > 4 and not (ohl or whl)
+        stated = s["round"].lower() in goal_lines and not (ohl or whl or qmjhl)
+        s["goals"] = stated or s["ww"] > 4 and not (ohl or whl or qmjhl)
         s["kind"] = "total goals" if stated else "single game" if s["goals"] else "games won"
         if s["goals"]: s["gw"], s["gl"], s["ww"], s["lw"] = s["ww"], s["lw"], None, None
     # a series' games are kept only when they do not contradict its result (an article may list some of a series' games, never more wins than the series had)
@@ -404,8 +428,8 @@ def run(league, y, dry=False):
             if P.round_stage(label) == 6: final = last["winner"]
         elif re.search(r"(calder|kelly|riley) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
             final = last["winner"]
-    if cup_final and (not champ or ohl or whl):
-        champ, basis = cup_final, cup_title if ohl or whl else "the Turner Cup article"
+    if cup_final and (not champ or ohl or whl or qmjhl):
+        champ, basis = cup_final, cup_title if ohl or whl or qmjhl else "the Turner Cup article"
     if not champ:
         ln, ll = listed_champions(league).get(y, (None, None))
         champ = clubs.find(ln, ll) if ln else None
@@ -448,7 +472,7 @@ def run(league, y, dry=False):
         seen_ts.add(r["team"])
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
     basis_standing = "standings table"
-    snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl else None
+    snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl or qmjhl else None
     if snapshot:
         date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
         month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))
@@ -476,7 +500,7 @@ def run(league, y, dry=False):
     psql("\n".join(out) + "\n")
 
 
-def memorial(y, finalists, eastern, dry=False, with_whl=False):
+def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False):
     """Load one national tournament in the same minor-hockey legacy tables."""
     files, text = F.fetch_memorial(y) if y not in (2020, 2021) else ([], "")
     if text is None:
@@ -496,6 +520,11 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
             western = P.sports_table_standings(western_text) or P.parse_standings(western_text, whl=True)[0]
         whl = Clubs(western)
         whl_links = {r["team"]: r["link"] for r in western}
+        quebec = []
+        if with_qmjhl and y >= 1970:
+            quebec_text = P.strip_comments(F.F.page("season", F.season_title("qmjhl", y - 1)) or "")
+            quebec, _ = P.qmjhl_standings(quebec_text)
+        qmjhl = Clubs(quebec)
 
         def ontario(name, link):
             if not link:
@@ -509,6 +538,10 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
                     return by_link
             return next((n for n in whl.names if P.loose(n) == P.loose(name)), None)
 
+        def quebec_club(name, link):
+            spelling = P.QMJHL_TEAM_SPELLING.get(name, name)
+            return qmjhl.by_link.get(lk(link)) or next((n for n in qmjhl.names if lk(n) == lk(spelling)), None)
+
         def entrant(name, link):
             # In a Memorial Cup record, the same franchise uses the name it wore in the Ontario table.
             club = ontario(name, link)
@@ -521,7 +554,11 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
                 return existing
             if name not in participants or not participants[name][0]:
                 west = western_club(name, link)
-                participants[name] = (link, "whl" if west else None, whl_links.get(west))
+                q_team = quebec_club(name, link)
+                if q_team:
+                    participants[name] = (link, "qmjhl", q_team)
+                else:
+                    participants[name] = (link, "whl" if west else None, whl_links.get(west))
             return name
 
         for name, link in entrants: entrant(name, link)
@@ -532,7 +569,7 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
             result = eastern.get(y - 1)
             if result:
                 w, wl, l, ll, ww, lw = result
-                if ontario(w, wl) or ontario(l, ll):
+                if ontario(w, wl) or ontario(l, ll) or quebec_club(w, wl) or quebec_club(l, ll):
                     ew, el = entrant(w, wl), entrant(l, ll)
                     eastern_pair = {ew, el}
                     wins = (None, None, ww, lw) if y == 1934 else (ww, lw, None, None)
@@ -540,7 +577,8 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
                     if y == 1957:
                         bad.append("Eastern final: trophy table gives four wins to one with a tie; tournament article lists four wins and a tie")
             for rd, ta, la, wa, tb, lb, wb in P.bracket_series(P.strip_comments(text), marked_ties=True)[0]:
-                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)):
+                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)
+                        or quebec_club(ta, la) or quebec_club(tb, lb)):
                     continue
                 a_team, b_team = entrant(ta, la), entrant(tb, lb)
                 if {a_team, b_team} in ({champion, runner}, eastern_pair): continue
@@ -623,7 +661,7 @@ def main(args):
         text = F.F.page("league", "George Richardson Memorial Trophy")
         eastern = P.trophy_finals(text, "Total") | P.trophy_finals(text)
         for y in args.years or range(1934, 2027):
-            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl)
+            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl, with_qmjhl=args.with_qmjhl)
     else:
         F.fetch_league(args.league)
         for y in args.years or F.years(args.league):
@@ -636,6 +674,7 @@ if __name__ == "__main__":
     cli.add_argument("--dry", action="store_true")
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
+    cli.add_argument("--with-qmjhl", action="store_true", help="include QMJHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
     cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
     cli.add_argument("years", nargs="*", type=int)

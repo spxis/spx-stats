@@ -1,5 +1,5 @@
 -- National junior championship. Its finals, playdowns and round-robin results have their own seasons.
--- Ontario and WHL entrants reuse their league franchise and identity. Run after 251 for WHL data.
+-- Ontario, WHL and QMJHL entrants reuse their league franchise and identity. Run after their club builds.
 begin;
 
 create temp table memorial_source as select source_id from meta.source where code = 'wikipedia';
@@ -19,16 +19,20 @@ create temp table memorial_seed (club text, league text, first_year int, last_ye
 \copy memorial_seed from 'db/seed/hockey_ohl_club.csv' with (format csv, header true)
 create temp table memorial_whl_seed (like memorial_seed);
 \copy memorial_whl_seed from 'db/seed/hockey_whl_club.csv' with (format csv, header true)
+create temp table memorial_qmjhl_seed (like memorial_seed);
+\copy memorial_qmjhl_seed from 'db/seed/hockey_qmjhl_club.csv' with (format csv, header true)
 
 create temp table memorial_clubs as
 select w.season, w.team_name, s.season_id,
-       coalesce(west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
-       coalesce(west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
-       coalesce(m.display, west.display, w.team_name) as full_name,
-       coalesce(m.location, west.location) as location, coalesce(m.nickname, west.nickname) as nickname
+       coalesce(east.franchise, west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
+       coalesce(east.country, west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
+       coalesce(m.display, east.display, west.display, w.team_name) as full_name,
+       coalesce(m.location, east.location, west.location) as location, coalesce(m.nickname, east.nickname, west.nickname) as nickname
 from legacy_wikipedia_hockey_minor.team_season w
 join core.season s on s.league_code = w.league and s.start_year = w.season
 left join memorial_seed m on w.affiliation = 'ohl' and w.team_name = m.club and w.season between m.first_year and m.last_year
+left join memorial_qmjhl_seed east on w.affiliation = 'qmjhl' and w.affiliation_links = east.club
+  and w.season between east.first_year and east.last_year
 left join lateral (
   select b.franchise, b.country, b.display, b.location, b.nickname
   from legacy_wikipedia_hockey_minor.team_season c
@@ -48,9 +52,11 @@ begin
   if exists (
     select 1 from memorial_clubs c join legacy_wikipedia_hockey_minor.team_season t
       on t.league = 'memorial' and (t.season, t.team_name) = (c.season, c.team_name)
-    where t.affiliation = 'whl' and c.franchise_key = c.original_key
+    where (t.affiliation = 'whl' and c.franchise_key = c.original_key)
+       or (t.affiliation = 'qmjhl' and not exists (
+         select 1 from memorial_qmjhl_seed q where q.club = t.affiliation_links and t.season between q.first_year and q.last_year))
   ) then
-    raise exception 'A WHL Memorial Cup entrant has no league franchise mapping';
+    raise exception 'A WHL or QMJHL Memorial Cup entrant has no league franchise mapping';
   end if;
 end $$;
 
