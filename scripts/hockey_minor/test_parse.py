@@ -455,5 +455,131 @@ class Ihl(unittest.TestCase):
         self.assertEqual([P.round_stage(P.tidy_round(label)) for label in labels], [1, 2, 3, 6])
 
 
+class Ohl(unittest.TestCase):
+    def test_oha_groups_and_a_club_without_a_record(self):
+        text = """==1933–34==
+{| class="wikitable"
+|-
+! Team !! GP !! W !! L !! T !! Pts !! GF !! GA
+|-
+|colspan="8"| '''Group 7'''
+|-
+| [[Oshawa Majors]] || 15 || 12 || 2 || 1 || 25 || 93 || 27
+|-
+|colspan="8"| '''Group 11B'''
+|-
+| [[Windsor Wanderers]] ||colspan="7"|''Only Jr. A team in group''
+|}
+==1934–35==
+"""
+        rows, _ = P.parse_standings(P.oha_season(text, 1933), v2=True, ohl=True)
+        self.assertEqual([(r["team"], r["division"], r["rank"]) for r in rows],
+                         [("Oshawa Majors", "Group 7", 1), ("Windsor Wanderers", "Group 11B", None)])
+
+    def test_conference_table_with_division_column(self):
+        text = """==Regular season==
+===Eastern conference===
+{| class="wikitable"
+|-
+! Rank !! Team !! DIV !! GP !! W !! L !! OTL !! SL !! Pts !! GF !! GA
+|-
+| 1 || z-[[Barrie Colts]] || Central || 68 || 45 || 16 || 6 || 1 || 97 || 320 || 220
+|}"""
+        rows, bad = P.parse_standings(text, v2=True, ohl=True)
+        self.assertEqual(bad, [])
+        self.assertEqual([(r["team"], r["division"], r["conference"], r["sol"]) for r in rows],
+                         [("Barrie Colts", "Central Division", "Eastern Conference", 1)])
+
+    def test_aggregate_goals_are_separate_from_games_won(self):
+        text = """==Playoffs==
+===Group Semifinals===
+:'''[[Kitchener Greenshirts|Kitchener Empires]]''' beat [[Galt Terrier Pups]] 5 goals to 4.
+::(1-3, 4-1)
+"""
+        row, = P.ohl_prose_series(text)
+        self.assertEqual((row["kind"], row["gw"], row["gl"], row["ww"], row["lw"]), ("total goals", 5, 4, 1, 1))
+
+    def test_points_bracket_can_report_a_tied_game(self):
+        text = """==Playoffs==
+===J. Ross Robertson Cup===
+{{NHLPlayoffs
+|team1=Kitchener Rangers
+|team2=Sault Ste. Marie Greyhounds
+|score1=5–0
+|won1=1
+|score2=3–3
+|won2=
+}}
+{{NHLPlayoffs
+|team1=Kitchener Rangers
+|team2=Sault Ste. Marie Greyhounds
+|score1=4–1
+|won1=1
+|series=Kitchener wins series 3–1
+}}
+"""
+        rows, bad = P.block_series(text, ohl=True)
+        self.assertEqual(bad, [])
+        self.assertEqual((rows[0]["wins1"], rows[0]["wins2"]), (2, 0))
+
+    def test_trophy_years_and_default(self):
+        text = """{| class="wikitable"
+! Season !! Champion !! Series !! Finalist !! Subsequent results
+|-
+| [[1934–35 OHA season|1934–35]] || [[Kitchener Greenshirts]] || ''Default'' || [[Oshawa Generals|Oshawa Majors]] ||
+|}"""
+        self.assertEqual(P.trophy_finals(text)[1934],
+                         ("Kitchener Greenshirts", "Kitchener Greenshirts", "Oshawa Majors", "Oshawa Generals", None, None))
+
+
+class MemorialCup(unittest.TestCase):
+    def test_finalists_strip_league_labels(self):
+        text = """{| class="wikitable"
+! Cup !! Champion !! Score !! Runner-up !! Semifinalist !! Host
+|-
+| [[1972 Memorial Cup|1972]]
+| [[Cornwall Royals]] {{small|(QMJHL)}}
+| 2–1
+| [[Peterborough Petes]] {{small|(OHA)}}
+| [[Edmonton Oil Kings (WCHL)|Edmonton Oil Kings]] {{small|(WCHL)}}
+| [[Ottawa]]
+|}"""
+        entrants, a, b = P.memorial_finalists(text)[1972]
+        self.assertEqual((a, b), (2, 1))
+        self.assertEqual(entrants[1:], [("Peterborough Petes", "Peterborough Petes"),
+                                       ("Edmonton Oil Kings", "Edmonton Oil Kings (WCHL)")])
+
+    def test_score_list_keeps_stage_and_reads_published_formats(self):
+        text = """==Scores==
+'''Round-robin'''
+*May 9 Spokane 5, Val-d'Or 4
+*May 10 – Portland – 6, Guelph – 2
+'''Final'''
+*May 17 Portland 4, Guelph 3 (OT)
+"""
+        games = P.memorial_games(text)
+        self.assertEqual([(r, w[0], l[0], a, b) for r, w, l, a, b in games],
+                         [("Round-robin", "Spokane", "Val-d'Or", 5, 4),
+                          ("Round-robin", "Portland", "Guelph", 6, 2),
+                          ("Final", "Portland", "Guelph", 4, 3)])
+
+    def test_game_boxes_use_the_named_winner_and_skip_league_playoffs(self):
+        text = """==Tournament games==
+===Championship game===
+{{NHLPlayoffs
+|team1=[[Erie Otters]]
+|team2=[[Windsor Spitfires]]
+|score1=3 &ndash; 4
+|won1=2
+}}
+==Road to the Cup==
+===OHL playoffs===
+{{NHLPlayoffs|team1=Erie|team2=Owen Sound|score1=4–1|won1=1}}
+"""
+        self.assertEqual(P.memorial_games(text),
+                         [("Championship game", ("Windsor Spitfires", "Windsor Spitfires"),
+                           ("Erie Otters", "Erie Otters"), 4, 3)])
+
+
 if __name__ == "__main__":
     unittest.main()

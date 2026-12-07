@@ -24,14 +24,14 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: got '$2', want '$3'"; fi; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx_stats -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx_stats >/dev/null 2>&1 && break; sleep 0.5; done
 docker exec "$NAME" mkdir -p /work/db
 psql_() { docker exec -i -w /work "$NAME" psql -U postgres -d spx_stats -v ON_ERROR_STOP=1 -X -q -t -A "$@"; }
 docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
 docker cp "$REPO/db/build" "$NAME:/work/db/build"
 psql_ -c "create role anon nologin; create role authenticated nologin; create role ingest_writer nologin; create role service_role nologin; create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists unaccent;" >/dev/null
 for f in $(ls "$REPO"/db/migrations/*.sql | sort); do
-  case "$(basename "$f")" in 131_*|149_*) continue;; esac     # production only / needs api.stat_reference
+  case "$(basename "$f")" in 131_*|149_*|197_*) continue;; esac     # production only / needs api.stat_reference
   psql_ -1 -o /dev/null < "$f" 2>/dev/null || { bad "migration $(basename "$f") applies"; }
 done
 ok "migrations applied"

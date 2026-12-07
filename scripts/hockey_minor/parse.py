@@ -111,7 +111,10 @@ def group_names(hs, pos, text=None):
     return hit
 
 
-def parse_standings(text, v2=False):
+OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
+
+
+def parse_standings(text, v2=False, ohl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -119,6 +122,7 @@ def parse_standings(text, v2=False):
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
+        if ohl and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
         if not head: continue
@@ -129,24 +133,59 @@ def parse_standings(text, v2=False):
             if key and key not in idx: idx[key] = i
         if "w" not in idx or "l" not in idx or "gf" not in idx: continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
+        if ohl and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
         if v2 and re.fullmatch(r"(?:east coast hockey league|echl)(?: standings)?", div or "", re.I): div = "Overall"     # one table for the whole league: no division
         conf = group_names(hs, start, text)
+        if ohl:
+            labels = [label for label in (*path, clean(cap), div or "") if OHL_GROUP.fullmatch(label)]
+            conf = next((label.title() for label in reversed(labels) if label.lower().endswith("conference")), None)
+            div = next((label for label in reversed(labels) if not label.lower().endswith("conference")), "Overall")
         rank = 0
         for k, cells in trs:
-            if k != "d" or len(cells) < max(idx.values()) + 1: continue
+            if ohl and len(cells) == 1 and OHL_GROUP.fullmatch(clean(cells[0])):
+                div, rank = clean(cells[0]), 0
+                continue
+            if k != "d" and not (ohl and k == "h" and len(cells) >= max(idx.values()) + 1
+                                  and re.search(r"\d", clean(cells[idx["w"]]))):
+                continue
+            if len(cells) < max(idx.values()) + 1 and not (ohl and len(cells) > ti and "[[" in cells[ti]):
+                continue
             name, link, aff = team_of(cells[ti])
+            if ohl and link and re.search(r"\]\]\s+\w", cells[ti]):
+                name = clean(re.split(r"<ref|<sup", MARK.sub("", cells[ti]), maxsplit=1)[0]).strip(" *†‡")
             if not name: continue
             aff_links = None
             if v2: aff, aff_links = affiliation_of(cells[ti])
-            vals = {key: intof(cells[i]) if re.search(r"\d", cells[i]) else None for key, i in idx.items()}
+            if ohl: aff, aff_links = None, None
+            values = [clean(c) for c in cells] if ohl else cells
+            vals = {key: intof(values[i]) if i < len(values) and re.search(r"\d", values[i]) else None for key, i in idx.items()}
             if vals.get("w") is None or vals.get("l") is None:
+                if ohl and (link or len(cells) > max(idx.values())):
+                    rows.append(dict(team=name, link=link, affiliation=None, affiliation_links=None,
+                                     division=div, conference=conf, rank=None, **vals))
                 bad.append(clean(cells[ti])); continue
             rank += 1
-            rows.append(dict(team=name, link=link, affiliation=aff, affiliation_links=aff_links, division=div, conference=conf, rank=rank, **vals))
+            group = div
+            if ohl and "DIV" in names and names.index("DIV") < len(cells):
+                group = clean(cells[names.index("DIV")])
+                if group and not group.lower().endswith("division"): group += " Division"
+            rows.append(dict(team=name, link=link, affiliation=aff, affiliation_links=aff_links, division=group, conference=conf, rank=rank, **vals))
     by_conf = lambda r: bool(r["division"]) and re.search(r"conference$", r["division"], re.I)
     if any(not by_conf(r) for r in rows): rows = [r for r in rows if not by_conf(r)]
     return rows, bad
+
+
+def oha_season(text, year):
+    """One season from the consolidated OHA Junior A standings, including its play-off notes."""
+    start = re.search(rf"^==\s*{year}[–-][0-9]{{2,4}}\s*==\s*$", text, re.M)
+    if not start:
+        return text
+    body = re.split(r"^==[^=]", text[start.end():], maxsplit=1, flags=re.M)[0]
+    body = re.sub(r"^;\s*Play-?offs?\s*$", "==Playoffs==", body, flags=re.I | re.M)
+    body = re.sub(r"^;\s*Awards\s*$", "===Awards===", body, flags=re.I | re.M)
+    body = re.sub(r"^'{3,5}([^'\n]+)'{3,5}\s*$", r"===\1===", body, flags=re.M)
+    return "==Regular season==\n" + body
 
 
 # ---------------------------------------------------------------------------------------------------------------- templates
@@ -278,6 +317,121 @@ def prose_series(text, ihl=False):
             unparsed.append(s[:300]); continue
         out.append((rnd or "Playoffs", pm.group("w").strip("*: "), links[0], pm.group("l").strip(), links[1], int(pm.group("a")), int(pm.group("b")), s[:300]))
     return out, unparsed
+
+
+OHL_RESULT = re.compile(
+    r"^(.+?)\s+(?:defeats?|defeated|beat|eliminates?|eliminated)\s+(.+?)\s*[,]?\s+"
+    r"(\d+)\s*(games?|wins?|goals?|points?)?\s*(?:to|" + DASH + r")\s*(\d+|none)\b", re.I)
+
+
+def ohl_prose_series(text):
+    """Ontario results stated as wins, aggregate goals or points, with game scores where printed."""
+    out = []
+    hs = headings(text)
+    lines = text.splitlines(keepends=True)
+    pos = 0
+    for i, line in enumerate(lines):
+        path = heading_path(hs, pos)
+        pos += len(line)
+        if len(path) < 2 or not ROOT_HEAD.match(path[0]) or re.search(r"grand championship|round.robin", path[-1], re.I):
+            continue
+        plain = clean(line).strip("*: ")
+        m = OHL_RESULT.match(plain)
+        if not m: continue
+        winner, loser, a, unit, b = m.groups()
+        a, b = int(a), 0 if b.lower() == "none" else int(b)
+        links = re.findall(r"\[\[([^\]|#]+)", line)
+        wl, ll = links if len(links) == 2 else (None, None)
+        rd, _ = round_of(hs, pos - len(line))
+        result = dict(round=rd, winner=winner, loser=loser, wl=wl, ll=ll, ww=a, lw=b, src=plain[:300])
+        if (unit or "").lower() in ("goal", "goals", "point", "points"):
+            result["gw"], result["gl"] = a, b
+            result["kind"] = "total goals" if unit.lower().startswith("goal") else "points"
+            scores = SCORE_RE.findall(lines[i + 1]) if i + 1 < len(lines) and lines[i + 1].lstrip().startswith(":") else []
+            result["ww"] = sum(int(x) > int(y) for x, y in scores) if scores else None
+            result["lw"] = sum(int(x) < int(y) for x, y in scores) if scores else None
+        out.append(result)
+    return out
+
+
+def trophy_finals(text, score_heading="Series"):
+    """Champions and results from an Ontario or Eastern Canada trophy season table."""
+    out = {}
+    for _start, _end, body in leaf_tables(text):
+        if not re.search(r"^!\s*Season\s*!!\s*Champion\s*!!\s*" + re.escape(score_heading), body, re.M): continue
+        for kind, cells in rows_of(body)[1]:
+            if kind != "d" or len(cells) < 4: continue
+            ym = re.match(r"(\d{4})[–-]\d{2,4}$", clean(cells[0]))
+            if not ym: continue
+            winner, wl, _ = team_of(cells[1])
+            loser, ll, _ = team_of(cells[3])
+            score = re.match(r"(\d+)\s*" + DASH + r"\s*(\d+)", clean(cells[2]))
+            out[int(ym[1])] = (winner, wl, loser, ll, int(score[1]) if score else None, int(score[2]) if score else None)
+    return out
+
+
+def memorial_finalists(text):
+    """Memorial Cup finalists, other tournament entries, and the published final score."""
+    out = {}
+    for _start, _end, body in leaf_tables(text):
+        for kind, cells in rows_of(body)[1]:
+            if kind != "d" or len(cells) < 5: continue
+            year = re.fullmatch(r"\d{4}", clean(cells[0]))
+            if not year: continue
+            y = int(year[0])
+            score = SCORE_RE.search(clean(re.sub(r"\{\{sort\|[^|}]+\|([^}]+)\}\}", r"\1", cells[2])))
+            if not score: continue
+            entrants = []
+            for cell in (cells[1], cells[3], *cells[4:-1]):
+                bare = re.sub(r"\{\{small\|.*?\}\}", "", cell, flags=re.I).strip()
+                name, link, _ = team_of(bare)
+                if name and (link or len(entrants) < 2): entrants.append((name, link))
+            if len(entrants) >= 2:
+                out[y] = (entrants, int(score[1]), int(score[2]))
+    return out
+
+
+def memorial_games(text):
+    """Individual tournament results from score lists or the two game-box layouts, in source order."""
+    hs = headings(text)
+    games = []
+    for pos, body in templates_at(text, r"(?:NHLPlayoffs|fieldhockeybox|Ice hockey box)\b"):
+        path = heading_path(hs, pos)
+        if not path or not re.search(r"schedule|tournament|scores|playoffs", path[0], re.I): continue
+        if any(re.search(r"\b(?:OHL|WHL|QMJHL) playoffs\b|road to", h, re.I) for h in path): continue
+        kv = kv_of(body)
+        teams = [team_of(kv.get("team" + i, ""))[:2] for i in ("1", "2")]
+        score = SCORE_RE.search(kv.get("score1", kv.get("score", "")).replace("&ndash;", "–"))
+        if not score or not all(t[0] for t in teams): continue
+        a, b = map(int, score.groups())
+        won = kv.get("won1")
+        who = int(won) - 1 if won in ("1", "2") else (0 if a > b else 1)
+        games.append((pos, path[-1], teams[who], teams[1 - who], max(a, b), min(a, b)))
+    if games: return [(r, w, l, a, b) for _, r, w, l, a, b in games]
+
+    offset, stage = 0, None
+    for line in text.splitlines(keepends=True):
+        path = heading_path(hs, offset)
+        offset += len(line)
+        if not any(re.search(r"^(?:schedule and )?scores$", h, re.I) for h in path): continue
+        label = re.fullmatch(r"'{3,5}([^'\n]+)'{3,5}\s*", line)
+        if label:
+            stage = label[1]
+        if not line.lstrip().startswith("*"): continue
+        plain = clean(line).strip("* ")
+        plain = re.sub(r"^(?:Game\s+\d+|(?:May|June)\s+\d+)\s*[:–—-]?\s+", "", plain, flags=re.I)
+        m = re.fullmatch(r"(.+?)\s+(\d+)\s*" + DASH + r"\s*(\d+)\s+([^();]+)[^\n]*", plain)
+        if m:
+            ta, sa, sb, tb = m.groups()
+        else:
+            m = re.fullmatch(r"(.+?)\s+(?:[–—-]\s*)?(\d+),?\s+(.*?)\s+(?:[–—-]\s*)?(\d+)(?:[;\s].*)?", plain)
+            if not m: continue
+            ta, sa, tb, sb = m.groups()
+        a, b = int(sa), int(sb)
+        ta, tb = ta.strip(), tb.strip().strip(" .")
+        w, l = (ta, tb) if a > b else (tb, ta)
+        games.append((stage or path[-1], (w, None), (l, None), max(a, b), min(a, b)))
+    return games
 
 
 def champion_of(text):
@@ -415,12 +569,16 @@ def which_side(name, a, b):
     return None
 
 
-def block_series(text):
+def block_series(text, ohl=False):
     """The series of {{NHLPlayoffs}} blocks (one per series, with the "X wins series 4 – 3" line), each under its round heading.
     -> (series, bad): series = dict(round, group, team1, team2, wins1, wins2, src)."""
     hs = headings(text)
     out, bad = [], []
+    ontario_boxes = {}
     for pos, body in templates_at(text, "NHLPlayoffs"):
+        if ohl and (not any(ROOT_HEAD.match(h) for h in heading_path(hs, pos))
+                    or any(re.search(r"round.robin", h, re.I) for h in heading_path(hs, pos))):
+            continue
         kv = kv_of(body)
         t1, t2 = clean(kv.get("team1", "")), clean(kv.get("team2", ""))
         if not t1 or not t2: continue
@@ -432,12 +590,31 @@ def block_series(text):
             side = which_side(m.group(1), t1, t2)
             a, b = int(m.group(2)), int(m.group(3))
             if side is not None: w1, w2 = (a, b) if side == 0 else (b, a)
+        if ohl:
+            # A points-series article can split a single matchup across several boxes.
+            path = tuple(heading_path(hs, pos))
+            row = ontario_boxes.setdefault((path, t1, t2), [rd, grp, 0, 0, None, None, ""])
+            wins = [kv.get(f"won{n}", "").strip() for n in range(1, 10) if kv.get(f"score{n}")]
+            row[2] += wins.count("1")
+            row[3] += wins.count("2")
+            if w1 is not None:
+                row[4:] = [w1, w2, st]
+            continue
         if w1 is None:
             won = [kv.get(f"won{n}", "").strip() for n in range(1, 10) if kv.get(f"score{n}")]
-            if won and all(x in ("1", "2") for x in won): w1, w2 = won.count("1"), won.count("2")
+            if won and all(x in ("1", "2") for x in won):
+                w1, w2 = won.count("1"), won.count("2")
         if w1 is None or w1 == w2:
             bad.append(f"{rd}: {t1} v {t2}: no result ({st[:60]})"); continue
         out.append(dict(round=rd, group=grp, team1=t1, team2=t2, wins1=w1, wins2=w2, src=f"NHLPlayoffs {t1} v {t2}: {st}"[:300]))
+    for (_path, t1, t2), (rd, grp, ga, gb, wa, wb, st) in ontario_boxes.items():
+        if ga == gb:
+            if wa is None or max(wa, wb) > 4:
+                bad.append(f"{rd}: {t1} v {t2}: no game-win result ({st[:60]})")
+                continue
+            ga, gb = wa, wb
+        out.append(dict(round=rd, group=grp, team1=t1, team2=t2, wins1=ga, wins2=gb,
+                        listed_wins=(wa, wb), src=f"NHLPlayoffs {t1} v {t2}: {st}"[:300]))
     return out, bad
 
 
@@ -567,7 +744,7 @@ def round_stage(name):
     n = (name or "").lower()
     if re.search(r"wild ?card", n): return 0
     if (re.search(r"(kelly|riley) cup", n) and re.search(r"\bfinals?\b", n)
-        or re.fullmatch(r"(?:(?:kelly|riley|turner) cup)(?: finals?)?|(?:the )?finals?", n)): return 6
+        or re.fullmatch(r"(?:(?:kelly|riley|turner|(?:j\. ross )?robertson) cup)(?: finals?)?|(?:the )?finals?", n)): return 6
     if re.search(r"conference final", n): return 5
     if re.search(r"(?:division|regional) final", n): return 4
     if re.search(r"semifinal|second round", n): return 3

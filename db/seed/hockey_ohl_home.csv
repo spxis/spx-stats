@@ -1,0 +1,81 @@
+franchise_key,first_year,last_year,venue,city,country,article_title,qid
+ohl:ERIE,1946,1952,Windsor Arena,Windsor,CA,Windsor Spitfires (1946–1953),Q8024565
+ohl:ERIE,1953,1975,Barton Street Arena,Hamilton,CA,Hamilton Red Wings,Q4865692
+ohl:ERIE,1976,1976,Garden City Arena,St. Catharines,CA,Hamilton Fincups,Q5527478
+ohl:ERIE,1977,1977,Barton Street Arena,Hamilton,CA,Hamilton Fincups,Q4865692
+ohl:ERIE,1978,1983,Brantford Civic Centre,Brantford,CA,Brantford Alexanders,Q4957627
+ohl:ERIE,1984,1984,Dave Andreychuk Mountain Arena & Skating Centre,Hamilton,CA,1984–85 OHL season,Q5228239
+ohl:ERIE,1985,1987,FirstOntario Centre,Hamilton,CA,Hamilton Steelhawks,Q1131541
+ohl:ERIE,1988,1995,Niagara Falls Memorial Arena,Niagara Falls,CA,Niagara Falls Thunder,Q7023669
+ohl:ERIE,1996,2026,Erie Insurance Arena,Erie,US,Erie Otters,Q3262284
+ohl:SAGINAW,1943,1975,Garden City Arena,St. Catharines,CA,St. Catharines Black Hawks,Q5527478
+ohl:SAGINAW,1976,1981,Niagara Falls Memorial Arena,Niagara Falls,CA,Niagara Falls Flyers,Q7023669
+ohl:SAGINAW,1982,2001,North Bay Memorial Gardens,North Bay,CA,North Bay Centennials,Q7054098
+ohl:SAGINAW,2002,2026,Dow Event Center,Saginaw,US,Saginaw Spirit,Q5302611
+ohl:SUDBURY,1945,1959,Barrie Arena,Barrie,CA,Barrie Flyers,Q4863491
+ohl:SUDBURY,1960,1971,Niagara Falls Memorial Arena,Niagara Falls,CA,Barrie Flyers,Q7023669
+ohl:SUDBURY,1972,2026,Sudbury Community Arena,Sudbury,CA,Sudbury Wolves,Q7633506
+ohl:SARNIA,1981,1991,Cornwall Civic Complex,Cornwall,CA,Cornwall Royals,Q2997603
+ohl:SARNIA,1992,1993,Newmarket Recreational Complex,Newmarket,CA,Newmarket Royals,Q7298224
+ohl:SARNIA,1994,1997,Sarnia Arena,Sarnia,CA,1998–99 OHL season,Q7424336
+ohl:SARNIA,1998,2026,Progressive Auto Sales Arena,Sarnia,CA,Sarnia Sting,Q14875394
+ohl:BULLDOGS,1981,2014,CAA Arena,Belleville,CA,Belleville Bulls,Q1416718
+ohl:BULLDOGS,2015,2022,FirstOntario Centre,Hamilton,CA,Hamilton Bulldogs (OHL),Q1131541
+ohl:BULLDOGS,2023,2026,Brantford Civic Centre,Brantford,CA,Brantford Bulldogs,Q4957627
+ohl:FLINT,1990,1990,Cobo Arena,Detroit,US,Detroit Compuware Ambassadors,Q1104711
+ohl:FLINT,1991,1994,Joe Louis Arena,Detroit,US,Detroit Junior Red Wings,Q168579
+ohl:FLINT,1995,1995,Oak Park Ice Arena,Oak Park,US,1995–96 OHL season,Q3567596
+ohl:FLINT,1996,2014,Compuware Arena,Plymouth Township,US,Plymouth Whalers,Q2990924
+ohl:FLINT,2015,2026,Dort Financial Center,Flint,US,Flint Firebirds,Q7166936
+ohl:KINGSTON,1973,2007,Kingston Memorial Centre,Kingston,CA,Kingston Frontenacs,Q6413560
+ohl:KINGSTON,2008,2026,Slush Puppie Place,Kingston,CA,Kingston Frontenacs,Q6322759
+ohl:KITCHENER,1947,1962,Guelph Memorial Gardens,Guelph,CA,Guelph Royals (ice hockey),Q5614791
+ohl:KITCHENER,1963,2026,Kitchener Memorial Auditorium Complex,Kitchener,CA,Kitchener Rangers,Q6418047
+ohl:GUELPH,1937,1988,Maple Leaf Gardens,Toronto,CA,Toronto Marlboros,Q1814534
+ohl:GUELPH,1989,1989,FirstOntario Centre,Hamilton,CA,Dukes of Hamilton (ice hockey),Q1131541
+ohl:GUELPH,1990,1990,Dave Andreychuk Mountain Arena & Skating Centre,Hamilton,CA,Dukes of Hamilton (ice hockey),Q5228239
+ohl:GUELPH,1991,1999,Guelph Memorial Gardens,Guelph,CA,Guelph Storm,Q5614791
+ohl:GUELPH,2000,2026,Sleeman Centre,Guelph,CA,Guelph Storm,Q7539655
+ohl:OWENSOUND,1982,1988,Guelph Memorial Gardens,Guelph,CA,Guelph Platers,Q5614791
+ohl:OWENSOUND,1989,2026,Harry Lumley Bayshore Community Centre,Owen Sound,CA,Owen Sound Attack,Q5670761
+ohl:BATTALION,1998,2012,CAA Centre,Brampton,CA,Brampton Battalion,Q2944866
+ohl:BATTALION,2013,2026,North Bay Memorial Gardens,North Bay,CA,North Bay Battalion,Q7054098
+ohl:ICEDOGS,1998,2006,Paramount Fine Foods Centre,Mississauga,CA,Mississauga IceDogs,Q1366612
+ohl:ICEDOGS,2007,2013,Garden City Arena,St. Catharines,CA,Niagara IceDogs,Q5527478
+ohl:ICEDOGS,2014,2026,Meridian Centre,St. Catharines,CA,Niagara IceDogs,Q17511683
+ohl:STEELHEADS,1997,2006,St. Michael's College School Arena,Toronto,CA,Toronto St. Michael's Majors,Q7590688
+ohl:STEELHEADS,2007,2023,Paramount Fine Foods Centre,Mississauga,CA,Brampton Steelheads,Q1366612
+ohl:STEELHEADS,2024,2026,CAA Centre,Brampton,CA,Brampton Steelheads,Q2944866
+ohl:STMIKES,1933,1960,Maple Leaf Gardens,Toronto,CA,Toronto St. Michael's Majors,Q1814534
+ohl:STMIKES,1961,1961,St. Michael's College School Arena,Toronto,CA,Toronto St. Michael's Majors,Q7590688
+ohl:STMIKES,1962,1962,Maple Leaf Gardens,Toronto,CA,Toronto Neil McNeil Maroons,Q1814534
+ohl:OSHAWA,1936,1952,Hambly Arena,Oshawa,CA,Oshawa Generals,Q5644250
+ohl:OSHAWA,1962,1962,Maple Leaf Gardens,Toronto,CA,Oshawa Generals,Q1814534
+ohl:OSHAWA,1963,1963,Bowmanville Arena,Bowmanville,CA,Oshawa Generals,
+ohl:OSHAWA,1964,2005,Oshawa Civic Auditorium,Oshawa,CA,Oshawa Generals,Q7106581
+ohl:OSHAWA,2006,2026,Tribute Communities Centre,Oshawa,CA,Oshawa Generals,Q5532037
+ohl:LONDON,1965,2001,London Ice House,London,CA,London Knights,Q6670488
+ohl:LONDON,2002,2026,Canada Life Place,London,CA,London Knights,Q4985200
+ohl:PETERBOROUGH,1951,1955,Kitchener Memorial Auditorium Complex,Kitchener,CA,Kitchener Canucks,Q6418047
+ohl:PETERBOROUGH,1956,2026,Peterborough Memorial Centre,Peterborough,CA,Peterborough Petes,Q1706265
+ohl:GALT1943,1943,1954,Galt Arena Gardens,Galt,CA,Galt Black Hawks,Q5519344
+ohl:HAMILTON1942,1942,1946,Barton Street Arena,Hamilton,CA,Hamilton Whizzers,Q4865692
+ohl:MONTREAL,1961,1971,Montreal Forum,Montreal,CA,Montreal Junior Canadiens,Q367272
+ohl:WINDSOR1975,1975,2007,Windsor Arena,Windsor,CA,Windsor Spitfires,Q8024565
+ohl:WINDSOR1975,2008,2026,WFCU Centre,Windsor,CA,Windsor Spitfires,Q7949225
+ohl:BARRIECOLTS,1995,2026,Sadlon Arena,Barrie,CA,Barrie Colts,Q4863544
+ohl:BRAMPTON7UPS,1961,1962,Brampton Memorial Arena,Brampton,CA,Brampton Warriors,
+ohl:OTTAWA67S,1967,2011,TD Place Arena,Ottawa,CA,Ottawa 67's,Q1143666
+ohl:OTTAWA67S,2012,2013,Canadian Tire Centre,Ottawa,CA,Ottawa 67's,Q1327290
+ohl:OTTAWA67S,2014,2026,TD Place Arena,Ottawa,CA,Ottawa 67's,Q1143666
+ohl:SAULTSTEMARIEGREYHOUNDS,1972,2005,Sault Memorial Gardens,Sault Ste. Marie,CA,Sault Ste. Marie Greyhounds,Q7427392
+ohl:SAULTSTEMARIEGREYHOUNDS,2006,2026,GFL Memorial Gardens,Sault Ste. Marie,CA,Sault Ste. Marie Greyhounds,Q5399371
+ohl:STRATFORDMIDGETS,1933,1937,William Allman Memorial Arena,Stratford,CA,Stratford Midgets,Q8004382
+ohl:STRATFORDKROEHLERS,1942,1950,William Allman Memorial Arena,Stratford,CA,Stratford Kroehlers,Q8004382
+ohl:TORONTOLIONS,1933,1938,Varsity Arena,Toronto,CA,Toronto Lions,Q7916136
+ohl:TORONTONATIVESONS,1933,1941,Maple Leaf Gardens,Toronto,CA,Toronto Native Sons,Q1814534
+ohl:YOUNGRANGERS,1933,1947,Maple Leaf Gardens,Toronto,CA,Toronto Young Rangers,Q1814534
+ohl:UNIONVILLE,1961,1961,Crosby Memorial Arena,Unionville,CA,Unionville Seaforths,
+ohl:UNIONVILLE,1962,1962,Maple Leaf Gardens,Toronto,CA,Toronto Knob Hill Farms,Q1814534
+ohl:WATERLOOHURRICANES,1950,1951,Waterloo Memorial Arena,Waterloo,CA,Waterloo Hurricanes,Q7974253
+ohl:PORTCOLBORNERECREATIONISTS,1943,1944,Port Colborne Athletic Club,Port Colborne,CA,Port Colborne Recreationists,

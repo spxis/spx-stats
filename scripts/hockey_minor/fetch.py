@@ -6,6 +6,7 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   echl  the ECHL, 1988-89 (as the East Coast Hockey League until 2002-03) to 2025-26 (38 seasons)
   ihl   the original International Hockey League, 1945-46 to 2000-01 (56 seasons)
   ihl2  the United Hockey League's IHL era, 2007-08 to 2009-10 (3 seasons)
+  ohl   Ontario major junior hockey, 1933-34 onward (OHA Junior A, OMJHL, OHL)
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -38,6 +39,9 @@ LEAGUES = {
     "echl": (1988, 2025, "ECHL", "ECHL", ["List of ECHL seasons"], "{end} Kelly Cup playoffs"),
     "ihl": (1945, 2000, "IHL", "International Hockey League (1945–2001)", ["Turner Cup"], ""),
     "ihl2": (2007, 2009, "IHL", "International Hockey League (2007–2010)", ["Turner Cup"], ""),
+    "ohl": (1933, 2026, "OHL", "Ontario Hockey League",
+            ["List of OHL seasons", "History of the Ontario Hockey League", "J. Ross Robertson Cup",
+             "Canadian Hockey League", "Memorial Cup", "List of Memorial Cup champions"], ""),
 }
 
 
@@ -48,8 +52,11 @@ def span(y): return f"{y}–{str(y + 1)[2:]}"          # 1936 -> "1936–37"
 
 
 def season_title(league, y):
-    year = "1999–2000" if league == "ihl" and y == 1999 else span(y)
-    return f"{year} {LEAGUES[league][2]} season"
+    year = "1999–2000" if league in ("ihl", "ohl") and y == 1999 else span(y)
+    if league == "ohl" and y < 1974:
+        return "List of OHA Junior A standings"
+    name = "OMJHL" if league == "ohl" and y < 1980 else LEAGUES[league][2]
+    return f"{year} {name} season"
 
 
 def playoffs_title(league, y): return LEAGUES[league][5].format(end=y + 1, start=y)
@@ -109,8 +116,21 @@ def fetch_league(league):
     return files
 
 
+def fetch_memorial(y):
+    files = []
+    text = F.page("memorial", f"{y} Memorial Cup", files)
+    return files, text
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a and a[0] == "memorial":
+        F.page("league", "List of Memorial Cup champions")
+        F.page("league", "George Richardson Memorial Trophy")
+        for y in ([int(x) for x in a[1:]] or years("ohl")):
+            if 1934 <= y <= 2026 and y not in (2020, 2021):
+                fetch_memorial(y)
+        raise SystemExit
     if not a or a[0] not in LEAGUES: raise SystemExit("usage: fetch.py " + "|".join(LEAGUES) + " [YEAR ...]")
     lg = a[0]
     fetch_league(lg)
