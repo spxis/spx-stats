@@ -15,7 +15,11 @@ trap cleanup EXIT
 docker info >/dev/null 2>&1 || { echo "Docker is not running"; exit 1; }
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx \
   -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+for _ in $(seq 1 40); do
+  docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx >/dev/null 2>&1 && break
+  sleep 0.5
+done
+docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx >/dev/null
 psql_() { docker exec -i "$NAME" psql -U postgres -d spx -v ON_ERROR_STOP=1 -X -q "$@"; }
 
 OLD_VIEW="$(awk '/^create or replace view api.standings as/{p=1} /^create or replace view api.team_seasons as/{p=0} p' "$REPO/db/migrations/085_fast_standings_career.sql")"
