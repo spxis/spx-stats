@@ -12,7 +12,7 @@ and the checks, and writes nothing. The core tables are built from these rows by
 Source: English Wikipedia (CC BY-SA 4.0), action=raw, one request per 2.5 s. DS1 is reached with scripts/daily/ds1.sh; HOCKEY_MINOR_PSQL (a command that
 reads SQL on stdin) points the loader at a scratch database instead.
 """
-import argparse, hashlib, os, re, subprocess, sys, unicodedata
+import argparse, hashlib, json, os, re, subprocess, sys, unicodedata
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch as F, parse as P   # noqa: E402  (this folder's own modules)
@@ -188,6 +188,10 @@ def run(league, y, dry=False):
     if text is None:
         print(league, y, "no season article"); return
     text = P.strip_comments(text)
+    if league == "nahl":
+        if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
+        run_nahl(y, text, dry)
+        return
     ohl = league == "ohl"
     whl = league == "whl"
     qmjhl = league == "qmjhl"
@@ -589,26 +593,118 @@ def run(league, y, dry=False):
     for u in unparsed[:5]: print("   unparsed:", u)
     if dry: return
 
+    write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
+                 pt if ptext else None, basis_standing_date(text, sphl) if ohl or whl or qmjhl or sphl else None,
+                 teams=teams, n_teams=len(clubs.names), regular_champions=regular_champions if ushl else None)
+
+
+def basis_standing_date(text, sphl=False):
+    if sphl:
+        snapshot = re.search(r"^===\s*(?:Final )?Standings\s*===\s*<small>As of ("
+                             + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I | re.M)
+    else:
+        snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I)
+    if snapshot:
+        date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
+        month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))
+        return f"{int(date[3]):04}-{month:02}-{int(date[2]):02}"
+    return None
+
+
+def run_nahl(y, text, dry):
+    std, bad = P.parse_standings(text, nahl=True)
+    # Some articles reproduce an overall and a divisional table. Keep both if published.
+    std = list({(r["team"], r["division"]): r for r in std}.values())
+    if not std:
+        # The 2026–27 season table includes inactive clubs. The league article lists the current alignment.
+        league_text = F.F.page("league", F.LEAGUES["nahl"][3])
+        lineup = P.nahl_clubs(P.strip_comments(league_text), league_article=True) if y == 2026 else P.nahl_clubs(text)
+        std = [dict(team=team, link=link, division=division, rank=None, conference=None, affiliation=None)
+               for team, link, division, _arena, _city in lineup]
+    clubs = Clubs(std, ohl=True)
+    unparsed = [("standings", row) for row in bad]
+    printed_count = P.intof(P.infobox_value(text, "no_of_teams") or "")
+    if printed_count and printed_count != len(clubs.names):
+        unparsed.append(("standings", f"The infobox gives {printed_count} teams; the tables list {len(clubs.names)}"))
+    bracket, bad = P.nahl_bracket_series(text)
+    unparsed.extend(("playoffs", row) for row in bad)
+    series = {}
+    rounds = {}
+    aliases = {"USNTDP": "Team USA", "Team USA": "USNTDP"}
+    if y == 1995: aliases["Gaylord Grizzlies"] = "Saginaw Gears"
+    if y == 2009: aliases["Motor City Machine"] = "Motor City Metal Jackets"
+
+    def add(label, number, team_a, team_b, wa, wb, source):
+        rounds.setdefault(label, number)
+        a = clubs.find(*team_a) or clubs.find(aliases.get(team_a[0]))
+        b = clubs.find(*team_b) or clubs.find(aliases.get(team_b[0]))
+        if not a or not b or a == b:
+            unparsed.append(("playoffs", f"{label}: unmatched clubs {team_a[0]} / {team_b[0]}"))
+            return
+        key = label, tuple(sorted((a, b)))
+        w, l, ww, lw = (a, b, wa, wb) if wa >= wb else (b, a, wb, wa)
+        old = series.get(key)
+        if old and (old["winner"], old["ww"], old["lw"]) != (w, ww, lw):
+            unparsed.append(("playoffs", f"{label}: {w} v {l}: {source} gives {ww}–{lw}; {old['src']} gives {old['winner']} {old['ww']}–{old['lw']}"))
+        series[key] = dict(round=label, no=rounds[label], winner=w, loser=l, ww=ww, lw=lw,
+                           src=source, kind="games won")
+
+    boxes, bad = P.block_series(text)
+    unparsed.extend(("playoffs", row) for row in bad)
+    for label, number, a, b, wa, wb in bracket:
+        add(label, number, a, b, wa, wb, "bracket")
+    for box in boxes:
+        label = P.nahl_round(box["group"])
+        if P.DATE_RE.match(box["round"]):
+            label += " (Round Robin)"
+        add(label, len(rounds) + 1, (box["team1"], None), (box["team2"], None),
+            box["wins1"], box["wins2"], "game boxes")
+    cn, cl = P.champion_of(text)
+    champion = clubs.find(cn, cl)
+    regular = clubs.find(P.infobox_value(text, "season_champs"))
+    season_list = F.F.page("league", "List of NAHL seasons")
+    listed = dict(P.nahl_regular_champions(season_list)).get(y)
+    if listed and (listed_name := clubs.find(*listed)):
+        if regular and listed_name != regular:
+            unparsed.append(("regular champion", f"The infobox names {regular}; the season list names {listed_name}"))
+        regular = listed_name
+    if cn and cn.lower() not in ("none", "not awarded") and champion is None:
+        unparsed.append(("champion", f"Unmatched Robertson Cup champion: {cn}"))
+    if champion and not series:
+        unparsed.append(("coverage", "The season article names the champion and supplies no playoff results"))
+    print(f"nahl {y}: clubs={len(clubs.names)} standings={sum(r['rank'] is not None for r in std)} "
+          f"series={len(series)} regular={regular} champion={champion} unparsed={len(unparsed)}")
+    for row in unparsed: print("   unparsed:", row)
+    if dry: return
+
+    manifest = os.path.join(F.CACHE, "fetched-sources.json")
+    revision = None
+    if os.path.isfile(manifest):
+        with open(manifest, encoding="utf-8") as f:
+            revision = json.load(f).get(F.season_title("nahl", y), {}).get("revision_id")
+    if revision is None:
+        print(f"   no archived revision ID for {F.season_title('nahl', y)}")
+    write_season("nahl", y, std, series.values(), [], unparsed, champion, cl, "season infobox",
+                 revision=revision, regular_champions=[regular] if regular else None)
+
+
+def write_season(league, y, std, series, games, unparsed, champ, cl_, basis,
+                 playoffs_title=None, snapshot=None, teams=None, n_teams=None, regular_champions=None, revision=None):
     out = ["begin;"] + [f"delete from {S}.{t} where league = {q(league)} and season = {y};" for t in ("season", "team_season", "game", "standing", "series", "unparsed")]
     out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
-               f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(pt if ptext else None)}, {len(clubs.names)}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
-    if ushl and regular_champions:
-        winners = ", ".join(q(name) for name in regular_champions)
-        out.append(f"update {S}.season set regular_champions = array[{winners}] where league = 'ushl' and season = {y};")
+               f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(playoffs_title)}, {len({r['team'] for r in std}) if n_teams is None else n_teams}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
+    if league == "nahl" or regular_champions:
+        winners = f"array[{', '.join(q(name) for name in regular_champions)}]" if regular_champions else "null"
+        revision_sql = f"revision_id = {n(revision)}, " if league == "nahl" else ""
+        out.append(f"update {S}.season set {revision_sql}regular_champions = {winners} where league = {q(league)} and season = {y};")
     seen_ts = set()
-    for r in teams:
+    for r in std if teams is None else teams:
         if r["team"] in seen_ts: continue
         seen_ts.add(r["team"])
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
     basis_standing = "standings table"
-    snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl or qmjhl else None
-    if sphl:
-        snapshot = re.search(r"^===\s*(?:Final )?Standings\s*===\s*<small>As of ("
-                             + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I | re.M)
     if snapshot:
-        date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
-        month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))
-        basis_standing += f": as of {int(date[3]):04}-{month:02}-{int(date[2]):02}"
+        basis_standing += f": as of {snapshot}"
     for r in std:
         basis = basis_standing if r["rank"] is not None else "group membership"
         if r.get("conference_order"):

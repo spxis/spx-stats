@@ -1,0 +1,107 @@
+franchise_key,first_year,last_year,venue,city,country,article_title,revision_id,qid
+nahl:ABERDEEN,2010,2026,Odde Ice Center,Aberdeen,US,Aberdeen Wings,1360096850,Q15177396
+nahl:ANCHORAGE,2021,2023,Ben Boeke Ice Arena,Anchorage,US,Anchorage Wolverines,1374171541,Q4885313
+nahl:ANCHORAGE,2024,2026,Sullivan Arena,Anchorage,US,Anchorage Wolverines,1374171541,Q3503502
+nahl:AUSTIN,2010,2026,Riverside Arena,Austin,US,Austin Bruins,1361332949,Q780944
+nahl:BARONS2,1993,2005,Barons Ice Arena,Parma,US,Cleveland Jr. Barons,1343786316,
+nahl:BIGHORNS,2001,2005,Helena Ice Arena,Helena,US,Helena Bighorns (NAHL),1333870194,
+nahl:BILLINGS,1993,2005,First Interstate Arena at MetraPark,Billings,US,Billings Bulls,1383267139,
+nahl:BISMARCK,1997,2026,V.F.W. Sports Center,Bismarck,US,Bismarck Bobcats,1361996229,Q7905931
+nahl:BLACKHAWKS,2002,2004,Bell County Expo Center,Belton,US,Central Texas Marshals,1333691782,Q4883147
+nahl:BLUES,1993,2026,Nelson Center,Springfield,US,Springfield Jr. Blues,1371333869,Q16620284
+nahl:BOZEMAN,1997,2005,Valley Ice Garden,Bozeman,US,Bozeman Icedogs,1369460076,Q7912111
+nahl:BRAHMAS,1999,2002,Blue Line Ice Complex,North Richland Hills,US,Lone Star Brahmas,1356673910,Q6956110
+nahl:BRAHMAS,2003,2007,Deja Blue Arena,Frisco,US,"Fifth Third Arena (Frisco, Texas)",1387406803,Q637300
+nahl:BRAHMAS,2009,2012,Dr Pepper Arena,Frisco,US,Texas Tornado,1372372497,Q637300
+nahl:BRAHMAS,2013,2026,NYTEX Sports Centre,North Richland Hills,US,Lone Star Brahmas,1356673910,Q6956110
+nahl:BULLS,2008,2009,Albert Lea Ice Arena,Albert Lea,US,Albert Lea Thunder,1333684600,
+nahl:BULLS,2010,2020,Amarillo Civic Center,Amarillo,US,Amarillo Bulls,1350568077,Q4740261
+nahl:BULLS,2026,2026,Deep South Ice & Sports Center,Richmond,US,North American Hockey League,1385495721,
+nahl:CAPITAL,1991,1995,Saginaw Bay Ice Arena,Saginaw,US,Saginaw Gears (NAHL),1334034128,
+nahl:CAPITAL,1996,1997,Otsego County Sportsplex,Gaylord,US,Gaylord Grizzlies,1333868949,
+nahl:CAPITAL,1998,1999,DeltaPlex Arena,Grand Rapids,US,Grand Rapids Bearcats,1333869125,Q5254544
+nahl:CAPITAL,2000,2002,Summit at the Capital Centre,Dimondale,US,Capital Centre Pride,1333691717,Q16919786
+nahl:CATTLE_PUNCHERS,2026,2026,Signal Peak Energy Arena,Billings,US,North American Hockey League,1385495721,
+nahl:COMPUWARE,1984,1995,Compuware Oak Park Arena,Oak Park,US,Detroit Compuware Ambassadors (NAHL),1333867510,
+nahl:COMPUWARE,1996,2002,Compuware Arena,Plymouth,US,Detroit Compuware Ambassadors (NAHL),1333867510,Q2990924
+nahl:DANBURY,2010,2011,EnCana Events Centre,Dawson Creek,CA,Dawson Creek Rage,1333867328,Q5374930
+nahl:DANBURY,2015,2019,Revolution Ice Centre,Pittston,US,Wilkes-Barre/Scranton Knights,1376528407,
+nahl:DANBURY,2020,2026,Danbury Ice Arena,Danbury,US,Danbury Jr. Hat Tricks,1370802863,Q5214962
+nahl:DAYTON,2003,2003,Gem City Arena,Dayton,US,Dayton Gems (NAHL),1333867374,
+nahl:DETROITJR,1975,1976,Olympia Stadium,Detroit,US,Detroit Jr. Red Wings (SOJHL),1341365005,Q1201545
+nahl:ELMIRA,2024,2026,First Arena,Elmira,US,Elmira Aviators,1387486104,Q5452305
+nahl:EL_PASO,2021,2026,El Paso County Events Center,El Paso,US,El Paso Rhinos (NAHL),1333757129,
+nahl:FAIRBANKS,2000,2026,Big Dipper Ice Arena,Fairbanks,US,Fairbanks Ice Dogs,1371211027,Q4905583
+nahl:FARGO,2003,2007,John E. Carlson Coliseum,Fargo,US,Fargo–Moorhead Jets,1370113565,Q14708326
+nahl:FERNIE,1999,2003,Fernie Memorial Arena,Fernie,CA,Fernie Ghostriders,1388263634,
+nahl:FREEZE,1991,1996,Fraser Ice Arenas,Fraser,US,Detroit Freeze,1333867532,
+nahl:FREEZE,1997,2002,Fox Valley Ice Arena,Geneva,US,Chicago Freeze,1388131927,Q27694541
+nahl:GENERALS,2024,2026,Canton Ice House,Canton,US,Northeast Generals,1379567266,
+nahl:GRAND_JUNCTION,2026,2026,River City Sportplex,Grand Junction,US,Grand Junction River Hawks,1359079825,
+nahl:GRIT,2023,2024,Greeley Ice Haus,Greeley,US,Colorado Grit,1362849168,
+nahl:HITMEN,2010,2010,West Meadows Ice Arena,Rolling Meadows,US,Chicago Hitmen,1343786012,Q7985874
+nahl:HITMEN,2011,2011,Fox Valley Ice Arena,Geneva,US,Chicago Hitmen,1343786012,Q27694541
+nahl:ICERAYS,2001,2002,Island Sports Center,Pittsburgh,US,Pittsburgh Forge,1389229161,Q16513708
+nahl:ICERAYS,2005,2009,Northern Lights Arena,Alpena,US,Corpus Christi IceRays,1376254774,
+nahl:ICERAYS,2010,2026,American Bank Center,Corpus Christi,US,Corpus Christi IceRays,1376254774,Q3298928
+nahl:ICE_MINERS,2014,2014,The Ice Mine,Connellsville,US,Keystone Ice Miners,1377670675,
+nahl:ICE_WOLVES,2019,2026,Outpost Ice Arenas,Albuquerque,US,New Mexico Ice Wolves,1370433180,
+nahl:IRONMEN,2011,2012,Jamestown Savings Bank Ice Arena,Jamestown,US,Jamestown Ironmen,1333872148,Q6146262
+nahl:JANESVILLE,2009,2024,Janesville Ice Arena,Janesville,US,2025–26 NAHL season,1388428848,Q14714486
+nahl:JANESVILLE,2025,2026,Woodman's Center,Janesville,US,2025–26 NAHL season,1388428848,Q130050742
+nahl:JOHNSTOWN,1994,1995,Canfield Ice Arena,Dearborn Heights,US,Dearborn Heights Nationals,1333867400,
+nahl:JOHNSTOWN,1996,2000,U.S. Ice Sports Complex,Chesterfield,US,St. Louis Sting,1334035417,Q5655819
+nahl:JOHNSTOWN,2001,2004,Jordan Valley Ice Park,Springfield,US,Springfield Spirit (NAHL),1334035161,Q6806008
+nahl:JOHNSTOWN,2006,2009,Curtis D. Menard Memorial Sports Center,Wasilla,US,Alaska Avalanche,1333684552,Q5195719
+nahl:JOHNSTOWN,2010,2011,MTA Events Center,Palmer,US,Alaska Avalanche,1333684552,
+nahl:JOHNSTOWN,2012,2026,Cambria County War Memorial Arena,Johnstown,US,Johnstown Tomahawks,1370995862,Q5025256
+nahl:KALAMAZOO2,2011,2012,Wings West,Kalamazoo,US,Kalamazoo Jr. K-Wings,1343946829,
+nahl:KENAI,2007,2026,Soldotna Regional Sports Complex,Soldotna,US,Kenai River Brown Bears,1384201128,Q7557450
+nahl:MAINE,2019,2024,Androscoggin Bank Colisée,Lewiston,US,Maine Nordiques (NAHL),1379498593,Q4759531
+nahl:MAINE,2025,2025,Norway Savings Bank Arena,Auburn,US,Maine Nordiques (NAHL),1379498593,
+nahl:MALLARDS,2024,2026,Forest Lake Sports Center,Forest Lake,US,Minnesota Mallards,1361996484,Q134877380
+nahl:MARYLAND,2018,2026,Piney Orchard Ice Arena,Odenton,US,Maryland Black Bears,1387913216,
+nahl:MINOT,2011,2026,Maysa Arena,Minot,US,Minot Minotauros,1370797021,Q6797958
+nahl:MUDBUGS,2016,2026,Hirsch Memorial Coliseum,Shreveport,US,Shreveport Mudbugs,1383578581,Q5771627
+nahl:NH,2023,2026,Tri-Town Ice Arena,Hooksett,US,New Hampshire Mountain Kings,1371002566,
+nahl:NORSEMEN,2006,2011,Runestone Community Center,Alexandria,US,St. Cloud Norsemen,1388178279,Q7379844
+nahl:NORSEMEN,2012,2018,Larson Ice Center,Brookings,US,St. Cloud Norsemen,1388178279,Q15241722
+nahl:NORSEMEN,2019,2026,St. Cloud Municipal Athletic Complex,St. Cloud,US,St. Cloud Norsemen,1388178279,
+nahl:ODESSA,2008,2010,Four Seasons Centre,Owatonna,US,Odessa Jackalopes,1343950657,Q2614377
+nahl:ODESSA,2011,2026,Ector County Coliseum,Odessa,US,Odessa Jackalopes,1343950657,Q5334307
+nahl:OGDEN,2026,2026,The Ice Sheet at Ogden,Ogden,US,Ogden Mustangs,1374694741,Q3821992
+nahl:OKLAHOMA,2022,2026,Blazers Ice Centre,Oklahoma City,US,Oklahoma Warriors,1376202252,
+nahl:PEPPERS,2014,2017,Green Island Ice Arena,La Crosse,US,Pueblo Peppers,1385313090,
+nahl:PEPPERS,2018,2025,Chippewa Area Ice Arena,Chippewa Falls,US,Pueblo Peppers,1385313090,
+nahl:PEPPERS,2026,2026,Pueblo Ice Arena,Pueblo,US,North American Hockey League,1385495721,
+nahl:REBELS,2008,2012,Town Toyota Center,Wenatchee,US,Wenatchee Wild (junior A),1360351809,Q7830022
+nahl:REBELS,2013,2014,State Farm Arena,Hidalgo,US,Rio Grande Valley Killer Bees (NAHL),1360351572,Q1968734
+nahl:REBELS,2015,2016,IceWorks Skating Complex,Aston,US,Philadelphia Rebels,1379034288,
+nahl:REBELS,2017,2017,Class of 1923 Arena,Philadelphia,US,Philadelphia Rebels,1379034288,
+nahl:REBELS,2022,2026,Hollydell Ice Arena,Washington Township,US,Philadelphia Rebels,1379034288,
+nahl:ROCHESTER1,1999,1999,ESL Sports Centre,Rochester,US,Rochester Jr. Americans (1999–2000),1363433469,Q7579703
+nahl:ROCHESTER2,2023,2025,Rochester Ice Center,Fairport,US,Rochester Jr. Americans,1371012370,
+nahl:SPUD_KINGS,2026,2026,Mountain America Center,Idaho Falls,US,Idaho Falls Spud Kings,1377139513,Q112114578
+nahl:TITANS,2005,2011,Centre ICE Arena,Traverse City,US,Traverse City North Stars,1371429398,
+nahl:TITANS,2012,2014,Pullar Stadium,Sault Ste. Marie,US,Soo Eagles,1376320235,
+nahl:TITANS,2015,2026,Middletown Ice World Arena,Middletown,US,New Jersey Titans (NAHL),1371004485,
+nahl:USNTDP,1997,2008,Ann Arbor Ice Cube,Ann Arbor,US,USA Hockey National Team Development Program,1378446851,
+nahl:WARRIORS_MI,2010,2014,Perani Arena and Event Center,Flint,US,Michigan Warriors,1344754437,Q7166936
+nahl:WATERTOWN,2024,2026,Prairie Lakes Ice Arena,Watertown,US,Watertown Shamrocks,1383416669,Q131459761
+nahl:WENATCHEE2,2010,2012,Gateway Ice Center,Fresno,US,Fresno Monsters,1376507055,
+nahl:WENATCHEE2,2013,2014,Town Toyota Center,Wenatchee,US,Wenatchee Wild (junior A),1360351809,Q7830022
+nahl:WILDCATS,2003,2016,Kay Yeager Coliseum,Wichita Falls,US,Wichita Falls Wildcats,1360769803,Q6380314
+nahl:WILDERNESS,2006,2011,Hardee's Iceplex,Chesterfield,US,St. Louis Bandits,1388582290,Q5655819
+nahl:WILDERNESS,2013,2022,Northwoods Credit Union Arena,Cloquet,US,Minnesota Wilderness,1362037967,
+nahl:WILDERNESS,2024,2026,Northwoods Credit Union Arena,Cloquet,US,Minnesota Wilderness,1362037967,
+nahl:WINDIGO,2010,2011,Santa Ana Star Center,Rio Rancho,US,New Mexico Mustangs,1343949805,Q7419171
+nahl:WINDIGO,2013,2021,Richfield Ice Arena,Richfield,US,Minnesota Magicians,1333875176,Q15616173
+nahl:WINDIGO,2022,2024,Eagle River Stadium,Eagle River,US,Minnesota Magicians,1333875176,Q5325237
+nahl:WINDIGO,2025,2026,The Ponds of Brookfield,Brookfield,US,Wisconsin Windigo,1378441227,
+nahl:WRANGLERS,2003,2003,Blue Line Ice Complex,North Richland Hills,US,Amarillo Wranglers (NAHL),1390001257,Q6956110
+nahl:WRANGLERS,2004,2006,Genoveva Chavez Community Center,Santa Fe,US,Amarillo Wranglers (NAHL),1390001257,
+nahl:WRANGLERS,2007,2019,Landon Arena,Topeka,US,Amarillo Wranglers (NAHL),1390001257,Q6484873
+nahl:WRANGLERS,2021,2026,Amarillo Civic Center,Amarillo,US,Amarillo Wranglers (NAHL),1390001257,Q4740261
+nahl:YOUNGSTOWN,2003,2008,Boardman Ice Zone,Boardman,US,Youngstown Phantoms,1379640954,Q4931431
+awhl:AMERICANS,1995,2002,Four Seasons Arena,Great Falls,US,Great Falls Americans (AWHL),1343922416,Q8565100
+awhl:KIMBERLEY,1999,2000,Kimberley Civic Centre,Kimberley,CA,Kimberley Dynamiters (BCHC),1375754872,
