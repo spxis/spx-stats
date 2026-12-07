@@ -35,6 +35,47 @@ ind = P.parse_standings(IND, 2000, "Template:2000 NCAA Division I-A independents
 eq("independents", (ind[0]["conference"], ind[0]["cw"], ind[0]["w"], ind[0]["l"]), ("Independents", None, 9, 3))
 eq("conference name", P.conf_of_template("Template:2019 Big 12 Conference football standings"), "Big 12 Conference")
 
+HYBRID = """{{CFB standings start|1985 Missouri Valley Conference football standings|Missouri Valley Conference|ties=yes}}
+{{CFB standings entry|[[1985 Tulsa Golden Hurricane football team|Tulsa]]|conf-champ=yes|5|0|0|6|5|0}}
+{{CFB standings entry|[[1985 Drake Bulldogs football team|Drake]]|1|5|0|4|7|0}}
+{{CFB standings entry|[[1985 Wichita State Shockers football team|Wichita State]]|2|3|0|3|8|0}}
+{{CFB standings end|special-note=The conference was a hybrid of NCAA Division I-A and I-AA programs. Tulsa and Wichita State were I-A and the other teams were I-AA.}}
+"""
+eq("only I-A members of a hybrid conference", [r["team_text"] for r in P.parse_standings(HYBRID, 1985, "1985 Missouri Valley Conference football standings")], ["Tulsa", "Wichita State"])
+eq("a hybrid standings note can use classified as", len(P.parse_standings(HYBRID.replace("and the other teams were I-AA", "while the other teams were classified as I-AA"), 1985, "1985 Missouri Valley Conference football standings")), 2)
+eq("a team can also be identified as I-AA in its own article", P.lower_division("The Bearcats represented Cincinnati during the [[1983 NCAA Division I-AA football season]].", 1983), True)
+eq("a lower tier before the I-A split", P.lower_division("Boise State competed in the [[1977 NCAA Division II football season]].", 1977), True)
+decade = "==1976==\nOld season\n==1977==\nLead\n===Schedule===\nThis season\n==1978==\nNext season\n"
+eq("a decade article contributes only its matching year's schedule", P.season_section(decade, 1977).strip(), "Lead\n===Schedule===\nThis season")
+
+POLL_SEASON = """{{Infobox NCAA Division I-A season
+|number_of_bowls=19
+|champions=[[1990 Georgia Tech Yellow Jackets football team|Georgia Tech]] (Coaches)
+|ap_poll=[[1990 Colorado Buffaloes football team|Colorado]]
+|coaches_poll=[[1990 Georgia Tech Yellow Jackets football team|Georgia Tech]]
+}}"""
+eq("named champions include the separate final poll fields", P.parse_season(POLL_SEASON)["champion_titles"],
+   ["1990 Georgia Tech Yellow Jackets football team", "1990 Colorado Buffaloes football team"])
+eq("the earlier college football season infobox uses singular champion",
+   P.parse_season("{{Infobox college football season|champion=[[1977 Notre Dame Fighting Irish football team|Notre Dame]] (AP)}}")["champion_titles"],
+   ["1977 Notre Dame Fighting Irish football team"])
+
+FORFEIT = """{{CFB schedule entry|date=September 18|away=y|w/l=w|opponent=[[1993 Alabama Crimson Tide football team|Alabama]]|score=3–43 (Alabama forfeit)}}"""
+_, forfeits, _ = P.parse_team(FORFEIT, 1993, "1993 Arkansas Razorbacks football team")
+eq("a later forfeit leaves the on-field score in source order", (forfeits[0]["pts"], forfeits[0]["opp_pts"]), (3, 43))
+
+COMPACT_1987 = """{{CFB schedule
+| November 20 | | [[1987 Youngstown State Penguins football team|Youngstown State]] | Rubber Bowl | Akron, OH | L6–10 | 1,300
+| November 27 | | [[1987 Kent State Golden Flashes football team|Kent State]] | Rubber Bowl | Akron, OH | W 13 7 | 1,301
+| {{tooltip|2=Thanksgiving|November 29}} | | [[1987 Ohio Bobcats football team|Ohio]] | Rubber Bowl | Akron, OH | W 9-3 | 1,302
+}}"""
+_, compact_1987, unparsed_1987 = P.parse_team(COMPACT_1987, 1987, "1987 Akron Zips football team")
+eq("compact results with unspaced letters, spaced scores or holiday tooltips", ([(g["date"].day, g["pts"], g["opp_pts"]) for g in compact_1987], unparsed_1987),
+   ([(20, 6, 10), (27, 13, 7), (29, 9, 3)], []))
+eq("overseas all-star exhibitions are outside the college record",
+   [bool(P.NOT_A_TEAM.search(name)) for name in ("Japanese University East All-Star", "All-Japan University West", "Utah State Aggies")],
+   [True, True, False])
+
 TEAM = """{{Infobox college sports team season
 |year=2005
 |team=Texas Longhorns
