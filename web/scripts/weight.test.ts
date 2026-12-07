@@ -651,11 +651,11 @@ const MLS_PAGES = [
   ...["2008", "2025"].map((y) => ({ path: `/mls/${y}/matches`, budget: TABLE_BUDGET })),
 ];
 
-/** The all-time page of every league (its default view), and the heaviest leagues' table view, which lists every franchise. */
+/** The all-time page of every league, plus the largest leagues' table and chart views. */
 const ALL_TIME_LEAGUES = ["nhl", "pwhl", "nba", "wnba", "mlb", "nfl", "ncaaf", "cfl", "nwsl", "afl", "aafc", "nha", "pcha", "wchl", "wha", "ahl", "echl", "na", "aa", "ua", "pl", "fl"];
 const ALL_TIME_PAGES = [
   ...ALL_TIME_LEAGUES.map((lg) => ({ path: `/${lg}/all-time`, budget: PAGE_BUDGET })),
-  ...["nhl", "nba", "mlb", "nfl", "ncaaf"].flatMap((lg) => [{ path: `/${lg}/all-time?view=table`, budget: TABLE_BUDGET }, { path: `/${lg}/all-time?view=charts`, budget: PAGE_BUDGET }]),
+  ...["nhl", "nba", "mlb", "nfl", "ncaaf"].flatMap((lg) => [{ path: `/${lg}/all-time?view=table`, budget: lg === "ncaaf" ? PAGE_BUDGET : TABLE_BUDGET }, { path: `/${lg}/all-time?view=charts`, budget: PAGE_BUDGET }]),
 ];
 /** Players by country, and the world page of every league whose players have a country (and a season of the heaviest ones), each with the page of its full tables. */
 const WORLD_LEAGUES = ["nhl", "pwhl", "nba", "wnba", "mlb", "nfl", "cfl", "nwsl", "afl", "aafc", "nha", "pcha", "wchl", "wha", "ahl", "echl", "na", "aa", "ua", "pl", "fl"];

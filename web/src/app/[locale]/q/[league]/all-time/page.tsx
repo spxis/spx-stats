@@ -87,7 +87,7 @@ export default async function AllTimePage({ params, searchParams }: PageProps<"/
     <div className="atcontrols">
       <nav className="seg views" aria-label={say("allTime.view.aria")}>
         {VIEWS.map((v) => (
-          <Link key={v} href={ctl({ view: v === "overview" ? null : v })} prefetch={false} scroll={false} aria-current={v === view ? "page" : undefined}>{say(`allTime.view.${v}`)}</Link>
+          <Link key={v} href={ctl({ view: v === "overview" ? null : v, full: null })} prefetch={false} scroll={false} aria-current={v === view ? "page" : undefined}>{say(`allTime.view.${v}`)}</Link>
         ))}
       </nav>
       <nav className="seg views" aria-label={say("phase.aria")}>
@@ -116,10 +116,11 @@ export default async function AllTimePage({ params, searchParams }: PageProps<"/
   const showT = shownRows.some((t) => lineAtRow(t, phase).t > 0), showO = shownRows.some((t) => lineAtRow(t, phase).otl > 0);
   const maxShare = Math.max(0.0001, ...shown.map((t) => sharePh(t) ?? 0));
 
-  // The table opens on its first rows in the order it is sorted by; the others are fetched (overview), or all of them are in the page (the table view).
+  // College football has enough programs to keep the Table view partial too. Its Show all link
+  // explicitly requests the full table for readers without JavaScript.
   const known = atKeys(showT, showO);
   const sort = parseSort(one(sp.sort), known, "w.desc");
-  const full = view === "table";
+  const full = view === "table" && (lg !== "ncaaf" || one(sp.full) === "1");
   const ordered = sortRows(shownRows, sort, (t, k) => atSort(t, k, phase));
   const tableHead = pickAt(full ? ordered : ordered.slice(0, AT_HEAD));
 
@@ -150,7 +151,7 @@ export default async function AllTimePage({ params, searchParams }: PageProps<"/
   const more = (n: number) => say("allTime.showAll", { count: fmt(n) });
   const noChamps = <p className="note">{say("league.noChampions")}</p>;
   const barCtx = { lg, phase, active: !!active, paths, fmt, plural };
-  const fullHref = ctl({ view: "table" });
+  const fullHref = ctl({ view: "table", full: lg === "ncaaf" ? "1" : null });
   /** The first `limit` bars of a ranking; the rest are fetched when the disclosure under them is opened. */
   const bars = (kind: BarKind, limit: number, titleKey: PhraseKey, centre?: number) => {
     const items = barItems(kind, rows, barCtx);
