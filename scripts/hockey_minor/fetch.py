@@ -9,6 +9,7 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   ohl   Ontario major junior hockey, 1933-34 onward (OHA Junior A, OMJHL, OHL)
   whl   Western major junior hockey, 1966-67 onward (CMJHL, WCJHL, WCHL, WHL)
   qmjhl Quebec and Maritimes major junior hockey, 1969-70 onward (QMJHL)
+  ushl  the United States Hockey League, 1961-62 onward (senior and junior eras)
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -48,6 +49,8 @@ LEAGUES = {
             ["List of WHL seasons", "Ed Chynoweth Cup", "Canadian Hockey League"], ""),
     "qmjhl": (1969, 2026, "QMJHL", "Quebec Maritimes Junior Hockey League",
               ["List of QMJHL seasons", "Gilles-Courteau Trophy", "Canadian Hockey League"], ""),
+    "ushl": (1961, 2026, "USHL", "United States Hockey League",
+             ["List of USHL seasons", "List of USHL Champions"], ""),
 }
 
 
@@ -58,7 +61,7 @@ def span(y): return f"{y}–{str(y + 1)[2:]}"          # 1936 -> "1936–37"
 
 
 def season_title(league, y):
-    year = "1999–2000" if league in ("ihl", "ohl", "whl", "qmjhl") and y == 1999 else span(y)
+    year = "1999–2000" if league in ("ihl", "ohl", "whl", "qmjhl", "ushl") and y == 1999 else span(y)
     if league == "ohl" and y < 1974:
         return "List of OHA Junior A standings"
     name = "OMJHL" if league == "ohl" and y < 1980 else LEAGUES[league][2]

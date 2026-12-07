@@ -674,5 +674,61 @@ class WesternHockeyTest(unittest.TestCase):
         self.assertEqual([row[0] for row in P.memorial_games(text)], ["Scores", "Semi-final", "Final"])
 
 
+class USHL(unittest.TestCase):
+    def test_conference_table_without_goals_ignores_goalie_table(self):
+        text = """==Regular season==
+===Eastern Conference===
+{|
+! Team !! GP !! W !! L !! OTL !! SOL !! Pts
+|-
+| [[Youngstown Phantoms]] || 62 || 43 || 14 || 3 || 2 || 91
+|}
+===Leading goaltenders===
+{|
+! Player !! Team !! GP !! W !! L !! GA
+|-
+| A. Goaltender || [[Youngstown Phantoms]] || 30 || 19 || 11 || 82
+|}
+"""
+        rows, bad = P.parse_standings(text, ushl=True)
+        self.assertEqual(bad, [])
+        row, = rows
+        self.assertEqual((row["team"], row["conference"], row["pts"], row["sol"]),
+                         ("Youngstown Phantoms", "Eastern Conference", 91, 2))
+        self.assertIsNone(row.get("gf"))
+
+    def test_individual_scores_count_wins_per_game(self):
+        text = """{{4TeamBracket
+|RD1=Quarterfinal (Best-of-3)
+|RD1-team1=Omaha|RD1-score1-1=7|RD1-score1-2=0|RD1-score1-3=2
+|RD1-team2=Lincoln|RD1-score2-1=1|RD1-score2-2=1*|RD1-score2-3=3
+}}"""
+        series, bad = P.bracket_series(text, marked_ties=True, game_scores=True)
+        self.assertEqual(bad, [])
+        self.assertEqual(series, [("Quarterfinal (Best-of-3)", "Omaha", None, 1, "Lincoln", None, 2)])
+        self.assertEqual(P.ushl_round(series[0][0]), "Quarterfinals")
+
+    def test_cup_tie_preserves_both_clubs(self):
+        text = """=== Anderson Cup Champions ===
+{|
+! Year !! Club
+|-
+| [[2004–05 USHL season|2004–05]] || [[Cedar Rapids RoughRiders]]<br /> and Omaha Lancers (tie)
+|}
+"""
+        self.assertEqual(P.ushl_champion_rows(text, "Anderson Cup Champions"),
+                         {2004: [("Cedar Rapids RoughRiders", "Cedar Rapids RoughRiders"), ("Omaha Lancers", None)]})
+
+    def test_club_table_distinguishes_goals_from_series_wins(self):
+        text = """{|
+! Season !! GP !! Finish !! Playoffs
+|-
+| 1981–82 || 48 || 6th || 3–2 in Clark Cup round-robin<br>(W, 11–5 vs. [[Dubuque Fighting Saints (1980–2001)|Dubuque]])<br>Lost Clark Cup final, 2–3 vs. [[Sioux City Musketeers]]
+|}"""
+        cell = P.ushl_club_playoffs(text, 1981)
+        self.assertEqual(P.ushl_club_series(cell), [("Clark Cup Final", "Sioux City Musketeers", "Sioux City Musketeers", 2, 3)])
+        self.assertEqual(P.ushl_club_round_robin(cell), [("Dubuque", "Dubuque Fighting Saints (1980–2001)", 11, 5)])
+
+
 if __name__ == "__main__":
     unittest.main()
