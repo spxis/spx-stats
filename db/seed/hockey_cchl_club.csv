@@ -7,8 +7,8 @@ first_year,last_year,franchise,display,location,nickname,article_title
 1970,1972,cchl:HULL,Hull Festivals,Hull,Festivals,Gatineau Olympiques
 1961,1964,cchl:PRIMROSE,Ottawa Primrose,Ottawa,Primrose,Central Canada Hockey League
 1962,1964,cchl:MONTAGNARDS,Ottawa Montagnards,Ottawa,Montagnards,Central Canada Hockey League
-1961,1961,cchl:PEMBROKE,Pembroke C&A's,Pembroke,C&A's,Central Canada Hockey League
-1962,1963,cchl:PEMBROKE,Pembroke Ironmen,Pembroke,Ironmen,Central Canada Hockey League
+1961,1961,cchl:PEMBROKE,Pembroke C&A's,Pembroke,C&A's,Pembroke Lumber Kings
+1962,1963,cchl:PEMBROKE,Pembroke Ironmen,Pembroke,Ironmen,Pembroke Lumber Kings
 1964,1978,cchl:PEMBROKE,Pembroke Lumber Kings,Pembroke,Lumber Kings,Pembroke Lumber Kings
 1980,2025,cchl:PEMBROKE,Pembroke Lumber Kings,Pembroke,Lumber Kings,Pembroke Lumber Kings
 1979,1979,cchl:PEMBROKE_ROYALS_1979,Pembroke Royals,Pembroke,Royals,Pembroke Lumber Kings
@@ -19,7 +19,7 @@ first_year,last_year,franchise,display,location,nickname,article_title
 2002,,cchl:SMITHS_FALLS,Smiths Falls Bears,Smiths Falls,Bears,Smiths Falls Bears
 1962,1966,cchl:BUCKINGHAM,Buckingham Castors,Buckingham,Castors,Central Canada Hockey League
 1963,1972,cchl:BROCKVILLE,Brockville Braves,Brockville,Braves,Central Canada Hockey League
-1973,1973,cchl:BROCKVILLE,Brockville Warriors,Brockville,Warriors,Central Canada Hockey League
+1973,1973,cchl:BROCKVILLE,Brockville Warriors,Brockville,Warriors,Brockville Braves
 1974,,cchl:BROCKVILLE,Brockville Braves,Brockville,Braves,Brockville Braves
 1965,1966,cchl:ARNPRIOR,Arnprior Packers,Arnprior,Packers,Central Canada Hockey League
 1968,1971,cchl:ROCKLAND,Ottawa M&W Rangers,Ottawa,Rangers,Rockland Nationals

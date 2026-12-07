@@ -13,6 +13,7 @@ Source: English Wikipedia (CC BY-SA 4.0), action=raw, one request per 2.5 s. DS1
 reads SQL on stdin) points the loader at a scratch database instead.
 """
 import argparse, hashlib, os, re, subprocess, sys, unicodedata
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch as F, parse as P   # noqa: E402  (this folder's own modules)
@@ -617,6 +618,11 @@ def extras(dry):
 def main(args):
     if args.extras:
         extras(args.dry)
+    elif args.league == "cchl":
+        import cchl
+        if not (args.dry or args.sql_out):
+            raise SystemExit("CCHL requires --sql-out or --dry; archive the revision cache separately")
+        cchl.load_league(Path(F.CACHE), F.RUN_DATE, args.years or range(1961, 2027), args.dry, S, q, n, psql)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
@@ -637,7 +643,7 @@ if __name__ == "__main__":
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "cchl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")
