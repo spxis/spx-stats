@@ -1,5 +1,5 @@
 -- National junior championship. Its finals, playdowns and round-robin results have their own seasons.
--- Ontario, WHL, QMJHL and BCHL entrants reuse their league franchise and identity. Run after their club builds.
+-- Ontario, WHL, QMJHL, BCHL and SJHL entrants reuse their league franchise and identity. Run after their club builds.
 begin;
 
 create temp table memorial_source as select source_id from meta.source where code = 'wikipedia';
@@ -28,10 +28,10 @@ create temp table memorial_bchl_seed (franchise text, first_year int, last_year 
 
 create temp table memorial_clubs as
 select w.season, w.team_name, s.season_id,
-       coalesce(east.franchise, west.franchise, bchl.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
-       coalesce(east.country, west.country, bchl.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
-       coalesce(m.display, east.display, west.display, bchl.display, w.team_name) as full_name,
-       coalesce(m.location, east.location, west.location, bchl.location) as location, coalesce(m.nickname, east.nickname, west.nickname, bchl.nickname) as nickname
+       coalesce(sjhl.franchise, east.franchise, west.franchise, bchl.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
+       coalesce(sjhl.country, east.country, west.country, bchl.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
+       coalesce(sjhl.display, m.display, east.display, west.display, bchl.display, w.team_name) as full_name,
+       coalesce(sjhl.location, m.location, east.location, west.location, bchl.location) as location, coalesce(sjhl.nickname, m.nickname, east.nickname, west.nickname, bchl.nickname) as nickname
 from legacy_wikipedia_hockey_minor.team_season w
 join core.season s on s.league_code = w.league and s.start_year = w.season
 left join memorial_seed m on w.affiliation = 'ohl' and w.team_name = m.club and w.season between m.first_year and m.last_year
@@ -52,6 +52,13 @@ left join lateral (
     and (w.affiliation = 'bchl' and b.display = w.team_name
          or w.season = 1967 and b.franchise = 'bchl:PENTICTON' and lower(w.link_title) = 'penticton vees (junior a)')
 ) bchl on true
+left join lateral (
+  select f.source_key as franchise, i.country_code as country, i.full_name as display, i.location, i.nickname
+  from core.season js join core.team_season t using (season_id)
+  join core.franchise f using (franchise_id) join core.franchise_identity i using (franchise_identity_id)
+  where js.league_code = 'sjhl' and js.start_year = w.season and i.full_name = w.team_name
+    and (w.season, w.team_name) in ((1968, 'Regina Pats'), (1969, 'Weyburn Red Wings'))
+) sjhl on true
 cross join lateral (
   select coalesce(m.franchise, case w.team_name when 'Cornwall Royals' then 'ohl:SARNIA'
                                              when 'Montreal Junior Canadiens' then 'ohl:MONTREAL' end,
