@@ -517,7 +517,7 @@ def run(league, y, dry=False):
             if printed:
                 regular = clubs.find(printed["champion"])
                 regular_key = wiki_key(printed["article_title"], printed["revision_id"])
-        columns += ", source_key, regular_champion, regular_champion_key"
+        columns += ", article_source_key, regular_champion, regular_champion_key"
         values += f", {q(source_key)}, {q(regular)}, {q(regular_key)}"
     out.append(f"insert into {S}.season ({columns}) values ({values});")
     seen_ts = set()
@@ -540,7 +540,7 @@ def run(league, y, dry=False):
                   q(r["conference"]), str(r["rank"] or 0), *(n(r.get(k)) for k in ("gp", "w", "l", "t", "otl", "sol", "pts", "gf", "ga")),
                   q(r["link"]), q(r["affiliation"]), q(basis)]
         if fphl:
-            columns += ", regulation_wins, overtime_wins, shootout_wins, points_pct, league_rank, source_key"
+            columns += ", regulation_wins, overtime_wins, shootout_wins, points_pct, league_rank, article_source_key"
             values += [*(n(r.get(k)) for k in ("rw", "otw", "sow", "pct", "league_rank")), q(r.get("source_key", source_key))]
         out.append(f"insert into {S}.standing ({columns}) values ({','.join(values)});")
     for s in series:
