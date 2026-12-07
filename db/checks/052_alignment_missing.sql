@@ -10,4 +10,9 @@ where (t.conference_id is null
    or (t.division_id is null
        -- college football: only some conferences have divisions, so a team lacks a division only when others of its own conference have one
        and exists (select 1 from core.team_season o where o.season_id = t.season_id and o.division_id is not null
-                   and (s.league_code <> 'ncaaf' or o.conference_id = t.conference_id)))
+                   and (s.league_code <> 'ncaaf' or o.conference_id = t.conference_id))
+       -- The historical SJHL club records name some divisions without publishing the other clubs' groups.
+       and (s.league_code <> 'sjhl' or exists (
+         select from legacy_wikipedia_hockey_minor.standing w
+         join core.franchise_identity i on i.franchise_identity_id = t.franchise_identity_id and i.full_name = w.team
+         where w.league = s.league_code and w.season = s.start_year and w.division <> 'Overall')))

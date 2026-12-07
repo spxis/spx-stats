@@ -606,6 +606,43 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
     psql("\n".join(out + ["commit;"]) + "\n")
 
 
+def sjhl_seasons(years, dry):
+    """Load one SJHL season at a time from the archived revisions and club eras."""
+    import sjhl
+
+    for data in sjhl.seasons(F.CACHE):
+        y, page = data['year'], data['page']
+        if years and y not in years:
+            continue
+        print(f"sjhl {y}: clubs={len(data['clubs'])} standings={len(data['standings'])} series={len(data['series'])} "
+              f"champion={data['champion']} regular={data['regular_champions']} issues={len(data['issues'])}")
+        if dry:
+            continue
+        out = ["begin;"] + [f"delete from {S}.{t} where league='sjhl' and season={y};"
+                            for t in ('season', 'team_season', 'standing', 'series', 'unparsed')]
+        regular = ', '.join(q(name) for name in data['regular_champions'])
+        out.append(f"insert into {S}.season (league, season, page_title, teams, fetched_on, champion, champion_basis, "
+                   f"regular_champions, revision_id) values ('sjhl', {y}, {q(page['title'])}, {len(data['clubs'])}, {q(F.RUN_DATE)}, "
+                   f"{q(data['champion'])}, {q(data['champion_source'])}, array[{regular}]::text[], {page['revid']});")
+        for club in data['clubs']:
+            out.append(f"insert into {S}.team_season (league, season, team_name, link_title) "
+                       f"values ('sjhl', {y}, {q(club['name'])}, {q(club['article'])});")
+        for team, (stats, places, citation) in sorted(data['standings'].items()):
+            for division, rank in sorted((places or {'Overall': 0}).items()):
+                values = ', '.join(n(stats.get(key)) for key in ('gp', 'w', 'l', 't', 'otl', 'sol', 'pts', 'gf', 'ga'))
+                out.append(f"insert into {S}.standing (league, season, team, division, rank_in_table, gp, w, l, t, otl, sol, pts, gf, ga, src) "
+                           f"values ('sjhl', {y}, {q(team)}, {q(division)}, {rank}, {values}, {q(citation)});")
+        for name, division in sorted(data['group_membership'].items()):
+            out.append(f"insert into {S}.standing (league, season, team, division, rank_in_table, src) "
+                       f"values ('sjhl', {y}, {q(name)}, {q(division)}, 0, 'group membership');")
+        for label, number, a, b, a_wins, b_wins, kind, citation in data['series']:
+            out.append(f"insert into {S}.series (league, season, round_name, round_no, winner, loser, winner_wins, loser_wins, format, src) "
+                       f"values ('sjhl', {y}, {q(label)}, {n(number)}, {q(a)}, {q(b)}, {n(a_wins)}, {n(b_wins)}, {q(kind)}, {q(citation)});")
+        for category, issue in sorted(set(data['issues'])):
+            out.append(f"insert into {S}.unparsed values ('sjhl', {y}, {q(category)}, {q(issue)});")
+        psql("\n".join([*out, 'commit;', '']))
+
+
 def extras(dry):
     d = os.path.join(F.CACHE, "league")
     if not os.path.isdir(d): return
@@ -617,6 +654,10 @@ def extras(dry):
 def main(args):
     if args.extras:
         extras(args.dry)
+    elif args.league == "sjhl":
+        if not (args.dry or NO_ARCHIVE):
+            raise SystemExit("Archive the SJHL source before loading and pass --no-archive or --sql-out")
+        sjhl_seasons(args.years, args.dry)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
@@ -637,7 +678,7 @@ if __name__ == "__main__":
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "sjhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")

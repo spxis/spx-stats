@@ -61,3 +61,24 @@ before="$(snapshot)"
 step 400_sjhl_clubs
 step 401_sjhl_home_arenas
 check 'club and venue rebuild preserves IDs and values' "$(snapshot)" "$before"
+if [ "$#" -eq 0 ]; then exit 0; fi
+step 402_sjhl_standings_playoffs
+step 178_alignment
+q "select (select count(*) from core.standing where source_key like 'wpsjhl:%') as standings,
+          (select count(*) from core.series where source_key like 'wpsjhl:%') as series,
+          (select count(*) from core.award_winner where source_key like 'wpsjhl:champion:%') as champions,
+          (select count(*) from core.award_winner where source_key like 'wpsjhl:regular:%') as regular_season_champions,
+          (select count(*) from core.team_season join core.season using (season_id) where league_code='sjhl' and home_venue_id is not null) as arenas;"
+check 'current season has no standing snapshot when Wikipedia has no table' "$(q "select count(*) from core.standing where source_key like 'wpsjhl:standing:2026:%'")" 0
+check '2026 Canterra Seeds Cup: Flin Flon 4–0 Yorkton' "$(q "select i.full_name || '/' || r.higher_seed_wins || '/' || r.lower_seed_wins from core.series r join core.team_season t on t.team_season_id=r.winner_team_season_id join core.franchise_identity i using (franchise_identity_id) where r.source_key like 'wpsjhl:series:2025:%' and r.round_number=4")" 'Flin Flon Bombers/4/0'
+check '2019–20 has three unfinished playoff series' "$(q "select count(*) from core.series where source_key like 'wpsjhl:series:2019:%' and winner_team_season_id is null")" 3
+check '2019–20 Nipawin is in the printed Nutrien Division' "$(q "select d.name from core.team_season t join core.season s using (season_id) join core.franchise_identity i using (franchise_identity_id) join core.division d using (division_id) where s.league_code='sjhl' and s.start_year=2019 and i.full_name='Nipawin Hawks'")" 'Nutrien Division'
+check 'published standings have balanced game decisions' "$(psql_ < db/checks/040_standings_games_played.sql)" ''
+competition_snapshot() {
+  q "select md5(string_agg(s::text, ',' order by s.team_season_id, s.as_of)) from core.standing s;
+     select md5(string_agg(s::text, ',' order by s.series_id)) from core.series s;
+     select md5(string_agg(w::text, ',' order by w.award_winner_id)) from core.award_winner w;"
+}
+before="$(competition_snapshot)"
+step 402_sjhl_standings_playoffs
+check 'standings and playoffs replay preserves IDs and values' "$(competition_snapshot)" "$before"
