@@ -617,6 +617,11 @@ def extras(dry):
 def main(args):
     if args.extras:
         extras(args.dry)
+    elif args.league == "mjhl":
+        import mjhl
+        if not args.dry and not args.sql_out:
+            raise SystemExit("MJHL reads an archived MediaWiki cache. Use --sql-out or --dry.")
+        mjhl.load(F.CACHE, F.RUN_DATE, psql, args.dry, args.years)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
@@ -637,7 +642,7 @@ if __name__ == "__main__":
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "mjhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")
