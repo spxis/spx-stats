@@ -81,7 +81,7 @@ loads() {
 loads
 step 178_alignment
 q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('football','Football') on conflict do nothing;
-   insert into ref.league(league_code,sport_code) values ('nhl','hockey'),('ahl','hockey'),('echl','hockey'),('mlb','baseball'),('cfl','football') on conflict do nothing;" >/dev/null
+   insert into ref.league(league_code,sport_code) values ('nhl','hockey'),('ahl','hockey'),('echl','hockey'),('mlb','baseball'),('cfl','football'),('mjhl','hockey') on conflict do nothing;" >/dev/null
 step 196_title_not_awarded
 check "61 seasons, 26 franchises and 1,035 club seasons" "$(q "select count(distinct s.season_id) || '/' || count(distinct t.franchise_id) || '/' || count(t.team_season_id) from core.season s left join core.team_season t using(season_id) where s.league_code='whl'")" 61/26/1035
 check "1,001 club seasons have a home arena" "$(q "select count(*) from core.team_season join core.season using(season_id) where league_code='whl' and home_venue_id is not null")" 1001
