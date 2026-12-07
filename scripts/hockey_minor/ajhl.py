@@ -317,7 +317,7 @@ def run(cache, years, dry, write):
             if w and l and w != l:
                 candidates[frozenset((w, l))].append(dict(item, winner=w, loser=l))
         for pair, items in candidates.items():
-            if (bracket and pair not in series) or y in (2019, 2020):
+            if (bracket and pair not in series) or y == 2020:
                 continue
             options = {(i["winner"], i["ww"], i["lw"]) for i in items}
             if pair in series:

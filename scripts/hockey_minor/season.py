@@ -3,6 +3,7 @@
 
   season.py LEAGUE [--dry] [--no-archive] [--sql-out FILE] [YEAR ...]
   season.py ajhl --sql-out FILE [YEAR ...]
+  season.py centennial-ajhl --sql-out FILE [SEASON START YEAR ...]
   season.py memorial [--dry] [--no-archive] [--sql-out FILE] [CUP YEAR ...]
   season.py --extras [--dry] [--no-archive]                archive the league articles (the league article, the list of seasons)
 
@@ -636,6 +637,9 @@ def main(args):
     elif args.league == "ajhl":
         from ajhl import run as run_ajhl
         run_ajhl(F.CACHE, args.years, args.dry, write_season)
+    elif args.league == "centennial-ajhl":
+        from centennial import load_centennial
+        load_centennial(F.CACHE, args.years, args.dry, write_season)
     else:
         F.fetch_league(args.league)
         for y in args.years or F.years(args.league):
@@ -649,11 +653,11 @@ if __name__ == "__main__":
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")
-    if args.league == "ajhl" and not (args.dry or args.sql_out):
+    if args.league in ("ajhl", "centennial-ajhl") and not (args.dry or args.sql_out):
         cli.error("AJHL replay requires --dry or --sql-out")
     if args.sql_out:
         NO_ARCHIVE = True

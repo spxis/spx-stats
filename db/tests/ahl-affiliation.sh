@@ -29,7 +29,7 @@ docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
 docker cp "$REPO/db/build" "$NAME:/work/db/build"
 psql_ -c "create role anon nologin; create role authenticated nologin; create role ingest_writer nologin; create role service_role nologin; create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists unaccent;" >/dev/null
 for f in $(ls "$REPO"/db/migrations/*.sql | sort); do
-  case "$(basename "$f")" in 131_*|149_*) continue;; esac     # production only / needs api.stat_reference
+  case "$(basename "$f")" in 131_*|149_*|197_*) continue;; esac # production only / needs populated api.stat_reference
   psql_ -1 -o /dev/null < "$f" 2>/dev/null || { bad "migration $(basename "$f") applies"; }
 done
 ok "migrations applied"

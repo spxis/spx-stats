@@ -1,6 +1,7 @@
 import unittest
 
 from ajhl import club_series, cup_name, listed_finals, record_rows, saints_results, tables
+from centennial import centennial_entrants, centennial_finalists
 from season import Clubs
 from parse import bracket_series, parse_standings
 
@@ -61,6 +62,22 @@ class AlbertaHockey(unittest.TestCase):
         year, match = next(saints_results(text))
         self.assertEqual((year, match["winner"], match["ww"], match["lw"]),
                          (1980, "St. Albert Saints", 3, 0))
+
+    def test_national_qualifiers_exclude_roll_of_league_champions(self):
+        text = '''== Round robin ==
+{{5TeamRR
+| team-1 = Calgary Canucks
+| team-2 = Grande Prairie Storm
+}}
+== Roll of League Champions ==
+{{#invoke:sports table|main|team1=F|name_F=Fort Saskatchewan Traders}}
+'''
+        self.assertEqual(list(centennial_entrants(text)), ["Calgary Canucks", "Grande Prairie Storm"])
+
+    def test_national_finalists_can_list_the_winner_second(self):
+        winner = "'''" + "[[Red Deer Rustlers]]" + "'''"
+        row = f"|[[1971 Centennial Cup|1971]] ||[[Charlottetown Islanders]] ||{winner} || 2–4 ||[[Charlottetown]]"
+        self.assertEqual(centennial_finalists(row), {1970: ("Red Deer Rustlers", "Charlottetown Islanders")})
 
 
 if __name__ == "__main__":

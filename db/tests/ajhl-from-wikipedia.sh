@@ -1,5 +1,5 @@
 #!/bin/bash
-# Replay the AJHL builds in a disposable Postgres. Pass the archive and season load SQL for a full replay.
+# Replay with ARCHIVE.sql AJHL.sql CENTENNIAL.sql on a disposable Postgres.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 NAME="${SCRATCH_NAME:-spx-scratch-ajhl-test}"
@@ -52,7 +52,8 @@ done
 # A club that arrives from an already loaded BCHL branch retains its franchise ID.
 q "insert into ref.sport(sport_code,name) values ('hockey','Ice hockey') on conflict do nothing;
    insert into meta.source(code,name,kind) values ('wikidata','Wikidata','website') on conflict do nothing;
-   insert into core.franchise(sport_code,source_key) values ('hockey','bchl:Bandits');
+   insert into core.franchise(sport_code,source_id,source_key)
+   select 'hockey', source_id, 'bchl:Bandits' from meta.source where code='wikidata';
    insert into core.external_id(entity_kind,entity_id,source_id,external_key)
    select 'franchise', franchise_id, meta.source.source_id, 'Q4974975' from core.franchise cross join meta.source
    where core.franchise.source_key='bchl:Bandits' and meta.source.code='wikidata';" >/dev/null
@@ -69,6 +70,7 @@ check "Lloydminster moved to the Cenovus Energy Hub for 2025–26" "$(q "select 
 check "up-to-date identity map" "$(psql_ < db/checks/093_row_id_drift.sql)" ""
 if [ "$#" -gt 0 ]; then
   psql_ < "${1:?pass the archive SQL}"
+  check "nine raw archive records" "$(q "select count(*) from legacy_files.raw_archive")" 9
   check "archived revision metadata and raw pages match their hashes" "$(q "select count(*) from legacy_files.raw_archive where sha256 <> encode(sha256(data), 'hex')")" 0
   psql_ < "${2:?pass the AJHL season load SQL}"
   step 382_ajhl_standings_playoffs
@@ -80,8 +82,54 @@ if [ "$#" -gt 0 ]; then
   check "2025 Calgary won the regular-season title on a points tie" "$(q "select winner_name from core.award_winner where source_key like 'wpajhl:regular:2024:%'")" "Calgary Canucks"
   check "2025 Whitecourt won the North with 78 points" "$(q "select d.name || '/' || st.division_rank || '/' || st.points from core.standing st join core.team_season t using(team_season_id) join core.division d using(division_id) where st.source_key='wpajhl:standing:2024:ajhl:WOLVERINES'")" "North Division/1/78"
   check "No Calgary Cowboys regular standings in 1963–64" "$(q "select count(*) from core.standing where source_key like 'wpajhl:standing:1963:%'")" 0
+  check "five opening-round series were played before the 2020 cancellation" "$(q "select count(*) from core.series where source_key like 'wpajhl:series:2019:%' and higher_seed_wins is not null and lower_seed_wins is not null")" 5
+  check "every published division was assigned" "$(q "select count(*) from legacy_wikipedia_hockey_minor.standing w
+     join core.season s on (s.league_code, s.start_year) = (w.league, w.season)
+     join core.team_season t using(season_id) join core.franchise_identity i using(franchise_identity_id)
+     left join core.division d using(division_id)
+     where w.league='ajhl' and i.full_name=w.team and w.division<>'Overall' and d.name is distinct from w.division")" 0
   check "No standings duplicated from the Maple Leafs redirect" "$(q "select count(*) from core.standing where source_key like 'wpajhl:standing:%:ajhl:MAPLELEAFS'")" 0
-  check "all standings reconcile when games played are known" "$(psql_ < db/checks/040_standings_games_played.sql)" ""
+  totals="$(psql_ < db/checks/040_standings_games_played.sql)"
+  check "all standings reconcile when games played are known" "$totals" ""
+  if [ "$#" -gt 2 ]; then
+    psql_ < "$3"
+    step 383_ajhl_centennial_cup
+    check "24 national editions, 26 AJHL entrants and 12 national titles" "$(q "select count(distinct s.season_id) || '/' || count(*) || '/' || count(w.award_winner_id) from core.team_season t join core.season s using(season_id) left join core.award_winner w on w.team_season_id=t.team_season_id and w.source_key like 'wpcentennial:ajhl:champion:%' where league_code='centennial'")" 24/26/12
+    check "Grande Prairie and host Calgary played the 2025 tournament" "$(q "select string_agg(i.full_name, '/' order by i.full_name) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where league_code='centennial' and start_year=2024")" "Calgary Canucks/Grande Prairie Storm"
+    check "1975 Spruce Grove Mets reuse the AJHL franchise" "$(q "select f.source_key from core.award_winner w join core.team_season t using(team_season_id) join core.franchise f using(franchise_id) where w.source_key='wpcentennial:ajhl:champion:1974'")" "ajhl:SAINTS"
+    check "1997 national qualification excluded the regional runner-up" "$(q "select count(*) from core.season where league_code='centennial' and start_year=1996")" 0
+    before="$(q "select md5(string_agg(t::text, ',' order by team_season_id)) from core.team_season t;
+                 select md5(string_agg(t::text, ',' order by franchise_identity_id)) from core.franchise_identity t;
+                 select md5(string_agg(t::text, ',' order by team_season_id, as_of)) from core.standing t;
+                 select md5(string_agg(t::text, ',' order by series_id)) from core.series t;
+                 select md5(string_agg(t::text, ',' order by award_winner_id)) from core.award_winner t;")"
+    for build in 380_ajhl_clubs 381_ajhl_home_arenas 382_ajhl_standings_playoffs 383_ajhl_centennial_cup; do
+      step "$build"
+    done
+    check "all four builds preserve the rows and IDs on rerun" "$(q "select md5(string_agg(t::text, ',' order by team_season_id)) from core.team_season t;
+                 select md5(string_agg(t::text, ',' order by franchise_identity_id)) from core.franchise_identity t;
+                 select md5(string_agg(t::text, ',' order by team_season_id, as_of)) from core.standing t;
+                 select md5(string_agg(t::text, ',' order by series_id)) from core.series t;
+                 select md5(string_agg(t::text, ',' order by award_winner_id)) from core.award_winner t;")" "$before"
+    for build in 165_champions_from_games 166_nfl_champions_from_wikipedia 172_champion_franchises \
+      175_team_brand 175_team_logo_extra 175_team_logo_fit 175_team_logo_join 179_abbreviations \
+      183_season_notes 190_player_index 191_team_season_index 192_team_index \
+      196_title_not_awarded 198_home_venue 199_game_venue 209_venue_game_summary 221_row_id_map; do
+      step "$build"
+    done
+    q "select api.refresh()" >/dev/null
+    for id in 051 053 093 104; do
+      actual="$(psql_ < db/checks/"$id"_*.sql)"
+      check "data check $id" "$actual" ""
+    done
+    check "anon reads both cancelled championships" "$(q "set role anon; select count(*) from api.title_not_awarded where league='ajhl'")" 2
+    check "anon reads the 2025 national champion" "$(q "set role anon; select champion from api.season_summary where league='centennial' and year=2024")" "Calgary Canucks"
+    gaps="$(psql_ < db/checks/052_alignment_missing.sql)"
+    check "052 counts the published-history alignment gaps" "$(printf '%s\n' "$gaps" | awk -F'|' '$2 == "ajhl" {n++} END {print n+0}')" 154
+    q "select count(*) from core.team_season t join core.season s using(season_id) where s.league_code='ajhl' and t.home_venue_id is not null;
+       select count(*) from core.external_id x join meta.source m using(source_id) where m.code='wikidata' and x.entity_kind='franchise';
+       select count(*) from core.series where source_key like 'wpajhl:series:%' and (higher_seed_wins is null or lower_seed_wins is null);"
+  fi
   q "select (select count(*) from core.standing where source_key like 'wpajhl:standing:%'),
             (select count(*) from core.series where source_key like 'wpajhl:series:%'),
             (select count(*) from core.award_winner where source_key like 'wpajhl:champion:%'),
