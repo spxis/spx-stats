@@ -406,5 +406,54 @@ class Echl(unittest.TestCase):
         self.assertEqual(F.bracket_templates("{{2013 Kelly Cup Playoffs}} {{2005 Riley Cup playoffs}} {{x}}"), ["2005 Riley Cup playoffs", "2013 Kelly Cup Playoffs"])
 
 
+class Ihl(unittest.TestCase):
+    def test_title_for_the_century_boundary_and_revival(self):
+        self.assertEqual(F.season_title("ihl", 1999), "1999–2000 IHL season")
+        self.assertEqual(F.years("ihl2"), [2007, 2008, 2009])
+
+    def test_numbered_slots_and_marked_winner_with_equal_game_counts(self):
+        bracket = """{{4TeamBracket
+| RD1=Turner-Cup-Semifinals
+| RD1-team1=Detroit Bright's Goodyears
+| RD1-team3=Windsor
+| RD1-score3=1
+| RD1-team4=Detroit Auto Club
+| RD1-score4='''1*'''
+}}"""
+        rows, bad = P.bracket_series(bracket, marked_ties=True)
+        self.assertEqual(bad, [])
+        self.assertEqual(rows, [("Turner-Cup-Semifinals", "Detroit Auto Club", None, 1, "Windsor", None, 1)])
+
+    def test_cup_table_with_shared_finalist(self):
+        table = """{| class="wikitable"
+! Season !! Champion !! Finalist !! Games
+|-
+| [[1945–46 IHL season|1946]] || [[Detroit Auto Club]] || rowspan="2" | [[Detroit Bright's Goodyears]] || 2-1
+|-
+| [[1946–47 IHL season|1947]] || [[Windsor Spitfires (IHL)|Windsor Spitfires]] || 3-0
+|}"""
+        finals = P.turner_finals(table)
+        self.assertEqual(finals[1945][4:], (2, 1))
+        self.assertEqual(finals[1946], ("Windsor Spitfires", "Windsor Spitfires (IHL)", "Detroit Bright's Goodyears", "Detroit Bright's Goodyears", 3, 0))
+
+    def test_prose_series_excludes_round_robin_games(self):
+        text = """==Turner Cup-Playoffs==
+===Quarterfinals===
+* '''[[Port Huron Flags]]''' - [[Muskegon Mohawks]] 4:2 on series
+===Semifinals===
+* '''Des Moines''' - Dayton 4:2
+===Final===
+* '''Port Huron Flags''' - Des Moines Oak Leafs 4:2 on series
+"""
+        rows, bad = P.prose_series(text, ihl=True)
+        self.assertEqual(bad, [])
+        self.assertEqual([(r[0], r[1], r[3], r[5], r[6]) for r in rows],
+                         [("Quarterfinals", "Port Huron Flags", "Muskegon Mohawks", 4, 2), ("Final", "Port Huron Flags", "Des Moines Oak Leafs", 4, 2)])
+
+    def test_turner_round_order(self):
+        labels = ["Turner Cup-1/8 Finals", "Turner-Cup-Quarterfinals", "Turner Cup-Semifinals", "Turner-Cup-Final"]
+        self.assertEqual([P.round_stage(P.tidy_round(label)) for label in labels], [1, 2, 3, 6])
+
+
 if __name__ == "__main__":
     unittest.main()

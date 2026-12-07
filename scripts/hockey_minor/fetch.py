@@ -4,6 +4,8 @@
 Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   ahl   the American Hockey League, 1936-37 (as the International-American Hockey League) to 2025-26 (90 seasons)
   echl  the ECHL, 1988-89 (as the East Coast Hockey League until 2002-03) to 2025-26 (38 seasons)
+  ihl   the original International Hockey League, 1945-46 to 2000-01 (56 seasons)
+  ihl2  the United Hockey League's IHL era, 2007-08 to 2009-10 (3 seasons)
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -26,6 +28,7 @@ F = _load("nfl_fetch", os.path.join(HERE, "..", "nfl", "fetch.py"))   # get, sav
 
 RUN_DATE = os.environ.get("HOCKEY_MINOR_RUN_DATE", "2026-10-29")
 F.RUN_DATE = RUN_DATE
+F.OFFLINE = os.environ.get("HOCKEY_MINOR_OFFLINE") == "1"
 F.CACHE = os.environ.get("HOCKEY_MINOR_CACHE", os.path.expanduser(f"~/Projects/backups/spx-stats/raw/wikipedia_hockey_minor/{RUN_DATE}"))
 CACHE = F.CACHE
 
@@ -33,6 +36,8 @@ CACHE = F.CACHE
 LEAGUES = {
     "ahl": (1936, 2025, "AHL", "American Hockey League", ["List of AHL seasons"], "{end} Calder Cup playoffs"),
     "echl": (1988, 2025, "ECHL", "ECHL", ["List of ECHL seasons"], "{end} Kelly Cup playoffs"),
+    "ihl": (1945, 2000, "IHL", "International Hockey League (1945–2001)", ["Turner Cup"], ""),
+    "ihl2": (2007, 2009, "IHL", "International Hockey League (2007–2010)", ["Turner Cup"], ""),
 }
 
 
@@ -42,7 +47,9 @@ def years(league): a, b = LEAGUES[league][:2]; return list(range(a, b + 1))
 def span(y): return f"{y}–{str(y + 1)[2:]}"          # 1936 -> "1936–37"
 
 
-def season_title(league, y): return f"{span(y)} {LEAGUES[league][2]} season"
+def season_title(league, y):
+    year = "1999–2000" if league == "ihl" and y == 1999 else span(y)
+    return f"{year} {LEAGUES[league][2]} season"
 
 
 def playoffs_title(league, y): return LEAGUES[league][5].format(end=y + 1, start=y)
@@ -85,7 +92,8 @@ def fetch_season(league, y):
     for t in template_titles(text):
         F.page("template", "Template:" + t, files)
     seen = []
-    for p in sorted(set(section_pages(text)) | {playoffs_title(league, y)}):
+    playoffs = playoffs_title(league, y)
+    for p in sorted(set(section_pages(text)) | ({playoffs} if playoffs else set())):
         pt = F.page("playoffs", p, files)
         seen.append(text if pt is None else pt)
     for t in sorted(set(bracket_templates(text)) | set(x for pt in seen for x in bracket_templates(pt))):

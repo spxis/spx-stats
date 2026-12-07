@@ -1,0 +1,32 @@
+franchise_key,first_year,last_year,label,nhl_name,article_title
+ahl:HOUSTON,1994,2000,independent,,Houston Aeros (1994–2013)
+ahl:MANITOBA,1994,1995,independent,,Minnesota Moose
+ahl:MANITOBA,1996,2000,independent,,Manitoba Moose
+ahl:MILADMIRALS,1998,2000,NSH,Nashville Predators,Milwaukee Admirals
+ahl:GRGRIFFINS,1999,2000,OTT,Ottawa Senators,Grand Rapids Griffins
+ahl:UTAHGRIZ,1994,1997,NYI,New York Islanders,Utah Grizzlies (1995–2005)
+ahl:UTAHGRIZ,2000,2000,DAL,Dallas Stars,Utah Grizzlies (1995–2005)
+echl:KOMETS,1989,1989,NYR,New York Rangers,Flint Spirits
+ihl:ATLANTAKNIGHTS,1992,1995,TBL,Tampa Bay Lightning,Atlanta Knights
+ihl:COLUMBUS,1971,1972,CGS,California Golden Seals,Columbus Golden Seals
+ihl:FLINT1969,1987,1988,CHI,Chicago Blackhawks,Saginaw Hawks
+ihl:INDYCHECKERS,1984,1985,NYI,New York Islanders,Indianapolis Checkers
+ihl:INDYCHECKERS,1987,1988,NYR,New York Rangers,Denver Rangers
+ihl:KALAMAZOO1974,1974,1987,DET,Detroit Red Wings,Kalamazoo Wings (1974–2000)
+ihl:KALAMAZOO1974,1988,1992,MNS,Minnesota North Stars,Kalamazoo Wings (1974–2000)
+ihl:KALAMAZOO1974,1993,1999,DAL,Dallas Stars,Kalamazoo Wings (1974–2000)
+ihl:KOMETS1952,1990,1990,independent,,Albany Choppers
+ihl:MUSKEGON,1973,1977,NYI,New York Islanders,Muskegon Mohawks
+ihl:MUSKEGON,1992,1996,PIT,Pittsburgh Penguins,Cleveland Lumberjacks
+ihl:MUSKEGON,1998,1998,TBL,Tampa Bay Lightning,Cleveland Lumberjacks
+ihl:MUSKEGON,1999,1999,CHI,Chicago Blackhawks,Cleveland Lumberjacks
+ihl:MUSKEGON,2000,2000,MIN,Minnesota Wild,Cleveland Lumberjacks
+ihl:ORLANDOIHL,1999,2000,ATL,Atlanta Thrashers,Orlando Solar Bears (IHL)
+ihl:PORTHURONFLAGS,1971,1973,DET,Detroit Red Wings,Port Huron Flags
+ihl:SALTLAKE,1997,1997,OTT,Ottawa Senators,Detroit Vipers
+ihl:SALTLAKE,1999,2000,TBL,Tampa Bay Lightning,Detroit Vipers
+ihl:TOLEDOGOAL,1990,1990,EDM,Edmonton Oilers,Kansas City Blades
+ihl:TOLEDOGOAL,1990,1990,HFD,Hartford Whalers,Kansas City Blades
+ihl:TOLEDOGOAL,1991,1995,SJS,San Jose Sharks,Kansas City Blades
+ihl:TOLEDOGOAL,1996,1999,independent,,Kansas City Blades
+ihl:TOLEDOGOAL,2000,2000,VAN,Vancouver Canucks,Kansas City Blades
