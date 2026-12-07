@@ -73,6 +73,20 @@ def leaf_tables(text):
     return out
 
 
+def sphl_teams(text):
+    """The season's club/city/arena table, including clubs without a standings row yet."""
+    hs = headings(text)
+    for pos, _, body in leaf_tables(text):
+        if heading_path(hs, pos) != ["Teams"]:
+            continue
+        _, rows = rows_of(body)
+        header = next((list(map(clean, cells)) for kind, cells in rows if kind == "h"), [])
+        if header[:3] == ["Team", "City", "Arena"]:
+            return [(clean(cells[0]), team_of(cells[0])[1], clean(cells[1]), cells[2])
+                    for kind, cells in rows if kind == "d" and len(cells) >= 3]
+    return []
+
+
 CONF_LINE = re.compile(r"^(?:;\s*|'''\s*)([A-Za-z ]+? Conference)\s*(?:'''\s*)?(?:<br\s*/?>)?\s*$", re.M)
 
 
@@ -114,7 +128,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, sphl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -123,11 +137,11 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
         junior = ohl or whl
-        if junior and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
+        if (junior or sphl) and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
         if not head: continue
-        names = [clean(re.sub(r"\{\{\s*abbr\s*\|\s*([^|{}]*)\|[^{}]*\}\}", r"\1", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", x), flags=re.I)).upper().replace("%", "").replace(".", "").strip() for x in head]
+        names = [clean(re.sub(r"\{\{\s*(?:abbr|tooltip)\s*\|\s*([^|{}]*)\|[^{}]*\}\}", r"\1", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", x), flags=re.I)).upper().replace("%", "").replace(".", "").strip() for x in head]
         idx = {}
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
@@ -140,7 +154,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
             div = clean(head[ti])
         if v2 and re.fullmatch(r"(?:east coast hockey league|echl)(?: standings)?", div or "", re.I): div = "Overall"     # one table for the whole league: no division
         conf = group_names(hs, start, text)
-        if junior:
+        if junior or sphl:
             labels = [label for label in (*path, clean(cap), div or "") if OHL_GROUP.fullmatch(label)]
             conf = next((label.title() for label in reversed(labels) if label.lower().endswith("conference")), None)
             div = next((label for label in reversed(labels) if not label.lower().endswith("conference")), "Overall")

@@ -106,6 +106,7 @@ def run(league, y, dry=False):
     text = P.strip_comments(text)
     ohl = league == "ohl"
     whl = league == "whl"
+    sphl = league == "sphl"
     if ohl and y < 1974:
         text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
@@ -131,7 +132,7 @@ def run(league, y, dry=False):
     ptext_x = P.expand_named(ptext, tpls)
     full = P.expand_sections(text_x, pages)
 
-    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl)
+    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, sphl=sphl)
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -154,7 +155,12 @@ def run(league, y, dry=False):
                 division = r["division"]
                 division_ranks[division] = division_ranks.get(division, 0) + 1
                 r["rank"] = division_ranks[division]
-    clubs = Clubs(std, ohl=ohl)
+    teams = list(std)
+    if sphl:
+        published = Clubs(std)
+        teams.extend(dict(team=name, link=link, affiliation=None)
+                     for name, link, _, _ in P.sphl_teams(text) if not published.find(name, link))
+    clubs = Clubs(teams, ohl=ohl)
     unparsed = [("standings", b) for b in bad]
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
@@ -443,7 +449,7 @@ def run(league, y, dry=False):
     out.append(f"insert into {S}.season (league, season, page_title, playoffs_title, teams, fetched_on, champion, champion_link, champion_basis) values "
                f"({q(league)}, {y}, {q(F.season_title(league, y))}, {q(pt if ptext else None)}, {len(clubs.names)}, {q(F.RUN_DATE)}, {q(champ)}, {q(cl_)}, {q(basis if champ else None)});")
     seen_ts = set()
-    for r in std:
+    for r in teams:
         if r["team"] in seen_ts: continue
         seen_ts.add(r["team"])
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
