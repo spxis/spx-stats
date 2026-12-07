@@ -581,5 +581,48 @@ class MemorialCup(unittest.TestCase):
                            ("Erie Otters", "Erie Otters"), 4, 3)])
 
 
+class WesternHockeyTest(unittest.TestCase):
+    def test_sports_table_puts_overtime_and_shootout_losses_in_the_record(self):
+        text = """==Conference standings==
+{{#invoke:sports table|main|style=WL OT
+|title=Eastern Conference
+|team1=WIN|name_WIN=[[Winnipeg Ice]]|group_WIN=East
+|win_WIN=53|loss_WIN=10|OTloss_WIN=3|SOloss_1=2|gf_WIN=317|ga_WIN=169
+}}
+"""
+        row, = P.sports_table_standings(text)
+        self.assertEqual((row["team"], row["conference"], row["division"], row["rank"]),
+                         ("Winnipeg Ice", "Eastern Conference", "East Division", 1))
+        self.assertEqual((row["gp"], row["pts"], row["otl"], row["sol"]), (68, 111, 3, 2))
+        self.assertTrue(row["conference_order"])
+
+    def test_cup_final_excludes_tied_games_from_the_win_count(self):
+        text = """{| class="wikitable"
+!Season
+!Winning team
+!Finalist
+!Games
+|-
+|[[1967–68 WCHL season|1967–68]]
+|[[Estevan Bruins]]
+|[[Flin Flon Bombers]]
+|4–0–1
+|}
+"""
+        self.assertEqual(P.whl_finals(text)[1967],
+                         ("Estevan Bruins", "Estevan Bruins", "Flin Flon Bombers", "Flin Flon Bombers", 4, 0))
+
+    def test_tiebreaker_is_a_published_one_game_matchup(self):
+        text = """==Regular season==
+===Eastern Conference Tiebreaker===
+==== Red Deer Rebels vs. Prince Albert Raiders ====
+{{NHLPlayoffs|team1=Red Deer Rebels|team2=Prince Albert Raiders|score1=3–5|won1=2}}
+"""
+        rows, errors = P.block_series(text, whl=True)
+        self.assertEqual(errors, [])
+        self.assertEqual([(x["round"], x["wins1"], x["wins2"]) for x in rows],
+                         [("Eastern Conference Tiebreaker", 0, 1)])
+
+
 if __name__ == "__main__":
     unittest.main()
