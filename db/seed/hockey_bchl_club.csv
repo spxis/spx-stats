@@ -1,0 +1,107 @@
+franchise,first_year,last_year,display,location,nickname,country,article_title
+bchl:MERRITT,1961,1963,Kamloops Jr. Rockets,Kamloops,Jr. Rockets,CA,Kamloops Rockets
+bchl:MERRITT,1964,1966,Kamloops Kraft Kings,Kamloops,Kraft Kings,CA,Kamloops Rockets
+bchl:MERRITT,1967,1972,Kamloops Rockets,Kamloops,Rockets,CA,Kamloops Rockets
+bchl:MERRITT,1973,1984,Merritt Centennials,Merritt,Centennials,CA,Merritt Centennials
+bchl:MERRITT,1985,1986,Merritt Warriors,Merritt,Warriors,CA,Merritt Centennials
+bchl:MERRITT,1987,2023,Merritt Centennials,Merritt,Centennials,CA,Merritt Centennials
+bchl:BUCKAROOS,1961,1982,Kelowna Buckaroos,Kelowna,Buckaroos,CA,Kelowna Buckaroos
+bchl:BUCKAROOS,1983,1987,Summerland Buckaroos,Summerland,Buckaroos,CA,Kelowna Buckaroos
+bchl:PENTICTON,1961,1962,Penticton Jr. Vees,Penticton,Jr. Vees,CA,Penticton Vees (junior A)
+bchl:PENTICTON,1964,1974,Penticton Broncos,Penticton,Broncos,CA,Penticton Vees (junior A)
+bchl:PENTICTON,1975,1978,Penticton Vees,Penticton,Vees,CA,Penticton Vees (junior A)
+bchl:PENTICTON,1979,1989,Penticton Knights,Penticton,Knights,CA,Penticton Vees (junior A)
+bchl:PENTICTON,1990,2003,Penticton Panthers,Penticton,Panthers,CA,Penticton Vees (junior A)
+bchl:PENTICTON,2004,2024,Penticton Vees,Penticton,Vees,CA,Penticton Vees (junior A)
+bchl:VERNON,1961,1961,Vernon Jr. Canadians,Vernon,Jr. Canadians,CA,Vernon Vipers
+bchl:VERNON,1962,1966,Vernon Blades,Vernon,Blades,CA,Vernon Vipers
+bchl:VERNON,1967,1972,Vernon Essos,Vernon,Essos,CA,Vernon Vipers
+bchl:VERNON,1973,1977,Vernon Vikings,Vernon,Vikings,CA,Vernon Vipers
+bchl:VERNON,1978,1978,Vernon Canadians,Vernon,Canadians,CA,Vernon Vipers
+bchl:VERNON,1980,1994,Vernon Lakers,Vernon,Lakers,CA,Vernon Vipers
+bchl:VERNON,1995,2026,Vernon Vipers,Vernon,Vipers,CA,Vernon Vipers
+bchl:SURREY,1967,1970,New Westminster Royals,New Westminster,Royals,CA,Surrey Eagles
+whl:PRINCEGEORGE,1967,1970,Victoria Cougars,Victoria,Cougars,CA,Victoria Cougars (WHL)
+bchl:VANCOUVER,1969,1971,Vancouver Centennials,Vancouver,Centennials,CA,Vancouver Centennials
+bchl:VANCOUVER,1972,1972,Vancouver Villas,Vancouver,Villas,CA,Vancouver Centennials
+bchl:REVELSTOKE,1970,1975,Chilliwack Bruins,Chilliwack,Bruins,CA,Chilliwack Bruins (BCJHL)
+bchl:REVELSTOKE,1976,1976,Maple Ridge Bruins,Maple Ridge,Bruins,CA,Revelstoke Rangers
+bchl:REVELSTOKE,1977,1978,Revelstoke Bruins,Revelstoke,Bruins,CA,Revelstoke Rangers
+bchl:REVELSTOKE,1979,1979,Revelstoke Bruins/Rockets,Revelstoke,Bruins/Rockets,CA,Revelstoke Rangers
+bchl:REVELSTOKE,1980,1982,Revelstoke Rockets,Revelstoke,Rockets,CA,Revelstoke Rangers
+bchl:REVELSTOKE,1983,1984,Revelstoke Rangers,Revelstoke,Rangers,CA,Revelstoke Rangers
+bchl:NANAIMO1,1972,1981,Nanaimo Clippers,Nanaimo,Clippers,CA,Nanaimo Clippers
+bchl:NANAIMO,1982,1982,Esquimalt Buccaneers,Esquimalt,Buccaneers,CA,Nanaimo Clippers
+bchl:NANAIMO,1983,2026,Nanaimo Clippers,Nanaimo,Clippers,CA,Nanaimo Clippers
+bchl:BELLINGHAM1,1972,1974,Bellingham Blazers,Bellingham,Blazers,US,Bellingham Blazers
+bchl:BELLINGHAM1,1975,1975,Maple Ridge Blazers,Maple Ridge,Blazers,CA,Bellingham Blazers
+bchl:BELLINGHAM1,1976,1977,Bellingham Blazers,Bellingham,Blazers,US,Bellingham Blazers
+bchl:BELLINGHAM1,1978,1979,Bellingham Ice Hawks,Bellingham,Ice Hawks,US,Bellingham Blazers
+bchl:BELLINGHAM1,1980,1981,Vancouver Blue Hawks,Vancouver,Blue Hawks,CA,Bellingham Blazers
+bchl:BELLINGHAM1,1982,1984,Burnaby Blue Hawks,Burnaby,Blue Hawks,CA,Bellingham Blazers
+bchl:LORDS,1973,1975,Langley Lords,Langley,Lords,CA,Langley Lords
+bchl:LORDS,1976,1978,Langley Thunder,Langley,Thunder,CA,Langley Lords
+bchl:KAMLOOPS2,1976,1976,Kamloops Braves,Kamloops,Braves,CA,Kamloops Rockets
+bchl:KAMLOOPS2,1977,1977,Kamloops Chiefs,Kamloops,Chiefs,CA,Kamloops Rockets
+bchl:KAMLOOPS2,1978,1978,Kamloops Rockets,Kamloops,Rockets,CA,Kamloops Rockets
+bchl:POWELL,1976,1984,Abbotsford Flyers,Abbotsford,Flyers,CA,Abbotsford Flyers
+bchl:ABBOTSFORD,1985,1987,Abbotsford Falcons,Abbotsford,Falcons,CA,Abbotsford Flyers
+bchl:COLTS,1978,1980,Chilliwack Colts,Chilliwack,Colts,CA,Chilliwack Colts
+bchl:DELTASUNS,1978,1978,Delta Suns,Delta,Suns,CA,Delta Suns
+bchl:RICHMOND,1979,1989,Richmond Sockeyes,Richmond,Sockeyes,CA,Richmond Sockeyes
+bchl:RICHMOND,1990,2005,Chilliwack Chiefs,Chilliwack,Chiefs,CA,Chilliwack Chiefs (1990–2006)
+bchl:RICHMOND,2006,2010,Langley Chiefs,Langley,Chiefs,CA,Langley Rivermen
+bchl:RICHMOND,2011,2026,Langley Rivermen,Langley,Rivermen,CA,Langley Rivermen
+bchl:NORWES,1979,1980,Nor'Wes Caps,North Vancouver,Caps,CA,Nor'Wes Caps
+bchl:COWICHAN,1980,1983,Cowichan Valley Capitals,Duncan,Capitals,CA,Cowichan Valley Capitals
+bchl:COWICHAN,1984,1985,Sidney Whalers,Sidney,Whalers,CA,Cowichan Valley Capitals
+bchl:COWICHAN,1986,1987,Juan de Fuca Whalers,Colwood,Whalers,CA,Cowichan Valley Capitals
+bchl:COWICHAN,1988,1988,Cowichan Valley Whalers,Duncan,Whalers,CA,Cowichan Valley Capitals
+bchl:COWICHAN,1989,1989,Cowichan Valley Whalers,Duncan,Whalers,CA,Cowichan Valley Capitals
+bchl:COWICHAN,1993,2026,Cowichan Valley Capitals,Duncan,Capitals,CA,Cowichan Valley Capitals
+bchl:COMETS,1980,1980,Coquitlam Comets,Coquitlam,Comets,CA,Coquitlam Comets
+bchl:ICEHAWKS,1981,1986,Langley Eagles,Langley,Eagles,CA,Bellingham Ice Hawks
+bchl:ICEHAWKS,1987,1988,Chilliwack Eagles,Chilliwack,Eagles,CA,Bellingham Ice Hawks
+bchl:ICEHAWKS,1989,1989,Ladner Penguins,Ladner,Penguins,CA,Bellingham Ice Hawks
+bchl:ICEHAWKS,1990,1994,Bellingham Ice Hawks,Bellingham,Ice Hawks,US,Bellingham Ice Hawks
+bchl:TOTEMS,1982,1984,Salmon Arm Totems,Salmon Arm,Totems,CA,Salmon Arm Tigers
+bchl:TOTEMS,1985,1986,Salmon Arm Blazers,Salmon Arm,Blazers,CA,Salmon Arm Tigers
+bchl:TOTEMS,1987,1988,Salmon Arm Tigers,Salmon Arm,Tigers,CA,Salmon Arm Tigers
+bchl:SURREY,1981,1982,New Westminster Royals,New Westminster,Royals,CA,Surrey Eagles
+bchl:SURREY,1988,1990,New Westminster Royals,New Westminster,Royals,CA,Surrey Eagles
+bchl:SURREY,1991,1995,Surrey Eagles,Surrey,Eagles,CA,Surrey Eagles
+bchl:SURREY,1996,2002,South Surrey Eagles,Surrey,Eagles,CA,Surrey Eagles
+bchl:SURREY,2003,2026,Surrey Eagles,Surrey,Eagles,CA,Surrey Eagles
+bchl:POWELL,1985,1987,Delta Flyers,Delta,Flyers,CA,Powell River Kings
+bchl:POWELL,1988,1997,Powell River Paper Kings,Powell River,Paper Kings,CA,Powell River Kings
+bchl:POWELL,1998,2026,Powell River Kings,Powell River,Kings,CA,Powell River Kings
+bchl:SPARTANS,1985,1988,Kelowna Packers,Kelowna,Packers,CA,Kelowna Spartans
+bchl:SPARTANS,1989,1994,Kelowna Spartans,Kelowna,Spartans,CA,Kelowna Spartans
+bchl:COWICHAN,1990,1992,Victoria Warriors,Victoria,Warriors,CA,Cowichan Valley Capitals
+bchl:VICTORIA,1994,2005,Victoria Salsa,Victoria,Salsa,CA,Victoria Grizzlies
+bchl:VICTORIA,2006,2026,Victoria Grizzlies,Victoria,Grizzlies,CA,Victoria Grizzlies
+bchl:WESTKELOWNA,1994,1997,Langley Thunder,Langley,Thunder,CA,West Kelowna Warriors
+bchl:WESTKELOWNA,1998,2005,Langley Hornets,Langley,Hornets,CA,West Kelowna Warriors
+bchl:WESTKELOWNA,2006,2011,Westside Warriors,West Kelowna,Warriors,CA,West Kelowna Warriors
+bchl:WESTKELOWNA,2012,2026,West Kelowna Warriors,West Kelowna,Warriors,CA,West Kelowna Warriors
+bchl:OUTLAWS,1994,1995,Royal City Outlaws,New Westminster,Outlaws,CA,Royal City Outlaws
+bchl:TRAIL,1995,2026,Trail Smoke Eaters,Trail,Smoke Eaters,CA,Trail Smoke Eaters
+bchl:PRINCEGEORGE,1996,2026,Prince George Spruce Kings,Prince George,Spruce Kings,CA,Prince George Spruce Kings
+bchl:CHILLIWACK,1996,2010,Quesnel Millionaires,Quesnel,Millionaires,CA,Quesnel Millionaires
+bchl:CHILLIWACK,2011,2026,Chilliwack Chiefs,Chilliwack,Chiefs,CA,Chilliwack Chiefs
+bchl:ALBERNI,1998,2001,Burnaby Bulldogs,Burnaby,Bulldogs,CA,Alberni Valley Bulldogs
+bchl:ALBERNI,2002,2026,Alberni Valley Bulldogs,Port Alberni,Bulldogs,CA,Alberni Valley Bulldogs
+bchl:COQUITLAM,2001,2004,Coquitlam Express,Coquitlam,Express,CA,Coquitlam Express
+bchl:COQUITLAM,2005,2009,Burnaby Express,Burnaby,Express,CA,Coquitlam Express
+bchl:COQUITLAM,2010,2026,Coquitlam Express,Coquitlam,Express,CA,Coquitlam Express
+bchl:SALMONARM,2001,2026,Salmon Arm Silverbacks,Salmon Arm,Silverbacks,CA,Salmon Arm Silverbacks
+bchl:WILLIAMSLAKE,2002,2006,Williams Lake TimberWolves,Williams Lake,TimberWolves,CA,Williams Lake TimberWolves
+bchl:WILLIAMSLAKE,2009,2009,Williams Lake TimberWolves,Williams Lake,TimberWolves,CA,Williams Lake TimberWolves
+bchl:WENATCHEE,2015,2019,Wenatchee Wild,Wenatchee,Wild,US,Wenatchee Wild (junior A)
+bchl:WENATCHEE,2021,2022,Wenatchee Wild,Wenatchee,Wild,US,Wenatchee Wild (junior A)
+bchl:CRANBROOK,2020,2026,Cranbrook Bucks,Cranbrook,Bucks,CA,Cranbrook Bucks
+bchl:BLACKFALDS,2023,2026,Blackfalds Bulldogs,Blackfalds,Bulldogs,CA,Blackfalds Bulldogs
+bchl:BROOKS,2023,2026,Brooks Bandits,Brooks,Bandits,CA,Brooks Bandits
+bchl:OKOTOKS,2023,2026,Okotoks Oilers,Okotoks,Oilers,CA,Okotoks Oilers
+bchl:SHERWOOD,2023,2026,Sherwood Park Crusaders,Sherwood Park,Crusaders,CA,Sherwood Park Crusaders
+bchl:SPRUCE,2023,2026,Spruce Grove Saints,Spruce Grove,Saints,CA,Spruce Grove Saints
