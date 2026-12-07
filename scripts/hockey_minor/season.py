@@ -468,9 +468,10 @@ def memorial(y, finalists, dry=False):
         if y < 1972:
             results[("Final", champion, runner)] = (a, b, None, None, "List of Memorial Cup champions")
             for rd, ta, la, wa, tb, lb, wb in P.bracket_series(P.strip_comments(text), marked_ties=True)[0]:
-                if {ohl.find(ta, la) or ta, ohl.find(tb, lb) or tb} == {champion, runner}: continue
                 if not (ohl.find(ta, la) or ohl.find(tb, lb)): continue
-                tw, tl, ww, lw = (entrant(ta, la), entrant(tb, lb), wa, wb) if wa >= wb else (entrant(tb, lb), entrant(ta, la), wb, wa)
+                a_team, b_team = entrant(ta, la), entrant(tb, lb)
+                if {a_team, b_team} == {champion, runner}: continue
+                tw, tl, ww, lw = (a_team, b_team, wa, wb) if wa >= wb else (b_team, a_team, wb, wa)
                 results[(rd, tw, tl)] = (ww, lw, None, None, f"{y} Memorial Cup playoff tree")
         else:
             clubs = Clubs([dict(team=name, link=link) for name, (link, _ohl) in participants.items()])
