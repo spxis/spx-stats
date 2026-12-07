@@ -67,14 +67,34 @@ check 'the two Truro Bearcats franchises remain separate' "$(q "select count(dis
 check 'Woodstock and Grand Falls share the existing Wikidata franchise' "$(q "select string_agg(i.full_name, '/' order by lower(i.valid_during)) from core.franchise_identity i join core.franchise f using(franchise_id) where f.source_key='Q17163986'")" 'Woodstock Slammers/Grand Falls Rapids'
 check 'Truro used Rath Eastlink in 2025–26' "$(q "select n.name from core.team_season t join core.season s using(season_id) join core.franchise f using(franchise_id) join core.venue_name n on n.venue_id=t.home_venue_id where s.league_code='mhl' and s.start_year=2025 and f.source_key='mhl:TRURO'")" 'Rath Eastlink Community Centre'
 
+step 482_mhl_standings_playoffs
+step 178_alignment
+step 183_season_notes
+step 196_title_not_awarded
+check 'two cancelled league championships' "$(q "select count(*) from core.title_not_awarded where league_code='mhl'")" 2
+check 'Truro won the 2026 Metalfab final 4–1' "$(q "select higher_seed_wins || '/' || lower_seed_wins from core.series where source_key='wpmhl:series:2025:mhl:EDMUNDSTON:mhl:TRURO' and round_label='Metalfab MHL Cup Final'")" 4/1
+check 'Chaleur beat Grand Falls 4–1 in 2026' "$(q "select higher_seed_wins || '/' || lower_seed_wins from core.series where source_key='wpmhl:series:2025:mhl:CHALEUR:mhl:RAPIDS' and round_label='Metalfab MHL Cup Quarterfinal'")" 4/1
+check '2007 Kent Cup winner was Truro even in the second column' "$(q "select w.winner_name || '/' || n.name from core.award_winner w join core.award_name n using(award_id) join core.season s using(season_id) where w.source_key='wpmhl:champion:2006' and n.seasons @> s.start_year::int")" 'Truro Bearcats/Kent Cup'
+check '2021 North Division played a final but no league final' "$(q "select count(*) filter (where round_number=5) || '/' || count(*) filter (where round_number=6) from core.series where source_key like 'wpmhl:series:2020:%'")" 1/0
+check '2024–25 Edmundston won 44 games including 5 overtime and 2 shootout wins' "$(q "select wins || '/' || overtime_wins || '/' || shootout_wins from core.standing where source_key='wpmhl:standing:2024:mhl:EDMUNDSTON'")" 44/5/2
+check '2021–22 Summerside clinched first and played in Eastlink North' "$(q "select w.winner_name || '/' || d.name from core.award_winner w join core.team_season t using(team_season_id) join core.division d using(division_id) where w.source_key='wpmhl:regular:2021:mhl:SUMMERSIDE'")" 'Summerside Western Capitals/Eastlink North Division'
+check '2026–27 has 12 club alignments and no standings' "$(q "select count(t.division_id) || '/' || count(st.team_season_id) from core.team_season t join core.season s using(season_id) left join core.standing st using(team_season_id) where s.league_code='mhl' and s.start_year=2026")" 12/0
+check 'data check 040' "$(psql_ < "$ROOT"/db/checks/040_*.sql)" ''
+check 'data check 051' "$(psql_ < "$ROOT"/db/checks/051_*.sql)" ''
+check 'data check 052' "$(psql_ < "$ROOT"/db/checks/052_*.sql)" ''
+
 snapshot() {
   q "select md5(string_agg(t::text, ',' order by t.team_season_id)) from core.team_season t;
      select md5(string_agg(i::text, ',' order by i.franchise_identity_id)) from core.franchise_identity i;
-     select md5(string_agg(v::text, ',' order by v.venue_id)) from core.venue v;"
+     select md5(string_agg(v::text, ',' order by v.venue_id)) from core.venue v;
+     select md5(string_agg(r::text, ',' order by r.series_id)) from core.series r;
+     select md5(string_agg(w::text, ',' order by w.award_winner_id)) from core.award_winner w;
+     select md5(string_agg(s::text, ',' order by s.team_season_id,s.as_of)) from core.standing s;"
 }
 before="$(snapshot)"
 step 480_mhl_clubs
 step 481_mhl_home_arenas
-check 'rerun preserves club seasons, identities and arenas' "$(snapshot)" "$before"
+step 482_mhl_standings_playoffs
+check 'rerun preserves clubs, arenas, standings, series and awards' "$(snapshot)" "$before"
 q "select count(distinct t.franchise_id), count(*), count(t.home_venue_id)
    from core.team_season t join core.season s using(season_id) where s.league_code='mhl';"
