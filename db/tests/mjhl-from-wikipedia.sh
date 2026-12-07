@@ -69,3 +69,18 @@ check 'Winnipeg Saints and Virden Oil Capitals share one franchise' "$(q "select
 check 'the 2025–26 Pistons have Southeast Event Centre' "$(q "select n.name from core.team_season t join core.season s using(season_id) join core.franchise f using(franchise_id) join core.venue_name n on n.venue_id=t.home_venue_id where s.league_code='mjhl' and s.start_year=2025 and f.source_key='mjhl:PISTONS'")" 'Southeast Event Centre'
 check 'two Portage Terriers clubs preserve distinct franchises' "$(q "select count(distinct franchise_id) from core.franchise_identity where full_name='Portage Terriers'")" 2
 check 'the pre-2025 Winnipeg Monarchs and the renamed Freeze were separate' "$(q "select count(distinct franchise_id) from core.franchise_identity where full_name='Winnipeg Monarchs'")" 3
+
+step 422_mjhl_standings_playoffs
+step 178_alignment
+q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('football','Football') on conflict do nothing;
+   insert into ref.league(league_code,sport_code) values
+   ('nhl','hockey'),('ahl','hockey'),('echl','hockey'),('ohl','hockey'),('whl','hockey'),
+   ('memorial','hockey'),('mlb','baseball'),('cfl','football') on conflict do nothing;" >/dev/null
+step 196_title_not_awarded
+check 'both interrupted seasons have no Turnbull Cup winner' "$(q "select count(*) from core.title_not_awarded where league_code='mjhl'")" 2
+check 'Brandon won 26 and scored 231 in the 1950–51 table' "$(q "select wins || '/' || points_for from core.standing where source_key='wpmjhl:standing:1950:whl:BRANDON'")" 26/231
+check '2007–08 Selkirk won the regular season and was in the Addison Division' "$(q "select w.winner_name || '/' || d.name from core.award_winner w join core.team_season t using(team_season_id) join core.division d using(division_id) where w.source_key='wpmjhl:regular:2007:mjhl:SELKIRK'")" 'Selkirk Steelers/Addison Division'
+check 'the 1972–73 points series retains its basis and no invented game-win totals' "$(q "select count(*) from core.series where source_key like 'wpmjhl:series:1972:%' and round_label like '%(points 9–7)' and higher_seed_wins is null and lower_seed_wins is null")" 1
+check 'three of four 2020 matchups were unfinished' "$(q "select count(*) from core.series where source_key like 'wpmjhl:series:2019:%' and winner_team_season_id is null")" 3
+check '2026 Turnbull Cup: Niverville swept Virden' "$(q "select higher_seed_wins || '/' || lower_seed_wins from core.series where source_key='wpmjhl:series:2025:mjhl:NIVERVILLE:mjhl:VIRDEN' and round_label='Turnbull Cup Final'")" 4/0
+check 'data check 040' "$(psql_ < "$ROOT"/db/checks/040_*.sql)" ''

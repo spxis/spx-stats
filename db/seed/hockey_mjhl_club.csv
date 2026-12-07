@@ -23,9 +23,9 @@ St. Vital Greyhounds,1924,1930,mjhl:GREYHOUNDS,CA,St. Vital,Greyhounds,List of i
 Elmwood Millionaires,1924,1930,mjhl:MILLIONAIRES,CA,Winnipeg,Millionaires,Elmwood Millionaires,Elmwood
 Neepawa,1927,1927,mjhl:NEEPAWA-EARLY,CA,Neepawa,,Manitoba Junior Hockey League,
 Birtle-Minnedosa,1928,1928,mjhl:BIRTLE-MINNEDOSA,CA,Birtle-Minnedosa,,Manitoba Junior Hockey League,
-Winnipeg Monarchs,1930,1975,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs
-Assiniboine Park Monarchs,1976,1976,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs
-Winnipeg Monarchs,1977,1977,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs|Assiniboine Park Monarchs
+Winnipeg Monarchs,1930,1974,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs|Winnipeg
+Assiniboine Park Monarchs,1975,1976,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs|Winnipeg|Assiniboine Park
+Winnipeg Monarchs,1977,1977,mjhl:BLUES,CA,Winnipeg,Monarchs,Winnipeg Monarchs (1930–1978),Monarchs|Winnipeg|Assiniboine Park Monarchs
 Fort Garry Blues,1978,1983,mjhl:BLUES,CA,Fort Garry,Blues,Winnipeg Blues,Blues|Winnipeg South|Winnipeg South Blues
 Winnipeg South Blues,1984,2009,mjhl:BLUES,CA,Winnipeg,Blues,Winnipeg Blues,Blues|Winnipeg South
 Winnipeg Blues,2010,2018,mjhl:BLUES,CA,Winnipeg,Blues,Winnipeg Blues,Blues|Winnipeg
@@ -43,8 +43,8 @@ Emerson Aces,1935,1935,mjhl:ACES,CA,Emerson,Aces,Manitoba Junior Hockey League,
 Woodhaven Maple Leafs,1935,1935,mjhl:NORTH-STARS,CA,St. James,Maple Leafs,St. Boniface Canadiens,
 St. James Canadians,1936,1944,mjhl:NORTH-STARS,CA,St. James,Canadians,St. Boniface Canadiens,St. James
 St. James Orioles,1945,1945,mjhl:NORTH-STARS,CA,St. James,Orioles,St. Boniface Canadiens,St. James
-Winnipeg Canadiens,1946,1951,mjhl:NORTH-STARS,CA,Winnipeg,Canadiens,St. Boniface Canadiens,Canadiens
-St. Boniface Canadiens,1952,1963,mjhl:NORTH-STARS,CA,St. Boniface,Canadiens,St. Boniface Canadiens,St. Boniface|Canadiens
+Winnipeg Canadiens,1946,1950,mjhl:NORTH-STARS,CA,Winnipeg,Canadiens,St. Boniface Canadiens,Canadiens
+St. Boniface Canadiens,1951,1963,mjhl:NORTH-STARS,CA,St. Boniface,Canadiens,St. Boniface Canadiens,St. Boniface|Canadiens|Winnipeg Canadiens
 Winnipeg Warriors,1964,1966,mjhl:NORTH-STARS,CA,Winnipeg,Warriors,Kildonan North Stars,Warriors|Winnipeg
 West Kildonan North Stars,1967,1975,mjhl:NORTH-STARS,CA,West Kildonan,North Stars,Kildonan North Stars,West Kildonan|Kildonan|North Stars
 Kildonan North Stars,1976,1989,mjhl:NORTH-STARS,CA,Winnipeg,North Stars,Kildonan North Stars,West Kildonan North Stars|Kildonan|North Stars|West Kildonan
@@ -61,7 +61,7 @@ East Kildonan Bisons,1940,1941,mjhl:EK-BISONS,CA,East Kildonan,Bisons,List of ic
 Portage Terriers,1941,1946,mjhl:PORTAGE-OLD,CA,Portage la Prairie,Terriers,Portage Terriers,Portage
 Wolseley Flyers,1942,1942,mjhl:WOLSELEY,CA,Winnipeg,Flyers,List of ice hockey teams in Manitoba,
 Winnipeg Esquires-Red Wings,1944,1944,mjhl:ESQUIRES,CA,Winnipeg,Esquires-Red Wings,Manitoba Junior Hockey League,Winnipeg Esquires
-Winnipeg Braves,1956,1965,mjhl:BRAVES,CA,Winnipeg,Braves,St. James Canadians,Braves
+Winnipeg Braves,1957,1965,mjhl:BRAVES,CA,Winnipeg,Braves,St. James Canadians,Braves
 St. James Braves,1966,1966,mjhl:BRAVES,CA,St. James,Braves,St. James Canadians,St. James|Braves
 St. James Canadians,1967,2002,mjhl:BRAVES,CA,St. James,Canadians,St. James Canadians,St. James|Canadians
 Winnipeg Rangers,1956,1956,mjhl:VIRDEN,CA,Winnipeg,Rangers,Winnipeg Rangers (1956–1967),Rangers

@@ -114,7 +114,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, mjhl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -122,7 +122,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
-        junior = ohl or whl
+        junior = ohl or whl or mjhl
         if junior and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
@@ -132,7 +132,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
             if key and key not in idx: idx[key] = i
-        if "w" not in idx or "l" not in idx or "gf" not in idx: continue
+        if "w" not in idx or "l" not in idx or ("gf" not in idx and not mjhl): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
@@ -146,6 +146,8 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
             div = next((label for label in reversed(labels) if not label.lower().endswith("conference")), "Overall")
         rank = 0
         for k, cells in trs:
+            if mjhl and k == "h" and len(cells) > ti and OHL_GROUP.fullmatch(clean(cells[ti])):
+                div, rank = clean(cells[ti]).title(), 0
             if junior and len(cells) == 1 and OHL_GROUP.fullmatch(clean(cells[0])):
                 div, rank = clean(cells[0]), 0
                 continue
@@ -173,7 +175,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
             if junior and "DIV" in names and names.index("DIV") < len(cells):
                 group = clean(cells[names.index("DIV")])
                 if group and not group.lower().endswith("division"): group += " Division"
-            printed_rank = intof(values[names.index("RANK")]) if whl and conf and "RANK" in names else None
+            printed_rank = intof(values[names.index("RANK")]) if (mjhl or whl and conf) and "RANK" in names else None
             row = dict(team=name, link=link, affiliation=aff, affiliation_links=aff_links,
                        division=group, conference=conf, rank=printed_rank or rank, **vals)
             if whl:
