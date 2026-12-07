@@ -1,0 +1,60 @@
+club,league,first_year,last_year,franchise,country,display,note,location,nickname
+Calgary Buffaloes,whl,1966,1966,whl:TRICITY,CA,Calgary Buffaloes,Calgary Centennials,Calgary,Buffaloes
+Calgary Centennials,whl,1967,1976,whl:TRICITY,CA,Calgary Centennials,Calgary Centennials,Calgary,Centennials
+Billings Bighorns,whl,1977,1981,whl:TRICITY,US,Billings Bighorns,Billings Bighorns,Billings,Bighorns
+Nanaimo Islanders,whl,1982,1982,whl:TRICITY,CA,Nanaimo Islanders,Nanaimo Islanders,Nanaimo,Islanders
+New Westminster Bruins,whl,1983,1987,whl:TRICITY,CA,New Westminster Bruins,New Westminster Bruins,New Westminster,Bruins
+Tri-City Americans,whl,1988,9999,whl:TRICITY,US,Tri-City Americans,Tri-City Americans,Kennewick,Americans
+Edmonton Oil Kings,whl,1966,1975,whl:PORTLAND,CA,Edmonton Oil Kings,Edmonton Oil Kings (WCHL),Edmonton,Oil Kings
+Portland Winter Hawks,whl,1976,2008,whl:PORTLAND,US,Portland Winter Hawks,Portland Winterhawks,Portland,Winter Hawks
+Portland Winterhawks,whl,2009,9999,whl:PORTLAND,US,Portland Winterhawks,Portland Winterhawks,Portland,Winterhawks
+Estevan Bruins,whl,1966,1970,whl:KAMLOOPS,CA,Estevan Bruins,Estevan Bruins,Estevan,Bruins
+New Westminster Bruins,whl,1971,1980,whl:KAMLOOPS,CA,New Westminster Bruins,New Westminster Bruins,New Westminster,Bruins
+Kamloops Junior Oilers,whl,1981,1983,whl:KAMLOOPS,CA,Kamloops Junior Oilers,Kamloops Blazers,Kamloops,Junior Oilers
+Kamloops Blazers,whl,1984,9999,whl:KAMLOOPS,CA,Kamloops Blazers,Kamloops Blazers,Kamloops,Blazers
+Moose Jaw Canucks,whl,1966,1967,whl:CANUCKS,CA,Moose Jaw Canucks,Moose Jaw Canucks,Moose Jaw,Canucks
+Regina Pats,whl,1966,1967,whl:REGINA,CA,Regina Pats,Regina Pats,Regina,Pats
+Regina Pats,whl,1970,9999,whl:REGINA,CA,Regina Pats,Regina Pats,Regina,Pats
+Saskatoon Blades,whl,1966,9999,whl:SASKATOON,CA,Saskatoon Blades,Saskatoon Blades,Saskatoon,Blades
+Weyburn Red Wings,whl,1966,1967,whl:WEYBURN,CA,Weyburn Red Wings,Weyburn Red Wings,Weyburn,Red Wings
+Brandon Wheat Kings,whl,1967,9999,whl:BRANDON,CA,Brandon Wheat Kings,Brandon Wheat Kings,Brandon,Wheat Kings
+Flin Flon Bombers,whl,1967,1977,whl:FLINFLON,CA,Flin Flon Bombers,Flin Flon Bombers,Flin Flon,Bombers
+Edmonton Oil Kings,whl,1978,1978,whl:FLINFLON,CA,Edmonton Oil Kings,Edmonton Oil Kings (WCHL),Edmonton,Oil Kings
+Great Falls Americans,whl,1979,1979,whl:FLINFLON,US,Great Falls Americans,Great Falls Americans (WHL),Great Falls,Americans
+Spokane Flyers,whl,1980,1981,whl:FLINFLON,US,Spokane Flyers,Spokane Flyers (junior),Spokane,Flyers
+Swift Current Broncos,whl,1967,1973,whl:SWIFTCURRENT,CA,Swift Current Broncos,Swift Current Broncos,Swift Current,Broncos
+Lethbridge Broncos,whl,1974,1985,whl:SWIFTCURRENT,CA,Lethbridge Broncos,Lethbridge Broncos,Lethbridge,Broncos
+Swift Current Broncos,whl,1986,9999,whl:SWIFTCURRENT,CA,Swift Current Broncos,Swift Current Broncos,Swift Current,Broncos
+Winnipeg Jets,whl,1967,1972,whl:LETHBRIDGE,CA,Winnipeg Jets,Winnipeg Monarchs (WHL),Winnipeg,Jets
+Winnipeg Clubs,whl,1973,1975,whl:LETHBRIDGE,CA,Winnipeg Clubs,Winnipeg Monarchs (WHL),Winnipeg,Clubs
+Winnipeg Monarchs,whl,1976,1976,whl:LETHBRIDGE,CA,Winnipeg Monarchs,Winnipeg Monarchs (WHL),Winnipeg,Monarchs
+Calgary Wranglers,whl,1977,1986,whl:LETHBRIDGE,CA,Calgary Wranglers,Calgary Wranglers (WHL),Calgary,Wranglers
+Lethbridge Hurricanes,whl,1987,9999,whl:LETHBRIDGE,CA,Lethbridge Hurricanes,Lethbridge Hurricanes,Lethbridge,Hurricanes
+Medicine Hat Tigers,whl,1970,9999,whl:MEDICINEHAT,CA,Medicine Hat Tigers,Medicine Hat Tigers,Medicine Hat,Tigers
+Vancouver Nats,whl,1971,1972,whl:SEATTLE,CA,Vancouver Nats,Vancouver Nats,Vancouver,Nats
+Kamloops Chiefs,whl,1973,1976,whl:SEATTLE,CA,Kamloops Chiefs,Kamloops Chiefs,Kamloops,Chiefs
+Seattle Breakers,whl,1977,1984,whl:SEATTLE,US,Seattle Breakers,Seattle Thunderbirds,Seattle,Breakers
+Seattle Thunderbirds,whl,1985,2008,whl:SEATTLE,US,Seattle Thunderbirds,Seattle Thunderbirds,Seattle,Thunderbirds
+Seattle Thunderbirds,whl,2009,9999,whl:SEATTLE,US,Seattle Thunderbirds,Seattle Thunderbirds,Kent,Thunderbirds
+Victoria Cougars,whl,1971,1993,whl:PRINCEGEORGE,CA,Victoria Cougars,Victoria Cougars (WHL),Victoria,Cougars
+Prince George Cougars,whl,1994,9999,whl:PRINCEGEORGE,CA,Prince George Cougars,Prince George Cougars,Prince George,Cougars
+Winnipeg Warriors,whl,1980,1983,whl:MOOSEJAW,CA,Winnipeg Warriors,Winnipeg Warriors,Winnipeg,Warriors
+Moose Jaw Warriors,whl,1984,9999,whl:MOOSEJAW,CA,Moose Jaw Warriors,Moose Jaw Warriors,Moose Jaw,Warriors
+Kelowna Wings,whl,1982,1984,whl:SPOKANE,CA,Kelowna Wings,Kelowna Wings,Kelowna,Wings
+Spokane Chiefs,whl,1985,9999,whl:SPOKANE,US,Spokane Chiefs,Spokane Chiefs,Spokane,Chiefs
+Prince Albert Raiders,whl,1982,9999,whl:PRINCEALBERT,CA,Prince Albert Raiders,Prince Albert Raiders,Prince Albert,Raiders
+Tacoma Rockets,whl,1991,1994,whl:KELOWNA,US,Tacoma Rockets,Tacoma Rockets,Tacoma,Rockets
+Kelowna Rockets,whl,1995,9999,whl:KELOWNA,CA,Kelowna Rockets,Kelowna Rockets,Kelowna,Rockets
+Red Deer Rebels,whl,1992,9999,whl:REDDEER,CA,Red Deer Rebels,Red Deer Rebels,Red Deer,Rebels
+Calgary Hitmen,whl,1995,9999,whl:CALGARY,CA,Calgary Hitmen,Calgary Hitmen,Calgary,Hitmen
+Edmonton Ice,whl,1996,1997,whl:WENATCHEE,CA,Edmonton Ice,Edmonton Ice,Edmonton,Ice
+Kootenay Ice,whl,1998,2018,whl:WENATCHEE,CA,Kootenay Ice,Kootenay Ice,Cranbrook,Ice
+Winnipeg Ice,whl,2019,2022,whl:WENATCHEE,CA,Winnipeg Ice,Winnipeg Ice,Winnipeg,Ice
+Wenatchee Wild,whl,2023,9999,whl:WENATCHEE,US,Wenatchee Wild,Wenatchee Wild,Wenatchee,Wild
+Vancouver Giants,whl,2001,2015,whl:VANCOUVER,CA,Vancouver Giants,Vancouver Giants,Vancouver,Giants
+Vancouver Giants,whl,2016,9999,whl:VANCOUVER,CA,Vancouver Giants,Vancouver Giants,Langley,Giants
+Everett Silvertips,whl,2003,9999,whl:EVERETT,US,Everett Silvertips,Everett Silvertips,Everett,Silvertips
+Chilliwack Bruins,whl,2006,2010,whl:VICTORIA,CA,Chilliwack Bruins,Chilliwack Bruins,Chilliwack,Bruins
+Victoria Royals,whl,2011,9999,whl:VICTORIA,CA,Victoria Royals,Victoria Royals,Victoria,Royals
+Edmonton Oil Kings,whl,2007,9999,whl:EDMONTON,CA,Edmonton Oil Kings,Edmonton Oil Kings,Edmonton,Oil Kings
+Penticton Vees,whl,2025,9999,whl:PENTICTON,CA,Penticton Vees,Penticton Vees (WHL),Penticton,Vees
