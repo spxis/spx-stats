@@ -22,7 +22,18 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx \
   -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+ready=0
+for _ in $(seq 1 60); do
+  if docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" = 0 ]; then
+  docker logs --tail 25 "$NAME" >&2
+  exit 1
+fi
 psql_() { docker exec -i "$NAME" psql -U postgres -d spx -v ON_ERROR_STOP=1 -X -q -t -A "$@"; }
 
 # cut FILE END-REGEX: from the first "-- An identity keeps" line to the first line matching END-REGEX
@@ -55,7 +66,10 @@ create table core.franchise_identity (
   country_code text not null, source_id smallint, exclude using gist (franchise_id with =, valid_during with &&));
 create table core.franchise_league (franchise_id integer not null references core.franchise, league_code text not null, valid_during daterange not null,
   source_id smallint, primary key (franchise_id, valid_during), exclude using gist (franchise_id with =, valid_during with &&));
-create table core.season (season_id int generated always as identity primary key, league_code text, start_year int);
+create type core.season_phase as enum ('regular', 'all_star', 'playoffs');
+create table core.season (season_id int generated always as identity primary key, league_code text, start_year int,
+  end_year int, label text, games_per_team int, source_id smallint, unique (league_code, start_year));
+create table meta.data_issue (source_id smallint, entity_kind text, entity_key text, issue text, resolution text);
 create table core.team_season (team_season_id int generated always as identity primary key, franchise_id int, season_id int, probe date,
   franchise_identity_id int references core.franchise_identity);
 -- the other tables migration 146's view reads
@@ -102,15 +116,21 @@ insert into core.franchise_identity (franchise_id, valid_during, location, nickn
 insert into core.team_season (franchise_id, season_id, probe) values (1, 1, '1920-06-01'), (1, 2, '1960-06-01'), (2, 3, '1980-06-01'), (3, 4, '1905-06-01');
 create table legacy_retrosheet.current_name (franchise_id text, team_id text, city text, nickname text, first_game date, last_game date);
 create table legacy_retrosheet.team (team_id text, first_year int, last_year int, city text, nickname text);
+create table legacy_retrosheet.game_log (game_date date, home text, visitor text, home_league text, game_type text, game_number int);
 insert into legacy_retrosheet.current_name values ('AAA', 'AA1', 'Alpha', 'Birds', '1901-04-01', '1950-10-01'), ('AAA', 'AA1', 'Beta', 'Birds', '1951-04-01', null),
   ('BBB', 'BB1', 'Gamma', 'Bears', '1969-04-01', null);
 insert into legacy_retrosheet.team values ('CCC', 1900, 1910, 'Dead', 'Ones');
+insert into legacy_retrosheet.game_log values ('1970-06-01', 'AA1', 'BB1', 'AL', 'regular', 0);
 SQL
 run140() {
   { cat <<SQL
 create temp table src as select 2::smallint as source_id;
 create temp table fr as select * from (values (1, 'AAA'), (2, 'BBB'), (3, 'CCC')) v(franchise_id, retro);
 create temp table defunct as select 'CCC'::text as team_id;
+create temp table fold (team_id text, into_team_id text, note text);
+create temp table team_era as
+select c.team_id, c.first_game, coalesce(c.last_game, '9999-12-31') as last_game, f.franchise_id
+from legacy_retrosheet.current_name c join fr f on f.retro = c.franchise_id;
 $F140
 SQL
   } | psql_ -o /dev/null
