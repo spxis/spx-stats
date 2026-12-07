@@ -1,5 +1,5 @@
 -- AJHL appearances and titles at the national Junior A championship.
--- The Centennial Cup is a separate competition, reusing AJHL franchise IDs.
+-- Run after 363, which links existing national finals to the league franchises.
 begin;
 
 create temp table centennial_source as select source_id from meta.source where code = 'wikipedia';
@@ -30,6 +30,11 @@ select franchise_id, season_id, franchise_identity_id, (select source_id from ce
 from ajhl_centennial
 on conflict (franchise_id, season_id) do nothing;
 
+insert into core.team_season_affiliation (team_season_id, position, label, parent_league_code, source_id)
+select t.team_season_id, 1, 'AJHL', 'ajhl', (select source_id from centennial_source)
+from ajhl_centennial c join core.team_season t using (season_id, franchise_id)
+on conflict (team_season_id, position) do nothing;
+
 insert into core.award (league_code, code, name, kind, description, first_season, source_id)
 values ('centennial', 'centennial_cup', 'Centennial Cup', 'championship', 'Canadian Junior A national championship trophy',
         1970, (select source_id from centennial_source))
@@ -48,16 +53,13 @@ on conflict do nothing;
 
 create temp table ajhl_centennial_winners as
 select a.award_id, t.season_id, t.team_season_id, c.team_name,
-       'wpcentennial:ajhl:champion:' || w.season as source_key
+       'wpcentennial:champion:' || w.season as source_key
 from legacy_wikipedia_hockey_minor.season w
 join ajhl_centennial c on (c.season, c.team_name) = (w.season, w.champion)
 join core.team_season t on (t.franchise_id, t.season_id) = (c.franchise_id, c.season_id)
 join core.award a on a.code = 'centennial_cup'
 where w.league = 'centennial_ajhl';
 
-delete from core.award_winner w where w.source_id = (select source_id from centennial_source)
-  and w.source_key like 'wpcentennial:ajhl:champion:%'
-  and not exists (select 1 from ajhl_centennial_winners c where c.source_key = w.source_key);
 update core.award_winner w set team_season_id = c.team_season_id, winner_name = c.team_name
 from ajhl_centennial_winners c
 where w.source_id = (select source_id from centennial_source) and w.source_key = c.source_key

@@ -17,7 +17,7 @@ from seed_note n
 join core.season s on s.league_code = n.league and s.start_year = n.year
 join meta.source src on src.code = n.source
 left join meta.source fsrc on fsrc.code = split_part(n.franchise_key, ':', 1)
-left join core.franchise f on f.source_id = fsrc.source_id and f.source_key = split_part(n.franchise_key, ':', 2)
+left join core.franchise f on f.source_id = fsrc.source_id and f.source_key = substring(n.franchise_key from '^[^:]+:(.+)$')
 where coalesce(n.franchise_key, '') = '' or f.franchise_id is not null;
 
 -- A seed row that matched no season, source or franchise is a typo: say so.

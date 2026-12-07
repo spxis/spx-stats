@@ -8,6 +8,8 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   ihl2  the United Hockey League's IHL era, 2007-08 to 2009-10 (3 seasons)
   ohl   Ontario major junior hockey, 1933-34 onward (OHA Junior A, OMJHL, OHL)
   whl   Western major junior hockey, 1966-67 onward (CMJHL, WCJHL, WCHL, WHL)
+  bchl  British Columbia junior A hockey, 1961–62 onward
+Use the recorded BCHL MediaWiki responses to replay the club histories and national editions.
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -45,6 +47,8 @@ LEAGUES = {
              "Canadian Hockey League", "Memorial Cup", "List of Memorial Cup champions"], ""),
     "whl": (1966, 2026, "WHL", "Western Hockey League",
             ["List of WHL seasons", "Ed Chynoweth Cup", "Canadian Hockey League"], ""),
+    "bchl": (1961, 2026, "BCHL", "British Columbia Hockey League",
+             ["List of BCHL seasons", "Centennial Cup"], ""),
 }
 
 
@@ -58,6 +62,9 @@ def season_title(league, y):
     year = "1999–2000" if league in ("ihl", "ohl", "whl") and y == 1999 else span(y)
     if league == "ohl" and y < 1974:
         return "List of OHA Junior A standings"
+    if league == "bchl" and y < 1995:
+        name = "OMJHL" if y < 1963 else "OJHL" if y < 1967 else "BCJHL" if y < 1990 else "BCHL"
+        return f"{span(y).replace('–', '-')} {name} season"
     name = "OMJHL" if league == "ohl" and y < 1980 else LEAGUES[league][2]
     if league == "whl" and y < 1978:
         name = "CMJHL" if y == 1966 else "WCHL"

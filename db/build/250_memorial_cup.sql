@@ -20,12 +20,16 @@ create temp table memorial_seed (club text, league text, first_year int, last_ye
 create temp table memorial_whl_seed (like memorial_seed);
 \copy memorial_whl_seed from 'db/seed/hockey_whl_club.csv' with (format csv, header true)
 
+create temp table memorial_bchl_seed (franchise text, first_year int, last_year int, display text,
+                                      location text, nickname text, country text, article_title text);
+\copy memorial_bchl_seed from 'db/seed/hockey_bchl_club.csv' with (format csv, header true)
+
 create temp table memorial_clubs as
 select w.season, w.team_name, s.season_id,
-       coalesce(west.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
-       coalesce(west.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
-       coalesce(m.display, west.display, w.team_name) as full_name,
-       coalesce(m.location, west.location) as location, coalesce(m.nickname, west.nickname) as nickname
+       coalesce(west.franchise, bchl.franchise, old.franchise_key) as franchise_key, old.franchise_key as original_key,
+       coalesce(west.country, bchl.country, case when w.team_name ~ '^(Everett|Lewiston|Portland|Seattle|Spokane) ' then 'US' else 'CA' end) as country,
+       coalesce(m.display, west.display, bchl.display, w.team_name) as full_name,
+       coalesce(m.location, west.location, bchl.location) as location, coalesce(m.nickname, west.nickname, bchl.nickname) as nickname
 from legacy_wikipedia_hockey_minor.team_season w
 join core.season s on s.league_code = w.league and s.start_year = w.season
 left join memorial_seed m on w.affiliation = 'ohl' and w.team_name = m.club and w.season between m.first_year and m.last_year
@@ -36,6 +40,14 @@ left join lateral (
   where c.league = 'whl' and c.season = w.season and w.affiliation = 'whl'
     and (c.team_name = w.team_name or c.link_title = w.affiliation_links)
 ) west on true
+left join lateral (
+  select b.* from memorial_bchl_seed b
+  join core.franchise f on f.source_key = b.franchise and f.source_id = (select source_id from memorial_source)
+  join core.franchise_identity i on i.franchise_id = f.franchise_id and i.valid_during @> make_date(w.season, 11, 15)
+  where w.season between b.first_year and b.last_year
+    and (w.affiliation = 'bchl' and b.display = w.team_name
+         or w.season = 1967 and b.franchise = 'bchl:PENTICTON' and lower(w.link_title) = 'penticton vees (junior a)')
+) bchl on true
 cross join lateral (
   select coalesce(m.franchise, case w.team_name when 'Cornwall Royals' then 'ohl:SARNIA'
                                              when 'Montreal Junior Canadiens' then 'ohl:MONTREAL' end,

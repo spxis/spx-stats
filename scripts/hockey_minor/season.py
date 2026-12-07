@@ -14,7 +14,8 @@ and the checks, and writes nothing. The core tables are built from these rows by
 Source: English Wikipedia (CC BY-SA 4.0), action=raw, one request per 2.5 s. DS1 is reached with scripts/daily/ds1.sh; HOCKEY_MINOR_PSQL (a command that
 reads SQL on stdin) points the loader at a scratch database instead.
 """
-import argparse, hashlib, os, re, subprocess, sys, unicodedata
+import argparse, csv, hashlib, os, re, subprocess, sys, unicodedata
+from pathlib import Path
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import fetch as F, parse as P   # noqa: E402  (this folder's own modules)
@@ -486,7 +487,7 @@ def write_season(league, y, page, playoffs, teams, std, series, games, unparsed,
     psql("\n".join(out) + "\n")
 
 
-def memorial(y, finalists, eastern, dry=False, with_whl=False):
+def memorial(y, finalists, eastern, dry=False, with_whl=False, with_bchl=False):
     """Load one national tournament in the same minor-hockey legacy tables."""
     files, text = F.fetch_memorial(y) if y not in (2020, 2021) else ([], "")
     if text is None:
@@ -507,6 +508,17 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
         whl = Clubs(western)
         whl_links = {r["team"]: r["link"] for r in western}
 
+        bchl = []
+        if with_bchl and y in (1968, 1969):
+            import bchl as B
+            with B.SEED.open(encoding="utf-8") as source:
+                bchl = [row for row in csv.DictReader(source)
+                        if int(row["first_year"]) <= y - 1 <= int(row["last_year"])]
+
+        def bc_club(link):
+            matches = [row["display"] for row in bchl if link and lk(link) == lk(row["article_title"])]
+            return matches[0] if len(matches) == 1 else None
+
         def ontario(name, link):
             if not link:
                 return ohl.find(name)
@@ -525,6 +537,10 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
             if club:
                 participants[club] = (link, "ohl", None)
                 return club
+            bc = bc_club(link)
+            if bc:
+                participants[bc] = (link, "bchl", link)
+                return bc
             key = lk(link or name)
             existing = next((n for n, (t, _league, _link) in participants.items() if lk(t or n) == key), None)
             if existing:
@@ -550,7 +566,8 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
                     if y == 1957:
                         bad.append("Eastern final: trophy table gives four wins to one with a tie; tournament article lists four wins and a tie")
             for rd, ta, la, wa, tb, lb, wb in P.bracket_series(P.strip_comments(text), marked_ties=True)[0]:
-                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)):
+                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)
+                        or bc_club(la) or bc_club(lb)):
                     continue
                 a_team, b_team = entrant(ta, la), entrant(tb, lb)
                 if {a_team, b_team} in ({champion, runner}, eastern_pair): continue
@@ -616,6 +633,73 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False):
     psql("\n".join(out + ["commit;"]) + "\n")
 
 
+def bchl(years, dry):
+    import bchl as B
+
+    if not F.F.OFFLINE:
+        raise RuntimeError("Replay BCHL from the archived club, season and national cache with HOCKEY_MINOR_OFFLINE=1")
+    league_article = F.F.page("league", F.LEAGUES["bchl"][3])
+    if not league_article:
+        raise RuntimeError("The BCHL league article is missing")
+    cup_article = F.F.page("league", "Centennial Cup")
+    if not cup_article:
+        raise RuntimeError("The Centennial Cup article is missing")
+    root = Path(F.CACHE)
+    for folder in ("clubs", "history", "revisions", "national"):
+        if not any((root / folder).glob("*.json")):
+            raise FileNotFoundError(f"The BCHL source cache has no {folder} responses")
+    if not dry and not NO_ARCHIVE:
+        archive(f"wikipedia-hockey-minor/bchl/{F.RUN_DATE}",
+                sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()))
+    selected = [(year, F.season_title("bchl", year)) for year in years]
+    regular_seasons = {}
+    for year, teams, page, standings, series, champ, regular, issues in B.season_rows(F.CACHE, league_article, Clubs, selected):
+        regular_seasons[year] = teams
+        revisions = page["revisions"][0] if page else {}
+        reg = "array[" + ", ".join(q(name) for name in regular) + "]::text[]" if regular else "null"
+        print(f"bchl {year}: clubs={len(teams)} standings={len(standings)} series={len(series)} "
+              f"champion={champ} regular={', '.join(regular)} issues={len(issues)}")
+        if dry:
+            continue
+        out = ["begin;"]
+        out.extend(f"delete from {S}.{table} where league='bchl' and season={year};"
+                   for table in ("season", "team_season", "standing", "series", "unparsed"))
+        out.append(f"insert into {S}.season (league, season, page_title, teams, fetched_on, champion, champion_basis, "
+                   f"regular_champions, revision_id) values ('bchl', {year}, {q(page['title'] if page else F.LEAGUES['bchl'][3])}, "
+                   f"{len(teams)}, {q(F.RUN_DATE)}, {q(champ)}, {q(F.LEAGUES['bchl'][3] if champ else None)}, {reg}, {n(revisions.get('revid'))});")
+        for team, (link, _, _) in teams.items():
+            out.append(f"insert into {S}.team_season (league, season, team_name, link_title) values ('bchl', {year}, {q(team)}, {q(link)});")
+        for team, row in standings.items():
+            values = ", ".join(n(row.get(key)) for key in ("gp", "w", "l", "t", "otl", "sol", "pts", "gf", "ga"))
+            out.append(f"insert into {S}.standing (league, season, team, division, conference, rank_in_table, gp, w, l, t, otl, sol, pts, gf, ga, link_title, src) "
+                       f"values ('bchl', {year}, {q(team)}, {q(row['division'])}, {q(row['conference'])}, {row['rank']}, "
+                       f"{values}, {q(row['link'])}, {q(row['src'])});")
+        for label, rnd, w, l, ww, lw, source, kind in series.values():
+            out.append(f"insert into {S}.series (league, season, round_name, round_no, winner, loser, winner_wins, loser_wins, format, src) "
+                       f"values ('bchl', {year}, {q(label)}, {n(rnd)}, {q(w)}, {q(l)}, {n(ww)}, {n(lw)}, {q(kind)}, {q(source)});")
+        for kind, issue in issues:
+            out.append(f"insert into {S}.unparsed values ('bchl', {year}, {q(kind)}, {q(issue)});")
+        psql("\n".join(out + ["commit;", ""]))
+
+    for year, page, teams, entrants, champ, finalist, ww, lw in B.national_rows(F.CACHE, cup_article, Clubs, regular_seasons):
+        revision = page["revisions"][0]["revid"]
+        print(f"centennial {year}: BCHL entrants={', '.join(sorted(entrants))}; champion={champ}")
+        if dry:
+            continue
+        out = ["begin;"]
+        out.extend(f"delete from {S}.{table} where league='centennial' and season={year};"
+                   for table in ("season", "team_season", "series"))
+        out.append(f"insert into {S}.season (league, season, page_title, teams, fetched_on, champion, champion_basis, revision_id) "
+                   f"values ('centennial', {year}, {q(page['title'])}, {len(teams)}, {q(F.RUN_DATE)}, "
+                   f"{q(champ)}, 'Centennial Cup', {revision});")
+        for team, link in teams.items():
+            out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation) "
+                       f"values ('centennial', {year}, {q(team)}, {q(link)}, {q('bchl' if team in entrants else None)});")
+        out.append(f"insert into {S}.series (league, season, round_name, round_no, winner, loser, winner_wins, loser_wins, src) "
+                   f"values ('centennial', {year}, 'Final', 6, {q(champ)}, {q(finalist)}, {ww}, {lw}, 'Centennial Cup');")
+        psql("\n".join(out + ["commit;", ""]))
+
+
 def extras(dry):
     d = os.path.join(F.CACHE, "league")
     if not os.path.isdir(d): return
@@ -627,13 +711,15 @@ def extras(dry):
 def main(args):
     if args.extras:
         extras(args.dry)
+    elif args.league == "bchl":
+        bchl(args.years or F.years("bchl"), args.dry)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
         text = F.F.page("league", "George Richardson Memorial Trophy")
         eastern = P.trophy_finals(text, "Total") | P.trophy_finals(text)
         for y in args.years or range(1934, 2027):
-            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl)
+            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl, with_bchl=args.with_bchl)
     elif args.league == "ajhl":
         from ajhl import run as run_ajhl
         run_ajhl(F.CACHE, args.years, args.dry, write_season)
@@ -651,6 +737,7 @@ if __name__ == "__main__":
     cli.add_argument("--extras", action="store_true")
     cli.add_argument("--dry", action="store_true")
     cli.add_argument("--no-archive", action="store_true")
+    cli.add_argument("--with-bchl", action="store_true", help="include BCHL teams in the 1968 and 1969 Memorial Cup playdowns")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
     cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl"))

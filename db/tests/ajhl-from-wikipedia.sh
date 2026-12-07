@@ -1,5 +1,5 @@
 #!/bin/bash
-# Replay with ARCHIVE.sql AJHL.sql CENTENNIAL.sql on a disposable Postgres.
+# Replay with ARCHIVE.sql AJHL.sql CENTENNIAL.sql [BCHL.sql] on a disposable Postgres.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 NAME="${SCRATCH_NAME:-spx-scratch-ajhl-test}"
@@ -49,21 +49,34 @@ for file in db/migrations/*.sql; do
   fi
 done
 
-# A club that arrives from an already loaded BCHL branch retains its franchise ID.
-q "insert into ref.sport(sport_code,name) values ('hockey','Ice hockey') on conflict do nothing;
-   insert into meta.source(code,name,kind) values ('wikidata','Wikidata','website') on conflict do nothing;
-   insert into core.franchise(sport_code,source_id,source_key)
-   select 'hockey', source_id, 'bchl:Bandits' from meta.source where code='wikidata';
-   insert into core.external_id(entity_kind,entity_id,source_id,external_key)
-   select 'franchise', franchise_id, meta.source.source_id, 'Q4974975' from core.franchise cross join meta.source
-   where core.franchise.source_key='bchl:Bandits' and meta.source.code='wikidata';" >/dev/null
+if [ "$#" -gt 3 ]; then
+  psql_ < "$4"
+  step 360_bchl_clubs
+  step 361_bchl_home_arenas
+  step 362_bchl_standings_playoffs
+  step 363_bchl_national_cup
+  step 221_row_id_map
+  q "create schema replay;
+     create table replay.cup_ids as
+     select t.team_season_id, t.franchise_id from core.team_season t
+     join core.season s using(season_id) where s.league_code='centennial';" >/dev/null
+else
+  # A club that arrives from an already loaded BCHL branch retains its franchise ID.
+  q "insert into ref.sport(sport_code,name) values ('hockey','Ice hockey') on conflict do nothing;
+     insert into meta.source(code,name,kind) values ('wikidata','Wikidata','website') on conflict do nothing;
+     insert into core.franchise(sport_code,source_id,source_key)
+     select 'hockey', source_id, 'bchl:BROOKS' from meta.source where code='wikidata';
+     insert into core.external_id(entity_kind,entity_id,source_id,external_key)
+     select 'franchise', franchise_id, meta.source.source_id, 'Q4974975' from core.franchise cross join meta.source
+     where core.franchise.source_key='bchl:BROOKS' and meta.source.code='wikidata';" >/dev/null
+fi
 
 step 380_ajhl_clubs
 step 381_ajhl_home_arenas
 check "1963–64 has five charter clubs" "$(q "select count(*) from core.team_season join core.season using (season_id) where league_code='ajhl' and start_year=1963")" 5
 check "original and renamed Calgary Cowboys were different clubs" "$(q "select count(distinct franchise_id) from core.franchise_identity where full_name='Calgary Cowboys'")" 2
-check "Brooks reuses the BCHL franchise" "$(q "select count(*) from core.team_season join core.franchise using (franchise_id) where source_key='bchl:Bandits'")" 24
-check "Brooks left on February 1, 2024" "$(q "select upper(valid_during) from core.franchise_league join core.franchise f using(franchise_id) where league_code='ajhl' and f.source_key='bchl:Bandits'")" 2024-02-01
+check "Brooks reuses the BCHL franchise" "$(q "select count(*) from core.team_season join core.franchise using (franchise_id) join core.season using (season_id) where league_code='ajhl' and source_key='bchl:BROOKS'")" 24
+check "Brooks left on February 1, 2024" "$(q "select upper(valid_during) from core.franchise_league join core.franchise f using(franchise_id) where league_code='ajhl' and f.source_key='bchl:BROOKS'")" 2024-02-01
 check "AJHL clubs remained in the CJHL in 2024–25" "$(q "select count(*) from core.team_season_affiliation join core.team_season using(team_season_id) join core.season using(season_id) where league_code='ajhl' and start_year=2024 and parent_league_code='cjhl'")" 12
 check "Calgary played at Henry Viney during the 2021–22 renovations" "$(q "select n.name from core.team_season t join core.season s using(season_id) join core.venue_name n on n.venue_id=t.home_venue_id join core.franchise_identity i using(franchise_identity_id) where s.league_code='ajhl' and s.start_year=2021 and i.full_name='Calgary Canucks'")" "Henry Viney Arena"
 check "Lloydminster moved to the Cenovus Energy Hub for 2025–26" "$(q "select n.name from core.team_season t join core.season s using(season_id) join core.venue_name n on n.venue_id=t.home_venue_id join core.franchise_identity i using(franchise_identity_id) where s.league_code='ajhl' and s.start_year=2025 and i.full_name='Lloydminster Bobcats'")" "Cenovus Energy Hub"
@@ -93,20 +106,28 @@ if [ "$#" -gt 0 ]; then
   check "all standings reconcile when games played are known" "$totals" ""
   if [ "$#" -gt 2 ]; then
     psql_ < "$3"
+    if [ "$#" -gt 3 ]; then step 363_bchl_national_cup; fi
     step 383_ajhl_centennial_cup
-    check "24 national editions, 26 AJHL entrants and 12 national titles" "$(q "select count(distinct s.season_id) || '/' || count(*) || '/' || count(w.award_winner_id) from core.team_season t join core.season s using(season_id) left join core.award_winner w on w.team_season_id=t.team_season_id and w.source_key like 'wpcentennial:ajhl:champion:%' where league_code='centennial'")" 24/26/12
+    check "24 national editions, 26 AJHL entrants and 12 national titles" "$(q "select count(distinct s.season_id) || '/' || count(*) || '/' || count(w.award_winner_id) from core.team_season t join core.season s using(season_id) join core.team_season_affiliation a on a.team_season_id=t.team_season_id and a.parent_league_code='ajhl' left join core.award_winner w on w.team_season_id=t.team_season_id and w.source_key like 'wpcentennial:champion:%' where league_code='centennial'")" 24/26/12
     check "Grande Prairie and host Calgary played the 2025 tournament" "$(q "select string_agg(i.full_name, '/' order by i.full_name) from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where league_code='centennial' and start_year=2024")" "Calgary Canucks/Grande Prairie Storm"
-    check "1975 Spruce Grove Mets reuse the AJHL franchise" "$(q "select f.source_key from core.award_winner w join core.team_season t using(team_season_id) join core.franchise f using(franchise_id) where w.source_key='wpcentennial:ajhl:champion:1974'")" "ajhl:SAINTS"
-    check "1997 national qualification excluded the regional runner-up" "$(q "select count(*) from core.season where league_code='centennial' and start_year=1996")" 0
+    check "1975 Spruce Grove Mets reuse the AJHL franchise" "$(q "select f.source_key from core.award_winner w join core.team_season t using(team_season_id) join core.franchise f using(franchise_id) where w.source_key='wpcentennial:champion:1974'")" "$(q "select f.source_key from core.team_season t join core.season s using(season_id) join core.franchise f on f.franchise_id=t.franchise_id join core.franchise_identity i using(franchise_identity_id) where s.league_code='ajhl' and s.start_year=1974 and i.full_name='Spruce Grove Mets'")"
+    check "1997 national qualification excluded the regional runner-up" "$(q "select count(*) from core.season where league_code='centennial' and start_year=1996 and exists (select 1 from core.team_season t join core.team_season_affiliation a using(team_season_id) where t.season_id=core.season.season_id and a.parent_league_code='ajhl')")" 0
+    if [ "$#" -gt 3 ]; then
+      check "six national finalist rows retain their IDs when linked to AJHL franchises" "$(q "select count(*) from replay.cup_ids r join core.team_season t using(team_season_id) where r.franchise_id <> t.franchise_id")" 6
+      check "BCHL and AJHL loads share each national entrant" "$(q "select count(*) from (select s.start_year,i.full_name from core.team_season t join core.season s using(season_id) join core.franchise_identity i using(franchise_identity_id) where s.league_code='centennial' group by 1,2 having count(*)>1) dup")" 0
+      check "all five clubs share a franchise with dated memberships on either side of the transfer" "$(q "select count(*) from core.franchise_league a join core.franchise_league b using(franchise_id) where a.league_code='ajhl' and b.league_code='bchl' and upper(a.valid_during)=date '2024-02-01' and lower(b.valid_during)=date '2024-02-01'")" 5
+    fi
     before="$(q "select md5(string_agg(t::text, ',' order by team_season_id)) from core.team_season t;
                  select md5(string_agg(t::text, ',' order by franchise_identity_id)) from core.franchise_identity t;
                  select md5(string_agg(t::text, ',' order by team_season_id, as_of)) from core.standing t;
                  select md5(string_agg(t::text, ',' order by series_id)) from core.series t;
                  select md5(string_agg(t::text, ',' order by award_winner_id)) from core.award_winner t;")"
-    for build in 380_ajhl_clubs 381_ajhl_home_arenas 382_ajhl_standings_playoffs 383_ajhl_centennial_cup; do
+    for build in 380_ajhl_clubs 381_ajhl_home_arenas 382_ajhl_standings_playoffs; do
       step "$build"
     done
-    check "all four builds preserve the rows and IDs on rerun" "$(q "select md5(string_agg(t::text, ',' order by team_season_id)) from core.team_season t;
+    if [ "$#" -gt 3 ]; then step 363_bchl_national_cup; fi
+    step 383_ajhl_centennial_cup
+    check "league and national builds preserve the rows and IDs on rerun" "$(q "select md5(string_agg(t::text, ',' order by team_season_id)) from core.team_season t;
                  select md5(string_agg(t::text, ',' order by franchise_identity_id)) from core.franchise_identity t;
                  select md5(string_agg(t::text, ',' order by team_season_id, as_of)) from core.standing t;
                  select md5(string_agg(t::text, ',' order by series_id)) from core.series t;
@@ -118,14 +139,12 @@ if [ "$#" -gt 0 ]; then
       step "$build"
     done
     q "select api.refresh()" >/dev/null
-    for id in 051 053 093 104; do
+    for id in 051 052 053 093 104; do
       actual="$(psql_ < db/checks/"$id"_*.sql)"
       check "data check $id" "$actual" ""
     done
     check "anon reads both cancelled championships" "$(q "set role anon; select count(*) from api.title_not_awarded where league='ajhl'")" 2
     check "anon reads the 2025 national champion" "$(q "set role anon; select champion from api.season_summary where league='centennial' and year=2024")" "Calgary Canucks"
-    gaps="$(psql_ < db/checks/052_alignment_missing.sql)"
-    check "052 counts the published-history alignment gaps" "$(printf '%s\n' "$gaps" | awk -F'|' '$2 == "ajhl" {n++} END {print n+0}')" 154
     q "select count(*) from core.team_season t join core.season s using(season_id) where s.league_code='ajhl' and t.home_venue_id is not null;
        select count(*) from core.external_id x join meta.source m using(source_id) where m.code='wikidata' and x.entity_kind='franchise';
        select count(*) from core.series where source_key like 'wpajhl:series:%' and (higher_seed_wins is null or lower_seed_wins is null);"

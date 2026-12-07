@@ -9,8 +9,10 @@ PSQL=(psql -v ON_ERROR_STOP=1 -q -At "$@")
 builds=()
 for f in "$D"/db/build/[0-9]*.sql; do
   case "${f##*/}" in
-    250_memorial_cup.sql) ;; # The Cup reuses franchises built in 251.
-    253_whl_standings_playoffs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");;
+    250_memorial_cup.sql) ;; # The Cup reuses franchises built in 251 and 360.
+    360_bchl_clubs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");;
+    363_bchl_national_cup.sql) ;; # National finalists reuse the AJHL franchises built in 380.
+    380_ajhl_clubs.sql) builds+=("$f" "$D/db/build/363_bchl_national_cup.sql");;
     *) builds+=("$f");;
   esac
 done
