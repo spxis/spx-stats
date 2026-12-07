@@ -370,6 +370,70 @@ def robertson_finals(text):
     return out
 
 
+def memorial_finalists(text):
+    """Memorial Cup finalists, other tournament entries, and the published final score."""
+    out = {}
+    for _start, _end, body in leaf_tables(text):
+        for kind, cells in rows_of(body)[1]:
+            if kind != "d" or len(cells) < 5: continue
+            year = re.fullmatch(r"\d{4}", clean(cells[0]))
+            if not year: continue
+            y = int(year[0])
+            score = SCORE_RE.search(clean(re.sub(r"\{\{sort\|[^|}]+\|([^}]+)\}\}", r"\1", cells[2])))
+            if not score: continue
+            entrants = []
+            for cell in (cells[1], cells[3], *cells[4:-1]):
+                bare = re.sub(r"\{\{small\|.*?\}\}", "", cell, flags=re.I).strip()
+                name, link, _ = team_of(bare)
+                if name and (link or len(entrants) < 2): entrants.append((name, link))
+            if len(entrants) >= 2:
+                out[y] = (entrants, int(score[1]), int(score[2]))
+    return out
+
+
+def memorial_games(text):
+    """Individual tournament results from score lists or the two game-box layouts, in source order."""
+    hs = headings(text)
+    games = []
+    for pos, body in templates_at(text, r"(?:NHLPlayoffs|fieldhockeybox|Ice hockey box)\b"):
+        path = heading_path(hs, pos)
+        if not path or not re.search(r"schedule|tournament|scores|playoffs", path[0], re.I): continue
+        if any(re.search(r"\b(?:OHL|WHL|QMJHL) playoffs\b|road to", h, re.I) for h in path): continue
+        kv = kv_of(body)
+        teams = [team_of(kv.get("team" + i, ""))[:2] for i in ("1", "2")]
+        score = SCORE_RE.search(kv.get("score1", kv.get("score", "")).replace("&ndash;", "–"))
+        if not score or not all(t[0] for t in teams): continue
+        a, b = map(int, score.groups())
+        won = kv.get("won1")
+        who = int(won) - 1 if won in ("1", "2") else (0 if a > b else 1)
+        games.append((pos, path[-1], teams[who], teams[1 - who], max(a, b), min(a, b)))
+    if games: return [(r, w, l, a, b) for _, r, w, l, a, b in games]
+
+    offset, stage = 0, None
+    for line in text.splitlines(keepends=True):
+        path = heading_path(hs, offset)
+        offset += len(line)
+        if not any(re.search(r"^(?:schedule and )?scores$", h, re.I) for h in path): continue
+        label = re.fullmatch(r"'{3,5}([^'\n]+)'{3,5}\s*", line)
+        if label:
+            stage = label[1]
+        if not line.lstrip().startswith("*"): continue
+        plain = clean(line).strip("* ")
+        plain = re.sub(r"^(?:Game\s+\d+|(?:May|June)\s+\d+)\s*[:–—-]?\s+", "", plain, flags=re.I)
+        m = re.fullmatch(r"(.+?)\s+(\d+)\s*" + DASH + r"\s*(\d+)\s+([^();]+)[^\n]*", plain)
+        if m:
+            ta, sa, sb, tb = m.groups()
+        else:
+            m = re.fullmatch(r"(.+?)\s+(?:[–—-]\s*)?(\d+),?\s+(.*?)\s+(?:[–—-]\s*)?(\d+)(?:[;\s].*)?", plain)
+            if not m: continue
+            ta, sa, tb, sb = m.groups()
+        a, b = int(sa), int(sb)
+        ta, tb = ta.strip(), tb.strip().strip(" .")
+        w, l = (ta, tb) if a > b else (tb, ta)
+        games.append((stage or path[-1], (w, None), (l, None), max(a, b), min(a, b)))
+    return games
+
+
 def champion_of(text):
     """-> (name, link) from the infobox's finals_champ."""
     m = re.search(r"^\s*\|\s*finals_champ\s*=\s*(.+)$", text, re.I | re.M)
@@ -510,6 +574,7 @@ def block_series(text, ohl=False):
     -> (series, bad): series = dict(round, group, team1, team2, wins1, wins2, src)."""
     hs = headings(text)
     out, bad = [], []
+    ontario_boxes = {}
     for pos, body in templates_at(text, "NHLPlayoffs"):
         if ohl and (not any(ROOT_HEAD.match(h) for h in heading_path(hs, pos))
                     or any(re.search(r"round.robin", h, re.I) for h in heading_path(hs, pos))):
@@ -525,13 +590,31 @@ def block_series(text, ohl=False):
             side = which_side(m.group(1), t1, t2)
             a, b = int(m.group(2)), int(m.group(3))
             if side is not None: w1, w2 = (a, b) if side == 0 else (b, a)
-        if w1 is None or ohl:
+        if ohl:
+            # A points-series article can split a single matchup across several boxes.
+            path = tuple(heading_path(hs, pos))
+            row = ontario_boxes.setdefault((path, t1, t2), [rd, grp, 0, 0, None, None, ""])
+            wins = [kv.get(f"won{n}", "").strip() for n in range(1, 10) if kv.get(f"score{n}")]
+            row[2] += wins.count("1")
+            row[3] += wins.count("2")
+            if w1 is not None:
+                row[4:] = [w1, w2, st]
+            continue
+        if w1 is None:
             won = [kv.get(f"won{n}", "").strip() for n in range(1, 10) if kv.get(f"score{n}")]
-            if won and all(x in (("1", "2", "tie", "") if ohl else ("1", "2")) for x in won):
+            if won and all(x in ("1", "2") for x in won):
                 w1, w2 = won.count("1"), won.count("2")
         if w1 is None or w1 == w2:
             bad.append(f"{rd}: {t1} v {t2}: no result ({st[:60]})"); continue
         out.append(dict(round=rd, group=grp, team1=t1, team2=t2, wins1=w1, wins2=w2, src=f"NHLPlayoffs {t1} v {t2}: {st}"[:300]))
+    for (_path, t1, t2), (rd, grp, ga, gb, wa, wb, st) in ontario_boxes.items():
+        if ga == gb:
+            if wa is None or max(wa, wb) > 4:
+                bad.append(f"{rd}: {t1} v {t2}: no game-win result ({st[:60]})")
+                continue
+            ga, gb = wa, wb
+        out.append(dict(round=rd, group=grp, team1=t1, team2=t2, wins1=ga, wins2=gb,
+                        listed_wins=(wa, wb), src=f"NHLPlayoffs {t1} v {t2}: {st}"[:300]))
     return out, bad
 
 
@@ -647,7 +730,6 @@ def tidy_round(name):
     n = re.sub(r"\s+" + MONTH_WORDS + r"\.?\s+\d{1,2}\s*(?:–|—|-)?\s*(?:" + MONTH_WORDS + r"\.?\s+)?\d{0,2}\s*$", "", n, flags=re.I)
     n = re.sub(r"\bKelley\b", "Kelly", n)
     n = re.sub(r"\bDivisional\b", "Division", n, flags=re.I)
-    n = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", n, flags=re.I)
     n = re.sub(r"\bWild-?\s?cards?\b", "Wild Card", n, flags=re.I)
     n = re.sub(r"\bSemis\b", "Semifinals", n, flags=re.I)
     n = re.sub(r"\bQuarters\b", "Quarterfinals", n, flags=re.I)

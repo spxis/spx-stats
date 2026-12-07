@@ -116,8 +116,20 @@ def fetch_league(league):
     return files
 
 
+def fetch_memorial(y):
+    files = []
+    text = F.page("memorial", f"{y} Memorial Cup", files)
+    return files, text
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a and a[0] == "memorial":
+        F.page("league", "List of Memorial Cup champions")
+        for y in ([int(x) for x in a[1:]] or years("ohl")):
+            if 1934 <= y <= 2026 and y not in (2020, 2021):
+                fetch_memorial(y)
+        raise SystemExit
     if not a or a[0] not in LEAGUES: raise SystemExit("usage: fetch.py " + "|".join(LEAGUES) + " [YEAR ...]")
     lg = a[0]
     fetch_league(lg)
