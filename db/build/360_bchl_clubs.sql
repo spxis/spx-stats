@@ -71,7 +71,11 @@ where core.team_season.franchise_identity_id is distinct from excluded.franchise
 
 insert into core.franchise_league (franchise_id, league_code, valid_during, source_id)
 select x.franchise_id, 'bchl', p.era, (select source_id from bchl_source)
-from (select franchise_id, range_agg(era) as eras from bchl_eras group by franchise_id) x
+from (select e.franchise_id,
+             range_agg(case when f.source_key in ('bchl:BLACKFALDS', 'bchl:BROOKS', 'bchl:OKOTOKS', 'bchl:SHERWOOD', 'bchl:SPRUCE')
+                                  and lower(e.era) = date '2023-07-01'
+                            then daterange(date '2024-02-01', upper(e.era)) else e.era end) as eras
+      from bchl_eras e join core.franchise f using (franchise_id) group by e.franchise_id) x
 cross join lateral unnest(x.eras -
   coalesce((select range_agg(l.valid_during) from core.franchise_league l where l.franchise_id = x.franchise_id), '{}'::datemultirange)) p(era);
 
