@@ -24,7 +24,19 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: got '$2', want '$3'"; fi; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx_stats -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+ready=0
+for _ in $(seq 1 60); do
+  # The image's temporary initialization server listens on a socket only.
+  if docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx_stats >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" = 0 ]; then
+  docker logs --tail 25 "$NAME" >&2
+  exit 1
+fi
 docker exec "$NAME" mkdir -p /work/db
 psql_() { docker exec -i -w /work "$NAME" psql -U postgres -d spx_stats -v ON_ERROR_STOP=1 -X -q -t -A "$@"; }
 docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
