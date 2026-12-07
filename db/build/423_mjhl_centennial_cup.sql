@@ -61,6 +61,11 @@ from mjhl_cup_teams
 on conflict (franchise_id, season_id) do update set franchise_identity_id = excluded.franchise_identity_id
 where core.team_season.franchise_identity_id is distinct from excluded.franchise_identity_id;
 
+insert into core.team_season_affiliation (team_season_id, position, label, parent_league_code, source_id)
+select t.team_season_id, 1, 'MJHL', 'mjhl', (select source_id from mjhl_cup_source)
+from mjhl_cup_teams c join core.team_season t using (season_id, franchise_id)
+on conflict (team_season_id, position) do nothing;
+
 insert into core.award (league_code, code, name, kind, first_season, source_id)
 values ('centennial', 'centennial_cup', 'Centennial Cup', 'championship', 1970, (select source_id from mjhl_cup_source))
 on conflict (code) do nothing;
