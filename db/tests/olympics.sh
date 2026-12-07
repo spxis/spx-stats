@@ -24,14 +24,26 @@ bad() { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: got '$2', want '$3'"; fi; }
 
 docker run -d --name "$NAME" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=spx_stats -p "127.0.0.1:$PORT:5432" postgres:17-alpine >/dev/null
-for _ in $(seq 1 40); do docker exec "$NAME" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 0.5; done
+ready=0
+for _ in $(seq 1 60); do
+  # The image's temporary initialization server listens on a socket only.
+  if docker exec "$NAME" pg_isready -h 127.0.0.1 -p 5432 -U postgres -d spx_stats >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+if [ "$ready" = 0 ]; then
+  docker logs --tail 25 "$NAME" >&2
+  exit 1
+fi
 docker exec "$NAME" mkdir -p /work/db
 psql_() { docker exec -i -w /work "$NAME" psql -U postgres -d spx_stats -v ON_ERROR_STOP=1 -X -q -t -A "$@"; }
 docker cp "$REPO/db/seed" "$NAME:/work/db/seed"
 docker cp "$REPO/db/build" "$NAME:/work/db/build"
 psql_ -c "create role anon nologin; create role authenticated nologin; create role ingest_writer nologin; create role service_role nologin; create extension if not exists btree_gist; create extension if not exists pg_trgm; create extension if not exists unaccent;" >/dev/null
 for f in $(ls "$REPO"/db/migrations/*.sql | sort); do
-  case "$(basename "$f")" in 131_*|149_*) continue;; esac     # production only / needs api.stat_reference
+  case "$(basename "$f")" in 131_*|149_*|197_*) continue;; esac     # production only / needs a populated api.stat_reference
   psql_ -1 -o /dev/null < "$f" 2>/dev/null || { bad "migration $(basename "$f") applies"; }
 done
 ok "migrations applied"
@@ -62,6 +74,21 @@ if [ "$RAW" != "$HERE/olympics-raw" ]; then
   fi
   if have 1500free-m; then
   check "2024 men's 1500 m freestyle final: Finke 14:30.67 WR with 500 m split 289.1" "$(q "select concat_ws(' ', place, athlete_name, time_s, marks, splits -> 0 ->> 's') from api.olympic_result where games_year = 2024 and event_key = '1500free-m' and round_code = 'final' and place = 1")" "1 Bobby Finke 870.670 {WR} 289.1"
+  fi
+  if have 200fly-m; then
+    check "2024 men's 200 m butterfly final: Marchand 1:51.21, 100 m split 53.46" "$(q "select concat_ws(' ', place, lane, athlete_name, time_s, splits -> 1 ->> 's') from api.olympic_result where games_year = 2024 and event_key = '200fly-m' and round_code = 'final' and place = 1")" "1 5 Léon Marchand 111.210 53.46"
+  fi
+  if have 4x100free-m; then
+    check "2008 men's 4x100 m free final: USA 3:08.24, Lezak 46.06" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name', relay_legs -> 3 ->> 'time_s') from api.olympic_result where games_year = 2008 and event_key = '4x100free-m' and round_code = 'final' and place = 1")" "USA 188.240 Jason Lezak 46.06"
+    check "Alain Bernard's relay leg matches by Wikidata" "$(q "select concat_ws(' ', relay_legs -> 3 ->> 'qid', (relay_legs -> 3 ->> 'person_id') is not null) from api.olympic_result where games_year = 2008 and event_key = '4x100free-m' and round_code = 'final' and nation_ioc = 'FRA'")" "Q297477 t"
+  fi
+  if have 4x100medley-m; then
+    check "2024 men's 4x100 m medley final: China 3:27.46, Pan 45.92" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name', relay_legs -> 3 ->> 'time_s') from api.olympic_result where games_year = 2024 and event_key = '4x100medley-m' and round_code = 'final' and place = 1")" "CHN 207.460 Pan Zhanle 45.92"
+  fi
+  if have 200m-m; then
+    check "2024 men's 200 m final: Tebogo 19.46, lane 7" "$(q "select concat_ws(' ', athlete_name, time_s, lane, marks) from api.olympic_result where games_year = 2024 and event_key = '200m-m' and round_code = 'final' and place = 1")" "Letsile Tebogo 19.460 7 {AR,WL}"
+    check "2012 men's 800 m final: Rudisha 1:40.91, 400 m split 49.28" "$(q "select concat_ws(' ', athlete_name, time_s, splits -> 0 ->> 's') from api.olympic_result where games_year = 2012 and event_key = '800m-m' and round_code = 'final' and place = 1")" "David Rudisha 100.910 49.28"
+    check "2024 men's 4x100 m final: Canada 37.50, De Grasse anchored" "$(q "select concat_ws(' ', nation_ioc, time_s, relay_legs -> 3 ->> 'name') from api.olympic_result where games_year = 2024 and event_key = '4x100m-m' and round_code = 'final' and place = 1")" "CAN 37.500 Andre De Grasse"
   fi
   A="$(ids)"; step; check "rerun keeps every id" "$(ids)" "$A"
   echo "passed $pass, failed $fail"; [ "$fail" = 0 ]; exit

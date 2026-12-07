@@ -23,7 +23,7 @@ select season, year, held_year, name, host_city, host_ioc from seed_games
 on conflict (season, year) do update set held_year = excluded.held_year, name = excluded.name, host_city = excluded.host_city, host_ioc = excluded.host_ioc;
 
 insert into core.olympic_event (games_id, event_key, sport, name, gender, distance_m, stroke, qid, source_id, source_key)
-select g.games_id, a.event_key, s.sport, coalesce(nullif(plain.name, ''), initcap(s.gender) || '''s ' || s.distance_m || ' metres'), s.gender, s.distance_m, s.stroke, a.qid,
+select g.games_id, a.event_key, s.sport, coalesce(nullif(plain.name, ''), regexp_replace(a.page_title, '^.* – ', '')), s.gender, s.distance_m, s.stroke, a.qid,
        (select source_id from src), 'enwiki:' || a.page_title || '@' || a.revid
 from legacy_wikipedia_olympics.article a
 join seed_event s on s.event_key = a.event_key
@@ -44,7 +44,7 @@ on conflict (event_id, round_ord, race_no) do update set round_code = excluded.r
 -- ---- 3. Each line's Wikidata item and person -----------------------------------------------------------------------------------------------
 create temp table ln on commit drop as
 select e.event_id, rc.race_id, l.row_ord, l.lane, l.place, l.place_text, l.status, l.name, l.link_title, g.year as games_year,
-       coalesce(rd.to_qid, lt.qid) as qid, l.nation, l.reaction_s, l.time_s, l.time_hand_s, l.time_text, l.marks, l.notes, l.splits, e.source_key
+       coalesce(rd.to_qid, lt.qid) as qid, l.nation, l.reaction_s, l.time_s, l.time_hand_s, l.time_text, l.marks, l.notes, l.splits, l.relay_legs, e.source_key
 from legacy_wikipedia_olympics.line l
 join core.olympic_games g on g.season = 'summer' and g.year = l.games_year
 join core.olympic_event e on e.games_id = g.games_id and e.event_key = l.event_key
@@ -69,16 +69,30 @@ having count(distinct pq.person_id) = 1;
 
 -- ---- 4. Results ------------------------------------------------------------------------------------------------------------------------
 insert into core.olympic_result (race_id, row_ord, lane, place, place_text, status, athlete_name, athlete_qid, wiki_title, person_id, matched_by, nation_ioc,
-                                 reaction_s, time_s, time_hand_s, time_text, marks, notes, splits, source_id, source_key)
+                                 reaction_s, time_s, time_hand_s, time_text, marks, notes, splits, source_id, source_key, relay_legs)
 select ln.race_id, ln.row_ord, ln.lane, ln.place, ln.place_text, ln.status, ln.name, ln.qid, ln.link_title, w.person_id,
        case when w.person_id is not null then 'wikidata' end, ln.nation, ln.reaction_s, ln.time_s, ln.time_hand_s, ln.time_text, ln.marks, ln.notes, ln.splits,
-       (select source_id from src), ln.source_key
+       (select source_id from src), ln.source_key, case when ln.relay_legs is not null then coalesce(relay.legs, '[]'::jsonb) end
 from ln left join by_wd w on w.race_id = ln.race_id and w.row_ord = ln.row_ord
+left join lateral (
+  select jsonb_agg(leg.data || jsonb_build_object('qid', coalesce(rd.to_qid, lt.qid), 'person_id', matched.person_id) order by leg.ordinality) as legs
+  from jsonb_array_elements(ln.relay_legs) with ordinality as leg(data, ordinality)
+  left join legacy_wikipedia_olympics.link_title lt on lt.title = leg.data ->> 'link_title' and not lt.disambiguation and not lt.missing
+  left join legacy_rosters.redirect rd on rd.from_qid = lt.qid
+  left join lateral (
+    select min(pq.person_id) as person_id
+    from pq join core.person p on p.person_id = pq.person_id
+    where pq.qid = coalesce(rd.to_qid, lt.qid)
+      and (p.birth_date is null or ln.games_year >= extract(year from p.birth_date) + 10)
+      and (p.death_date is null or ln.games_year <= extract(year from p.death_date))
+    having count(distinct pq.person_id) = 1
+  ) matched on true
+) relay on ln.relay_legs is not null
 on conflict (race_id, row_ord) do update set lane = excluded.lane, place = excluded.place, place_text = excluded.place_text, status = excluded.status,
   athlete_name = excluded.athlete_name, athlete_qid = excluded.athlete_qid, wiki_title = excluded.wiki_title, person_id = excluded.person_id,
   matched_by = excluded.matched_by, nation_ioc = excluded.nation_ioc, reaction_s = excluded.reaction_s, time_s = excluded.time_s,
   time_hand_s = excluded.time_hand_s, time_text = excluded.time_text, marks = excluded.marks, notes = excluded.notes, splits = excluded.splits,
-  source_id = excluded.source_id, source_key = excluded.source_key;
+  source_id = excluded.source_id, source_key = excluded.source_key, relay_legs = excluded.relay_legs;
 
 -- ---- 5. Delete only what this source wrote and the legacy tables no longer hold ---------------------------------------------------------------
 delete from core.olympic_result x using core.olympic_race r, core.olympic_event e
@@ -95,15 +109,20 @@ where g.games_id = e.games_id and e.source_id = (select source_id from src)
 delete from meta.data_issue where source_id = (select source_id from src) and entity_kind = 'olympic_result';
 insert into meta.data_issue (source_id, entity_kind, entity_key, issue, resolution)
 select (select source_id from src), 'olympic_result', 'wikipedia_olympics:' || g.year || ':' || e.event_key,
-       format('%s: %s of %s athlete lines are shown as text, no Wikidata match', e.source_key, count(*) filter (where x.person_id is null), count(*)),
+       format('%s: %s of %s athlete lines are shown as text, no Wikidata match', e.source_key, count(*) filter (where people.person_id is null), count(*)),
        'Shown as text, not linked'
 from core.olympic_result x
 join core.olympic_race r using (race_id)
 join core.olympic_event e using (event_id)
 join core.olympic_games g using (games_id)
+cross join lateral (
+  select x.person_id where x.relay_legs is null
+  union all
+  select (leg ->> 'person_id')::bigint from jsonb_array_elements(x.relay_legs) leg
+) people
 where x.source_id = (select source_id from src)
 group by g.year, e.event_key, e.source_key
-having count(*) filter (where x.person_id is null) > 0;
+having count(*) filter (where people.person_id is null) > 0;
 
 select g.year, e.event_key, count(distinct r.race_id) as races, count(*) as lines, count(x.person_id) as linked, count(x.athlete_qid) as with_qid
 from core.olympic_result x join core.olympic_race r using (race_id) join core.olympic_event e using (event_id) join core.olympic_games g using (games_id)
