@@ -27,16 +27,48 @@ select distinct 'fphl', y, y + 1, y || '-' || right((y + 1)::text, 2), (select s
 from fphl_seed cross join lateral generate_series(first_season, last_season) y
 on conflict (league_code, start_year) do nothing;
 
+create temp table fphl_ids (franchise_key text, qid text primary key, article_title text, revision_id bigint);
+\copy fphl_ids from 'db/seed/hockey_fphl_club_ids.csv' with (format csv, header true)
+
+-- Athens and Pee Dee moved on to the SPHL. Where the SPHL build already holds the club's
+-- Wikidata item, continue that franchise instead of starting a second one.
+create temp table fphl_existing as
+select i.franchise_key, min(f.franchise_id) as franchise_id
+from fphl_ids i
+join core.external_id x on x.external_key = i.qid and x.entity_kind = 'franchise'
+  and x.source_id = (select source_id from meta.source where code = 'wikidata')
+join core.franchise f on f.franchise_id = x.entity_id and f.source_key like 'sphl:%'
+where i.franchise_key in ('fphl:ATHENS', 'fphl:RIVERSHARKS')
+  and not exists (select 1 from core.franchise own where own.source_key = i.franchise_key
+                  and own.source_id = (select source_id from fphl_source))
+group by i.franchise_key
+having count(distinct f.franchise_id) = 1;
+create unique index on fphl_existing (franchise_key);
+
 insert into core.franchise (sport_code, source_id, source_key)
-select distinct 'hockey', (select source_id from fphl_source), franchise_key from fphl_seed
+select distinct 'hockey', (select source_id from fphl_source), x.franchise_key from fphl_seed x
+where not exists (select 1 from fphl_existing e where e.franchise_key = x.franchise_key)
 on conflict (source_id, source_key) do nothing;
+
+insert into core.external_id (entity_kind, entity_id, source_id, external_key)
+select 'franchise', e.franchise_id, (select source_id from fphl_source), e.franchise_key
+from fphl_existing e
+on conflict do nothing;
+
+create temp table fphl_franchises as
+select f.source_key as franchise_key, f.franchise_id
+from core.franchise f where f.source_id = (select source_id from fphl_source) and f.source_key like 'fphl:%'
+union all
+select x.external_key, f.franchise_id from core.external_id x join core.franchise f on f.franchise_id = x.entity_id
+where x.entity_kind = 'franchise' and x.source_id = (select source_id from fphl_source) and x.external_key like 'fphl:%';
+create unique index on fphl_franchises (franchise_key);
 
 create temp table fphl_eras as
 select f.franchise_id, x.name, x.city, x.nickname, x.country, x.first_season, x.last_season,
        daterange(coalesce(x.starts_on, make_date(x.first_season, 7, 1)),
                  coalesce(x.ends_on, make_date(x.last_season + 1, 7, 1))) as era
 from fphl_seed x
-join core.franchise f on f.source_id = (select source_id from fphl_source) and f.source_key = x.franchise_key;
+join fphl_franchises f using (franchise_key);
 
 update core.franchise_identity i
 set valid_during = x.era, full_name = x.name, location = x.city, nickname = x.nickname, country_code = x.country
@@ -71,12 +103,10 @@ from (select franchise_id, range_agg(era) as eras from fphl_eras group by franch
 cross join lateral unnest(x.eras -
   coalesce((select range_agg(l.valid_during) from core.franchise_league l where l.franchise_id = x.franchise_id), '{}'::datemultirange)) p(era);
 
-create temp table fphl_ids (franchise_key text, qid text primary key, article_title text, revision_id bigint);
-\copy fphl_ids from 'db/seed/hockey_fphl_club_ids.csv' with (format csv, header true)
 insert into core.external_id (entity_kind, entity_id, source_id, external_key)
 select 'franchise', f.franchise_id, w.source_id, x.qid
 from fphl_ids x
-join core.franchise f on f.source_id = (select source_id from fphl_source) and f.source_key = x.franchise_key
+join fphl_franchises f using (franchise_key)
 join meta.source w on w.code = 'wikidata'
 on conflict do nothing;
 

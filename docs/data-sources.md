@@ -178,7 +178,9 @@ Moved word for word from [AGENTS.md](../AGENTS.md) on 2026-10-30, so that file s
   This independent Single-A professional league completed its change from Federal Hockey League to Federal Prospects Hockey League
   for 2019–20. Builds `340` and `341` load the club identities, public Wikidata links and dated home arenas. The league's timeline
   treats Baton Rouge's 2026 ownership change as a franchise continuation. The club articles identify Southwest Pennsylvania Magic
-  and Steel City Warriors as separate entries with separate records, and the Berkshire Battalion as the franchise that became Dayton Demolition.
+  and Steel City Warriors as separate entries with separate records, and the Berkshire Battalion as the franchise that became Dayton Demolition. The Athens Rock Lobsters and the Pee Dee IceCats
+  joined the SPHL for 2026–27: where the SPHL build already holds their Wikidata items, build `340` continues those SPHL franchises
+  (keyed `fphl:ATHENS` and `fphl:RIVERSHARKS` through `core.external_id`) instead of creating second ones, so run it after `300`.
 
   Migration `210` keeps the extra standings columns and the source of each regular-season champion on DS1 (the champion goes in migration `200`'s column). Build `342` uses the season tables,
   brackets and prose. English Wikipedia covers 2020–21 through 2022–23 in its league history rather than dedicated season articles.

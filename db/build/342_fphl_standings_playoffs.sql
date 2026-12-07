@@ -23,7 +23,8 @@ from names n
 join core.season s on s.league_code = 'fphl' and s.start_year = n.season
 left join fphl_seed m on lower(m.name) = lower(n.name) and n.season between m.first_season and m.last_season
 left join core.franchise f on f.source_id = (select source_id from fphl_source) and f.source_key = m.franchise_key
-left join core.team_season ts on ts.season_id = s.season_id and ts.franchise_id = f.franchise_id;
+left join core.external_id e on e.source_id = (select source_id from fphl_source) and e.external_key = m.franchise_key and e.entity_kind = 'franchise'
+left join core.team_season ts on ts.season_id = s.season_id and ts.franchise_id = coalesce(f.franchise_id, e.entity_id);
 create unique index on fphl_teams (season, club);
 do $$
 declare missing text;

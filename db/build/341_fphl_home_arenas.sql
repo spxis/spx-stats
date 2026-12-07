@@ -4,8 +4,10 @@ begin;
 
 create temp table fphl_sources as select code, source_id from meta.source where code in ('wikipedia', 'wikidata');
 create temp table fphl_team as
-select s.start_year, ts.team_season_id, f.franchise_id, f.source_key as franchise_key
+select s.start_year, ts.team_season_id, f.franchise_id, coalesce(x.external_key, f.source_key) as franchise_key
 from core.team_season ts join core.season s using (season_id) join core.franchise f using (franchise_id)
+left join core.external_id x on x.entity_kind = 'franchise' and x.entity_id = f.franchise_id
+  and x.external_key like 'fphl:%' and x.source_id = (select source_id from fphl_sources where code = 'wikipedia')
 where s.league_code = 'fphl';
 
 create temp table fphl_home (franchise_key text, first_year int, last_year int, starts_on date, ends_on date,
