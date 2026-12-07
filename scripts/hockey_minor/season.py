@@ -131,7 +131,7 @@ def run(league, y, dry=False):
     ptext_x = P.expand_named(ptext, tpls)
     full = P.expand_sections(text_x, pages)
 
-    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl)
+    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl, whl=whl, ushl=league == "ushl")
     if whl:
         published = P.sports_table_standings(text)
         # The 1976–77 article repeats the previous season in its first standings section.
@@ -418,7 +418,7 @@ def run(league, y, dry=False):
 
     # checks: a league plays only itself, so wins = losses (+ nothing) and goals for = goals against
     sw, sl = sum(r["w"] or 0 for r in std), sum(r["l"] or 0 for r in std)
-    gf, ga = sum(r["gf"] or 0 for r in std), sum(r["ga"] or 0 for r in std)
+    gf, ga = sum(r.get("gf") or 0 for r in std), sum(r.get("ga") or 0 for r in std)
     flags = []
     sl += sum((r.get("otl") or 0) + (r.get("sol") or 0) for r in std)
     st = sum(r.get("t") or 0 for r in std)

@@ -114,7 +114,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False):
+def parse_standings(text, v2=False, ohl=False, whl=False, ushl=False):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -122,7 +122,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path): continue
-        junior = ohl or whl
+        junior = ohl or whl or ushl
         if junior and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h"), None)
@@ -132,7 +132,8 @@ def parse_standings(text, v2=False, ohl=False, whl=False):
         for i, nm in enumerate(names[1:], 1):
             key = COLS.get(nm)
             if key and key not in idx: idx[key] = i
-        if "w" not in idx or "l" not in idx or "gf" not in idx: continue
+        required = {"w", "l", "gp", "pts"} if ushl else {"w", "l", "gf"}
+        if not required.issubset(idx): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
