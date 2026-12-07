@@ -16,6 +16,7 @@ UA = "spx-stats/0.1 (https://github.com/spxis/spx-stats)"
 GAP = 2.5
 RUN_DATE = os.environ.get("NFL_RUN_DATE", "2026-10-12")
 CACHE = os.environ.get("NFL_CACHE", os.path.expanduser(f"~/Projects/backups/spx-stats/raw/wikipedia_nfl/{RUN_DATE}"))
+OFFLINE = False
 _last = [0.0]
 CTX = ssl.create_default_context()
 
@@ -61,6 +62,7 @@ def save(sub, title):
     if os.path.exists(p):
         t = open(p, encoding="utf-8").read()
         return None if t.startswith("#MISSING 404") else t
+    if OFFLINE: raise FileNotFoundError(f"Offline cache is missing {sub}/{fname(title)}")
     t = get(title)
     open(p, "w", encoding="utf-8").write(t if t is not None else "#MISSING 404\n")
     print(sub, title, "MISSING" if t is None else len(t), flush=True)

@@ -209,7 +209,7 @@ def expand_sections(text, pages):
 BRACKET_NAME = r"(?:[^{}|\n]*[Bb]racket[^{}|\n]*|#invoke:\s*Build bracket)"
 
 
-def bracket_series(text):
+def bracket_series(text, marked_ties=False):
     """Series from bracket templates ({{8TeamBracket}}, {{AHLBracket 1992-1995}}, {{#invoke:Build bracket}}): per round, the teams listed (slots in order)
     meet two by two; the score is games won, or goals in a total-goals round.
     -> (series, unpaired): series are (round name, team A, link A, score A, team B, link B, score B)."""
@@ -222,15 +222,27 @@ def bracket_series(text):
             if m: rounds.setdefault(int(m.group(1)), {}).setdefault(int(m.group(3)), {})[m.group(2)] = v
         for rd in sorted(rounds):
             name = clean(kv.get(f"rd{rd}", "")) or f"Round {rd}"
-            slots = [rounds[rd][n] for n in sorted(rounds[rd]) if rounds[rd][n].get("team")]
-            if len(slots) % 2:
-                odd.append(f"{name}: {len(slots)} teams listed"); slots = slots[:len(slots) - 1]
-            for a, b in zip(slots[0::2], slots[1::2]):
+            if marked_ties:
+                # Keep the published slots: a bye in slot 2 does not pair slot 1 with slot 3.
+                pairs = [(rounds[rd][n], rounds[rd].get(n + 1, {})) for n in sorted(rounds[rd]) if n % 2]
+            else:
+                slots = [rounds[rd][n] for n in sorted(rounds[rd]) if rounds[rd][n].get("team")]
+                if len(slots) % 2:
+                    odd.append(f"{name}: {len(slots)} teams listed"); slots = slots[:len(slots) - 1]
+                pairs = zip(slots[0::2], slots[1::2])
+            for a, b in pairs:
+                if not a.get("team") or not b.get("team"): continue
                 def side(s):
                     mm = re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", s["team"])
                     return (clean(s["team"]), mm.group(1).strip() if mm else None, intof(clean(s.get("score", ""))))
                 (ta, la, sa), (tb, lb, sb) = side(a), side(b)
                 if not ta or not tb or sa is None or sb is None: continue
+                if marked_ties and sa == sb:
+                    ba, bb = [any(s.get(k, "").startswith("'''") for k in ("team", "score")) for s in (a, b)]
+                    if ba == bb:
+                        odd.append(f"{name}: {ta} {sa} - {sb} {tb} (no tiebreak winner marked)")
+                        continue
+                    if bb: ta, la, tb, lb = tb, lb, ta, la
                 out.append((name, ta, la, sa, tb, lb, sb))
     return out, odd
 
@@ -238,10 +250,11 @@ def bracket_series(text):
 PROSE = re.compile(r"^[*:#\s]*(?P<w>.+?)\s+(?:defeated|beat|won (?:over|against)|eliminated)\s+(?P<l>.+?)\s*,?\s*(?:(?P<a>\d+)\s*(?:games?\s*)?(?:to|[-–])\s*(?P<b>\d+)|(?P<ga>\d+)\s*(?:goals?)?\s*to\s*(?P<gb>\d+)\s*goals)", re.I)
 
 
-def prose_series(text):
+def prose_series(text, ihl=False):
     """Series told in a sentence under the playoffs heading: "A defeated B 3 games to 1." -> (round, winner, link, loser, link, winner wins, loser wins, raw)."""
     out, unparsed = [], []
-    m = re.search(r"^==\s*Calder Cup[^=\n]*==\s*$(.*?)(?=^==[^=]|\Z)", text, re.M | re.S | re.I)
+    cup = r"Turner[ -]+Cup" if ihl else "Calder Cup"
+    m = re.search(r"^==\s*" + cup + r"[^=\n]*==\s*$(.*?)(?=^==[^=]|\Z)", text, re.M | re.S | re.I)
     if not m: return out, unparsed
     rnd = None
     for ln in m.group(1).splitlines():
@@ -254,6 +267,13 @@ def prose_series(text):
         links = [x.strip() for x in re.findall(r"\[\[([^\]|#]+)(?:\|[^\]]*)?\]\]", s)]
         plain = clean(re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", s))
         pm = PROSE.match(plain)
+        if ihl:
+            series = re.fullmatch(r"(.+?)\s+-\s+(.+?)\s+(\d+):(\d+) on series", plain.strip("*: "))
+            if series:
+                w, l, a, b = series.groups()
+                wl, ll = links if len(links) == 2 else (None, None)
+                out.append((rnd or "Playoffs", w, wl, l, ll, int(a), int(b), s[:300]))
+            continue  # round-robin game scores in this section are not head-to-head series
         if not pm or not pm.group("a") or len(links) < 2:
             unparsed.append(s[:300]); continue
         out.append((rnd or "Playoffs", pm.group("w").strip("*: "), links[0], pm.group("l").strip(), links[1], int(pm.group("a")), int(pm.group("b")), s[:300]))
@@ -343,7 +363,7 @@ def expand_named(text, tpls):
 
 # ---------------------------------------------------------------------------------------------------------------- series told by game blocks and game tables
 SERIES_HEAD = re.compile(r"\s(?:vs\.?|v\.?)\s")
-ROOT_HEAD = re.compile(r"^(?:\d{4}\s+)?(?:(?:Kelly|Riley|Calder)\s+Cup\s+)?(?:play-?offs?|postseason)(?:\s+(?:brackets?|format|seeds?|results))?$|^playoff\s+(?:brackets?|format|seeds?)$", re.I)
+ROOT_HEAD = re.compile(r"^(?:\d{4}\s+)?(?:(?:Kelly|Riley|Calder|Turner)[ -]+Cup[ -]+)?(?:play-?offs?|postseason)(?:\s+(?:brackets?|format|seeds?|results))?$|^playoff\s+(?:brackets?|format|seeds?)$", re.I)
 SIDE_HEAD = re.compile(r"^(?:american|national|eastern|western|northern|southern|north|south|east|west|central|atlantic|pacific|mountain)(?:\s+(?:conference|division))?$", re.I)
 WINS_SERIES = re.compile(r"(.+?)\s+(?:wins?|won|defeats?|defeated)\s+(?:the\s+)?(?:best[- ]of[- ]\w+\s+)?series\b[^0-9]*?(\d+)\s*(?:–|—|-|to)\s*(\d+)", re.I)
 
@@ -494,12 +514,41 @@ def listed_champions(text):
     return out
 
 
+def turner_finals(text):
+    """Turner Cup finals (including a finalist cell shared by two consecutive seasons)."""
+    out = {}
+    for _s, _e, body in leaf_tables(text):
+        if not re.search(r"^!\s*Season\s*!!\s*Champion\s*!!\s*Finalist\s*!!\s*Games", body, re.M): continue
+        shared_until = 0
+        for raw in re.split(r"^\|-.*$", body, flags=re.M)[1:]:
+            ym = re.search(r"\[\[(\d{4})[–-]\d{2,4} IHL season", raw)
+            if not ym: continue
+            y = int(ym.group(1))
+            _cap, rows = rows_of("{|\n|-\n" + raw + "\n|}")
+            cells = next((c for k, c in rows if k == "d"), [])
+            score = re.fullmatch(r"(\d+)\s*" + DASH + r"\s*(\d+)", clean(cells[-1])) if cells else None
+            if not score or len(cells) not in (3, 4): continue
+            w, wl, _aff = team_of(cells[1])
+            if len(cells) == 4:
+                l, ll, _aff = team_of(cells[2])
+                span = re.search(r'rowspan\s*=\s*"?(\d+)', raw, re.I)
+                shared_until = y + int(span.group(1)) - 1 if span else y
+            elif shared_until >= y and y - 1 in out:
+                l, ll = out[y - 1][2:4]
+            else:
+                continue
+            if w and l: out[y] = (w, wl, l, ll, int(score.group(1)), int(score.group(2)))
+    return out
+
+
 MONTH_WORDS = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 
 
 def tidy_round(name):
     """A round as readers name it: no dates ("April 2–8"), no "(Best of 5)", the 1990s spellings made one ("Divisional", "Wildcard", "Semis", "1st Round", "Kelley")."""
     n = clean(name or "")
+    n = re.sub(r"\bTurner[ -]+Cup[ -]+", "Turner Cup ", n, flags=re.I)
+    n = re.sub(r"^Turner Cup 1/8 Finals$", "First Round", n, flags=re.I)
     n = re.sub(r"\(\s*best of \d+\s*\)", "", n, flags=re.I)
     n = re.sub(r"\s+" + MONTH_WORDS + r"\.?\s+\d{1,2}\s*(?:–|—|-)?\s*(?:" + MONTH_WORDS + r"\.?\s+)?\d{0,2}\s*$", "", n, flags=re.I)
     n = re.sub(r"\bKelley\b", "Kelly", n)
@@ -517,7 +566,8 @@ def round_stage(name):
     """How far into the playoffs a round is, from its name (0 wild card ... 6 the final), so the two conferences' brackets, which name their rounds differently, line up; None when it is not told."""
     n = (name or "").lower()
     if re.search(r"wild ?card", n): return 0
-    if re.search(r"(kelly|riley) cup", n) and re.search(r"\bfinals?\b", n) or re.fullmatch(r"(?:the )?finals?", n) or re.fullmatch(r"(?:riley|kelly) cup", n): return 6
+    if (re.search(r"(kelly|riley) cup", n) and re.search(r"\bfinals?\b", n)
+        or re.fullmatch(r"(?:(?:kelly|riley|turner) cup)(?: finals?)?|(?:the )?finals?", n)): return 6
     if re.search(r"conference final", n): return 5
     if re.search(r"(?:division|regional) final", n): return 4
     if re.search(r"semifinal|second round", n): return 3
