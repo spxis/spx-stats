@@ -20,7 +20,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -75,6 +75,7 @@ class Clubs:
             hit = [x for x in self.names if "".join(w[0] for w in re.split(r"[-/ ]", x.rsplit(" ", 1)[0]) if w) == name]
             if len(hit) == 1: return hit[0]
         if not name: return None
+        name = re.sub(r"\bJr\.?(?=\s|$)", "Junior", name)
         def unaccent(value):
             return "".join(c for c in unicodedata.normalize("NFD", value) if not unicodedata.combining(c))
         full = {unaccent(n): n for n in self.names}
@@ -101,6 +102,9 @@ def run(league, y, dry=False):
     if text is None:
         print(league, y, "no season article"); return
     text = P.strip_comments(text)
+    ohl = league == "ohl"
+    if ohl and y < 1974:
+        text = P.oha_season(text, y)
     if not dry and not NO_ARCHIVE: archive(f"wikipedia-hockey-minor/{league}/{y}", files)
     cache = {}
     for f in files:
@@ -124,13 +128,13 @@ def run(league, y, dry=False):
     ptext_x = P.expand_named(ptext, tpls)
     full = P.expand_sections(text_x, pages)
 
-    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS)
+    std, bad = P.parse_standings(text, v2=league in TIDY_ROUNDS, ohl=ohl)
     clubs = Clubs(std)
     unparsed = [("standings", b) for b in bad]
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -147,7 +151,15 @@ def run(league, y, dry=False):
                 w, l, ww, lw = (a, b2, sa, sb) if sa >= sb else (b2, a, sb, sa)
                 if sa == sb and league not in IHL: unparsed.append(("bracket", f"{rd}: {ta} {sa} - {sb} {tb} (a tie)")); continue
                 series.append(dict(round=rd, no=i, winner=w, loser=l, ww=ww, lw=lw, src="bracket template"))
-    if not series:
+    if ohl:
+        for x in P.ohl_prose_series(text):
+            w, l = clubs.find(x["winner"], x["wl"]), clubs.find(x["loser"], x["ll"])
+            if not w or not l:
+                unparsed.append(("playoffs", x["src"])); continue
+            if w == l: continue
+            series = [s for s in series if {s["winner"], s["loser"]} != {w, l}]
+            series.append(dict(x, winner=w, loser=l, no=0))
+    elif not series:
         pr, pu = P.prose_series(text, ihl=league in IHL)
         unparsed += [("playoffs", u) for u in pu]
         if pr:
@@ -178,7 +190,7 @@ def run(league, y, dry=False):
     for src_text in (ptext_x, text_x) if league in TIDY_ROUNDS else ():
         if not src_text: continue
         sx = P.expand_sections(src_text, pages)
-        bs, bb = P.block_series(sx)
+        bs, bb = P.block_series(sx, ohl=ohl)
         ts, tgm, tb = P.table_games(sx, y)
         unparsed += [("playoffs", b) for b in bb + tb]
         tg_series += bs + ts; tg_games += tgm
@@ -190,7 +202,18 @@ def run(league, y, dry=False):
             if not a or not b2:
                 unparsed.append(("playoffs", f"{x['round']}: {x['team1']} {x['wins1']} - {x['wins2']} {x['team2']}")); continue
             w, l, ww, lw = (a, b2, x["wins1"], x["wins2"]) if x["wins1"] > x["wins2"] else (b2, a, x["wins2"], x["wins1"])
-            if any({s0["winner"], s0["loser"]} == {w, l} for s0 in series) if league in TIDY_ROUNDS else any(s0["winner"] == w and s0["loser"] == l and s0["round"] == x["round"] for s0 in series): continue
+            if ohl:
+                candidates = [s0 for s0 in series if {s0["winner"], s0["loser"]} == {w, l}
+                              and s0["src"] == "bracket template"]
+                match = next((s0 for s0 in candidates if P.tidy_round(s0["round"]).lower() == P.tidy_round(x["round"]).lower()), None)
+                if match is None and len(candidates) == 1:
+                    match = candidates[0]
+                if match:
+                    match.update(winner=w, loser=l, ww=ww, lw=lw, src=x["src"])
+                    continue
+                if any({s0["winner"], s0["loser"]} == {w, l} and P.tidy_round(s0["round"]) == P.tidy_round(x["round"]) for s0 in series):
+                    continue
+            elif any({s0["winner"], s0["loser"]} == {w, l} for s0 in series) if league in TIDY_ROUNDS else any(s0["winner"] == w and s0["loser"] == l and s0["round"] == x["round"] for s0 in series): continue
             series.append(dict(round=x["round"], no=order.index(x["group"]) + 1, winner=w, loser=l, ww=ww, lw=lw, src=x["src"]))
 
     cup_final = None
@@ -211,6 +234,30 @@ def run(league, y, dry=False):
                     elif (bracket_final["ww"], bracket_final["lw"]) != (ww, lw):
                         unparsed.append(("final", f"Season article gives {bracket_final['ww']}–{bracket_final['lw']}; the Turner Cup article gives {ww}–{lw}"))
 
+    if ohl:
+        cup = os.path.join(F.CACHE, "league", F.F.fname("J. Ross Robertson Cup"))
+        with open(cup, encoding="utf-8") as f:
+            result = P.robertson_finals(f.read()).get(y)
+        if result:
+            w, wl, l, ll, ww, lw = result
+            cup_final, finalist = clubs.find(w, wl), clubs.find(l, ll)
+            if cup_final and finalist:
+                matches = [s for s in series if {s["winner"], s["loser"]} == {cup_final, finalist}]
+                final = next((s for s in reversed(matches) if P.round_stage(P.tidy_round(s["round"])) == 6), None)
+                if final is None and len(matches) == 1 and not re.search(r"super series|round.robin", matches[0]["round"], re.I):
+                    final = matches[0]
+                if final:
+                    final["round"] = "J. Ross Robertson Cup Final"
+                    if (final["winner"], final["ww"], final["lw"]) != (cup_final, ww, lw):
+                        unparsed.append(("final", f"Season result {final['winner']} {final['ww']}–{final['lw']}; trophy article {w} {ww}–{lw}"))
+                        final.update(winner=cup_final, loser=finalist, ww=ww, lw=lw, src="J. Ross Robertson Cup")
+                else:
+                    series.append(dict(round="J. Ross Robertson Cup Final", no=0, winner=cup_final, loser=finalist,
+                                       ww=ww, lw=lw, src="J. Ross Robertson Cup",
+                                       kind="default" if ww is None else "games won"))
+            if not cup_final or not finalist:
+                unparsed.append(("final", f"Club unmatched in trophy article: {w} / {l}"))
+
     if league in TIDY_ROUNDS:
         for x in series: x["round"] = P.tidy_round(x["round"])
         for x in series: x["round"] = " ".join(w[:1].upper() + w[1:] for w in x["round"].split())
@@ -218,6 +265,13 @@ def run(league, y, dry=False):
         if series and all(v is not None for v in stages.values()):
             rank = {v: i for i, v in enumerate(sorted(set(stages.values())), 1)}
             for x in series: x["no"] = rank[stages[x["round"]]]
+        elif ohl:
+            names = list(dict.fromkeys(x["round"] for x in series))
+            for x in series:
+                if stages[x["round"]] == 6:
+                    x["no"] = len(names)
+                else:
+                    x["no"] = names.index(x["round"]) + 1
         else:
             names = list(dict.fromkeys(x["round"].lower() for x in series))
             for x in series: x["no"] = names.index(x["round"].lower()) + 1
@@ -248,7 +302,13 @@ def run(league, y, dry=False):
     # a round the article calls a total-goals series, or one whose winner has more than 4 "wins", gives goals, not games won
     goal_lines = " ".join(ln.lower() for ln in text.splitlines() if re.search(r"total[- ]goals?", ln))
     for s in series:
-        stated = s["round"].lower() in goal_lines
+        if "kind" in s:
+            s["goals"] = s["kind"] != "games won"
+            continue
+        if ohl and s["ww"] > 4 and s["src"] == "bracket template":
+            s.update(goals=True, kind="points", gw=s["ww"], gl=s["lw"], ww=None, lw=None)
+            continue
+        stated = s["round"].lower() in goal_lines and not ohl
         s["goals"] = stated or s["ww"] > 4
         s["kind"] = "total goals" if stated else "single game" if s["ww"] > 4 else "games won"
         if s["goals"]: s["gw"], s["gl"], s["ww"], s["lw"] = s["ww"], s["lw"], None, None
@@ -281,8 +341,8 @@ def run(league, y, dry=False):
             if P.round_stage(label) == 6: final = last["winner"]
         elif re.search(r"(calder|kelly|riley) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
             final = last["winner"]
-    if not champ and cup_final:
-        champ, basis = cup_final, "the Turner Cup article"
+    if cup_final and (not champ or ohl):
+        champ, basis = cup_final, "J. Ross Robertson Cup" if ohl else "the Turner Cup article"
     if not champ:
         ln, ll = listed_champions(league).get(y, (None, None))
         champ = clubs.find(ln, ll) if ln else None
@@ -294,7 +354,7 @@ def run(league, y, dry=False):
         unparsed.append(("champion", f"{basis} names {champ}; the last playoff series was won by {final}"))
 
     # checks: a league plays only itself, so wins = losses (+ nothing) and goals for = goals against
-    sw, sl = sum(r["w"] for r in std), sum(r["l"] for r in std)
+    sw, sl = sum(r["w"] or 0 for r in std), sum(r["l"] or 0 for r in std)
     gf, ga = sum(r["gf"] or 0 for r in std), sum(r["ga"] or 0 for r in std)
     flags = []
     sl += sum((r.get("otl") or 0) + (r.get("sol") or 0) for r in std)
@@ -324,10 +384,17 @@ def run(league, y, dry=False):
         if r["team"] in seen_ts: continue
         seen_ts.add(r["team"])
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
+    basis_standing = "standings table"
+    snapshot = re.search(r"Standings as of (" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl else None
+    if snapshot:
+        date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
+        month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))
+        basis_standing += f": as of {int(date[3]):04}-{month:02}-{int(date[2]):02}"
     for r in std:
+        if r["rank"] is None: continue
         out.append("insert into %s.standing values (%s,%d,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);" % (
             S, q(league), y, q(r["team"]), q(r["division"] or ("Overall" if league in IHL else "League")), q(r["conference"]), r["rank"], n(r.get("gp")), n(r.get("w")), n(r.get("l")), n(r.get("t")),
-            n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r["affiliation"]), q("standings table")))
+            n(r.get("otl")), n(r.get("sol")), n(r.get("pts")), n(r.get("gf")), n(r.get("ga")), q(r["link"]), q(r["affiliation"]), q(basis_standing)))
     for s in series:
         out.append(f"insert into {S}.series values ({q(league)}, {y}, {q(s['round'])}, {s['no']}, {q(s['winner'])}, {q(s['loser'])}, {n(s['ww'])}, {n(s['lw'])}, "
                    f"{n(s.get('gw'))}, {n(s.get('gl'))}, {q(s['kind'])}, {q(s['src'])}) on conflict do nothing;")
