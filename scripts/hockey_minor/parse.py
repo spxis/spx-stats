@@ -270,20 +270,30 @@ def expand_sections(text, pages):
 BRACKET_NAME = r"(?:[^{}|\n]*[Bb]racket[^{}|\n]*|#invoke:\s*Build bracket)"
 
 
-def bracket_series(text, marked_ties=False):
+def bracket_series(text, marked_ties=False, game_scores=False):
     """Series from bracket templates ({{8TeamBracket}}, {{AHLBracket 1992-1995}}, {{#invoke:Build bracket}}): per round, the teams listed (slots in order)
-    meet two by two; the score is games won, or goals in a total-goals round.
+    meet two by two; the score is games won, or goals in a total-goals round. SPHL brackets can list individual game scores instead.
     -> (series, unpaired): series are (round name, team A, link A, score A, team B, link B, score B)."""
     out, odd = [], []
     for body in templates(text, BRACKET_NAME):
         kv = kv_of(body)
         rounds = {}
         for k, v in kv.items():
-            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)", k)
-            if m: rounds.setdefault(int(m.group(1)), {}).setdefault(int(m.group(3)), {})[m.group(2)] = v
+            m = re.fullmatch(r"rd(\d+)-(team|score)(\d+)(?:-(\d+))?", k)
+            if not m or (m[4] and (not game_scores or m[2] != "score")):
+                continue
+            slot = rounds.setdefault(int(m[1]), {}).setdefault(int(m[3]), {})
+            slot[f"game{m[4]}" if m[4] else m[2]] = v
         for rd in sorted(rounds):
-            name = clean(kv.get(f"rd{rd}", "")) or f"Round {rd}"
-            if marked_ties:
+            label = kv.get(f"rd{rd}", "")
+            if game_scores:
+                label = re.split(r"<br\s*/?>", label, maxsplit=1)[0]
+                if rd == max(rounds):
+                    label = "President's Cup Final"
+                elif not label:
+                    label = "Semifinals" if len(rounds) == 2 else {1: "Quarterfinals", 2: "Semifinals"}.get(rd, "")
+            name = clean(label) or f"Round {rd}"
+            if marked_ties or game_scores:
                 # Keep the published slots: a bye in slot 2 does not pair slot 1 with slot 3.
                 pairs = [(rounds[rd][n], rounds[rd].get(n + 1, {})) for n in sorted(rounds[rd]) if n % 2]
             else:
@@ -297,6 +307,12 @@ def bracket_series(text, marked_ties=False):
                     mm = re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", s["team"])
                     return (clean(s["team"]), mm.group(1).strip() if mm else None, intof(clean(s.get("score", ""))))
                 (ta, la, sa), (tb, lb, sb) = side(a), side(b)
+                if game_scores and sa is None and sb is None:
+                    results = [(intof(clean(a[k])), intof(clean(b[k]))) for k in a.keys() & b.keys() if k.startswith("game")]
+                    played = [(ga, gb) for ga, gb in results if ga is not None and gb is not None]
+                    if played:
+                        sa = sum(ga > gb for ga, gb in played)
+                        sb = sum(gb > ga for ga, gb in played)
                 if not ta or not tb or sa is None or sb is None: continue
                 if marked_ties and sa == sb:
                     ba, bb = [any(s.get(k, "").startswith("'''") for k in ("team", "score")) for s in (a, b)]
@@ -780,6 +796,24 @@ def listed_champions(text):
             name = clean(last)
             if name: out[int(ym.group(1))] = (name, lm.group(1).strip() if lm else None)
     return out
+
+
+def sphl_award_winners(text, heading):
+    """The SPHL article lists Cup winners by ending year and Coffey winners by season."""
+    hs = headings(text)
+    winners = {}
+    for pos, _, body in leaf_tables(text):
+        if heading not in heading_path(hs, pos):
+            continue
+        _, rows = rows_of(body)
+        for kind, cells in rows:
+            if kind != "d" or len(cells) < 3:
+                continue
+            year = re.fullmatch(r"(\d{4})(?:[–-]\d{2})?", clean(cells[0]))
+            if year:
+                name, link, _ = team_of(cells[1])
+                winners[int(year[1]) - (heading == "President's Cup")] = (name, link)
+    return winners
 
 
 def turner_finals(text):

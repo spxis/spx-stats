@@ -21,7 +21,7 @@ DS1 = os.path.join(HERE, "..", "daily", "ds1.sh")
 S = "legacy_wikipedia_hockey_minor"
 NO_ARCHIVE = "--no-archive" in sys.argv
 IHL = {"ihl", "ihl2"}
-TIDY_ROUNDS = {"echl", "ohl", "whl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
+TIDY_ROUNDS = {"echl", "ohl", "whl", "sphl"} | IHL # leagues read with the later parsers (game blocks and tables as series sources, round names cleaned of dates, "(Best of 5)" and old spellings and numbered
                             # by stage); the AHL's rows were loaded as they came and stay as they are
 
 
@@ -91,6 +91,9 @@ def listed_champions(league):
     """The champion column of the league's list of seasons (an infobox is missing in the early articles)."""
     if league not in _LISTED:
         _LISTED[league] = {}
+        if league == "sphl":
+            text = F.F.page("league", F.LEAGUES[league][3])
+            _LISTED[league] = P.sphl_award_winners(P.strip_comments(text or ""), "President's Cup")
         for t in F.LEAGUES[league][4]:
             f = os.path.join(F.CACHE, "league", F.F.fname(t))
             if t.startswith("List of") and os.path.exists(f):
@@ -165,7 +168,7 @@ def run(league, y, dry=False):
 
     # playoff series: the season article's bracket (a section of the playoffs article in recent years), else its sentences, else the playoffs article's bracket
     series, how = [], None
-    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl)
+    br, odd = P.bracket_series(full, marked_ties=league in IHL or ohl or whl, game_scores=sphl)
     unparsed += [("bracket", o) for o in odd]
     if br:
         how = "bracket"
@@ -315,7 +318,7 @@ def run(league, y, dry=False):
                 unparsed.append(("final", f"Club unmatched in trophy article: {w} / {l}"))
 
     if league in TIDY_ROUNDS:
-        if ohl or whl:
+        if ohl or whl or sphl:
             for x in series:
                 x["round"] = re.sub(r"\b(Semi|Quarter)[ -]Final", r"\1final", x["round"], flags=re.I)
         if whl:
@@ -408,14 +411,14 @@ def run(league, y, dry=False):
         label = last["round"]
         if league in IHL:
             if P.round_stage(label) == 6: final = last["winner"]
-        elif re.search(r"(calder|kelly|riley) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
+        elif re.search(r"(calder|kelly|riley|president's) cup" + (r"|\bfinals?\b" if league in TIDY_ROUNDS else ""), label, re.I) and not re.search(r"division|conference|semi", label, re.I):
             final = last["winner"]
     if cup_final and (not champ or ohl or whl):
         champ, basis = cup_final, cup_title if ohl or whl else "the Turner Cup article"
     if not champ:
         ln, ll = listed_champions(league).get(y, (None, None))
         champ = clubs.find(ln, ll) if ln else None
-        if champ: cl_, basis = ll, f"the league's list of seasons"
+        if champ: cl_, basis = ll, "SPHL article's President's Cup table" if sphl else "the league's list of seasons"
     if not champ and final:
         champ, basis = final, "the winner of the last playoff series"
     elif champ and final and final != champ:
@@ -455,6 +458,9 @@ def run(league, y, dry=False):
         out.append(f"insert into {S}.team_season (league, season, team_name, link_title, affiliation, affiliation_links) values ({q(league)}, {y}, {q(r['team'])}, {q(r['link'])}, {q(r['affiliation'])}, {q(r.get('affiliation_links'))});")
     basis_standing = "standings table"
     snapshot = re.search(r"Standings as of (?:games through )?(" + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I) if ohl or whl else None
+    if sphl:
+        snapshot = re.search(r"^===\s*(?:Final )?Standings\s*===\s*<small>As of ("
+                             + P.MONTH_WORDS + r"\s+\d{1,2}),?\s+(\d{4})", text, re.I | re.M)
     if snapshot:
         date = P.DATE_RE.match(snapshot[1] + ", " + snapshot[2])
         month = next(v for k, v in P.MONTHS.items() if k.startswith(date[1].lower()[:3]))

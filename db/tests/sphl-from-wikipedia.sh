@@ -46,6 +46,7 @@ for file in db/migrations/*.sql; do
   psql_ -1 < "$file" > /dev/null
 done
 psql_ < "$ARCHIVE"
+check "the archive includes every cached file" "$(q "select count(*) from legacy_files.raw_archive")" "$(find "$RAW" -type f | wc -l | tr -d ' ')"
 check "archived source bytes match their SHA-256" "$(q "select bool_and(sha256 = encode(sha256(data), 'hex')) from legacy_files.raw_archive")" t
 export HOCKEY_MINOR_RUN_DATE="$(q "select min(saved_on) from legacy_files.raw_archive")"
 python3 -I scripts/hockey_minor/season.py sphl --no-archive >/dev/null
@@ -60,8 +61,10 @@ check "23 seasons, 23 franchises, 205 team seasons, 205 home arenas" "$(q "
          count(t.team_season_id) || '/' || count(t.home_venue_id)
   from core.season s join core.team_season t using(season_id) where s.league_code='sphl'")" 23/23/205/205
 check "25 Wikidata club IDs, without the item that combines multiple Columbus franchises" "$(q "
-  select count(*) from core.external_id x join core.franchise f on x.entity_id=f.franchise_id
-  where x.entity_kind='franchise' and f.source_key like 'sphl:%' and x.external_key <> 'Q1112758'")" 25
+  select count(*) || '/' || count(*) filter (where x.external_key='Q1112758')
+  from core.external_id x join core.franchise f on x.entity_id=f.franchise_id
+  join meta.source src on src.source_id=x.source_id
+  where x.entity_kind='franchise' and f.source_key like 'sphl:%' and src.code='wikidata'")" 25/0
 check "Augusta and Macon share a franchise, with no team seasons during the hiatus" "$(q "
   select string_agg(s.start_year::text, ',' order by s.start_year)
   from core.team_season t join core.season s using(season_id) join core.franchise f using(franchise_id)
@@ -73,6 +76,45 @@ check "Jacksonville played at Jacksonville Ice in 2007–08" "$(q "
 check "Pee Dee's 2026–27 club is distinct from the Cyclones" "$(q "
   select count(distinct franchise_id) from core.franchise_identity where full_name in ('Pee Dee Cyclones','Pee Dee IceCats')")" 2
 
+step 302_sphl_standings_playoffs
+check "193 standings across the 22 completed or curtailed seasons" "$(q "
+  select count(*) || '/' || count(distinct t.season_id)
+  from core.standing st join core.team_season t using(team_season_id) where st.source_key like 'wpsphl:standing:%'")" 193/22
+check "2004–05 top standing: Knoxville with 34 wins and 68 points" "$(q "
+  select concat_ws('/', i.full_name, st.wins, st.points)
+  from core.standing st join core.team_season t using(team_season_id)
+  join core.franchise_identity i using(franchise_identity_id) join core.season s using(season_id)
+  where s.league_code='sphl' and s.start_year=2004 and st.league_rank=1")" "Knoxville Ice Bears/34/68"
+check "125 playoff series with a winner and both game-win totals" "$(q "
+  select count(*) || '/' || count(*) filter (where winner_team_season_id is not null
+    and higher_seed_wins is not null and lower_seed_wins is not null)
+  from core.series where source_key like 'wpsphl:series:%'")" 125/125
+final() {
+  q "select concat_ws('/', i.full_name, r.higher_seed_wins, r.lower_seed_wins)
+     from core.series r join core.season s using(season_id)
+     join core.team_season t on t.team_season_id=r.winner_team_season_id
+     join core.franchise_identity i using(franchise_identity_id)
+     where s.league_code='sphl' and s.start_year=$1 and r.round_label='President''s Cup Final'"
+}
+check "2005 Cup final: Columbus swept Macon in two games" "$(final 2004)" "Columbus Cottonmouths/2/0"
+check "2026 Cup final: Evansville beat Peoria in five games" "$(final 2025)" "Evansville Thunderbolts/3/2"
+check "21 President's Cup winners and 21 Coffey Trophy winners" "$(q "
+  select count(*) filter (where a.kind='championship') || '/' || count(*) filter (where a.kind='team_award')
+  from core.award_winner w join core.award a using(award_id) where a.league_code='sphl'")" 21/21
+check "2012–13: Fayetteville won the Coffey Trophy and Pensacola won the Cup" "$(q "
+  select string_agg(w.winner_name, '/' order by a.kind desc)
+  from core.award_winner w join core.award a using(award_id) join core.season s using(season_id)
+  where a.league_code='sphl' and s.start_year=2012")" "Fayetteville FireAntz/Pensacola Ice Flyers"
+check "2019–20 has standings but no playoff series or award winner" "$(q "
+  select (select count(*) from core.standing st join core.team_season t using (team_season_id) where t.season_id=s.season_id)
+         || '/' || (select count(*) from core.series r where r.season_id=s.season_id)
+         || '/' || (select count(*) from core.award_winner w where w.season_id=s.season_id)
+  from core.season s where s.league_code='sphl' and s.start_year=2019")" 10/0/0
+check "2026–27 has no published standings or awards in the source snapshot" "$(q "
+  select (select count(*) from core.standing st join core.team_season t using(team_season_id) where t.season_id=s.season_id)
+         || '/' || (select count(*) from core.award_winner w where w.season_id=s.season_id)
+  from core.season s where s.league_code='sphl' and s.start_year=2026")" 0/0
+
 keys() {
   q "select md5(string_agg(k, ',' order by k)) from (
        select 'c:' || franchise_id || ':' || source_key as k from core.franchise where source_key like 'sphl:%'
@@ -81,9 +123,30 @@ keys() {
        union all select 't:' || t.team_season_id || ':' || t.franchise_identity_id || ':' || t.home_venue_id
        from core.team_season t join core.season s using(season_id) where s.league_code='sphl'
        union all select 'v:' || venue_id || ':' || source_key from core.venue
+       union all select 's:' || series_id || ':' || source_key from core.series where source_key like 'wpsphl:%'
+       union all select 'a:' || award_winner_id || ':' || source_key from core.award_winner where source_key like 'wpsphl:%'
      ) x"
 }
 before="$(keys)"
 build_clubs
-check "rerunning club and arena builds preserves IDs" "$(keys)" "$before"
+step 302_sphl_standings_playoffs
+check "rerunning the builds preserves IDs" "$(keys)" "$before"
+
+q "insert into ref.sport(sport_code,name) values ('baseball','Baseball'),('football','Football') on conflict do nothing;
+   insert into ref.league(league_code,sport_code) values ('nhl','hockey'),('ahl','hockey'),('echl','hockey'),
+   ('ohl','hockey'),('whl','hockey'),('memorial','hockey'),('mlb','baseball'),('cfl','football') on conflict do nothing;" >/dev/null
+for build in 165_champions_from_games 166_nfl_champions_from_wikipedia 172_champion_franchises \
+  175_team_brand 175_team_logo_extra 175_team_logo_fit 175_team_logo_join 178_alignment 179_abbreviations \
+  183_season_notes 190_player_index 191_team_season_index 192_team_index 196_title_not_awarded \
+  198_home_venue 199_game_venue 209_venue_game_summary 221_row_id_map; do
+  step "$build"
+done
+q "select api.refresh()" >/dev/null
+check "anon sees the 2026 champion and the 2019–20 title gap" "$(q "
+  set role anon;
+  select (select champion from api.season_summary where league='sphl' and year=2025)
+         || '/' || (select count(*) from api.title_not_awarded where league='sphl' and year=2019)")" "Evansville Thunderbolts/1"
+for check_file in db/checks/{040,051,052,053,093}_*.sql; do
+  check "$(basename "$check_file") returns no rows on scratch" "$(psql_ < "$check_file")" ""
+done
 printf '%s SPHL scratch checks passed\n' "$passed"
