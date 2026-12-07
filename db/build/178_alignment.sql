@@ -67,7 +67,7 @@ create function pg_temp.canon(lg text, lvl text, raw text) returns text[] langua
         case lower(btrim(raw)) when 'eastern' then array['Eastern Division', 'East'] when 'western' then array['Western Division', 'West']
              when 'capitol' then array['Capitol Division', 'Capitol'] when 'century' then array['Century Division', 'Century']
              when 'central' then array['Central Division', 'Central'] when 'coastal' then array['Coastal Division', 'Coastal'] end)
-    when lg in ('ihl', 'ihl2', 'ohl', 'whl') then array[btrim(raw), regexp_replace(btrim(raw), ' (Division|Conference)$', '')]
+    when lg in ('ihl', 'ihl2', 'ohl', 'whl', 'ojhl', 'ojhlcchl') then array[btrim(raw), regexp_replace(btrim(raw), ' (Division|Conference)$', '')]
     when lvl = 'conference' then case regexp_replace(lower(btrim(raw)), ' conference$', '')
         when 'eastern' then array['Eastern Conference', 'East'] when 'east' then array['Eastern Conference', 'East']
         when 'western' then array['Western Conference', 'West'] when 'west' then array['Western Conference', 'West']
@@ -98,7 +98,7 @@ from core.team_season t join core.season s using (season_id)
 left join core.franchise_identity i using (franchise_identity_id)
 left join lateral (select x.full_name, x.nickname from core.franchise_identity x where x.franchise_id = t.franchise_id and i.franchise_identity_id is null
                    order by abs(extract(year from lower(x.valid_during)) - s.start_year) limit 1) n on true  -- a season with no identity of its own: the nearest era's name
-where s.league_code in ('nhl', 'nba', 'mlb', 'nfl', 'cfl', 'afl', 'aafc', 'wha', 'wnba', 'pwhl', 'nwsl', 'ahl', 'echl', 'ihl', 'ihl2', 'ohl', 'whl');
+where s.league_code in ('nhl', 'nba', 'mlb', 'nfl', 'cfl', 'afl', 'aafc', 'wha', 'wnba', 'pwhl', 'nwsl', 'ahl', 'echl', 'ihl', 'ihl2', 'ohl', 'whl', 'ojhl', 'ojhlcchl');
 create index on ts (lg, y, franchise_id);
 
 -- ---------------------------------------------------------------------------------------------- evidence
@@ -217,7 +217,7 @@ select league, season, coalesce(conference || ' ', '') || division,
        case when division = 'Overall' then conference else division end,
        case when division <> 'Overall' then conference end, team, pg_temp.flat(team)
 from legacy_wikipedia_hockey_minor.standing
-where league in ('ihl', 'ihl2', 'ohl', 'whl') and (division <> 'Overall' or conference is not null);
+where league in ('ihl', 'ihl2', 'ohl', 'whl', 'ojhl', 'ojhlcchl') and (division <> 'Overall' or conference is not null);
 create temp table wmatch as
 select w.*, coalesce(
     (select min(ts.franchise_id) from ts where ts.lg = w.lg and ts.y = w.y and pg_temp.flat(ts.full_name) = w.fl having count(*) = 1),

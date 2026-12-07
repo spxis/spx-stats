@@ -66,6 +66,13 @@ class OjhlParseTests(unittest.TestCase):
                                      None, "Lindsay Muskies", 4, 0, "games won"))
         self.assertEqual(values[1][1:7], (None, "Newmarket Hurricanes (2025)", "Trenton Golden Hawks", None, 4, 2))
 
+    def test_club_history_matches_scores_after_opponent(self):
+        values = list(ojhl.history_series(
+            "Won first round against [[North York Rangers|North York]] (4:0)", "Toronto Jr. Canadiens",
+        ))
+        self.assertEqual(values, [("first round", "Toronto Jr. Canadiens", None,
+                                   None, "North York Rangers", 4, 0, "games won")])
+
 
 if __name__ == "__main__":
     unittest.main()

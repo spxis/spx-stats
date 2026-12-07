@@ -282,7 +282,9 @@ def history_series(playoffs, name):
         link = P.team_of(entry)[1]
         plain = P.clean(entry)
         m = re.match(r"(Won|Lost)\s+(.+?)[, ]+\s*(\d+)\s*[-–:]\s*(\d+)\b", plain, re.I)
-        if not m or not link or not re.search(r"\b(quarters?|semi-?finals?|finals?|round)\b", m[2], re.I):
+        if not m:
+            m = re.match(r"(Won|Lost)(?: in)?\s+(.+?)\s+against\s+.+?\((\d+)\s*[-–:]\s*(\d+)\)", plain, re.I)
+        if not m or not link or not re.search(r"\b(quarters?|semi-?finals?|finals?|round|league)\b", m[2], re.I):
             continue
         a, b = sorted((int(m[3]), int(m[4])), reverse=True)
         if a == b or a > 4:
@@ -291,6 +293,8 @@ def history_series(playoffs, name):
         label = re.sub(r"\bDiv\.?\s*", "Division ", label, flags=re.I)
         label = re.sub(r"\bQuarters?(?:-?finals?)?\b", "Quarterfinals", label, flags=re.I)
         label = re.sub(r"^(?:NW |SE |SW |NE )", "", label, flags=re.I)
+        if label.lower() == "league":
+            label = "Final"
         if re.search(r"centennial|royal bank|hewitt|national|regional|sutherland|\bSC\b", label, re.I) or link == "Sutherland Cup":
             continue
         won = m[1].lower() == "won"
@@ -315,6 +319,9 @@ def seasons(league, years, dry, write, quote):
             text, page, revision = "", title, rev
         provenance = f"enwiki:{page}@{revision}"
         rows = standings(text)
+        if year == 2021:
+            for row in rows:
+                row["overall_winner"] = False  # z marks a conference winner in these tables
         members = {row["club"]: row for row in main}
         links = {row["team"]: row["link"] for row in rows}
         directory_rows = {club_name: (link, conference) for club_name, link, conference in directory(history)}
@@ -420,6 +427,9 @@ def seasons(league, years, dry, write, quote):
                     existing = results[key]
                     if (existing[1], existing[3], existing[4]) != (win, aw, bw):
                         issues.append(("playoffs", f"{stage}: conflicting results for {win} and {loss}"))
+                        if existing[-1] != provenance and existing[1] == win:
+                            results[key] = (*existing[:3], aw if aw == existing[3] else None,
+                                            bw if bw == existing[4] else None, *existing[5:])
                     continue
                 results[key] = (stage, win, loss, aw, bw, kind, source)
 
@@ -503,18 +513,16 @@ def ordering(label):
     lower = label.lower()
     if "buckland cup final" in lower:
         return 8
-    if trophy("ojhl", 2025).lower() in lower and "final" in lower or re.search(r"\bchampionship final$", lower):
+    if "buckland trophy final" in lower or "championship final" in lower:
         return 7
-    if "conference final" in lower:
+    if "conference final" in lower or "rd of 4" in lower:
         return 6
-    if "division final" in lower or "conference semifinal" in lower:
-        return 5
-    if "division semifinal" in lower or "quarter" in lower:
+    if "division final" in lower:
         return 4
-    if "semi" in lower:
+    if lower.startswith("semifinal"):
         return 6
-    if "second" in lower or "round 2" in lower:
+    if "semifinal" in lower or "second" in lower or "round 2" in lower or "round of 8" in lower:
         return 3
-    if "first" in lower or "round 1" in lower:
+    if "quarter" in lower or "first" in lower or "round 1" in lower or "round of 16" in lower:
         return 2
     return 1
