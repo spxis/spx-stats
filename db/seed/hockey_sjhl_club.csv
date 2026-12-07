@@ -1,0 +1,36 @@
+first_year,last_year,franchise_key,name,city,nickname,country,article,revision_id,qid
+1968,1969,whl:REGINA,Regina Pats,Regina,Pats,CA,Regina Pats,1375580316,Q201886
+1968,1969,whl:CANUCKS,Moose Jaw Canucks,Moose Jaw,Canucks,CA,Moose Jaw Canucks,1333882524,Q1315587
+1971,1983,whl:CANUCKS,Moose Jaw Canucks,Moose Jaw,Canucks,CA,Moose Jaw Canucks,1333882524,Q1315587
+1968,9999,whl:WEYBURN,Weyburn Red Wings,Weyburn,Red Wings,CA,Weyburn Red Wings,1384966463,Q1447605
+1968,1968,sjhl:SASKATOON,Saskatoon Macs,Saskatoon,Macs,CA,Saskatoon Olympics,1364852038,Q7425669
+1969,1977,sjhl:SASKATOON,Saskatoon Olympics,Saskatoon,Olympics,CA,Saskatoon Olympics,1364852038,Q7425669
+1978,1981,sjhl:SASKATOON,Saskatoon J's,Saskatoon,J's,CA,Saskatoon Olympics,1364852038,Q7425669
+1970,1981,sjhl:REGINABLUES,Regina Pat Blues,Regina,Pat Blues,CA,Regina Blues,1310653755,Q7308437
+1970,9999,sjhl:MELVILLE,Melville Millionaires,Melville,Millionaires,CA,Melville Millionaires,1383984410,Q6813893
+1970,9999,sjhl:HUMBOLDT,Humboldt Broncos,Humboldt,Broncos,CA,Humboldt Broncos,1376696224,Q2926065
+1970,1975,sjhl:NOTREDAME,Notre Dame Hounds,Wilcox,Hounds,CA,Notre Dame Hounds,1387024586,Q3141305
+1987,2024,sjhl:NOTREDAME,Notre Dame Hounds,Wilcox,Hounds,CA,Notre Dame Hounds,1387024586,Q3141305
+2025,9999,sjhl:NOTREDAME,Warman Wolverines,Warman,Wolverines,CA,Warman Wolverines,1355428289,Q134966671
+1971,9999,sjhl:ESTEVAN,Estevan Bruins,Estevan,Bruins,CA,Estevan Bruins,1387577375,
+1971,1981,whl:PRINCEALBERT,Prince Albert Raiders,Prince Albert,Raiders,CA,Prince Albert Raiders,1354401559,Q572775
+1972,9999,sjhl:YORKTON,Yorkton Terriers,Yorkton,Terriers,CA,Yorkton Terriers,1386961705,Q8055791
+1973,1982,sjhl:BATTLEFORDS,Battlefords Barons,North Battleford,Barons,CA,Battlefords North Stars,1380473657,Q4873134
+1983,1999,sjhl:BATTLEFORDS,North Battleford North Stars,North Battleford,North Stars,CA,Battlefords North Stars,1380473657,Q4873134
+2000,9999,sjhl:BATTLEFORDS,Battlefords North Stars,North Battleford,North Stars,CA,Battlefords North Stars,1380473657,Q4873134
+1974,1982,sjhl:SWIFTCURRENT,Swift Current Broncos,Swift Current,Broncos,CA,Swift Current Broncos (SJHL),1342463102,Q7656038
+1983,1985,sjhl:SWIFTCURRENT,Swift Current Indians,Swift Current,Indians,CA,Swift Current Broncos (SJHL),1342463102,Q7656038
+1982,1987,ajhl:LLOYDMINSTER,Lloydminster Lancers,Lloydminster,Lancers,CA,Lloydminster Bobcats,1383024105,Q6662846
+1984,1985,sjhl:FLINFLON,Creighton Bombers,Creighton,Bombers,CA,Flin Flon Bombers,1380582708,
+1986,9999,sjhl:FLINFLON,Flin Flon Bombers,Flin Flon,Bombers,CA,Flin Flon Bombers,1380582708,
+1985,9999,sjhl:NIPAWIN,Nipawin Hawks,Nipawin,Hawks,CA,Nipawin Hawks,1380590112,Q7039427
+1987,1993,sjhl:RAGE,Minot Americans,Minot,Americans,US,Saskatoon Rage,1380849268,Q7425674
+1994,1996,sjhl:RAGE,Minot Top Guns,Minot,Top Guns,US,Saskatoon Rage,1380849268,Q7425674
+1997,1997,sjhl:RAGE,Beardy's Rage,Beardy's 97,Rage,CA,Saskatoon Rage,1380849268,Q7425674
+1998,1998,sjhl:RAGE,Saskatoon Rage,Saskatoon,Rage,CA,Saskatoon Rage,1380849268,Q7425674
+1988,9999,sjhl:MELFORT,Melfort Mustangs,Melfort,Mustangs,CA,Melfort Mustangs,1334198597,Q6812235
+1991,1992,sjhl:KINDERSLEY,Saskatoon Titans,Saskatoon,Titans,CA,Kindersley Klippers,1380604445,Q3197882
+1993,9999,sjhl:KINDERSLEY,Kindersley Klippers,Kindersley,Klippers,CA,Kindersley Klippers,1380604445,Q3197882
+1993,2000,sjhl:LEBRET,Lebret Eagles,Lebret,Eagles,CA,Lebret Eagles,1363619122,Q6511419
+1998,2024,sjhl:LARONGE,La Ronge Ice Wolves,La Ronge,Ice Wolves,CA,La Ronge Ice Wolves,1380275752,Q6464961
+2025,9999,sjhl:LARONGE,La Ronge Ice Wolves,Lac la Ronge 156,Ice Wolves,CA,La Ronge Ice Wolves,1380275752,Q6464961
