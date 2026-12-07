@@ -5,6 +5,7 @@
   season.py ajhl --sql-out FILE [YEAR ...]
   season.py centennial-ajhl --sql-out FILE [SEASON START YEAR ...]
   season.py memorial [--dry] [--no-archive] [--sql-out FILE] [CUP YEAR ...]
+  season.py mjhl|centennial-mjhl --sql-out FILE [START YEAR ...]   replay archived MediaWiki revisions
   season.py --extras [--dry] [--no-archive]                archive the league articles (the league article, the list of seasons)
 
 For each season: fetch.py saves the season article, its standings templates and its playoffs article (raw, never edited); every file is copied byte
@@ -1099,6 +1100,12 @@ def main(args):
         if not (args.dry or NO_ARCHIVE):
             raise SystemExit("Archive the SJHL source before loading and pass --no-archive or --sql-out")
         sjhl_seasons(args.years, args.dry)
+    elif args.league in ("mjhl", "centennial-mjhl"):
+        import mjhl
+        if not args.dry and not args.sql_out:
+            raise SystemExit("MJHL reads an archived MediaWiki cache. Use --sql-out or --dry.")
+        load = mjhl.load if args.league == "mjhl" else mjhl.load_centennial
+        load(F.CACHE, F.RUN_DATE, psql, args.dry, args.years)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))
@@ -1127,7 +1134,7 @@ if __name__ == "__main__":
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
     cli.add_argument("--with-qmjhl", action="store_true", help="include QMJHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
-    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl", "sjhl"))
+    cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial", "ajhl", "centennial-ajhl", "sjhl", "mjhl", "centennial-mjhl"))
     cli.add_argument("years", nargs="*", type=int)
     args = cli.parse_intermixed_args()
     if not args.extras and not args.league: cli.error("choose a league or --extras")

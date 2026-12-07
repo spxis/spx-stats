@@ -128,7 +128,7 @@ def group_names(hs, pos, text=None):
 OHL_GROUP = re.compile(r"(?:.+ (?:Division|Conference)|Group \w+|(?:Provincial|Metro) Jr\. A\.)$", re.I)
 
 
-def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False, sphl=False, nahl=False, fphl=False, goals_required=True):
+def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=False, sphl=False, nahl=False, fphl=False, mjhl=False, goals_required=True):
     """-> (rows, unparsed). A row: team, link, affiliation, division (the table's first header cell, else its caption), conference, rank_in_table and the numbers.
     A table that ranks a whole conference (headed "American Conference") is left out when the season also has the tables of its divisions."""
     hs = headings(text)
@@ -137,7 +137,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
     for start, end, body in leaf_tables(text):
         path = heading_path(hs, start)
         if not any(re.search(r"standings?|regular season|final", h, re.I) for h in path) and not (fphl and "Teams" in path): continue
-        junior = ohl or whl or qmjhl or ushl or nahl
+        junior = ohl or whl or qmjhl or ushl or nahl or mjhl
         if (junior or sphl) and any(re.search(r"play-?offs?", h, re.I) for h in path): continue
         cap, trs = rows_of(body)
         head = next((c for k, c in trs if k == "h" and (not fphl or len(c) > 1)), None)
@@ -153,7 +153,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
                 key = {"OTW": "otw", "OW": "otw", "SW": "sow", "SOW": "sow", "PCT": "pct", "PTS%": "pct", "%": "pct"}.get(label)
                 if key:
                     idx[key] = i
-        if not required.issubset(idx) and not (nahl and {"w", "l", "pts"}.issubset(idx)): continue
+        if not required.issubset(idx) and not (nahl and {"w", "l", "pts"}.issubset(idx)) and not (mjhl and {"w", "l"}.issubset(idx)): continue
         ti = max(min(idx.values()) - 1, 0)                          # the club column: one before the first number (a rank column may come first)
         if junior and "TEAM" in names: ti = names.index("TEAM")
         div = (clean(head[0]) or clean(cap) or None) if ti == 0 else (clean(cap) or clean(head[0]) or None)
@@ -170,6 +170,8 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
             div = next((label for label in reversed(path) if label.endswith(" Division")), "Overall")
         rank = 0
         for k, cells in trs:
+            if mjhl and k == "h" and len(cells) > ti and OHL_GROUP.fullmatch(clean(cells[ti])):
+                div, rank = clean(cells[ti]).title(), 0
             if junior and len(cells) == 1 and OHL_GROUP.fullmatch(clean(cells[0])):
                 div, rank = clean(cells[0]), 0
                 continue
@@ -210,7 +212,7 @@ def parse_standings(text, v2=False, ohl=False, whl=False, qmjhl=False, ushl=Fals
             if junior and "DIV" in names and names.index("DIV") < len(cells):
                 group = clean(cells[names.index("DIV")])
                 if group and not group.lower().endswith("division"): group += " Division"
-            printed_rank = intof(values[names.index("RANK")]) if (whl or qmjhl and div == "Overall") and conf and "RANK" in names else None
+            printed_rank = intof(values[names.index("RANK")]) if (mjhl or (whl or qmjhl and div == "Overall") and conf) and "RANK" in names else None
             row = dict(team=name, link=link, affiliation=aff, affiliation_links=aff_links,
                        division=group, conference=conf, rank=printed_rank or rank, **vals)
             if whl or qmjhl:
