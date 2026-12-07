@@ -617,6 +617,11 @@ def extras(dry):
 def main(args):
     if args.extras:
         extras(args.dry)
+    elif args.league in ("ojhl", "ojhlcchl"):
+        import ojhl
+        if not args.dry and not args.sql_out:
+            raise SystemExit("Ontario junior source replay requires --sql-out FILE or --dry")
+        ojhl.seasons(args.league, args.years or F.years(args.league), args.dry, psql, q)
     elif args.league == "memorial":
         text = F.F.page("league", "List of Memorial Cup champions")
         finalists = P.memorial_finalists(P.strip_comments(text))

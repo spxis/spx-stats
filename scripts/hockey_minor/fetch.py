@@ -8,6 +8,8 @@ Leagues (fetch.py LEAGUE [YEAR ...], default every season):
   ihl2  the United Hockey League's IHL era, 2007-08 to 2009-10 (3 seasons)
   ohl   Ontario major junior hockey, 1933-34 onward (OHA Junior A, OMJHL, OHL)
   whl   Western major junior hockey, 1966-67 onward (CMJHL, WCJHL, WCHL, WHL)
+  ojhl  Ontario junior hockey, including the Central Junior B and OPJHL eras
+  ojhlcchl  Central Canadian Hockey League, the 2009-10 Ontario split
 A season is named by the year it starts (1936 = 1936-37). Raw wikitext is saved exactly as served (action=raw), never edited; one request
 per 2.5 s, identified User-Agent, backoff on 429/5xx (the HTTP and cache code is scripts/nfl/fetch.py's). Existing files are never refetched.
 Besides the season article the fetcher saves the season's playoffs article where there is one, and the article the season article takes a section of ("{{#section:2019 Calder Cup
@@ -45,6 +47,9 @@ LEAGUES = {
              "Canadian Hockey League", "Memorial Cup", "List of Memorial Cup champions"], ""),
     "whl": (1966, 2026, "WHL", "Western Hockey League",
             ["List of WHL seasons", "Ed Chynoweth Cup", "Canadian Hockey League"], ""),
+    "ojhl": (1954, 2025, "OJHL", "Ontario Junior Hockey League",
+             ["List of Ontario Hockey Association Junior A seasons", "Centennial Cup"], ""),
+    "ojhlcchl": (2009, 2009, "CCHL", "Ontario Junior Hockey League", [], ""),
 }
 
 
@@ -55,6 +60,15 @@ def span(y): return f"{y}–{str(y + 1)[2:]}"          # 1936 -> "1936–37"
 
 
 def season_title(league, y):
+    if league == "ojhl":
+        if y < 1992:
+            return LEAGUES[league][3]
+        name = ("CJAHL" if y == 1992 else "OPJHL" if y < 2008 else
+                "OJAHL" if y == 2009 else "OJHL")
+        year = "1999–2000" if y == 1999 else span(y)
+        if y in (2020, 2021):
+            year = year.replace("–", "-")  # title linked from the season index
+        return f"{year} {name} season"
     year = "1999–2000" if league in ("ihl", "ohl", "whl") and y == 1999 else span(y)
     if league == "ohl" and y < 1974:
         return "List of OHA Junior A standings"
@@ -99,7 +113,8 @@ def section_pages(text):
 def fetch_season(league, y):
     """Fetch the season article, its standings templates and the pages it transcludes a section of. Returns (files relative to CACHE, text or None)."""
     files = []
-    text = F.page("season", season_title(league, y), files)
+    sub = "league" if league == "ojhl" and y < 1992 else "season"
+    text = F.page(sub, season_title(league, y), files)
     if text is None: return [], None
     for t in template_titles(text):
         F.page("template", "Template:" + t, files)
