@@ -520,6 +520,11 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False)
             western = P.sports_table_standings(western_text) or P.parse_standings(western_text, whl=True)[0]
         whl = Clubs(western)
         whl_links = {r["team"]: r["link"] for r in western}
+        quebec = []
+        if with_qmjhl and y >= 1970:
+            quebec_text = P.strip_comments(F.F.page("season", F.season_title("qmjhl", y - 1)) or "")
+            quebec, _ = P.qmjhl_standings(quebec_text)
+        qmjhl = Clubs(quebec)
 
         def ontario(name, link):
             if not link:
@@ -533,6 +538,10 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False)
                     return by_link
             return next((n for n in whl.names if P.loose(n) == P.loose(name)), None)
 
+        def quebec_club(name, link):
+            spelling = P.QMJHL_TEAM_SPELLING.get(name, name)
+            return qmjhl.by_link.get(lk(link)) or next((n for n in qmjhl.names if lk(n) == lk(spelling)), None)
+
         def entrant(name, link):
             # In a Memorial Cup record, the same franchise uses the name it wore in the Ontario table.
             club = ontario(name, link)
@@ -545,7 +554,11 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False)
                 return existing
             if name not in participants or not participants[name][0]:
                 west = western_club(name, link)
-                participants[name] = (link, "whl" if west else None, whl_links.get(west))
+                q_team = quebec_club(name, link)
+                if q_team:
+                    participants[name] = (link, "qmjhl", q_team)
+                else:
+                    participants[name] = (link, "whl" if west else None, whl_links.get(west))
             return name
 
         for name, link in entrants: entrant(name, link)
@@ -556,7 +569,7 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False)
             result = eastern.get(y - 1)
             if result:
                 w, wl, l, ll, ww, lw = result
-                if ontario(w, wl) or ontario(l, ll):
+                if ontario(w, wl) or ontario(l, ll) or quebec_club(w, wl) or quebec_club(l, ll):
                     ew, el = entrant(w, wl), entrant(l, ll)
                     eastern_pair = {ew, el}
                     wins = (None, None, ww, lw) if y == 1934 else (ww, lw, None, None)
@@ -564,7 +577,8 @@ def memorial(y, finalists, eastern, dry=False, with_whl=False, with_qmjhl=False)
                     if y == 1957:
                         bad.append("Eastern final: trophy table gives four wins to one with a tie; tournament article lists four wins and a tie")
             for rd, ta, la, wa, tb, lb, wb in P.bracket_series(P.strip_comments(text), marked_ties=True)[0]:
-                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)):
+                if not (ontario(ta, la) or ontario(tb, lb) or western_club(ta, la) or western_club(tb, lb)
+                        or quebec_club(ta, la) or quebec_club(tb, lb)):
                     continue
                 a_team, b_team = entrant(ta, la), entrant(tb, lb)
                 if {a_team, b_team} in ({champion, runner}, eastern_pair): continue
@@ -647,7 +661,7 @@ def main(args):
         text = F.F.page("league", "George Richardson Memorial Trophy")
         eastern = P.trophy_finals(text, "Total") | P.trophy_finals(text)
         for y in args.years or range(1934, 2027):
-            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl)
+            memorial(y, finalists, eastern, args.dry, with_whl=args.with_whl, with_qmjhl=args.with_qmjhl)
     else:
         F.fetch_league(args.league)
         for y in args.years or F.years(args.league):
@@ -660,6 +674,7 @@ if __name__ == "__main__":
     cli.add_argument("--dry", action="store_true")
     cli.add_argument("--no-archive", action="store_true")
     cli.add_argument("--with-whl", action="store_true", help="include WHL sources when parsing the Memorial Cup")
+    cli.add_argument("--with-qmjhl", action="store_true", help="include QMJHL sources when parsing the Memorial Cup")
     cli.add_argument("--sql-out", type=argparse.FileType("w"))
     cli.add_argument("league", nargs="?", choices=(*F.LEAGUES, "memorial"))
     cli.add_argument("years", nargs="*", type=int)

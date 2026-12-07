@@ -11,8 +11,9 @@ delete from core.title_not_awarded;
 insert into core.title_not_awarded (league_code, start_year, award, reason_en, reason_fr, reason_ja, source_id, source_url)
 select t.league, t.year, t.award, t.reason_en, nullif(t.reason_fr, ''), nullif(t.reason_ja, ''), src.source_id, nullif(t.source_url, '')
 from seed_title t
-join meta.source src on src.code = t.source;
+join meta.source src on src.code = t.source
+join ref.league l on l.league_code = t.league;
 
--- A seed row that matched no source is a typo: say so.
+-- Report rows with a missing source or a league absent from this database.
 select 'title_not_awarded seed rows not loaded' as what, (select count(*) from seed_title) - (select count(*) from core.title_not_awarded) as n
 where (select count(*) from seed_title) <> (select count(*) from core.title_not_awarded);
