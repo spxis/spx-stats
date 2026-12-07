@@ -41,13 +41,16 @@ class ReplayExport(unittest.TestCase):
     def test_relay_projection_uses_measured_cumulative_times(self):
         row = result(event_key="4x100free-m", sport="swimming", distance_m=400, stroke="freestyle",
                      lane=0, place_scope="round", time_s=191.01,
-                     relay_legs=[{"leg": 1, "time_s": 47.9}, {"leg": 2, "time_s": 48.0},
+                     relay_legs=[{"leg": 1, "time_s": 47.9, "qid": "Q123", "person_id": 456}, {"leg": 2, "time_s": 48.0},
                                  {"leg": 3, "time_s": 47.5, "cumulative_s": 143.39}])
         feed = EXPORT["kyogijo"]([row])["pool"]
         self.assertEqual(feed["lanes"], 10)
         swimmer, = feed["race"]["swimmers"]
         self.assertEqual(swimmer["splits"], [None, 47.9, None, 95.9, None, 143.39])
         self.assertNotIn("place", swimmer)
+        leg = EXPORT["result_record"](row)["relay_legs"][0]
+        self.assertEqual(leg["qid"], "Q123")
+        self.assertNotIn("person_id", leg)
 
     def test_no_lane_is_invented_and_track_relays_keep_results(self):
         self.assertIsNone(EXPORT["kyogijo"]([result(lane=None)]))

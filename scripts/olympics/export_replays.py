@@ -114,6 +114,13 @@ def provenance(row):
             "changes": "Result tables parsed and normalized for SPXN."}
 
 
+def result_record(row):
+    result = {field: row[field] for field in RESULT_FIELDS}
+    if row["relay_legs"] is not None:
+        result["relay_legs"] = [{field: value for field, value in leg.items() if field != "person_id"} for leg in row["relay_legs"]]
+    return result
+
+
 def export_events(rows, output):
     index = []
     for (year, key), event_rows in groupby(rows, key=lambda row: (row["games_year"], row["event_key"])):
@@ -125,7 +132,7 @@ def export_events(rows, output):
             first = race_rows[0]
             races.append({"round": first["round_code"], "label": first["round_label"], "number": race_no,
                           "heat_label": first["heat_label"], "place_scope": first["place_scope"], "wind_ms": first["wind_ms"],
-                          "results": [{field: row[field] for field in RESULT_FIELDS} for row in race_rows],
+                          "results": [result_record(row) for row in race_rows],
                           "kyogijo": kyogijo(race_rows)})
         path = f"{int(year)}/{key}.json"
         event = {"kind": "spxn-olympic-results", "version": 1, "games_year": year, "held_year": first["held_year"],
