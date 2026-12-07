@@ -91,8 +91,8 @@ where not exists (select from core.award_winner w where w.source_id = (select so
 
 create temp table cchl_series as
 select a.season_id, a.team_season_id as winner_ts, b.team_season_id as loser_ts, w.round_no,
-       w.round_name, w.winner_wins, w.loser_wins,
-       'wpcchl:series:' || w.season || ':' || w.round_no || ':' ||
+       w.round_name, w.format, w.winner_wins, w.loser_wins,
+       'wpcchl:series:' || w.season || ':' || coalesce(w.round_no::text, 'cancelled') || ':' ||
           least(a.franchise_key, b.franchise_key) || ':' || greatest(a.franchise_key, b.franchise_key) as source_key
 from legacy_wikipedia_hockey_minor.series w
 join cchl_teams a on (a.start_year, a.full_name) = (w.season, w.winner)
@@ -104,7 +104,7 @@ delete from core.series r where r.source_id = (select source_id from cchl_source
   and r.source_key like 'wpcchl:series:%' and not exists (select from cchl_series x where x.source_key = r.source_key);
 insert into core.series (season_id, round_label, round_number, higher_seed_team_season_id, lower_seed_team_season_id,
                          winner_team_season_id, higher_seed_wins, lower_seed_wins, source_id, source_key)
-select season_id, round_name, round_no, winner_ts, loser_ts, winner_ts,
+select season_id, round_name, round_no, winner_ts, loser_ts, case when format <> 'cancelled' then winner_ts end,
        winner_wins, loser_wins, (select source_id from cchl_source), source_key
 from cchl_series
 on conflict (source_id, source_key) do update

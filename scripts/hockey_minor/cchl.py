@@ -219,9 +219,12 @@ def matching_stats(a, b):
 def league_data(raw, years):
     text, root = sources(raw, "league")[LEAGUE_TITLE]
     finals = {y: (winner, loser) for y, winner, loser in league_finals(text)}
-    season_sources = {int(SEASON.match(title)[1]): data for title, data in sources(raw, "season").items()}
+    articles = {kind: sources(raw, kind) for kind in ("season", "club")}
+    season_sources = {int(SEASON.match(title)[1]): data for title, data in articles["season"].items()}
+    with (SEED / "hockey_cchl_playoff_prose.csv").open(encoding="utf-8") as f:
+        supplemental = list(csv.DictReader(f))
     history = {}
-    for title, (body, record) in sources(raw, "club").items():
+    for title, (body, record) in articles["club"].items():
         if title != record["resolved"] or title == LEAGUE_TITLE:
             continue
         for y, vals, finish, result in club_rows(body):
@@ -303,6 +306,20 @@ def league_data(raw, years):
                 issues.append(("playoffs", f"{result[0]}: {result[2]} and {result[3]} do not match the published bracket"))
                 del series[pair]
 
+        for item in supplemental:
+            if int(item["season"]) != y:
+                continue
+            a, b = item["winner"], item["loser"]
+            if not club_name(clubs, a) or not club_name(clubs, b):
+                raise ValueError(f"{y}: invalid playoff prose clubs {a} / {b}")
+            label = item["round"]
+            basis = citation(articles[item["source"]][item["article_title"]][1])
+            score = tuple(int(item[f"{side}_wins"]) if item[f"{side}_wins"] else None for side in ("winner", "loser"))
+            if label.endswith("(cancelled)"):
+                series[0, *sorted((a, b))] = (label, None, a, b, *score, basis)
+            else:
+                add_series(label, a, b, score, basis)
+
         winner, runner = finals.get(y, ("", ""))
         champion = club_name(clubs, *P.team_of(winner)[:2])
         runner = club_name(clubs, *P.team_of(runner)[:2])
@@ -341,8 +358,46 @@ def load_league(raw, run_date, years, dry, schema, q, n, write):
             out.append(f"insert into {schema}.standing values ({league}, {y}, {q(team)}, {q(group)}, null, "
                        f"{n(rank or 0)}, {stats}, {q(None)}, null, {q(src)});")
         for label, stage, winner, loser, ww, lw, src in sorted(series.values()):
-            out.append(f"insert into {schema}.series values ({league}, {y}, {q(label)}, {stage}, {q(winner)}, "
-                       f"{q(loser)}, {n(ww)}, {n(lw)}, null, null, 'games won', {q(src)});")
+            out.append(f"insert into {schema}.series values ({league}, {y}, {q(label)}, {n(stage)}, {q(winner)}, "
+                       f"{q(loser)}, {n(ww)}, {n(lw)}, null, null, {q('cancelled' if stage is None else 'games won')}, {q(src)});")
         for kind, issue in issues:
             out.append(f"insert into {schema}.unparsed values ({league}, {y}, {q(kind)}, {q(issue)});")
         write("\n".join(out + ["commit;"]) + "\n")
+
+
+def load_national(raw, run_date, years, dry, schema, q, write):
+    national = sources(raw, "national")
+    memorial = sources(raw, "memorial")
+    evidence = {"national": national, "memorial": memorial, "club": sources(raw, "club")}
+    editions = {
+        (competition, int(title.split()[0])): record
+        for competition, pages in (("centennial", national), ("memorial", memorial))
+        for title, (_, record) in pages.items()
+    }
+    eras = ranges()
+    with (SEED / "hockey_cchl_national.csv").open(encoding="utf-8") as f:
+        entries = list(csv.DictReader(f))
+    for entry in entries:
+        edition = int(entry["edition"])
+        y = edition - 1
+        if years and edition not in years:
+            continue
+        competition, club, result = entry["competition"], entry["club"], entry["result"]
+        match = next(r for r in clubs_in(eras, y) if r["display"] == club)
+        record = editions[competition, edition]
+        basis = evidence[entry["source"]][entry["article_title"]][1]
+        league = q(competition + "_cchl")
+        print(f"{competition} {edition}: {club}, {result} ({citation(basis)})")
+        if dry:
+            continue
+        champion = club if result == "Champion" else None
+        write(f"""begin;
+delete from {schema}.team_season where league = {league} and season = {y};
+delete from {schema}.season where league = {league} and season = {y};
+insert into {schema}.season
+  (league, season, page_title, teams, fetched_on, champion, champion_basis, revision_id)
+values ({league}, {y}, {q(record['resolved'])}, 1, {q(run_date)}, {q(champion)}, {q(citation(basis))}, {record['revision_id']});
+insert into {schema}.team_season (league, season, team_name, link_title, affiliation, affiliation_links)
+values ({league}, {y}, {q(club)}, {q(match['article_title'])}, {q(result)}, {q(citation(basis))});
+commit;
+""")
