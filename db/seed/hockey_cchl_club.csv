@@ -1,0 +1,45 @@
+first_year,last_year,franchise,display,location,nickname,article_title
+1961,1968,ohl:SARNIA,Cornwall Royals,Cornwall,Royals,Cornwall Royals
+1961,1970,cchl:HAWKESBURY_BRAVES,Hawkesbury Braves,Hawkesbury,Braves,Central Canada Hockey League
+1961,1967,cchl:HULL,Hull Hawks,Hull,Hawks,Central Canada Hockey League
+1968,1968,cchl:HULL,Hull Castors,Hull,Castors,Gatineau Olympiques
+1969,1969,cchl:HULL,Hull Hawks,Hull,Hawks,Gatineau Olympiques
+1970,1972,cchl:HULL,Hull Festivals,Hull,Festivals,Gatineau Olympiques
+1961,1964,cchl:PRIMROSE,Ottawa Primrose,Ottawa,Primrose,Central Canada Hockey League
+1962,1964,cchl:MONTAGNARDS,Ottawa Montagnards,Ottawa,Montagnards,Central Canada Hockey League
+1961,1961,cchl:PEMBROKE,Pembroke C&A's,Pembroke,C&A's,Pembroke Lumber Kings
+1962,1963,cchl:PEMBROKE,Pembroke Ironmen,Pembroke,Ironmen,Pembroke Lumber Kings
+1964,1978,cchl:PEMBROKE,Pembroke Lumber Kings,Pembroke,Lumber Kings,Pembroke Lumber Kings
+1980,2025,cchl:PEMBROKE,Pembroke Lumber Kings,Pembroke,Lumber Kings,Pembroke Lumber Kings
+1979,1979,cchl:PEMBROKE_ROYALS_1979,Pembroke Royals,Pembroke,Royals,Pembroke Lumber Kings
+2026,,cchl:PEMBROKE_ROYALS,Pembroke Royals,Pembroke,Royals,Pembroke Royals
+1961,1975,cchl:SMITHS_FALLS,Smiths Falls Bears,Smiths Falls,Bears,Smiths Falls Bears
+1985,1999,cchl:SMITHS_FALLS,Smiths Falls Bears,Smiths Falls,Bears,Smiths Falls Bears
+2000,2001,cchl:SMITHS_FALLS,Lanark Thunder,Perth,Thunder,Central Canada Hockey League
+2002,,cchl:SMITHS_FALLS,Smiths Falls Bears,Smiths Falls,Bears,Smiths Falls Bears
+1962,1966,cchl:BUCKINGHAM,Buckingham Castors,Buckingham,Castors,Central Canada Hockey League
+1963,1972,cchl:BROCKVILLE,Brockville Braves,Brockville,Braves,Central Canada Hockey League
+1973,1973,cchl:BROCKVILLE,Brockville Warriors,Brockville,Warriors,Brockville Braves
+1974,,cchl:BROCKVILLE,Brockville Braves,Brockville,Braves,Brockville Braves
+1965,1966,cchl:ARNPRIOR,Arnprior Packers,Arnprior,Packers,Central Canada Hockey League
+1968,1971,cchl:ROCKLAND,Ottawa M&W Rangers,Ottawa,Rangers,Rockland Nationals
+1972,2004,cchl:ROCKLAND,Gloucester Rangers,Gloucester,Rangers,Rockland Nationals
+2005,2007,cchl:ROCKLAND,Orleans Blues,Orleans,Blues,Rockland Nationals
+2008,2016,cchl:ROCKLAND,Gloucester Rangers,Gloucester,Rangers,Rockland Nationals
+2017,,cchl:ROCKLAND,Rockland Nationals,Clarence-Rockland,Nationals,Rockland Nationals
+1973,1976,cchl:ROCKLAND_1973,Rockland Nationals,Rockland,Nationals,Central Canada Hockey League
+1972,,cchl:NEPEAN,Nepean Raiders,Nepean,Raiders,Nepean Raiders
+1976,,cchl:HAWKESBURY,Hawkesbury Hawks,Hawkesbury,Hawks,Hawkesbury Hawks
+1979,1991,cchl:OTTAWA,Ottawa Senators,Ottawa,Senators,Ottawa Jr. Senators
+1992,,cchl:OTTAWA,Ottawa Jr. Senators,Ottawa,Jr. Senators,Ottawa Jr. Senators
+1987,2001,cchl:RENFREW,Kanata Valley Lasers,Kanata,Valley Lasers,Kanata Lasers
+2002,2013,cchl:RENFREW,Kanata Stallions,Kanata,Stallions,Kanata Lasers
+2014,2019,cchl:RENFREW,Kanata Lasers,Kanata,Lasers,Kanata Lasers
+2020,,cchl:RENFREW,Renfrew Wolves,Renfrew,Wolves,Renfrew Wolves
+1988,1989,cchl:CORNWALL,Massena Turbines,Massena,Turbines,Cornwall Colts
+1990,1991,cchl:CORNWALL,Massena Americans,Massena,Americans,Cornwall Colts
+1992,,cchl:CORNWALL,Cornwall Colts,Cornwall,Colts,Cornwall Colts
+1991,2016,cchl:NAVAN,Cumberland Grads,Cumberland,Grads,Navan Grads
+2017,,cchl:NAVAN,Navan Grads,Navan,Grads,Navan Grads
+2007,,cchl:KEMPTVILLE,Kemptville 73's,Kemptville,73's,Kemptville 73's
+2009,,cchl:CARLETON,Carleton Place Canadians,Carleton Place,Canadians,Carleton Place Canadians
