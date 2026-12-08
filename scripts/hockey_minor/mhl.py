@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 import parse as P
-from mjhl import LEGACY, ROOT, club_name, clubs_by_year, literal, reset_season, source, table_markup
+from mjhl import LEGACY, ROOT, club_name, clubs_by_year, cup_entrants, cup_finalists, literal, reset_season, source, table_markup
 
 LEAGUE = "Maritime Junior Hockey League"
 FIRST_SEASON = 1967
@@ -14,7 +14,7 @@ LAST_SEASON = 2026
 
 def archive_pages(directory):
     pages = {}
-    for name in ("league", "seasons", "clubs"):
+    for name in ("league", "seasons", "clubs", "centennial"):
         with (Path(directory) / (name + ".json")).open(encoding="utf-8") as stream:
             pages.update({title: record for title, record in json.load(stream).items() if not record["missing"]})
     return pages
@@ -197,13 +197,12 @@ def history_series(cell, table):
 
 
 def competition(year, record, league, pages, clubs, final):
-    trophy, winner, runner, wins, losses = final
-    champion = team(clubs, winner)
-    runner = team(clubs, runner)
-    if winner and not champion:
-        raise ValueError(f"{year}: no franchise for {winner}")
+    trophy, winner_name, runner_name, wins, losses = final
+    champion, runner = (team(clubs, name) if name else None for name in (winner_name, runner_name))
+    if (winner_name and not champion) or (runner_name and not runner):
+        raise ValueError(f"{year}: no franchise for league finalist {winner_name} / {runner_name}")
     standings, series, issues = {}, {}, set()
-    regular = set()
+    regular = {}
     text = P.strip_comments(record["text"]) if record != league else ""
     rows, bad = regular_tables(text)
     issues.update(("standings", name) for name in bad)
@@ -223,7 +222,7 @@ def competition(year, record, league, pages, clubs, final):
             if len(matches) == 1:
                 link, label = matches[0]
                 if name := team(clubs, label or link, link):
-                    regular.add(name)
+                    regular[name] = source(record)
 
 
     def add(round_, first, second, a, b, citation, fallback=False):
@@ -271,21 +270,39 @@ def competition(year, record, league, pages, clubs, final):
                 if "league_rank" not in fields:
                     fields.update(league_rank=overall, rank_source=source(article))
             if overall == 1:
-                regular.add(name)
+                regular.setdefault(name, source(article))
             if have_season_series:
                 continue
             for cell, table in playoffs:
                 for round_, x, y, opponent, link in history_series(cell, table):
                     if other := team(clubs, opponent, link):
+                        if year == 2020 and round_[0] == 5:
+                            round_ = (5, "North Division Final")
                         add(round_, name, other, x, y, source(article), fallback=True)
+    if year == 2008:
+        # With no annual MHL article, the club history supplies the two sweeps
+        # and the national tournament article supplies the explicit best-record claim.
+        capitals = pages["Summerside Western Capitals"]
+        prose = re.search(r"In the 2008–09 season[^\n]+?defeat the (.+?) in (\d+) game sweeps", capitals["text"])
+        if prose:
+            opponents = re.findall(r"\[\[([^\]|]+)\]\]", prose[1])
+            if len(opponents) == 2:
+                for label, opponent in zip(("Quarterfinal", "Semifinal"), opponents):
+                    add(stage(label), "Summerside Western Capitals", team(clubs, opponent), int(prose[2]), 0, source(capitals))
+        national = pages.get("2009 Royal Bank Cup")
+        if national and re.search(r"Capitals finished the 2008-09 regular season with the best record", national["text"]):
+            regular["Summerside Western Capitals"] = source(national)
     if year == LAST_SEASON and not standings:
-        division = None
-        for _, cells in P.rows_of(next(body for start, _, body in P.leaf_tables(league["text"])
-                                       if P.heading_path(P.headings(league["text"]), start) == ["Teams"]))[1]:
-            if len(cells) == 1 and re.fullmatch(r".+ Division", P.clean(cells[0]), re.I):
-                division = P.clean(cells[0])
-            elif division and len(cells) == 4 and cells[0].lstrip().startswith("'''[["):
-                if name := team(clubs, P.clean(cells[0]), P.team_of(cells[0])[1]):
+        league_headings = P.headings(league["text"])
+        for start, _, body in P.leaf_tables(league["text"]):
+            if P.heading_path(league_headings, start) != ["Teams"]:
+                continue
+            division = None
+            for _, cells in P.rows_of(body)[1]:
+                label = P.clean(cells[0])
+                if len(cells) == 1 and re.fullmatch(r".+ Division", label, re.I):
+                    division = label
+                elif division and len(cells) == 4 and (name := club_name(clubs, label, P.team_of(cells[0])[1])):
                     standings[name] = dict(division=division, rank=0), source(league)
     if len(regular) > 1:
         issues.add(("standings", "Conflicting first-overall claims: " + ", ".join(sorted(regular))))
@@ -316,9 +333,9 @@ def load(directory, fetched_on, write, dry=False, years=()):
         regular_sql = "array[" + ",".join(literal(n) for n in sorted(regular)) + "]" if regular else "null"
         statements.append(
             f"insert into {LEGACY}.season (league, season, page_title, teams, fetched_on, revision_id, article_source_key, "
-            f"champion, champion_basis, regular_champions) values ('mhl', {year}, {literal(record['resolved'])}, {len(clubs)}, "
+            f"champion, champion_basis, regular_champions, regular_champion_key) values ('mhl', {year}, {literal(record['resolved'])}, {len(clubs)}, "
             f"{literal(fetched_on)}, {record['revid']}, {literal(source(record))}, {literal(champion)}, "
-            f"{literal(source(league) if champion else None)}, {regular_sql});")
+            f"{literal(source(league) if champion else None)}, {regular_sql}, {literal(next(iter(regular.values()), None))});")
         for club, row in clubs.items():
             statements.append(
                 f"insert into {LEGACY}.team_season (league, season, team_name, link_title) values "
@@ -343,8 +360,6 @@ def load(directory, fetched_on, write, dry=False, years=()):
 
 def national_entrants(text, clubs):
     """Include clubs in a national field or semifinal, excluding regional-only playdowns."""
-    from mjhl import cup_entrants
-
     text = P.strip_comments(text)
     entrants = cup_entrants(text, clubs)
     before_roll = re.split(r"^==\s*Roll of League Champions", text, maxsplit=1, flags=re.M | re.I)[0]
@@ -364,8 +379,6 @@ def national_entrants(text, clubs):
 
 def load_centennial(directory, fetched_on, write, dry=False, years=()):
     """Replay the published national field using the minor-hockey staging schema."""
-    from mjhl import cup_finalists
-
     with (Path(directory) / "centennial.json").open(encoding="utf-8") as stream:
         pages = json.load(stream)
     summary = pages["Centennial Cup"]

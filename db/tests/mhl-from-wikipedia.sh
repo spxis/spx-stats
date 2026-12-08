@@ -80,6 +80,7 @@ check '2021 North Division played a final but no league final' "$(q "select coun
 check '2024–25 Edmundston won 44 games including 5 overtime and 2 shootout wins' "$(q "select wins || '/' || overtime_wins || '/' || shootout_wins from core.standing where source_key='wpmhl:standing:2024:mhl:EDMUNDSTON'")" 44/5/2
 check '2021–22 Summerside clinched first and played in Eastlink North' "$(q "select w.winner_name || '/' || d.name from core.award_winner w join core.team_season t using(team_season_id) join core.division d using(division_id) where w.source_key='wpmhl:regular:2021:mhl:SUMMERSIDE'")" 'Summerside Western Capitals/Eastlink North Division'
 check '2026–27 has 12 club alignments and no standings' "$(q "select count(t.division_id) || '/' || count(st.team_season_id) from core.team_season t join core.season s using(season_id) left join core.standing st using(team_season_id) where s.league_code='mhl' and s.start_year=2026")" 12/0
+check 'Summerside swept Dieppe and Miramichi in the 2009 Kent Cup playoffs' "$(q "select count(*) from core.series r join core.team_season t on t.team_season_id=r.winner_team_season_id join core.franchise f using(franchise_id) where r.source_key like 'wpmhl:series:2008:%' and r.higher_seed_wins=4 and r.lower_seed_wins=0 and f.source_key='mhl:SUMMERSIDE'")" 2
 check 'data check 040' "$(psql_ < "$ROOT"/db/checks/040_*.sql)" ''
 check 'data check 051' "$(psql_ < "$ROOT"/db/checks/051_*.sql)" ''
 check 'data check 052' "$(psql_ < "$ROOT"/db/checks/052_*.sql)" ''
