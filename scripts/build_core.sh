@@ -14,7 +14,7 @@ for f in "$D"/db/build/[0-9]*.sql; do
     363_bchl_national_cup.sql) ;; # National finalists reuse the AJHL franchises built in 380.
     380_ajhl_clubs.sql) builds+=("$f" "$D/db/build/363_bchl_national_cup.sql");;
     400_sjhl_clubs.sql) builds+=("$f" "$D/db/build/250_memorial_cup.sql");; # The 1969 and 1970 SJHL entrants reuse the SJHL franchises.
-    422_mjhl_standings_playoffs.sql) builds+=("$f" "$D/db/build/178_alignment.sql");;
+    422_mjhl_standings_playoffs.sql|482_mhl_standings_playoffs.sql) builds+=("$f" "$D/db/build/178_alignment.sql");;
     *) builds+=("$f");;
   esac
 done

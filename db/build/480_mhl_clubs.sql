@@ -1,0 +1,93 @@
+-- Maritime junior hockey, from English Wikipedia (CC BY-SA 4.0).
+begin;
+
+insert into ref.sport (sport_code, name) values ('hockey', 'Ice hockey') on conflict do nothing;
+insert into ref.country (country_code, name) values ('CA', 'Canada') on conflict do nothing;
+insert into meta.source (code, name, kind, licence, attribution, url) values
+  ('wikipedia', 'Wikipedia', 'website', 'CC BY-SA 4.0', 'English Wikipedia contributors, CC BY-SA 4.0', 'https://en.wikipedia.org'),
+  ('wikidata', 'Wikidata', 'website', 'CC0', 'Wikidata contributors', 'https://www.wikidata.org')
+on conflict (code) do nothing;
+
+insert into ref.league (league_code, sport_code, country_code, notes)
+values ('mhl', 'hockey', 'CA', 'Maritime junior hockey. Junior B through 1976–77, Tier II Junior A from 1977–78.')
+on conflict (league_code) do nothing;
+insert into ref.league_name (league_code, valid_during, name, short_name) values
+  ('mhl', daterange(date '1967-07-01', date '1991-07-01'), 'Metro Valley Junior Hockey League', 'MVJHL'),
+  ('mhl', daterange(date '1991-07-01', date '2010-07-01'), 'Maritime Junior A Hockey League', 'MJAHL'),
+  ('mhl', daterange(date '2010-07-01', null), 'Maritime Junior Hockey League', 'MHL')
+on conflict do nothing;
+
+create temp table mhl_source as select source_id from meta.source where code = 'wikipedia';
+insert into core.season (league_code, start_year, end_year, label, source_id, notes)
+select 'mhl', season, season + 1, season || '-' || right((season + 1)::text, 2), (select source_id from mhl_source),
+       case when season >= 1977 then 'Tier II Junior A' else 'Junior B' end
+from legacy_wikipedia_hockey_minor.season where league = 'mhl'
+on conflict (league_code, start_year) do nothing;
+
+create temp table mhl_seed (club text, first_year int, last_year int, franchise text, country text,
+                            location text, nickname text, article text, aliases text);
+\copy mhl_seed from 'db/seed/hockey_mhl_club.csv' with (format csv, header true)
+create temp table mhl_items (franchise_key text, qid text primary key, article_title text, revision_id bigint);
+\copy mhl_items from 'db/seed/hockey_mhl_club_ids.csv' with (format csv, header true)
+create temp table mhl_existing as
+select distinct i.franchise_key, f.franchise_id
+from mhl_items i join meta.source w on w.code = 'wikidata'
+join core.external_id x on x.source_id = w.source_id and x.entity_kind = 'franchise' and x.external_key = i.qid
+join core.franchise f on f.franchise_id = x.entity_id and f.sport_code = 'hockey';
+create unique index on mhl_existing (franchise_key);
+
+insert into core.franchise (sport_code, source_id, source_key)
+select distinct 'hockey', (select source_id from mhl_source), m.franchise
+from mhl_seed m join legacy_wikipedia_hockey_minor.team_season t on t.league = 'mhl' and t.team_name = m.club
+  and t.season between m.first_year and m.last_year
+where not exists (select 1 from mhl_existing x where x.franchise_key = m.franchise)
+on conflict (source_id, source_key) do nothing;
+
+create temp table mhl_clubs as
+select t.season, t.team_name, s.season_id, coalesce(x.franchise_id, f.franchise_id) as franchise_id,
+       m.franchise, coalesce(m.location, '') as location, coalesce(m.nickname, '') as nickname, m.country
+from legacy_wikipedia_hockey_minor.team_season t
+join core.season s on s.league_code = t.league and s.start_year = t.season
+left join mhl_seed m on m.club = t.team_name and t.season between m.first_year and m.last_year
+left join mhl_existing x on x.franchise_key = m.franchise
+left join core.franchise f on f.source_id = (select source_id from mhl_source) and f.source_key = m.franchise
+where t.league = 'mhl';
+alter table mhl_clubs alter franchise_id set not null;
+create unique index on mhl_clubs (season_id, franchise_id);
+
+create temp table mhl_eras as
+select franchise_id, team_name, location, nickname, country,
+       unnest(range_agg(daterange(make_date(season, 7, 1), make_date(season + 1, 7, 1)))) as era
+from mhl_clubs group by franchise_id, team_name, location, nickname, country;
+
+insert into core.franchise_identity (franchise_identity_id, franchise_id, valid_during, location, nickname, full_name, country_code, source_id)
+overriding system value
+select ingest.identity_id_for(x.franchise_id, lower(p.era)), x.franchise_id, p.era, x.location, x.nickname, x.team_name, x.country,
+       (select source_id from mhl_source)
+from mhl_eras x
+cross join lateral unnest(datemultirange(x.era) -
+  coalesce((select range_agg(i.valid_during) from core.franchise_identity i where i.franchise_id = x.franchise_id), '{}'::datemultirange)) p(era);
+
+insert into core.team_season (franchise_id, season_id, franchise_identity_id, source_id)
+select c.franchise_id, c.season_id, i.franchise_identity_id, (select source_id from mhl_source)
+from mhl_clubs c
+join core.franchise_identity i on i.franchise_id = c.franchise_id and i.valid_during @> make_date(c.season, 11, 15)
+on conflict (franchise_id, season_id) do update set franchise_identity_id = excluded.franchise_identity_id
+where core.team_season.franchise_identity_id is distinct from excluded.franchise_identity_id;
+
+insert into core.franchise_league (franchise_id, league_code, valid_during, source_id)
+select x.franchise_id, 'mhl', p.era, (select source_id from mhl_source)
+from (select franchise_id,
+             range_agg(daterange(make_date(season, 7, 1), make_date(season + 1, 7, 1))) as eras
+      from mhl_clubs group by franchise_id) x
+cross join lateral unnest(x.eras -
+  coalesce((select range_agg(l.valid_during) from core.franchise_league l where l.franchise_id = x.franchise_id), '{}'::datemultirange)) p(era);
+
+insert into core.external_id (entity_kind, entity_id, source_id, external_key)
+select distinct 'franchise', c.franchise_id, w.source_id, x.qid
+from mhl_items x join mhl_clubs c on c.franchise = x.franchise_key
+join meta.source w on w.code = 'wikidata'
+on conflict do nothing;
+
+select count(distinct franchise_id) as franchises, count(*) as team_seasons from mhl_clubs;
+commit;
