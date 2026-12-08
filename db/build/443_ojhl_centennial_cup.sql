@@ -57,6 +57,11 @@ select franchise_id, season_id, franchise_identity_id, (select source_id from oj
 from oj_national
 on conflict (franchise_id, season_id) do nothing;
 
+insert into core.team_season_affiliation (team_season_id, position, label, parent_league_code, source_id)
+select t.team_season_id, 1, 'OJHL', 'ojhl', (select source_id from oj_national_source)
+from oj_national n join core.team_season t using (season_id, franchise_id)
+on conflict (team_season_id, position) do nothing;
+
 insert into core.award (league_code, code, name, kind, first_season, source_id)
 values ('centennial', 'centennial_cup', 'Centennial Cup', 'championship', 1970,
         (select source_id from oj_national_source))
