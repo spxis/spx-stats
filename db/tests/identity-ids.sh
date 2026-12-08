@@ -55,7 +55,10 @@ create table core.franchise_identity (
   country_code text not null, source_id smallint, exclude using gist (franchise_id with =, valid_during with &&));
 create table core.franchise_league (franchise_id integer not null references core.franchise, league_code text not null, valid_during daterange not null,
   source_id smallint, primary key (franchise_id, valid_during), exclude using gist (franchise_id with =, valid_during with &&));
-create table core.season (season_id int generated always as identity primary key, league_code text, start_year int);
+create type core.season_phase as enum ('regular', 'all_star', 'playoffs');
+create table core.season (season_id int generated always as identity primary key, league_code text, start_year int,
+  end_year int, label text, games_per_team int, source_id smallint, unique (league_code, start_year));
+create table meta.data_issue (source_id smallint, entity_kind text, entity_key text, issue text, resolution text);
 create table core.team_season (team_season_id int generated always as identity primary key, franchise_id int, season_id int, probe date,
   franchise_identity_id int references core.franchise_identity);
 -- the other tables migration 146's view reads
@@ -102,9 +105,11 @@ insert into core.franchise_identity (franchise_id, valid_during, location, nickn
 insert into core.team_season (franchise_id, season_id, probe) values (1, 1, '1920-06-01'), (1, 2, '1960-06-01'), (2, 3, '1980-06-01'), (3, 4, '1905-06-01');
 create table legacy_retrosheet.current_name (franchise_id text, team_id text, city text, nickname text, first_game date, last_game date);
 create table legacy_retrosheet.team (team_id text, first_year int, last_year int, city text, nickname text);
+create table legacy_retrosheet.game_log (game_date date, home text, visitor text, home_league text, game_type text, game_number int);
 insert into legacy_retrosheet.current_name values ('AAA', 'AA1', 'Alpha', 'Birds', '1901-04-01', '1950-10-01'), ('AAA', 'AA1', 'Beta', 'Birds', '1951-04-01', null),
   ('BBB', 'BB1', 'Gamma', 'Bears', '1969-04-01', null);
 insert into legacy_retrosheet.team values ('CCC', 1900, 1910, 'Dead', 'Ones');
+insert into legacy_retrosheet.game_log values ('1970-06-01', 'AA1', 'BB1', 'AL', 'regular', 0);
 SQL
 run140() {
   { cat <<SQL

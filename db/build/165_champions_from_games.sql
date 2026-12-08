@@ -41,7 +41,7 @@ left join lateral (select greatest(home_score, away_score) ws, least(home_score,
 -- Calder Cup and the ECHL's Kelly Cup are named by the season articles (db/build/229, 233): its articles list only some of a series' games, and a postseason without a Cup is no final.
 --  College football's bowl games are many separate games: its champion is the national championship game's winner, db/build/230.)
 -- A season still being played (the last game logged is a semifinal) has no final yet: its last two clubs are not finalists.
-where f.finals = f.games and f.t1_wins <> f.t2_wins and coalesce(f.round_label, '') !~* 'semi' and f.league_code not in ('nha', 'pcha', 'wchl', 'wha', 'ahl', 'echl', 'ihl', 'ihl2', 'ohl', 'whl', 'mjhl', 'qmjhl', 'ushl', 'sphl', 'nahl', 'fphl', 'memorial', 'bchl', 'centennial', 'ncaaf');
+where f.finals = f.games and f.t1_wins <> f.t2_wins and coalesce(f.round_label, '') !~* 'semi' and f.league_code not in ('nha', 'pcha', 'wchl', 'wha', 'ahl', 'echl', 'ihl', 'ihl2', 'ohl', 'whl', 'mjhl', 'qmjhl', 'ushl', 'sphl', 'nahl', 'fphl', 'memorial', 'bchl', 'centennial', 'ncaaf', 'ojhl', 'ojhlcchl');
 
 delete from core.award_winner w
 where w.source_id = (select source_id from meta.source where code = 'spx_stats_derived')
