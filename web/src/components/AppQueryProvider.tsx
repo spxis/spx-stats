@@ -6,7 +6,8 @@ import type { ReactNode } from "react";
 function newClient() {
   return new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 3 * 60_000, refetchOnWindowFocus: false, retry: 1 },
+      // Let a failed offline read reach the existing error UI instead of waiting for a reconnect.
+      queries: { staleTime: 3 * 60_000, refetchOnWindowFocus: false, retry: 1, networkMode: "always" },
     },
   });
 }
