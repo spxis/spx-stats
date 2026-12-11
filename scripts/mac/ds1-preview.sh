@@ -24,9 +24,9 @@
 # Always on: one PostgREST (127.0.0.1:7750) and the site (production build, 127.0.0.1:7700) in Docker, restart unless stopped, reading DS1.
 # The DS1 password goes from the keychain into a 600-permission file under ~/Library/Application Support/spx-stats/ (never printed, never in
 # the repository, never on a command line). Pages are rebuilt from DS1 every 5 minutes (SPX_REVALIDATE=300; honoured only in preview mode).
-# Sign-in: a second 600 file (ds1-preview-auth.env) holds a signing secret made once, NEXTAUTH_URL=http://localhost:7700 and, from the keychain
-# items 'spx-stats AUTH_GOOGLE_ID', 'spx-stats AUTH_GOOGLE_SECRET', 'spx-stats ADMIN_EMAILS' (zsh scripts/mac/spx-credentials.sh auth), real Google sign-in;
-# without them only "Sign in (this Mac)" (loopback and SPX_PREVIEW only; web/src/lib/auth/preview.ts). Moving from 3150/3180: --update does it.
+# Sign-in: a second 600 file (ds1-preview-auth.env) holds a signing secret made once and the Google sign-in settings from the keychain
+# items 'spx-stats AUTH_GOOGLE_ID', 'spx-stats AUTH_GOOGLE_SECRET', 'spx-stats ADMIN_EMAILS' (zsh scripts/mac/spx-credentials.sh auth).
+# Without them only "Sign in (this Mac)" (loopback and SPX_PREVIEW only; web/src/lib/auth/preview.ts). Moving from 3150/3180: --update does it.
 #   --install   create the env file, build the image from REV (default origin/main) in a clean git archive, start, wait, print the address
 #   --nightly   with --install: also add a launchd agent that runs --update at 04:30 (opt-in; local and free)
 #   --update    git fetch, and when REV moved (or --force) rebuild the image from a clean archive and recreate the site; the pages are then
@@ -127,8 +127,7 @@ print("PGRST_DB_URI=postgres://%s:%s@%s:%s/%s" % (user, urllib.parse.quote(sys.s
 }
 
 # The sign-in settings of the always-on site, in a second 600 file (so the PostgREST container never gets them): a signing secret made here
-# once and kept (never printed), NEXTAUTH_URL / AUTH_URL = http://localhost:<site port> so Google's callback matches the registered address
-# exactly, and, when the keychain holds them, the Google client (items 'spx-stats AUTH_GOOGLE_ID' and 'spx-stats AUTH_GOOGLE_SECRET') and
+# once and kept (never printed), and, when the keychain holds them, the Google client (items 'spx-stats AUTH_GOOGLE_ID' and 'spx-stats AUTH_GOOGLE_SECRET') and
 # ADMIN_EMAILS ('spx-stats ADMIN_EMAILS'). Without the Google items the site still offers "Sign in (this Mac)" (web/src/lib/auth/preview.ts:
 # SPX_PREVIEW=1 and a loopback host only). Values are read in this process and written straight to the file; none reaches a command line or the screen.
 auth_value_ok() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._@,+/=:-]+$'; }
@@ -144,7 +143,7 @@ write_auth_env() {
   [ -n "$admins" ] && auth_value_ok "$admins" && have_admins=1
   tmp="$(umask 077; mktemp "$dir/.ds1-preview-auth.XXXXXX")" || die "cannot create a file in $dir"
   {
-    printf 'AUTH_SECRET=%s\nNEXTAUTH_URL=http://localhost:%s\nAUTH_URL=http://localhost:%s\n' "$secret" "$SITE_PORT" "$SITE_PORT"
+    printf 'AUTH_SECRET=%s\n' "$secret"
     if [ "$have_id" = 1 ] && [ "$have_secret" = 1 ]; then printf 'AUTH_GOOGLE_ID=%s\nAUTH_GOOGLE_SECRET=%s\n' "$id" "$gsecret"; fi
     if [ "$have_admins" = 1 ]; then printf 'ADMIN_EMAILS=%s\n' "$admins"; fi
   } > "$tmp" || { rm -f "$tmp"; die "could not write the sign-in settings"; }
@@ -390,7 +389,7 @@ hosted_logos_render "$REPO/web" "$LOCAL"
 # shown by ps. Google is not offered here: its client only allows http://localhost:$SITE_PORT, the always-on site's address.
 AUTH_SECRET="$(grep '^AUTH_SECRET=' "$AUTH_ENV_FILE" 2>/dev/null | head -1 | cut -d= -f2-)"
 auth_value_ok "$AUTH_SECRET" || AUTH_SECRET="$(openssl rand -hex 32)" || die "openssl could not make a signing secret"
-export SPX_PREVIEW=1 AUTH_SECRET NEXTAUTH_URL="http://127.0.0.1:$PORT" AUTH_URL="http://127.0.0.1:$PORT"
+export SPX_PREVIEW=1 AUTH_SECRET
 unset AUTH_GOOGLE_ID AUTH_GOOGLE_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET
 if [ "$START" = 1 ]; then
   say "next build (reads only $LOCAL)"

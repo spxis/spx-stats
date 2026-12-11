@@ -10,18 +10,18 @@ Always on at http://localhost:7700 (Docker, restarts with Docker, pages refresh 
 **Signing in on the preview** (so the admin pages and the account menu can be seen locally; the header always has the Sign in link there):
 - **Google, on the always-on site (7700 only).** `zsh scripts/mac/spx-credentials.sh auth` asks once for the Google client id and secret (hidden) and the admin
   email(s) and stores them in the keychain items `spx-stats AUTH_GOOGLE_ID`, `spx-stats AUTH_GOOGLE_SECRET`, `spx-stats ADMIN_EMAILS`. `ds1-preview.sh --install`
-  or `--update` copies them, with `NEXTAUTH_URL`/`AUTH_URL=http://localhost:7700` and an `AUTH_SECRET` it makes itself once (never printed), into a second 600 file,
+  or `--update` copies them, with an `AUTH_SECRET` it makes itself once (never printed), into a second 600 file,
   `~/Library/Application Support/spx-stats/ds1-preview-auth.env`, which only the site container reads. Production keeps the same names as Vercel secrets, which cannot be pulled.
   Use the address `localhost`, not `127.0.0.1`: that is what the Google client allows.
-- **"Sign in (this Mac)"**, the fallback and the only way on an on-demand port (Google does not allow those). It is a next-auth credentials provider,
+- **"Sign in (this Mac)"**, the fallback and the only way on an on-demand port (Google does not allow those). It uses a Better Auth endpoint guarded by
   `web/src/lib/auth/preview.ts`, and exists only when `SPX_PREVIEW=1` (set by the preview image and script, never on Vercel; `VERCEL` set turns it off too) and an
   `AUTH_SECRET` is present. It answers only a request whose `Host` is `localhost`, `127.0.0.1` or `[::1]` with no forwarding header naming anything else (the published
   port is bound to 127.0.0.1, and inside Docker the peer address is the bridge, so the host name is what can be checked); the login page shows the button only then,
-  `authorize` checks again, and a session made this way is ignored anywhere else. It signs in as `SPX_PREVIEW_ADMIN`, else the first `ADMIN_EMAILS` entry, else `john@spxis.com`, and
-  that address counts as an admin in the preview only. `pnpm test:auth` covers it (the provider is absent without `SPX_PREVIEW`, and refuses a non-loopback host).
-- **Dev sign-in, for an agent's own `next dev` (7702-7749).** Start the server with `SPXN_DEV_LOGIN=1 NEXTAUTH_URL=http://localhost:<port> pnpm exec next dev -p <port>`
-  (`NEXTAUTH_URL` must name that port, or sign-in redirects to port 3000). Open `http://localhost:<port>/admin/dev` (the page lists the admin pages and signs in via
-  "Sign in (this Mac)" on `/login`; wait a second after the click before the next page load). You are `dev-admin@example.invalid`, an admin who can **read** `/admin/people`, `/admin/tickets`,
+  the endpoint checks again, and a session made this way is ignored anywhere else. It signs in as `SPX_PREVIEW_ADMIN`, else the first `ADMIN_EMAILS` entry, else `john@spxis.com`, and
+  that address counts as an admin in the preview only. `pnpm test:auth` covers it (the endpoint is absent without `SPX_PREVIEW`, and refuses a non-loopback host).
+- **Dev sign-in, for an agent's own `next dev` (7702-7749).** Start the server with `SPXN_DEV_LOGIN=1 pnpm exec next dev -H 127.0.0.1 -p <port>`.
+  Open `http://localhost:<port>/admin/dev` (the page lists the admin pages and signs in via
+  "Sign in (this Mac)" on `/login`). You are `dev-admin@example.invalid`, an admin who can **read** `/admin/people`, `/admin/tickets`,
   `/admin/logos` and the release and ops pages, but every admin write (approve, hold, request, file a ticket) throws, because those actions use `requireAdminWrite`
   (`lib/auth/user.ts`). It exists only when `NODE_ENV=development` (so never in a build or on Vercel), `SPXN_DEV_LOGIN=1` and `VERCEL` is unset, and only for a
   request to `localhost`, `127.0.0.1` or `[::1]` (`devLogin`, `devPageAllowed` in `lib/auth/preview.ts`; `pnpm test:auth` covers them). Release data needs the

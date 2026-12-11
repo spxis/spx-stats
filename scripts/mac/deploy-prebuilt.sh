@@ -132,8 +132,7 @@ vercel pull --yes --environment=production --scope "$SCOPE" >/dev/null 2>&1 || d
 ENVFILE=".vercel/.env.production.local"
 AUTH_FLAG=""
 if [ -f "$ENVFILE" ]; then
-  # Sensitive variables come down empty (VAR=""); an empty AUTH_URL makes next-auth throw "Invalid URL" while pages are drawn.
-  # Drop the empty ones for the build: the deployed functions still read the real values from the project at run time.
+  # Sensitive variables come down empty (VAR=""). Drop them for the build. The deployed functions read the values at runtime.
   # The kept pages bake in whether sign-in is set up (web/src/lib/auth/enabled.ts). The three variables of it are secrets, so the build sees them empty and would build every
   # page as "no sign-in": no link, no account menu, and a signed-in browser's hint hiding the theme button for nothing. Say so when the project holds all three.
 

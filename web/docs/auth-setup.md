@@ -1,34 +1,36 @@
 # Sign-in setup (Google)
 
-Sign-in is off until all three secrets below are set; with none set the site looks and works as before
-(no sign-in link, `/login`, `/me/*`, `/admin/*` and `/api/auth/*` all answer 404). Names only here; values
-go in Vercel (Project Settings, Environment Variables), never in the repository.
-
-Same names as Itsutsu and UmaKuma, so the same Google client can be reused.
-
-## Environment variables
+SPXN uses Better Auth with seven-day encrypted cookie sessions. Sign-in needs the three Google and session
+settings below. The build can show the sign-in control using `SPX_AUTH_CONFIGURED=1` when deployment secrets
+are unavailable during prerendering. The auth routes still need the runtime settings, which belong in
+the project’s deployment environment.
 
 | Name | Needed | What |
 |---|---|---|
-| `AUTH_GOOGLE_ID` | yes | Google OAuth client id (fallback name `GOOGLE_CLIENT_ID`) |
+| `AUTH_GOOGLE_ID` | yes | Google OAuth client ID (fallback `GOOGLE_CLIENT_ID`) |
 | `AUTH_GOOGLE_SECRET` | yes | Google OAuth client secret (fallback `GOOGLE_CLIENT_SECRET`) |
-| `AUTH_SECRET` | yes | random string that signs and encrypts the session cookie, e.g. `openssl rand -base64 32` (fallback `NEXTAUTH_SECRET`) |
-| `ADMIN_EMAILS` | for admins | comma-separated admin addresses (Itsutsu's name); `ADMIN_GOOGLE_ALLOWED_EMAILS` (UmaKuma's name) is read too |
-| `SUMILABU_BOARD_URL`, `SUMILABU_BOARD_TOKEN` | for the ticket pages | already used by `pnpm task`; read on the server only |
-| `NEXTAUTH_URL` | no | leave UNSET on Vercel so each domain signs in on itself; set it only locally (`http://localhost:3000`) |
+| `AUTH_SECRET` | yes | Random signing and encryption secret, at least 32 characters (fallback `NEXTAUTH_SECRET`) |
+| `ADMIN_EMAILS` | for admins | Comma-separated verified Google addresses (also reads `ADMIN_GOOGLE_ALLOWED_EMAILS`) |
+| `SUMILABU_BOARD_URL`, `SUMILABU_BOARD_TOKEN` | for the ticket pages | Same settings as `pnpm task`. Read on the server only |
+| `SITE_ACCESS` | optional | `invite` or `open`. Defaults to invite-only on Vercel and open locally |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `TURSO_RUNLOG_TOKEN` | for the invite list and sign-in log | The existing invite-list store. Better Auth sessions live in cookies |
 
-An admin is an address on the admin list AND a Google account that reports the email as verified. Everyone
-else who signs in only gets their name and picture in the corner, a profile and settings.
+The existing Google client settings and signing secret can be reused. Anyone signed in before the migration
+will need to sign in again once. The browser holds `better-auth.session_token` and `better-auth.session_data`
+(with a `__Secure-` prefix on HTTPS and numbered chunks for large session data). `better-auth.oauth_state`
+lasts only during the Google handshake and uses the same HTTPS prefix. The `spxn-in` cookie tells kept pages to
+ask `/api/me` whether the browser is signed in.
 
-## Authorized redirect URIs (Google Cloud console, the OAuth client)
+## Authorized redirect URIs
 
-    https://spxn.com/api/auth/callback/google
-    https://stats.spxn.com/api/auth/callback/google
-    http://localhost:3000/api/auth/callback/google
+```text
+https://spxn.com/api/auth/callback/google
+https://stats.spxn.com/api/auth/callback/google
+http://localhost:7700/api/auth/callback/google
+```
 
-Authorized JavaScript origins (if the client asks): `https://spxn.com`, `https://stats.spxn.com`,
-`http://localhost:3000`.
+If the OAuth client needs authorized JavaScript origins, use `https://spxn.com`, `https://stats.spxn.com`,
+and `http://localhost:7700`.
 
-## Locally
-
-Put the variables in `web/.env.local` (git-ignored) and run `pnpm dev`.
+The always-on DS1 preview uses the registered loopback port. For Google sign-in there and for local preview
+and dev sign-in on other ports, see [Previewing with DS1 data and signing in locally](../../docs/local-preview.md).
