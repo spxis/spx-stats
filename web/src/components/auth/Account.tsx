@@ -35,7 +35,6 @@ export function AccountProvider({ enabled, initial, children }: { enabled: boole
     },
     enabled: ask,
     staleTime: 30_000,
-    retry: 0,
   });
   const found = initial ?? (ask ? data : undefined);
   const account = initial ?? (found?.user ? found : NOBODY);

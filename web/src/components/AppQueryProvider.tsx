@@ -7,7 +7,7 @@ function newClient() {
   return new QueryClient({
     defaultOptions: {
       // Let a failed offline read reach the existing error UI instead of waiting for a reconnect.
-      queries: { staleTime: 3 * 60_000, refetchOnWindowFocus: false, retry: 1, networkMode: "always" },
+      queries: { staleTime: 3 * 60_000, refetchOnWindowFocus: false, retry: 0, networkMode: "always" },
     },
   });
 }
