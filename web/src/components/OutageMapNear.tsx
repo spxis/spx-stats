@@ -1,9 +1,10 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { MapViewer } from "./MapViewer";
 import type { OutageMapView } from "@/lib/outageMap";
 import { useSpeaker } from "./i18n/LocaleProvider";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 
 /**
@@ -13,13 +14,18 @@ import { useSeen } from "./useSeen";
 export function OutageMapNear({ dataHref, season }: { dataHref: string; season: string }) {
   const { say } = useSpeaker();
   const [ref, seen] = useSeen<HTMLElement>();
-  const { state, data } = useFetchedJson<OutageMapView>(dataHref, "map", seen);
-  if (state === "empty") return null;
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataHref, "map"],
+    queryFn: ({ signal }) => readJsonField<OutageMapView>(dataHref, "map", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
+  if (data === null) return null;
   return (
     <section className="section" ref={ref}>
       <h2>{say("outage.mapTitle")}</h2>
       <p>{say("outage.mapLede", { season })}</p>
-      {data ? <MapViewer pins={data.pins} title={data.title} note={data.note} /> : state === "failed" ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>}
+      {data ? <MapViewer pins={data.pins} title={data.title} note={data.note} /> : isError ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>}
     </section>
   );
 }

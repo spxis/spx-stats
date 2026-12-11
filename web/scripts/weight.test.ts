@@ -212,8 +212,9 @@ test("a club's season page fetches its roster flow and its big map's pins when t
   assert.ok(page.includes("<SeasonMapDialog dataHref=") && !page.includes("getSeasonAlignment") && !/clubs: \[\.\.\.leagueSt/.test(page), "the page carries the club's own pin, not every club's");
   assert.ok(page.includes("lines={raw.map(gameLine)}") && !/games=\{games\}/.test(page), "the games travel as lines");
   assert.equal(seasonRowsPath("/nhl/2024-25/team/boston-bruins", "flow"), "/nhl/2024-25/team/boston-bruins/rows/flow");
-  assert.ok(read("components/TeamFlowNear.tsx").includes("useSeen") && read("components/TeamFlowNear.tsx").includes("useFetchedJson"), "the flow is fetched when the reader gets near it");
-  assert.ok(read("components/SeasonMap.tsx").includes('useFetchedJson<MapAnswer>(dataHref, "map", true)'), "the map's pins are fetched when its dialog opens");
+  const flow = read("components/TeamFlowNear.tsx");
+  assert.ok(flow.includes("useSeen") && flow.includes("useQuery") && flow.includes("enabled: seen"), "the flow is fetched when the reader gets near it");
+  assert.ok(read("components/SeasonMap.tsx").includes('readJsonField<MapAnswer>(dataHref, "map", signal)'), "the map's pins are fetched when its dialog opens");
   for (const name of ["flow", "map"]) {
     const route = read(`app/[locale]/s/[league]/[year]/team/[franchise]/rows/${name}/route.ts`);
     assert.ok(route.includes("export const revalidate = 2592000;") && route.includes("isLocale(tag)") && !/searchParams|cookies\(|headers\(/.test(route), `rows/${name} is kept and takes its language from the route`);
@@ -281,7 +282,7 @@ test("addresses and fits are cut to the leagues a page shows, and a league not c
 
 test("a player's page leaves the league's figures, the strip and the seasons table out of its HTML", () => {
   const board = read("components/PlayerBoard.tsx");
-  assert.ok(board.includes("/api/players/${id}/refs") && board.includes("useFetchedJson"), "the board fetches the league's figures");
+  assert.ok(board.includes("/api/players/${id}/refs") && board.includes("useQuery"), "the board fetches the league's figures");
   assert.ok(!/data\.refs/.test(board), "no figures ride along with the page");
   assert.ok(read("components/PlayerPath.tsx").includes("useSyncExternalStore") && read("components/PlayerPath.tsx").includes("drawn ?"), "the career strip is drawn in the browser");
   assert.ok(read("components/PlayerTables.tsx").includes("useSeen"), "the seasons table is drawn when the reader gets near");

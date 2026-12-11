@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
 import { addressSearch, readParam, serverSearch, subscribeSearch, writeParams } from "@/lib/addressQuery";
 import { isLeague, LEAGUES, LG, seasonLabel } from "@/lib/leagues";
@@ -10,7 +11,7 @@ import { seasonPath } from "@/lib/slug";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import type { SankeyLinkIn, SankeyNodeIn } from "./Sankey";
 import { SankeyLazy } from "./SankeyLazy";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 
 const DEFAULT_LEAGUE = "nhl";
 const NAMES_SHOWN = 8;
@@ -25,7 +26,12 @@ export function FranchiseLineage() {
   const search = useSyncExternalStore(subscribeSearch, addressSearch, serverSearch);
   const lgParam = readParam(search, "lg");
   const lg = isLeague(lgParam) ? lgParam : DEFAULT_LEAGUE;
-  const { state, data: wire } = useFetchedJson<LineageWire>(lineageRowsPath(lg), "data", true);
+  const dataUrl = lineageRowsPath(lg);
+  const { isError, data: wire } = useQuery({
+    queryKey: ["json", dataUrl, "data"],
+    queryFn: ({ signal }) => readJsonField<LineageWire>(dataUrl, "data", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const loaded = useMemo(() => (wire ? unpackLineage(lg, wire) : null), [wire, lg]);
   const mine = useMemo(() => loaded?.franchises ?? [], [loaded]);
   const decades = useMemo(() => decadesOf(mine), [mine]);
@@ -114,7 +120,7 @@ export function FranchiseLineage() {
           labels={{ hint: say("lineage.hint"), open: (title) => say("sankey.open", { title }), aria: say("lineage.aria", { league: LG[lg] }) }}
         />
       ) : !loaded ? (
-        state === "failed" || state === "empty" ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>
+        isError || wire === null ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>
       ) : <p className="note">{say("lineage.none")}</p>}
       <p className="sk-note">{say("lineage.noteChanged")}{MERGERS[lg] ? ` ${say("lineage.noteMergers")}` : ""}{omittedHere ? ` ${plural("lineage.noteOmitted", omittedHere)}` : ""}</p>
     </div>

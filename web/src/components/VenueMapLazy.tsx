@@ -1,8 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Credits } from "./Credits";
 import { useSpeaker } from "./i18n/LocaleProvider";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 import { VenueMap, type VenueTab } from "./VenueMap";
 import { mapRestPath, venuesRestPath, type FranchiseMapView, type LeagueVenues } from "@/lib/mapView";
@@ -14,13 +15,25 @@ import { mapRestPath, venuesRestPath, type FranchiseMapView, type LeagueVenues }
 export function VenueMapLazy({ teamPath, slug, tab, team }: { teamPath: string; slug: string; tab: VenueTab; team: string }) {
   const { say } = useSpeaker();
   const [ref, seen] = useSeen<HTMLDivElement>();
-  const { state, data } = useFetchedJson<FranchiseMapView>(mapRestPath(teamPath), "view", seen);
-  const venues = useFetchedJson<LeagueVenues["teams"]>(venuesRestPath(teamPath), "teams", seen);
+  const dataUrl = mapRestPath(teamPath);
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataUrl, "view"],
+    queryFn: ({ signal }) => readJsonField<FranchiseMapView>(dataUrl, "view", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
+  const venuesUrl = venuesRestPath(teamPath);
+  const venues = useQuery({
+    queryKey: ["json", venuesUrl, "teams"],
+    queryFn: ({ signal }) => readJsonField<LeagueVenues["teams"]>(venuesUrl, "teams", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   if (data && venues.data?.length) {
     return <VenueMap league={data.league} teams={venues.data} slug={slug} leagueShort={data.leagueShort} seasonLabel={data.seasonLabel} clubCount={data.clubCount} tab={tab} team={team} />;
   }
   return (
-    <div ref={ref} style={{ minHeight: state === "failed" || venues.state === "failed" || (data && venues.data) ? undefined : 520 }}>
+    <div ref={ref} style={{ minHeight: isError || venues.isError || (data && venues.data) ? undefined : 520 }}>
       <p className="note"><Credits say={say} use={["addresses"]} /></p>
     </div>
   );

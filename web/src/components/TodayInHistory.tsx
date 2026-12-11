@@ -1,9 +1,10 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { LibCredit } from "@/components/Credits";
 import Link from "@/components/Link";
-import { useFetchedJson } from "@/components/useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { Rich } from "@/components/i18n/Rich";
 import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import { leagueInfo } from "@/lib/leagues";
@@ -48,10 +49,16 @@ export function TodayInHistory({ host, sport, labelled }: { host: string; sport:
   const { say } = useSpeaker();
   // The server and the first browser render are both `null` (no hydration difference); the reader's day follows at once.
   const day = useSyncExternalStore(subscribe, () => localDay(), () => null);
-  const { state, data } = useFetchedJson<HistoryDay>(`/${host}/rows/today/${day}`, "day", day !== null);
+  const dataUrl = `/${host}/rows/today/${day}`;
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataUrl, "day"],
+    queryFn: ({ signal }) => readJsonField<HistoryDay>(dataUrl, "day", signal),
+    enabled: day !== null,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   // Until the day's lines are here, the block is a frame of the height it will have (the row below must not jump when they arrive); a day with no lines takes the frame away.
-  if (state === "empty" || state === "failed") return null;
-  if (state !== "done" || !data || !data.facts.length) return <section className="hist hist-wait" aria-hidden="true" />;
+  if (data === null || isError) return null;
+  if (!data || !data.facts.length) return <section className="hist hist-wait" aria-hidden="true" />;
   const facts = newestFirst(data.facts);
   const list = [...new Set(facts.map((f) => f.s))].map(credit).join(", ");
   return (

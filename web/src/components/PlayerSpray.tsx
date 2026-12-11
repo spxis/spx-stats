@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useDeferredValue, useMemo, useState } from "react";
 import type { Side } from "@/lib/battedBall";
 import { LOCALE_TAG } from "@/lib/locale";
@@ -10,7 +11,7 @@ import {
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { Rich } from "./i18n/Rich";
 import { RoadArt } from "./RoadArt";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 import "./fieldplays.css";
 import "./playerspray.css";
@@ -31,7 +32,13 @@ const SIDES: { side: Side; phrase: "spray.dirPull" | "spray.dirCentre" | "spray.
 export function PlayerSpray({ id, name, position, from, to }: { id: number; name: string; position: string | null; from: number; to: number }) {
   const { say, fmt, locale } = useSpeaker();
   const [ref, seen] = useSeen<HTMLElement>("600px 0px");
-  const { state, data } = useFetchedJson<SprayWire>(`/api/players/${id}/spray`, "spray", seen);
+  const dataUrl = `/api/players/${id}/spray`;
+  const { isError, isPending, data } = useQuery({
+    queryKey: ["json", dataUrl, "spray"],
+    queryFn: ({ signal }) => readJsonField<SprayWire>(dataUrl, "spray", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const rows = useMemo(() => (data ? decodeRows(data) : []), [data]);
   const span = useDeferredValue({ from, to });
   const [pick, setPick] = useState<Role | null>(null);
@@ -45,7 +52,7 @@ export function PlayerSpray({ id, name, position, from, to }: { id: number; name
   const bubbles = useMemo(() => homeRunBubbles(sum.zones), [sum]);
   const lanes = useMemo(() => homeRunLanes(sum.zones), [sum]);
 
-  if (state === "empty") return null;
+  if (data === null) return null;
   const pct = (v: number) => {
     try { return new Intl.NumberFormat(LOCALE_TAG[locale], { style: "percent", maximumFractionDigits: 0 }).format(v); } catch { return `${Math.round(v * 100)}%`; }
   };
@@ -62,11 +69,11 @@ export function PlayerSpray({ id, name, position, from, to }: { id: number; name
   const lede = say(role === "pit" ? "spray.ledePit" : "spray.ledeBat", { name });
 
   return (
-    <section ref={ref} id="spray" className="section pspray" style={{ minHeight: state === "done" ? undefined : 360 }}>
+    <section ref={ref} id="spray" className="section pspray" style={{ minHeight: data ? undefined : 360 }}>
       <h2>{say("spray.head")}</h2>
-      {state === "failed" ? <p className="note">{say("spray.failed")}</p> : null}
-      {state === "loading" ? <p className="note" role="status">{say("spray.loading")}</p> : null}
-      {state === "done" ? (
+      {isError ? <p className="note">{say("spray.failed")}</p> : null}
+      {seen && isPending ? <p className="note" role="status">{say("spray.loading")}</p> : null}
+      {data ? (
         <>
           <p className="note">{lede}</p>
           <div className="pcontrols">

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import type { AllTimePhase } from "@/lib/allTime";
 import { allTimeRestPath, atGrid, lineAt, shareAt, shownAt } from "@/lib/allTimeLines";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -26,9 +26,7 @@ export function AllTimeChartLazy({ kind, lg, phase, active, rows, first, last }:
   const { say } = useSpeaker();
   const paths = usePaths();
   const [ref, seen] = useSeen<HTMLDivElement>();
-  const all = useAllTime(allTimeRestPath(lg), null);
-  const load = all.load;
-  useEffect(() => { if (seen) load(); }, [seen, load]);
+  const all = useAllTime(allTimeRestPath(lg), null, seen);
   const teams = useMemo<ChartTeam[]>(() => shownAt(all.rows, phase, active).map((t) => {
     const l = lineAt(t, phase);
     return {

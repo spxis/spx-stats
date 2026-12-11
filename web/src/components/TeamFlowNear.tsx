@@ -1,8 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { SankeyView } from "./SankeyView";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 import type { FlowAnswer } from "@/lib/teamFlowView";
 import "./sankey.css";
@@ -14,7 +15,12 @@ import "./sankey.css";
 export function TeamFlowNear({ dataHref }: { dataHref: string }) {
   const { say } = useSpeaker();
   const [ref, seen] = useSeen<HTMLElement>();
-  const { state, data } = useFetchedJson<FlowAnswer>(dataHref, "flow", seen);
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataHref, "flow"],
+    queryFn: ({ signal }) => readJsonField<FlowAnswer>(dataHref, "flow", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   return (
     <section className="section" id="flow" ref={ref}>
       <h2>{say("flow.title")}</h2>
@@ -30,7 +36,7 @@ export function TeamFlowNear({ dataHref }: { dataHref: string }) {
         </>
       ) : null}
       {!data ? (
-        state === "failed" || state === "empty"
+        isError || data === null
           ? <p className="note">{say("load.failed")}</p>
           : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>
       ) : null}

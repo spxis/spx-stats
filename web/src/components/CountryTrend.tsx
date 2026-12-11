@@ -1,7 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "@/components/Link";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { ARCHIVE_STALE_MS, readJson } from "@/lib/clientJson";
 import { countriesTrendPath } from "@/lib/countryLines";
 import { countryName } from "@/lib/people-format";
 import { FlagIcon } from "./FlagIcon";
@@ -23,17 +25,16 @@ export function CountryTrend({ codes, flags, initial }: { codes: string[]; flags
   const id = useId();
   const [code, setCode] = useState(initial);
   const [ref, seen] = useSeen<HTMLDivElement>();
-  const [data, setData] = useState<Record<string, ShareSeries[]> | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    if (!seen || data) return;
-    let live = true;
-    fetch(countriesTrendPath, { headers: { accept: "application/json" } })
-      .then((res) => { if (!res.ok) throw new Error(String(res.status)); return res.json() as Promise<{ data?: Record<string, ShareSeries[]> }>; })
-      .then((got) => { if (!got.data) throw new Error("no data"); if (live) setData(got.data); })
-      .catch(() => { if (live) setFailed(true); });
-    return () => { live = false; };
-  }, [seen, data]);
+  const { data, isError } = useQuery({
+    queryKey: ["json", countriesTrendPath, "data"],
+    queryFn: async ({ signal }) => {
+      const body = await readJson<{ data?: Record<string, ShareSeries[]> }>(countriesTrendPath, signal);
+      if (!body.data) throw new Error("no data");
+      return body.data;
+    },
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const sorted = [...codes].sort((a, b) => countryName(a, locale).localeCompare(countryName(b, locale), locale));
   const name = countryName(code, locale);
   return (
@@ -45,7 +46,7 @@ export function CountryTrend({ codes, flags, initial }: { codes: string[]; flags
         </select>
         {flags[code] ? <FlagIcon code={code} /> : null}
       </div>
-      {data ? <ShareLines series={data[code] ?? []} label={say("country.trendAria", { name })} tableLabel={say("country.showTable")} /> : <div style={{ minHeight: TREND_HEIGHT }}>{failed ? <p className="note">{say("load.failed")}</p> : null}</div>}
+      {data ? <ShareLines series={data[code] ?? []} label={say("country.trendAria", { name })} tableLabel={say("country.showTable")} /> : <div style={{ minHeight: TREND_HEIGHT }}>{isError ? <p className="note">{say("load.failed")}</p> : null}</div>}
       <noscript>
         <p className="note">{sorted.map((c, i) => <span key={c}>{i ? " · " : ""}<Link href={`/country/${c}`}>{countryName(c, locale)}</Link></span>)}</p>
       </noscript>
