@@ -37,7 +37,7 @@ export function AccountProvider({ enabled, initial, children }: { enabled: boole
     staleTime: 30_000,
   });
   const found = initial ?? (ask ? data : undefined);
-  const account = found?.user ? found : NOBODY;
+  const account = initial ?? (found?.user ? found : NOBODY);
 
   // Signed-in pages use the latest account from the server, including a changed admin summary after an approval.
   useEffect(() => {
