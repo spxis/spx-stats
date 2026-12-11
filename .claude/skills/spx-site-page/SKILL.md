@@ -42,7 +42,7 @@ Read `web/node_modules/next/dist/docs/` before writing Next.js code (this is Nex
 - Give the clickable URL with the port of your own server: the dev server is 7701 (`http://localhost:7701/nhl/all-star`), a worktree
   server 7702-7749. Check `lsof -iTCP:<port> -sTCP:LISTEN` first; stop your own server by PID afterwards.
 - Give exact steps. John cannot read kanji: for every Japanese label give the romaji and an English gloss.
-- Admin pages: `/admin/dev` on your own server with `SPXN_DEV_LOGIN=1 NEXTAUTH_URL=http://localhost:<port>` (read-only admin; writes throw).
+- Admin pages: `/admin/dev` on your own server with `SPXN_DEV_LOGIN=1 pnpm exec next dev -H localhost -p <port>` (read-only admin; writes throw).
 
 ## Pitfalls that broke things
 

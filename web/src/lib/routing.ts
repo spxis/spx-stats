@@ -71,7 +71,7 @@ const internal = new RegExp(`^/(?:${LOCALES.join("|")})(?:/|$)`);
 /** True for an address inside the language tree, which the rewrites below must not wrap a second time. */
 export const isInternalPath = (path: string) => internal.test(path);
 
-/** First path segments that belong to something other than the public pages: the API (app/api; its auth route is a catch-all, [...nextauth]), the build's own
+/** First path segments that belong to something other than the public pages: the API (app/api; its auth route is a catch-all, [...all]), the build's own
     files, the playing-surface drawings (app/surface/[file]) and the signed-in pages (app/(dyn)). Next matches a route with a dynamic segment AFTER the rewrites,
     so rule 4 below must leave these alone, or it wraps them in the language tree and answers the 404 page (sign-in broke that way). scripts/routing.test.ts
     reads app/ and fails when a first segment found there is missing from this list. */

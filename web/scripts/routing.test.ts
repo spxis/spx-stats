@@ -174,7 +174,7 @@ function outsideLocaleRoutes(dir = join(SRC, "app"), at: string[] = []): [string
 }
 
 test("no rewrite touches the API, the build's files, the drawings or the signed-in pages, whether Next matches them before or after the rewrites", () => {
-  // Next matches a route with a dynamic segment AFTER the rewrites. Sign-in broke when the 404 rule wrapped /api/auth/* (app/api/auth/[...nextauth]).
+  // Next matches a route with a dynamic segment AFTER the rewrites. Sign-in broke when the 404 rule wrapped /api/auth/* (app/api/auth/[...all]).
   const found = outsideLocaleRoutes();
   assert.ok(found.length >= 12, "app/ was read");
   const addresses = new Set([
