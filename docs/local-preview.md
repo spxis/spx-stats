@@ -19,7 +19,7 @@ Always on at http://localhost:7700 (Docker, restarts with Docker, pages refresh 
   port is bound to 127.0.0.1, and inside Docker the peer address is the bridge, so the host name is what can be checked); the login page shows the button only then,
   the endpoint checks again, and a session made this way is ignored anywhere else. It signs in as `SPX_PREVIEW_ADMIN`, else the first `ADMIN_EMAILS` entry, else `john@spxis.com`, and
   that address counts as an admin in the preview only. `pnpm test:auth` covers it (the endpoint is absent without `SPX_PREVIEW`, and refuses a non-loopback host).
-- **Dev sign-in, for an agent's own `next dev` (7702-7749).** Start the server with `SPXN_DEV_LOGIN=1 pnpm exec next dev -H 127.0.0.1 -p <port>`.
+- **Dev sign-in, for an agent's own `next dev` (7702-7749).** Start the server with `SPXN_DEV_LOGIN=1 pnpm exec next dev -H localhost -p <port>`.
   Open `http://localhost:<port>/admin/dev` (the page lists the admin pages and signs in via
   "Sign in (this Mac)" on `/login`). You are `dev-admin@example.invalid`, an admin who can **read** `/admin/people`, `/admin/tickets`,
   `/admin/logos` and the release and ops pages, but every admin write (approve, hold, request, file a ticket) throws, because those actions use `requireAdminWrite`
