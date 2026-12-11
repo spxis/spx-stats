@@ -52,7 +52,9 @@ test("sign-in is on when the three variables are set, or when a prebuilt build s
 
 test("a signed-out visit without the hint cookie never fetches /api/me", () => {
   const src = readFileSync(new URL("../src/components/auth/Account.tsx", import.meta.url), "utf8");
-  assert.match(src, /if \(!hasHint\(\)\) return;/);
+  assert.match(src, /const hinted = useSyncExternalStore\(noSubscribe, hasHint, \(\) => false\);/);
+  assert.match(src, /const ask = enabled && initial === undefined && hinted;/);
+  assert.match(src, /enabled: ask,/);
   assert.doesNotMatch(src, /wasProbed/);
   assert.match(src, /fetch\("\/api\/me"/);
 });

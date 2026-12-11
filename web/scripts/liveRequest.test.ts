@@ -228,7 +228,13 @@ test("the page asks how a request goes no faster than every 15 seconds, never fr
   const settled = () => new Promise((resolve) => setImmediate(resolve));
 
   try {
-    t.mock.timers.tick(PROGRESS_POLL_MS - 1);
+    t.mock.timers.tick(5_000);
+    focusManager.setFocused(false);
+    observer.setOptions(liveJobQuery(job, false));
+    t.mock.timers.tick(5_000);
+    focusManager.setFocused(true);
+    observer.setOptions(liveJobQuery(job, true));
+    t.mock.timers.tick(PROGRESS_POLL_MS - 10_001);
     assert.equal(calls.length, 0, "nothing before 15 seconds");
     t.mock.timers.tick(1);
     await settled();

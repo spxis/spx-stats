@@ -27,8 +27,14 @@ export function LiveProvider({ lg, day, ids, children }: { lg: string; day: stri
       return ((await res.json()) as LiveAnswer).rows ?? [];
     },
     enabled: visible && ids.length > 0 && inLiveWindow(day, today()),
-    staleTime: LIVE_POLL_MS,
-    refetchInterval: (query) => shouldPoll(ids, byGame(query.state.data ?? [], ids), day, today()) ? LIVE_POLL_MS : false,
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: ({ state }) => LIVE_POLL_MS + Math.max(0, state.errorUpdatedAt - state.dataUpdatedAt),
+    refetchInterval: ({ state }) => {
+      if (!shouldPoll(ids, byGame(state.data ?? [], ids), day, today())) return false;
+      const remaining = Math.max(state.dataUpdatedAt, state.errorUpdatedAt) + LIVE_POLL_MS - Date.now();
+      return remaining > 0 ? remaining : LIVE_POLL_MS;
+    },
     refetchIntervalInBackground: false,
     refetchOnReconnect: false,
     retry: 0,
