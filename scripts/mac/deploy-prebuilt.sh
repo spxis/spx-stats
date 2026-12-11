@@ -191,7 +191,7 @@ prune() {
   # AGENTS/CLAUDE rules: keep the newest two READY deployments (live + one previous), remove older READY ones and failed ones, one URL per call
   local prev="" round list u
   for round in 1 2 3 4 5; do
-    list="$(vercel list "$PROJECT" --scope "$SCOPE" --json --limit 100 2>/dev/null)" || { say "prune: could not list deployments"; return 0; }
+    list="$(vercel list "$PROJECT" --scope "$SCOPE" --format json 2>/dev/null)" || { say "prune: could not list deployments"; return 0; }
     if [ "$(printf '%s' "$list" | jq '[.deployments[] | select(.state=="BUILDING" or .state=="QUEUED" or .state=="INITIALIZING")] | length')" != 0 ]; then
       say "prune: a deployment is still building; skipping"; return 0
     fi
