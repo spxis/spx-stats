@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev -p 7701",
-    "build": "next build",
+    "build": "node scripts/buildGuard.ts && next build",
     "start": "next start -p 7701",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -56,6 +56,7 @@
     "test:runlog": "node --test scripts/runlog.test.ts",
     "test:teamlinks": "node --test scripts/teamSeasonLinks.test.ts",
     "test:resturl": "node --test scripts/restUrl.test.ts",
+    "test:buildguard": "node --test scripts/buildGuard.test.ts",
     "test:idle": "node --test scripts/idleTeams.test.ts",
     "test:outage": "node --test scripts/outage.test.ts",
     "test:champions": "node --test scripts/champions.test.ts",
