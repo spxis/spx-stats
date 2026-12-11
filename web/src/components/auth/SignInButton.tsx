@@ -1,19 +1,30 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { setProbed } from "@/lib/auth/hint";
 
 /**
- * Starts the sign-in. `next` has already been checked on the server; next-auth checks it again. Google is the way in on the site; the DS1
- * preview on this Mac also offers "Sign in (this Mac)" (`preview`, lib/auth/preview.ts), which the server shows only for a loopback request.
+ * Starts Google sign-in, or signs in through the loopback-only preview endpoint.
  */
 export function SignInButton({ next, google = true, preview = false }: { next: string; google?: boolean; preview?: boolean }) {
   const [busy, setBusy] = useState<"google" | "preview" | null>(null);
-  const start = (provider: "google" | "preview") => {
+  const start = async (provider: "google" | "preview") => {
     setBusy(provider);
     setProbed(false);
-    void signIn(provider, { callbackUrl: next });
+    try {
+      if (provider === "preview") {
+        const response = await fetch("/api/auth/sign-in/preview", { method: "POST" });
+        if (response.ok) {
+          location.assign(next);
+          return;
+        }
+      } else {
+        const { authClient } = await import("@/lib/auth/client");
+        const { error } = await authClient.signIn.social({ provider: "google", callbackURL: next });
+        if (!error) return;
+      }
+    } catch { /* let the reader try again */ }
+    setBusy(null);
   };
   return (
     <div className="signin-choices">

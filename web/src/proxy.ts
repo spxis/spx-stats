@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { HINT_COOKIE, HINT_SECONDS } from "@/lib/auth/hint";
+import { HINT_COOKIE, HINT_SECONDS, SESSION_COOKIES } from "@/lib/auth/hint";
 import { decideGate } from "@/lib/invite/gate";
 import { CLOSED_HEADERS, REFUSAL_HEADERS, siteClosed } from "@/lib/invite/rules";
 import { sessionOfRequest } from "@/lib/invite/session";
@@ -38,9 +38,6 @@ function pageDestination(request: NextRequest): NextResponse {
   url.pathname = dest;
   return NextResponse.rewrite(url);
 }
-
-/** next-auth's session cookie, by its two names (Secure on https), each possibly cut into numbered chunks. */
-const SESSION_COOKIES = ["__Secure-next-auth.session-token", "next-auth.session-token"];
 
 /**
  * A browser that carries a session but has lost the "ask" hint (lib/auth/hint.ts) draws the signed-out header on every kept page, and its Sign in

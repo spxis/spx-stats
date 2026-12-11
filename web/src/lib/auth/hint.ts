@@ -7,6 +7,11 @@
  * a signed-in page that already knows the reader (`initial`) sets it too. Nothing here is trusted for anything: /api/me answers
  * from the real session.
  */
+export const SESSION_TOKEN_COOKIE = "better-auth.session_token";
+const SESSION_DATA_COOKIE = "better-auth.session_data";
+export const SECURE_COOKIE_PREFIX = "__Secure-";
+export const SESSION_COOKIES = [SESSION_TOKEN_COOKIE, SESSION_DATA_COOKIE].flatMap((name) => [name, `${SECURE_COOKIE_PREFIX}${name}`]);
+
 export const HINT_COOKIE = "spxn-in";
 export const PROBED_KEY = "spxn-probed";
 /** A session lasts seven days (lib/auth/config.ts); so does the hint. */

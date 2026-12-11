@@ -14,7 +14,7 @@ import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
  * Skipped, with the reason, when PAGES_URL is not set or there is no Chromium for playwright-core. Never point it at production.
  *
  * Measured 2026-10-30 on `next start` (gzip on), a fresh browser with no cache, load and scroll to the bottom. The budget is the measure plus about 6 percent.
- *   kind          gz kB   raw kB   files     (before the change that left the unused languages, next-auth, zod, d3's selection and the large map out:
+ *   kind          gz kB   raw kB   files     (before the change that left the unused languages, the auth client, zod, d3's selection and the large map out:
  *                                              gz kB / raw kB / files)
  *   home            240      747      13     351 / 1117 / 15
  *   league          274      816      18     411 / 1280 / 20

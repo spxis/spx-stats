@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { encode } from "next-auth/jwt";
+import { makeSignature, symmetricEncodeJWT } from "better-auth/crypto";
 import { NextRequest } from "next/server.js";
 import { decideGate, type GateRequest } from "../src/lib/invite/gate.ts";
 import {
@@ -164,24 +164,39 @@ test("addresses are compared in lower case and must look like addresses", () => 
 // ----------------------------------------------------------------------------------------------------- the session, read from the cookie alone
 
 const SECRET = CLOSED.AUTH_SECRET;
-async function cookieRequest(claims: Record<string, unknown>, name = "__Secure-next-auth.session-token") {
-  const jwt = await encode({ token: claims, secret: SECRET });
-  return new NextRequest("https://spxn.com/nhl", { headers: { cookie: `${name}=${jwt}` } });
-}
+const COOKIE_TOKEN = "preview-fixture-token";
+const COOKIE_DATE = new Date(Date.now() + 60_000);
 
-test("the session cookie is decoded without a database, and a missing or forged one is nobody", async () => {
-  const env = { AUTH_SECRET: SECRET, AUTH_GOOGLE_ID: "a", AUTH_GOOGLE_SECRET: "b" };
-  const ok = await sessionOfRequest(await cookieRequest({ email: "friend@example.com", emailVerified: true, invited: true }), env);
-  assert.deepEqual(ok, { email: "friend@example.com", emailVerified: true, invitedClaim: true });
-  const plain = await sessionOfRequest(await cookieRequest({ email: "friend@example.com" }), env);
-  assert.deepEqual(plain, { email: "friend@example.com", emailVerified: false, invitedClaim: false });
-  assert.equal(await sessionOfRequest(new NextRequest("https://spxn.com/nhl"), env), null, "no cookie");
-  assert.equal(await sessionOfRequest(await cookieRequest({ email: "friend@example.com" }), { ...env, AUTH_SECRET: "another-secret-another-secret-123" }), null, "signed with another secret");
-  assert.equal(await sessionOfRequest(await cookieRequest({ email: "friend@example.com" }), {}), null, "no secret on the server");
-  const local = await sessionOfRequest(await cookieRequest({ email: "dev@example.com", emailVerified: true }, "next-auth.session-token"), env);
-  assert.equal(local?.email, "dev@example.com", "the cookie of a plain http server (next dev, the preview)");
-  const preview = await cookieRequest({ email: "dev@example.invalid", emailVerified: true, preview: true });
-  assert.equal(await sessionOfRequest(preview, env), null, "a preview session counts nowhere the preview sign-in does not exist");
+test("the gate reads encrypted sessions and their matching signed token without a database", async () => {
+  const secure = { ...CLOSED, NODE_ENV: "production" };
+  const dates = { createdAt: new Date(), updatedAt: new Date() };
+  const user = { id: "reader", name: "Reader", email: "friend@example.com", emailVerified: true, invited: true, ...dates };
+  const makeData = (session = {}) => symmetricEncodeJWT({
+    session: { id: "session", userId: user.id, token: COOKIE_TOKEN, expiresAt: COOKIE_DATE, ...dates, ...session },
+    user, updatedAt: Date.now(), version: "1",
+  }, SECRET, "better-auth-session", 60);
+  const data = await makeData();
+  const token = `${COOKIE_TOKEN}.${encodeURIComponent(await makeSignature(COOKIE_TOKEN, SECRET))}`;
+  const request = (cookie: string, headers: Record<string, string> = {}) => new NextRequest("https://spxn.com/nhl", { headers: { cookie, ...headers } });
+  const secureToken = `__Secure-better-auth.session_token=${token}`;
+  const secureData = `__Secure-better-auth.session_data=${data}`;
+  const valid = request(`${secureToken}; ${secureData}`);
+  const expected = { email: "friend@example.com", emailVerified: true, invitedClaim: true };
+  assert.deepEqual(await sessionOfRequest(valid, secure), expected);
+  assert.deepEqual(await sessionOfRequest(request(`${secureToken}; __Secure-better-auth.session_data.1=${data.slice(150)}; __Secure-better-auth.session_data.0=${data.slice(0, 150)}`), secure), expected);
+  assert.equal(await sessionOfRequest(request(secureToken), secure), null, "the opaque token alone is insufficient");
+  assert.equal(await sessionOfRequest(request(secureData), secure), null, "the cache alone is insufficient");
+  assert.equal(await sessionOfRequest(request(`__Secure-better-auth.session_token=${COOKIE_TOKEN}.bad; ${secureData}`), secure), null);
+  assert.equal(await sessionOfRequest(request(`${secureToken}; __Secure-better-auth.session_data=bad`), secure), null);
+  assert.equal(await sessionOfRequest(valid, { ...secure, AUTH_SECRET: "a-different-test-fixture-secret" }), null);
+  assert.equal(await sessionOfRequest(valid, {}), null);
+  assert.equal(await sessionOfRequest(request(`${secureToken}; __Secure-better-auth.session_data=${await makeData({ expiresAt: new Date(0) })}`), secure), null);
+  const local = (value: string, forwarded = {}) => request(`better-auth.session_token=${token}; better-auth.session_data=${value}`, { host: "localhost:7730", ...forwarded });
+  assert.deepEqual(await sessionOfRequest(local(data), CLOSED), expected);
+  const previewData = await makeData({ preview: true });
+  assert.equal(await sessionOfRequest(local(previewData), CLOSED), null, "preview cookies are ignored outside preview mode");
+  assert.equal(await sessionOfRequest(local(previewData, { "x-forwarded-host": "spxn.com" }), { ...CLOSED, SPX_PREVIEW: "1" }), null);
+  assert.deepEqual(await sessionOfRequest(local(previewData), { ...CLOSED, SPX_PREVIEW: "1" }), expected);
 });
 
 // ----------------------------------------------------------------------------------------------------- the list in Turso

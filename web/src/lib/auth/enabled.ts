@@ -6,7 +6,7 @@
  * as missing and every kept page was built as "no sign-in" (no link, no account menu, and the signed-in browser's hint hid the theme button for nothing).
  * The script says so with SPX_AUTH_CONFIGURED=1 in the build's environment; the deployed functions read the real values at run time as before.
  */
-import { previewMode } from "./preview.ts";
+import { DEV_SECRET, devLogin, previewMode } from "./preview.ts";
 
 export const firstEnv = (env: Record<string, string | undefined>, names: string[]): string | null => {
   for (const name of names) {
@@ -19,6 +19,15 @@ export const firstEnv = (env: Record<string, string | undefined>, names: string[
 export const AUTH_ID = ["AUTH_GOOGLE_ID", "GOOGLE_CLIENT_ID"];
 export const AUTH_CLIENT_SECRET = ["AUTH_GOOGLE_SECRET", "GOOGLE_CLIENT_SECRET"];
 export const AUTH_SECRET = ["AUTH_SECRET", "NEXTAUTH_SECRET"];
+
+export function authSecret(env: Record<string, string | undefined>): string | null {
+  return firstEnv(env, AUTH_SECRET) ?? (devLogin(env) ? DEV_SECRET : null);
+}
+
+/** Vercel and production use HTTPS cookies. Local development and the DS1 preview run over HTTP. */
+export function secureAuthCookies(env: Record<string, string | undefined>): boolean {
+  return Boolean(env.VERCEL) || (env.NODE_ENV === "production" && !previewMode(env));
+}
 
 /** The DS1 preview (SPX_PREVIEW=1, never on Vercel) has its own sign-in for this Mac (lib/auth/preview.ts), so it shows the login controls too. */
 export function authConfigured(env: Record<string, string | undefined>): boolean {

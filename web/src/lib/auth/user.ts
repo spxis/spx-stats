@@ -1,21 +1,21 @@
 import "server-only";
-import { getServerSession } from "next-auth";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { isAdmin } from "./admin";
-import { authEnabled, authOptions } from "./config";
+import { auth, authEnabled } from "./config";
 import { devLogin, loopbackRequest, previewSignInEnabled } from "./preview";
 
 export type SessionUser = { name: string | null; email: string; image: string | null; admin: boolean };
 
 /** The signed-in user, or null (also null when sign-in is not configured). Asked on the server, every time. */
 export async function currentUser(): Promise<SessionUser | null> {
-  if (!authEnabled()) return null;
-  const session = await getServerSession(authOptions);
-  const user = session?.user as { name?: string | null; email?: string | null; image?: string | null; emailVerified?: boolean } | undefined;
-  if (!user?.email) return null;
-  // A session made by the preview sign-in counts only in the preview and only for a request sent to a loopback host (lib/auth/preview.ts).
-  if ((session as { preview?: boolean } | null)?.preview === true && !(previewSignInEnabled(process.env) && loopbackRequest(await headers()))) return null;
+  if (!auth) return null;
+  const requestHeaders = await headers();
+  const session = await auth.api.getSession({ headers: requestHeaders });
+  if (!session?.user.email) return null;
+  const { user } = session;
+  // Preview sessions only count on a loopback request while preview sign-in is enabled.
+  if (session.session.preview === true && !(previewSignInEnabled(process.env) && loopbackRequest(requestHeaders))) return null;
   const image = user.image && /^https:\/\//.test(user.image) ? user.image : null;
   return { name: user.name ?? null, email: user.email, image, admin: isAdmin(user.email, user.emailVerified) };
 }

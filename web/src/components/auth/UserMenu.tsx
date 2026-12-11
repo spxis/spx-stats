@@ -3,7 +3,6 @@
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { setHint } from "@/lib/auth/hint";
 import { useSpeaker } from "../i18n/LocaleProvider";
 import { LanguagePicker } from "../i18n/LanguagePicker";
 import { ThemeToggle } from "../ThemeToggle";
@@ -87,7 +86,7 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
             <span className="note">Version {version}</span>
             {user.admin ? <Link role="menuitem" href="/admin/tickets?status=done">What is new</Link> : null}
           </div>
-          <button type="button" role="menuitem" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>Sign out</button>
+          <button type="button" role="menuitem" onClick={() => void import("@/lib/auth/client").then(({ signOut }) => signOut())}>Sign out</button>
         </div>
       ) : null}
     </div>

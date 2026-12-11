@@ -1,11 +1,10 @@
 "use client";
 
-import { signOut } from "next-auth/react";
-import { setHint } from "@/lib/auth/hint";
+import { signOut } from "@/lib/auth/client";
 
 export function SignOutButton() {
   return (
-    <button type="button" className="signin-btn" onClick={() => { setHint(false); void signOut({ callbackUrl: "/" }); }}>
+    <button type="button" className="signin-btn" onClick={() => void signOut()}>
       Sign out
     </button>
   );

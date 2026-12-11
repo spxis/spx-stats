@@ -18,7 +18,7 @@ type Headers = { get(name: string): string | null };
 export const DEFAULT_PREVIEW_ADMIN = "john@spxis.com";
 
 /** The key the dev sign-in signs its throwaway session with when no AUTH_SECRET is set (never in a production build: devLogin is false there). */
-export const DEV_SECRET = "dev-sign-in-not-a-secret";
+export const DEV_SECRET = "SPXN-development-session-fixture-local-only-0c8a25f4";
 
 /** The fake admin of the dev sign-in: a reserved address that is not a real mailbox. */
 export const DEV_ADMIN = "dev-admin@example.invalid";
@@ -39,7 +39,7 @@ export function previewMode(env: Env): boolean {
 
 /** Whether the preview sign-in may be offered at all (a signing secret is needed to make a session). */
 export function previewSignInEnabled(env: Env): boolean {
-  return previewMode(env) && (devLogin(env) || Boolean((env.AUTH_SECRET ?? env.NEXTAUTH_SECRET ?? "").trim()));
+  return previewMode(env) && (devLogin(env) || Boolean(env.AUTH_SECRET?.trim() || env.NEXTAUTH_SECRET?.trim()));
 }
 
 /** The address the preview signs in as: SPX_PREVIEW_ADMIN, else the first ADMIN_EMAILS (or ADMIN_GOOGLE_ALLOWED_EMAILS) entry, else the default. */
