@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { LOCALE_DISPLAY, LOCALES, type Locale } from "@/lib/locale";
 import { useSpeaker } from "./LocaleProvider";
 
@@ -11,16 +11,18 @@ import { useSpeaker } from "./LocaleProvider";
  */
 export function LanguagePicker() {
   const { locale, say } = useSpeaker();
-  const [saving, setSaving] = useState<Locale | null>(null);
-
-  async function choose(next: Locale) {
-    if (next === locale || saving) return;
-    setSaving(next);
-    try {
+  const change = useMutation({
+    mutationKey: ["set-locale"],
+    networkMode: "always",
+    mutationFn: async (next: Locale) => {
       await fetch("/api/locale", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ locale: next }) });
-    } finally {
-      window.location.reload();
-    }
+    },
+    onSettled: () => window.location.reload(),
+  });
+  const saving = change.isPending ? change.variables : null;
+
+  function choose(next: Locale) {
+    if (next !== locale && !change.isPending) change.mutate(next);
   }
 
   return (
