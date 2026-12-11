@@ -29,7 +29,8 @@ export function LiveProvider({ lg, day, ids, children }: { lg: string; day: stri
     enabled: visible && ids.length > 0 && inLiveWindow(day, today()),
     initialData: [],
     initialDataUpdatedAt: 0,
-    staleTime: ({ state }) => LIVE_POLL_MS + Math.max(0, state.errorUpdatedAt - state.dataUpdatedAt),
+    // A failed poll invalidates the cache. Give it the same wait as a successful poll before re-enabling it.
+    staleTime: ({ state }) => Date.now() - Math.max(state.dataUpdatedAt, state.errorUpdatedAt) < LIVE_POLL_MS ? "static" : 0,
     refetchInterval: ({ state }) => {
       if (!shouldPoll(ids, byGame(state.data ?? [], ids), day, today())) return false;
       const remaining = Math.max(state.dataUpdatedAt, state.errorUpdatedAt) + LIVE_POLL_MS - Date.now();

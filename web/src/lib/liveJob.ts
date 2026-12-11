@@ -64,7 +64,7 @@ export function liveJobQuery(job: Job | null, visible: boolean) {
     initialData: job ? { status: job.status, summary: job.summary, items: job.items } : undefined,
     initialDataUpdatedAt: job?.startedAt,
     enabled: () => active && visible && Date.now() < deadline,
-    staleTime: ({ state }) => PROGRESS_POLL_MS + Math.max(0, state.errorUpdatedAt - state.dataUpdatedAt),
+    staleTime: ({ state }) => Date.now() - Math.max(state.dataUpdatedAt, state.errorUpdatedAt) < PROGRESS_POLL_MS ? "static" : 0,
     refetchInterval: ({ state }) => {
       const now = Date.now();
       if (now >= deadline || isFinished(state.data?.status ?? "waiting")) return false;

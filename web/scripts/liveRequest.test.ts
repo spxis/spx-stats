@@ -214,9 +214,10 @@ test("the page asks how a request goes no faster than every 15 seconds, never fr
   assert.ok(PROGRESS_GIVE_UP_MS <= 30 * 60_000);
   const calls: string[] = [];
   let status: Progress["status"] = "running";
+  let refused = false;
   t.mock.method(globalThis, "fetch", async (url: string) => {
     calls.push(url);
-    return new Response(JSON.stringify({ status, summary: null, items: [] }));
+    return refused ? new Response(null, { status: 503 }) : Response.json({ status, summary: null, items: [] });
   });
   t.mock.timers.enable({ apis: ["setInterval", "setTimeout", "Date"], now: Date.parse(TODAY) });
   environmentManager.setIsServer(() => false);
@@ -241,27 +242,40 @@ test("the page asks how a request goes no faster than every 15 seconds, never fr
     assert.deepEqual(calls, ["/api/admin/live/9"], "one question after 15 seconds");
     assert.equal(observer.getCurrentResult().data?.status, "running");
 
-    t.mock.timers.tick(PROGRESS_POLL_MS - 1);
+    refused = true;
+    t.mock.timers.tick(PROGRESS_POLL_MS);
+    await settled();
+    assert.equal(calls.length, 2, "the next poll can fail");
+    assert.equal(observer.getCurrentResult().data?.status, "running", "a failure keeps the last progress");
+    focusManager.setFocused(false);
+    observer.setOptions(liveJobQuery(job, false));
+    t.mock.timers.tick(5_000);
+    focusManager.setFocused(true);
+    observer.setOptions(liveJobQuery(job, true));
+    await settled();
+    assert.equal(calls.length, 2, "returning to a visible tab does not immediately retry a failed poll");
+
     focusManager.setFocused(false);
     observer.setOptions(liveJobQuery(job, false));
     t.mock.timers.tick(60_000);
     await settled();
-    assert.equal(calls.length, 1, "a hidden tab asks nothing");
+    assert.equal(calls.length, 2, "a hidden tab asks nothing");
 
+    refused = false;
     status = "done";
     focusManager.setFocused(true);
     observer.setOptions(liveJobQuery(job, true));
     await settled();
-    assert.equal(calls.length, 2, "a visible tab resumes");
+    assert.equal(calls.length, 3, "a visible tab resumes");
     assert.equal(observer.getCurrentResult().data?.status, "done");
     t.mock.timers.tick(60_000);
     await settled();
-    assert.equal(calls.length, 2, "a finished job stops polling");
+    assert.equal(calls.length, 3, "a finished job stops polling");
 
     observer.setOptions(liveJobQuery({ ...job, id: 10, startedAt: Date.now() - PROGRESS_GIVE_UP_MS }, true));
     t.mock.timers.tick(PROGRESS_POLL_MS);
     await settled();
-    assert.equal(calls.length, 2, "an expired job asks nothing");
+    assert.equal(calls.length, 3, "an expired job asks nothing");
   } finally {
     unsubscribe();
     client.clear();
