@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ComponentType } from "react";
+import { useState, type ComponentType } from "react";
 import { useAccount } from "@/components/auth/Account";
 import { describe, isMainLeague, showLiveControls } from "@/lib/liveScope";
 import { inLiveWindow } from "@/lib/liveScores";
-import { type Job, beginJob, clearJob, getJob, itemFor, subscribeJob } from "@/lib/liveJob";
+import { type Job, beginJob, clearJob, itemFor, useJob } from "@/lib/liveJob";
 import type { RefreshTarget } from "./LiveRefreshDialog";
 
 /**
@@ -16,7 +16,6 @@ import type { RefreshTarget } from "./LiveRefreshDialog";
 type DialogProps = { target: RefreshTarget; onQueued: (id: number) => void; onClose: () => void };
 
 const today = () => new Date().toISOString().slice(0, 10);
-const useJob = (): Job | null => useSyncExternalStore(subscribeJob, getJob, () => null);
 
 function useRefresh() {
   const [target, setTarget] = useState<RefreshTarget | null>(null);

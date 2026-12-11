@@ -3,9 +3,11 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mock, test } from "node:test";
+import { test } from "node:test";
+import { QueryClient, QueryObserver, environmentManager, focusManager } from "@tanstack/react-query";
 import { RefusedError, handleLiveProgress, handleLiveRequest, progressFromRow, refusalText, showLiveControls, type Progress } from "../src/lib/liveAdmin.ts";
 import { PROGRESS_GIVE_UP_MS, PROGRESS_POLL_MS, describe, describeRow, estimate, estimateText, parseLiveRequest, rawFromForm, sourceChoices } from "../src/lib/liveRequest.ts";
+import { liveJobQuery, type Job } from "../src/lib/liveJob.ts";
 import { SOURCE_REGISTRY } from "../src/lib/liveSources.ts";
 import { requestBlock } from "../src/lib/releases/rules.ts";
 
@@ -210,38 +212,55 @@ test("the routes are admin only and write one row; no route runs a query or reac
 test("the page asks how a request goes no faster than every 15 seconds, never from a hidden tab, and gives up", async (t) => {
   assert.ok(PROGRESS_POLL_MS >= 15_000);
   assert.ok(PROGRESS_GIVE_UP_MS <= 30 * 60_000);
-  const src = read("lib/liveJob.ts");
-  assert.ok(!/setInterval/.test(src), "no timer that repeats by itself");
   const calls: string[] = [];
-  const realFetch = globalThis.fetch;
-  const doc = { visibilityState: "visible", addEventListener() {} };
-  Object.assign(globalThis, { document: doc });
-  globalThis.fetch = (async (url: string) => {
-    calls.push(String(url));
-    return new Response(JSON.stringify({ status: "running", summary: null, items: [] }));
-  }) as typeof fetch;
-  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
-  const job = await import("../src/lib/liveJob.ts");
+  let status: Progress["status"] = "running";
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    calls.push(url);
+    return new Response(JSON.stringify({ status, summary: null, items: [] }));
+  });
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout", "Date"], now: Date.parse(TODAY) });
+  environmentManager.setIsServer(() => false);
+  focusManager.setFocused(true);
+  const job: Job = { id: 9, label: "game 9", status: "waiting", summary: null, items: [], startedAt: Date.now(), gaveUp: false };
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, refetchOnWindowFocus: false } } });
+  const observer = new QueryObserver(client, liveJobQuery(job, true));
+  const unsubscribe = observer.subscribe(() => {});
+  const settled = () => new Promise((resolve) => setImmediate(resolve));
+
   try {
-    job.beginJob(9, "game 9");
-    t.mock.timers.tick(14_000);
+    t.mock.timers.tick(PROGRESS_POLL_MS - 1);
     assert.equal(calls.length, 0, "nothing before 15 seconds");
-    t.mock.timers.tick(1_000);
-    await new Promise((r) => setImmediate(r));
+    t.mock.timers.tick(1);
+    await settled();
     assert.deepEqual(calls, ["/api/admin/live/9"], "one question after 15 seconds");
-    assert.equal(job.getJob()?.status, "running");
-    t.mock.timers.tick(14_000);
-    assert.equal(calls.length, 1);
-    doc.visibilityState = "hidden";
+    assert.equal(observer.getCurrentResult().data?.status, "running");
+
+    t.mock.timers.tick(PROGRESS_POLL_MS - 1);
+    focusManager.setFocused(false);
+    observer.setOptions(liveJobQuery(job, false));
     t.mock.timers.tick(60_000);
-    await new Promise((r) => setImmediate(r));
+    await settled();
     assert.equal(calls.length, 1, "a hidden tab asks nothing");
-    job.clearJob();
+
+    status = "done";
+    focusManager.setFocused(true);
+    observer.setOptions(liveJobQuery(job, true));
+    await settled();
+    assert.equal(calls.length, 2, "a visible tab resumes");
+    assert.equal(observer.getCurrentResult().data?.status, "done");
+    t.mock.timers.tick(60_000);
+    await settled();
+    assert.equal(calls.length, 2, "a finished job stops polling");
+
+    observer.setOptions(liveJobQuery({ ...job, id: 10, startedAt: Date.now() - PROGRESS_GIVE_UP_MS }, true));
+    t.mock.timers.tick(PROGRESS_POLL_MS);
+    await settled();
+    assert.equal(calls.length, 2, "an expired job asks nothing");
   } finally {
-    t.mock.timers.reset();
-    globalThis.fetch = realFetch;
-    Reflect.deleteProperty(globalThis, "document");
-    mock.restoreAll();
+    unsubscribe();
+    client.clear();
+    focusManager.setFocused(undefined);
+    environmentManager.setIsServer(() => typeof window === "undefined");
   }
 });
 

@@ -1,11 +1,14 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { LIVE_POLL_MS, type LiveAnswer, type LiveRow, type LiveView, byGame, inLiveWindow, liveView, shouldPoll } from "@/lib/liveScores";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { LocalTime } from "./LocalTime";
+import { useVisibleTab } from "./useVisibleTab";
 
-const Rows = createContext<ReadonlyMap<number, LiveRow>>(new Map());
+const EMPTY_ROWS: ReadonlyMap<number, LiveRow> = new Map();
+const Rows = createContext(EMPTY_ROWS);
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -15,49 +18,22 @@ const today = () => new Date().toISOString().slice(0, 10);
  * from one Turso read shared by every visitor; this component never reaches a score source and has no control for anyone to press.
  */
 export function LiveProvider({ lg, day, ids, children }: { lg: string; day: string; ids: readonly number[]; children: ReactNode }) {
-  const [rows, setRows] = useState<ReadonlyMap<number, LiveRow>>(new Map());
-  const key = ids.join(",");
-  useEffect(() => {
-    if (!key || !inLiveWindow(day, today())) return;
-    const want = key.split(",").map(Number);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let ctrl: AbortController | undefined;
-    let last = 0;
-    let have: ReadonlyMap<number, LiveRow> = new Map();
-    const visible = () => document.visibilityState === "visible";
-    const schedule = () => {
-      clearTimeout(timer);
-      if (visible() && shouldPoll(want, have, day, today())) timer = setTimeout(load, LIVE_POLL_MS);
-    };
-    async function load() {
-      clearTimeout(timer);
-      ctrl?.abort();
-      ctrl = new AbortController();
-      last = Date.now();
-      try {
-        const res = await fetch(`/api/live/${lg}/${day}`, { signal: ctrl.signal });
-        if (res.ok) {
-          have = byGame(((await res.json()) as LiveAnswer).rows ?? [], want);
-          setRows(have);
-        }
-      } catch {
-        // the overlay is optional: the page stands without it
-      }
-      schedule();
-    }
-    const onVisible = () => {
-      if (!visible()) clearTimeout(timer);
-      else if (Date.now() - last >= LIVE_POLL_MS / 2) void load();
-      else schedule();
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    if (visible()) void load();
-    return () => {
-      document.removeEventListener("visibilitychange", onVisible);
-      clearTimeout(timer);
-      ctrl?.abort();
-    };
-  }, [lg, day, key]);
+  const visible = useVisibleTab();
+  const { data } = useQuery({
+    queryKey: ["live-scores", lg, day],
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`/api/live/${lg}/${day}`, { signal });
+      if (!res.ok) throw new Error(String(res.status));
+      return ((await res.json()) as LiveAnswer).rows ?? [];
+    },
+    enabled: visible && ids.length > 0 && inLiveWindow(day, today()),
+    staleTime: LIVE_POLL_MS,
+    refetchInterval: (query) => shouldPoll(ids, byGame(query.state.data ?? [], ids), day, today()) ? LIVE_POLL_MS : false,
+    refetchIntervalInBackground: false,
+    refetchOnReconnect: false,
+    retry: 0,
+  });
+  const rows = useMemo(() => data ? byGame(data, ids) : EMPTY_ROWS, [data, ids]);
   return <Rows.Provider value={rows}>{children}</Rows.Provider>;
 }
 

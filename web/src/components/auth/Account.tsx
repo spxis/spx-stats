@@ -1,9 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "@/components/Link";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { hasHint, setHint } from "@/lib/auth/hint";
 import { LanguagePicker } from "../i18n/LanguagePicker";
+import { LiveJobProgress } from "../LiveJobProgress";
 import { ThemeToggle } from "../ThemeToggle";
 import { SignInLink, UserMenu, type MenuUser } from "./UserMenu";
 
@@ -12,6 +14,7 @@ export interface Account { user: MenuUser | null; bar: string | null; waiting?: 
 
 const NOBODY: Account = { user: null, bar: null };
 const AccountContext = createContext<Account>(NOBODY);
+const noSubscribe = () => () => {};
 
 /**
  * The signed-in reader, learned in the browser so the page around it can be kept. A kept page always draws the signed-out header
@@ -20,39 +23,33 @@ const AccountContext = createContext<Account>(NOBODY);
  * `initial`, so they ask nothing.
  */
 export function AccountProvider({ enabled, initial, children }: { enabled: boolean; initial?: Account; children: ReactNode }) {
-  const [account, setAccount] = useState<Account>(initial ?? NOBODY);
+  const hinted = useSyncExternalStore(noSubscribe, hasHint, () => false);
+  const ask = enabled && initial === undefined && hinted;
+  const { data } = useQuery({
+    queryKey: ["account"],
+    queryFn: async ({ signal }) => {
+      const res = await fetch("/api/me", { cache: "no-store", credentials: "same-origin", signal });
+      // A refused or failed answer says nothing about who is signed in. Keep the hint for a later visit.
+      if (!res.ok) throw new Error(String(res.status));
+      return res.json() as Promise<Account>;
+    },
+    enabled: ask,
+    staleTime: 30_000,
+  });
+  const found = initial ?? (ask ? data : undefined);
+  const account = found?.user ? found : NOBODY;
 
-  // A page drawn per request passes what the server knows. When the page is drawn again (an approval on /admin/data re-draws it, after
-  // expiring the admin summary) that answer replaces the old one: state taken from a prop once kept showing the first draw's banner.
-  const initialKey = initial ? JSON.stringify(initial) : "";
-  const [seen, setSeen] = useState(initialKey);
-  if (initialKey !== seen) {
-    setSeen(initialKey);
-    if (initial) setAccount(initial);
-  }
-
+  // Signed-in pages use the latest account from the server, including a changed admin summary after an approval.
   useEffect(() => {
-    if (!enabled) return;
-    if (initial) {
-      setHint(initial.user !== null);
-      return;
-    }
-    if (!hasHint()) return;
-    let live = true;
-    fetch("/api/me", { cache: "no-store", credentials: "same-origin" })
-      // A refused or failed answer (a 429 from the firewall, a 5xx) says nothing about who is signed in: the hint stays and the next page
-      // asks again. Clearing it here left a signed-in reader with the signed-out header for good, and its Sign in link only led back.
-      .then((res) => (res.ok ? (res.json() as Promise<Account>) : null))
-      .then((found) => {
-        if (!live || found === null) return;
-        setHint(found.user !== null);
-        setAccount(found.user ? found : NOBODY);
-      })
-      .catch(() => { /* offline or refused: the signed-out header stays */ });
-    return () => { live = false; };
-  }, [enabled, initial]);
+    if (enabled && found) setHint(found.user !== null);
+  }, [enabled, found]);
 
-  return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
+  return (
+    <AccountContext.Provider value={account}>
+      {account.user?.admin ? <LiveJobProgress /> : null}
+      {children}
+    </AccountContext.Provider>
+  );
 }
 
 export const useAccount = (): Account => useContext(AccountContext);

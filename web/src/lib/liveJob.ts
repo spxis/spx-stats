@@ -1,87 +1,75 @@
-import { PROGRESS_GIVE_UP_MS, PROGRESS_POLL_MS, type Progress, type ProgressStatus, isFinished } from "./liveScope.ts";
+import { queryOptions } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
+import { isFinished, PROGRESS_GIVE_UP_MS, PROGRESS_POLL_MS, type Progress } from "./liveScope.ts";
 
 /**
  * The admin's current refresh, kept in the browser: which request it is and how it is going. One at a time (the database allows one open live
  * refresh). The scoreboard's bar and the per-game buttons both read it, so the progress stays when the admin moves to another day.
- *
- * It asks /api/admin/live/<id> (one Turso read of one row) every PROGRESS_POLL_MS (15 s), never while the tab is hidden, and stops when the request
- * has ended or after PROGRESS_GIVE_UP_MS. Nothing here starts a fetch from a score source.
  */
 
-export interface Job {
+export interface Job extends Progress {
   id: number;
   label: string;
-  status: ProgressStatus;
-  summary: string | null;
-  items: Progress["items"];
   startedAt: number;
   gaveUp: boolean;
 }
 
 let job: Job | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
-let last = 0;
-let watching = false;
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((l) => l());
-export const getJob = (): Job | null => job;
-export function subscribeJob(listener: () => void): () => void {
+function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-const visible = (): boolean => typeof document === "undefined" || document.visibilityState === "visible";
-
-function schedule(): void {
-  clearTimeout(timer);
-  if (!job || isFinished(job.status) || job.gaveUp || !visible()) return;
-  const wait = Math.max(0, last + PROGRESS_POLL_MS - Date.now());
-  timer = setTimeout(() => void poll(), Math.max(wait, 0));
+export function useJob(): Job | null {
+  return useSyncExternalStore(subscribe, () => job, () => null);
 }
 
-async function poll(): Promise<void> {
-  const current = job;
-  if (!current || isFinished(current.status) || !visible()) return;
-  if (Date.now() - current.startedAt > PROGRESS_GIVE_UP_MS) {
-    job = { ...current, gaveUp: true };
-    emit();
-    return;
-  }
-  last = Date.now();
-  try {
-    const res = await fetch(`/api/admin/live/${current.id}`, { cache: "no-store", credentials: "same-origin" });
-    if (res.ok && job?.id === current.id) {
-      const got = (await res.json()) as Progress;
-      job = { ...job, status: got.status, summary: got.summary, items: got.items };
-      emit();
-    }
-  } catch {
-    // a missed answer is asked again in 15 seconds
-  }
-  schedule();
-}
-
-/** A request was just queued: show it and start asking how it goes. */
+/** A request was just queued: keep its identity as the reader moves between scoreboards. */
 export function beginJob(id: number, label: string): void {
-  clearTimeout(timer);
   job = { id, label, status: "waiting", summary: null, items: [], startedAt: Date.now(), gaveUp: false };
-  last = Date.now();
-  if (!watching && typeof document !== "undefined") {
-    watching = true;
-    document.addEventListener("visibilitychange", () => {
-      if (!visible()) clearTimeout(timer);
-      else schedule();
-    });
-  }
   emit();
-  schedule();
+}
+
+export function updateJob(id: number, progress: Progress): void {
+  if (job?.id !== id || job.gaveUp) return;
+  job = { ...job, ...progress };
+  emit();
+}
+
+export function expireJob(id: number): void {
+  if (job?.id !== id || isFinished(job.status)) return;
+  job = { ...job, gaveUp: true };
+  emit();
 }
 
 export function clearJob(): void {
-  clearTimeout(timer);
   job = null;
   emit();
+}
+
+export function liveJobQuery(job: Job | null, visible: boolean) {
+  const id = job?.id;
+  const deadline = job ? job.startedAt + PROGRESS_GIVE_UP_MS : 0;
+  const active = !!job && !job.gaveUp && !isFinished(job.status);
+  return queryOptions({
+    queryKey: ["live-job", id],
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`/api/admin/live/${id}`, { cache: "no-store", credentials: "same-origin", signal });
+      if (!res.ok) throw new Error(String(res.status));
+      return res.json() as Promise<Progress>;
+    },
+    initialData: job ? { status: job.status, summary: job.summary, items: job.items } : undefined,
+    initialDataUpdatedAt: job?.startedAt,
+    enabled: () => active && visible && Date.now() < deadline,
+    staleTime: (query) => PROGRESS_POLL_MS + Math.max(0, query.state.errorUpdatedAt - query.state.dataUpdatedAt),
+    refetchInterval: (query) => Date.now() < deadline && !isFinished(query.state.data?.status ?? "waiting") ? PROGRESS_POLL_MS : false,
+    refetchIntervalInBackground: false,
+    refetchOnReconnect: false,
+    retry: 0,
+  });
 }
 
 /** What the admin reads about a game's last result in the current refresh, or null. */

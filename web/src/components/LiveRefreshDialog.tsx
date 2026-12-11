@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { type LiveScope, type MainLeague, estimate, estimateText, leaguesOf, sourceRow } from "@/lib/liveRequest";
 import { SourcePicker, defaultSources } from "./SourcePicker";
@@ -24,38 +25,42 @@ export default function LiveRefreshDialog({ target, onQueued, onClose }: { targe
   const dialog = useRef<HTMLDialogElement>(null);
   const leagues = useMemo(() => (target.scope === "game" ? (target.league ? [target.league] : null) : leaguesOf(target.league, target.scope)), [target]);
   const [ticked, setTicked] = useState<string[]>(() => defaultSources(leagues));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const costs = useMemo(() => estimate({ scope: target.scope, league: target.league, sources: ticked }, target.games), [target, ticked]);
+  const client = useQueryClient();
+  const refresh = useMutation({
+    mutationKey: ["request-live-refresh"],
+    networkMode: "always",
+    mutationFn: async (sources: string[]) => {
+      let res: Response;
+      try {
+        res = await fetch("/api/admin/live", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ scope: target.scope, league: target.league, day: target.day, game: target.game, sources, settle: false }),
+        });
+      } catch {
+        throw new Error("The request did not go through. Try again.");
+      }
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: number; error?: string };
+      if (!res.ok || !body.ok || typeof body.id !== "number") throw new Error(body.error ?? "The request was refused.");
+      return body.id;
+    },
+    onSuccess: (id) => {
+      void client.invalidateQueries({ queryKey: ["live-job", id], exact: true });
+      onQueued(id);
+      dialog.current?.close();
+    },
+  });
 
   useEffect(() => {
     const d = dialog.current;
     if (d && !d.open) d.showModal();
   }, []);
 
-  async function send(event: FormEvent) {
+  function send(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      const res = await fetch("/api/admin/live", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ scope: target.scope, league: target.league, day: target.day, game: target.game, sources: ticked, settle: false }),
-      });
-      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: number; error?: string };
-      if (res.ok && body.ok && typeof body.id === "number") {
-        onQueued(body.id);
-        dialog.current?.close();
-        return;
-      }
-      setError(body.error ?? "The request was refused.");
-    } catch {
-      setError("The request did not go through. Try again.");
-    }
-    setBusy(false);
+    if (!refresh.isPending) refresh.mutate(ticked);
   }
 
   return (
@@ -69,10 +74,10 @@ export default function LiveRefreshDialog({ target, onQueued, onClose }: { targe
         <SourcePicker leagues={leagues} checked={ticked} onChange={setTicked} confirm={target.scope === "game" || target.scope === "day"} />
         <p className="note">{estimateText(costs)}</p>
         <p className="note">The NHL and CFL can only be as fresh as the Wikipedia edits. A confirm-only source is read only when you tick it under Confirm only (one game or one day): a manual request, nothing from it is saved.</p>
-        {error ? <p className="dr-alert" role="alert">{error}</p> : null}
+        {refresh.error ? <p className="dr-alert" role="alert">{refresh.error.message}</p> : null}
         <div className="cf-actions">
           <button type="button" className="signin-btn cf-cancel" onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="signin-btn cf-go" disabled={busy || ticked.every((id) => sourceRow(id)?.confirmOnly)}>{busy ? "Working…" : "Refresh"}</button>
+          <button type="submit" className="signin-btn cf-go" disabled={refresh.isPending || ticked.every((id) => sourceRow(id)?.confirmOnly)}>{refresh.isPending ? "Working…" : "Refresh"}</button>
         </div>
       </form>
     </dialog>
