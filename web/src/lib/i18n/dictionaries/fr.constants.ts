@@ -39,6 +39,7 @@ export const FR: Dictionary = {
   "league.sport.football": "football",
   "league.sport.soccer": "soccer",
   "nav.about": "À propos des données",
+  "nav.football": "Football",
   "nav.sources": "Sources",
   "nav.quality": "Qualité des données",
   "nav.logos": "Logos",

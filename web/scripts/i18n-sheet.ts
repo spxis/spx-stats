@@ -28,6 +28,7 @@ export const SAME_AS_ENGLISH: ReadonlySet<string> = new Set([
   "nav.sources",
   "nav.logos",
   "nav.soccer",
+  "nav.football",
   "footer.version",
   "privacy.questionsTitle",
   "about.eyebrow",

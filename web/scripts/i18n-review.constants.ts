@@ -6,6 +6,7 @@
 export const READBACK: Readonly<Record<string, string>> = {
   "nav.teams": "Teams.",
   "nav.soccer": "Soccer (the sport).",
+  "nav.football": "American football.",
   "nav.players": "Players (the word for an athlete).",
   "nav.venues": "Home grounds (the word for the place a team is based and plays).",
   "nav.countries": "By country (the word for the countries players come from).",

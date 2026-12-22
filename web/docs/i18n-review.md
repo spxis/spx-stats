@@ -17,7 +17,7 @@ reviewed legal copy.
 Not translated on purpose: team, player and venue names, league codes (NHL, NBA, MLB, NFL, CFL), and the names
 SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia Commons, Vercel, Supabase and GitHub.
 
-## 1. About, Terms, Privacy and the footer (126)
+## 1. About, Terms, Privacy and the footer (127)
 
 | Where a reader meets it | English on the site | French | Japanese | What the Japanese says back | Correction |
 | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia 
 | Every page: header and footer | Players | Joueurs | **選手** | Players (the word for an athlete). |  |
 | Every page: header and footer | About | À propos | **このサイトについて** | About this site. |  |
 | Every page: header and footer; About page, /about (the SPXIS marks) | Soccer | Soccer | **サッカー** | Soccer (the sport). |  |
+| Every page: header and footer | Football | Football | **アメリカンフットボール** | American football. |  |
 | Every page: header and footer | Leagues | Ligues | **リーグ** | Leagues. |  |
 | Every page: header and footer | All-time | Historique | **通算** | Total / cumulative (through all years). |  |
 | Every page: header and footer | About SPXN | À propos de SPXN | **SPXNについて** | About SPXN. |  |
