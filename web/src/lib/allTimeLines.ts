@@ -56,7 +56,7 @@ export const AT_HEAD = 12;
 export const allTimeRestPath = (league: string): string => `/${league}/rows/all-time`;
 
 /** What a point is called in a league: goals, points or runs. */
-export const UNIT = { nhl: "unit.goals", pwhl: "unit.goals", nba: "unit.points", wnba: "unit.points", mlb: "unit.runs", nfl: "unit.points", ncaaf: "unit.points", cfl: "unit.points", nwsl: "unit.goals", afl: "unit.points", aafc: "unit.points", nha: "unit.goals", pcha: "unit.goals", wchl: "unit.goals", wha: "unit.goals", ahl: "unit.goals", echl: "unit.goals", na: "unit.runs", aa: "unit.runs", ua: "unit.runs", pl: "unit.runs", fl: "unit.runs" } as const satisfies Record<string, PhraseKey>;
+export const UNIT = { nhl: "unit.goals", pwhl: "unit.goals", nba: "unit.points", wnba: "unit.points", mlb: "unit.runs", nfl: "unit.points", ncaaf: "unit.points", cfl: "unit.points", nwsl: "unit.goals", afl: "unit.points", aafc: "unit.points", nha: "unit.goals", pcha: "unit.goals", wchl: "unit.goals", wha: "unit.goals", ahl: "unit.goals", echl: "unit.goals", ihl: "unit.goals", ihl2: "unit.goals", ohl: "unit.goals", whl: "unit.goals", qmjhl: "unit.goals", ushl: "unit.goals", sphl: "unit.goals", nahl: "unit.goals", fphl: "unit.goals", bchl: "unit.goals", ajhl: "unit.goals", sjhl: "unit.goals", mjhl: "unit.goals", ojhl: "unit.goals", cchl: "unit.goals", mhl: "unit.goals", na: "unit.runs", aa: "unit.runs", ua: "unit.runs", pl: "unit.runs", fl: "unit.runs" } as const satisfies Record<string, PhraseKey>;
 
 /** What the builder needs of a franchise besides its record: its current logo and its colours in both themes. */
 export interface AtLook {

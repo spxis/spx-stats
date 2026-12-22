@@ -192,7 +192,7 @@ export function TeamsBoard({ wire, groups, countries, head }: Props) {
       <section className="section">
         <div className="controls">
           <div className="seg wrap" role="group" aria-label={say("teams.leagueAria")}>
-            {[{ code: "", short: say("phase.all") }, ...LEAGUES, ...ALL_LEAGUES.filter((l) => isMoreHockey(l.code))].map((l) => (
+            {[{ code: "", short: say("phase.all") }, ...LEAGUES, ...ALL_LEAGUES.filter((l) => isMoreHockey(l.code) && teams.some((t) => t.lg === l.code))].map((l) => (
               <button key={l.code} type="button" aria-pressed={l.code === now.league} onClick={() => change({ league: l.code || null, conf: null, div: null, page: null })}>{l.short}</button>
             ))}
           </div>

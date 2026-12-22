@@ -46,6 +46,7 @@ const ROUND_PHRASE: Partial<Record<SeriesKey, PhraseKey>> = {
   "final.echl": "rnd.echl",
   "final.echlOld": "rnd.echlOld",
   "final.cfl": "rnd.cfl",
+  "final.cup": "rnd.cup",
   "final.other": "rnd.other",
 };
 

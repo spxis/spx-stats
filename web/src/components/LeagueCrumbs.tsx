@@ -19,7 +19,7 @@ export function LeagueCrumbs() {
   // A league on the More hockey page (the AHL) has no parent: its trail is "More hockey ›".
   if (!trail && !trailHidden(parts) && parts[0] && isLeague(parts[0]) && isMoreHockey(parts[0])) {
     return (
-      <nav className="crumbs wide" aria-label={say("nav.crumbs")}>
+      <nav className="crumbs wide mh-only" aria-label={say("nav.crumbs")}>
         <Link href="/more-hockey">{say("hockey.crumbs")}</Link>
         <span aria-hidden="true">›</span>
       </nav>

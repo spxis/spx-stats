@@ -80,7 +80,7 @@ export async function suggestPlayers(sp: URLSearchParams) {
   return {
     data: picked.map((p) => {
       const place = url(p.person_id, p.name, p.leagues?.[0]);
-      const home = /^\/([a-z]+)\//.exec(place)?.[1] ?? p.leagues?.[0];
+      const home = /^\/([a-z0-9]+)\//.exec(place)?.[1] ?? p.leagues?.[0];
       return {
         id: p.person_id, name: p.name, league: lg(home), leagues: p.leagues ?? [], position: p.position, positions: positionCodes(p.positions, p.position), first_season: p.first_season, last_season: p.last_season,
         subtitle: [(p.leagues ?? []).map(lg).join("/"), positionsText(p.positions, p.position), years(p.first_season, p.last_season)].filter(Boolean).join(" · "), url: place,

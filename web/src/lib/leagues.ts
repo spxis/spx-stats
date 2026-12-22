@@ -1,4 +1,4 @@
-export const LEAGUE_CODES = ["nhl", "pwhl", "nba", "wnba", "mlb", "nfl", "ncaaf", "cfl", "nwsl", "afl", "aafc", "nha", "pcha", "wchl", "wha", "ahl", "echl", "na", "aa", "ua", "pl", "fl"] as const;
+export const LEAGUE_CODES = ["nhl", "pwhl", "nba", "wnba", "mlb", "nfl", "ncaaf", "cfl", "nwsl", "afl", "aafc", "nha", "pcha", "wchl", "wha", "ahl", "echl", "ihl", "ihl2", "ohl", "whl", "qmjhl", "ushl", "sphl", "nahl", "fphl", "bchl", "ajhl", "sjhl", "mjhl", "ojhl", "cchl", "mhl", "na", "aa", "ua", "pl", "fl"] as const;
 export type LeagueCode = (typeof LEAGUE_CODES)[number];
 
 /**
@@ -24,6 +24,22 @@ export const ALL_LEAGUES: { code: LeagueCode; name: string; short: string; close
   { code: "wha", name: "World Hockey Association", short: "WHA", closed: true },
   { code: "ahl", name: "American Hockey League", short: "AHL" },
   { code: "echl", name: "ECHL", short: "ECHL" },
+  { code: "ihl", name: "International Hockey League", short: "IHL", closed: true },
+  { code: "ihl2", name: "International Hockey League (2007–2010)", short: "IHL 2007–10", closed: true },
+  { code: "ohl", name: "Ontario Hockey League", short: "OHL" },
+  { code: "whl", name: "Western Hockey League", short: "WHL" },
+  { code: "qmjhl", name: "Quebec Maritimes Junior Hockey League", short: "QMJHL" },
+  { code: "ushl", name: "United States Hockey League", short: "USHL" },
+  { code: "sphl", name: "SPHL", short: "SPHL" },
+  { code: "nahl", name: "North American Hockey League", short: "NAHL" },
+  { code: "fphl", name: "Federal Prospects Hockey League", short: "FPHL" },
+  { code: "bchl", name: "British Columbia Hockey League", short: "BCHL" },
+  { code: "ajhl", name: "Alberta Junior Hockey League", short: "AJHL" },
+  { code: "sjhl", name: "Saskatchewan Junior Hockey League", short: "SJHL" },
+  { code: "mjhl", name: "Manitoba Junior Hockey League", short: "MJHL" },
+  { code: "ojhl", name: "Ontario Junior Hockey League", short: "OJHL" },
+  { code: "cchl", name: "Central Canada Hockey League", short: "CCHL" },
+  { code: "mhl", name: "Maritime Junior Hockey League", short: "MHL" },
   { code: "na", name: "National Association of Professional Base Ball Players", short: "NA", closed: true },
   { code: "aa", name: "American Association", short: "AA", closed: true },
   { code: "ua", name: "Union Association", short: "UA", closed: true },
@@ -62,10 +78,14 @@ export const PARENT: Partial<Record<LeagueCode, LeagueCode>> = { afl: "nfl", aaf
 
 /**
  * The minor and junior hockey leagues that live on the "More hockey" page (/more-hockey), reached from the NHL page and from one link in the menu: each is a league of its
- * own with no parent (its records are never added to the NHL's), by level. Only leagues the archive holds are here; the next one (the ECHL, the IHL, the CHL's leagues,
- * the USHL, the defunct minors) is one more line. College and women's hockey will be levels of their own.
+ * own with no parent (its records are never added to the NHL's), by level, in the order the page lists them. A league here shows nowhere until the archive holds a season
+ * of it (lib/moreHockey.ts `unreleased`). College and women's hockey will be levels of their own.
  */
-export const MORE_HOCKEY_LEVEL: Partial<Record<LeagueCode, "minor" | "junior" | "defunct">> = { ahl: "minor", echl: "minor" };
+export const MORE_HOCKEY_LEVEL: Partial<Record<LeagueCode, "minor" | "junior" | "defunct">> = {
+  ahl: "minor", echl: "minor", sphl: "minor", fphl: "minor",
+  ohl: "junior", whl: "junior", qmjhl: "junior", ushl: "junior", nahl: "junior", bchl: "junior", ajhl: "junior", sjhl: "junior", mjhl: "junior", ojhl: "junior", cchl: "junior", mhl: "junior",
+  ihl: "defunct", ihl2: "defunct",
+};
 
 /** True for a league listed on the More hockey page. */
 export const isMoreHockey = (code: string): boolean => Object.hasOwn(MORE_HOCKEY_LEVEL, code);
@@ -86,7 +106,7 @@ export const topLeague = (code: string): string => PARENT[code as LeagueCode] ??
 
 export const leagueInfo = (code: string) => ALL_LEAGUES.find((l) => l.code === code);
 
-export const LG: Record<LeagueCode, string> = { nhl: "NHL", pwhl: "PWHL", nba: "NBA", wnba: "WNBA", mlb: "MLB", nfl: "NFL", ncaaf: "College football", cfl: "CFL", nwsl: "NWSL", afl: "AFL", aafc: "AAFC", nha: "NHA", pcha: "PCHA", wchl: "WCHL", wha: "WHA", ahl: "AHL", echl: "ECHL", na: "NA", aa: "AA", ua: "UA", pl: "PL", fl: "FL" };
+export const LG: Record<LeagueCode, string> = { nhl: "NHL", pwhl: "PWHL", nba: "NBA", wnba: "WNBA", mlb: "MLB", nfl: "NFL", ncaaf: "College football", cfl: "CFL", nwsl: "NWSL", afl: "AFL", aafc: "AAFC", nha: "NHA", pcha: "PCHA", wchl: "WCHL", wha: "WHA", ahl: "AHL", echl: "ECHL", ihl: "IHL", ihl2: "IHL 2007–10", ohl: "OHL", whl: "WHL", qmjhl: "QMJHL", ushl: "USHL", sphl: "SPHL", nahl: "NAHL", fphl: "FPHL", bchl: "BCHL", ajhl: "AJHL", sjhl: "SJHL", mjhl: "MJHL", ojhl: "OJHL", cchl: "CCHL", mhl: "MHL", na: "NA", aa: "AA", ua: "UA", pl: "PL", fl: "FL" };
 
 /**
  * The first NFL season whose last game is a Super Bowl between the league's two conference champions (Super Bowl V, in January 1971). Before that the
@@ -97,6 +117,32 @@ export const SUPER_BOWL_SINCE = 1970;
 
 /** The first ECHL season whose champion lifted the Kelly Cup (1996-97); the seasons before it played for the Riley Cup. */
 export const ECHL_KELLY_SINCE = 1996;
+
+/**
+ * What the newer minor and junior leagues called their playoff trophy, from the first season (its starting year) of each name, as the loads name their awards (db/build).
+ * The AHL and the ECHL keep their own phrases (lib/series.ts `finalName`).
+ */
+const PLAYOFF_CUPS: Partial<Record<LeagueCode, readonly (readonly [number, string])[]>> = {
+  ihl: [[1945, "Turner Cup"]],
+  ihl2: [[2007, "Turner Cup"]],
+  ohl: [[1933, "J. Ross Robertson Cup"]],
+  whl: [[1966, "President's Cup"], [2007, "Ed Chynoweth Cup"]],
+  qmjhl: [[1969, "President's Cup"], [2022, "Gilles-Courteau Trophy"]],
+  ushl: [[1961, "USHL Senior Championship"], [1979, "Clark Cup"]],
+  sphl: [[2004, "President's Cup"]],
+  nahl: [[1975, "Robertson Cup"]],
+  fphl: [[2010, "Commissioner's Cup"], [2020, "Ignite Cup"], [2021, "Commissioner's Cup"]],
+  bchl: [[1961, "Fred Page Cup"], [2025, "Rogers BCHL Cup"]],
+  ajhl: [[1963, "AJHL Championship"], [1964, "Carling O'Keefe Cup"], [1997, "Rogers Wireless Cup"], [2007, "Enerflex Cup"], [2012, "Gas Drive Cup"], [2017, "Inter Pipeline Cup"]],
+  sjhl: [[1968, "Hanbidge Cup"], [1998, "Membercare Cup"], [2004, "Credential Cup"], [2009, "Credit Union Cup"], [2011, "Canalta Cup"], [2022, "Canterra Seeds Cup"]],
+  mjhl: [[1917, "Winnipeg & District League Championship"], [1919, "Turnbull Cup"]],
+  ojhl: [[1954, "Central Junior B Championship"], [1992, "CJAHL Championship"], [1993, "OPJHL Championship"], [1998, "Frank L. Buckland Trophy"], [2009, "OJAHL Championship"], [2010, "Frank L. Buckland Trophy"]],
+  cchl: [[1961, "Bogart Cup"]],
+  mhl: [[1967, "Metro Valley Jr. B Championship"], [1976, "Metro Valley Jr. A Championship"], [1991, "Callaghan Cup"], [2006, "Kent Cup"], [2018, "Canadian Tire Cup"], [2022, "Metalfab MHL Cup"]],
+};
+
+/** The name of a league's playoff trophy in a season, or null for a league without a list here. */
+export const playoffCup = (lg: string, year: number): string | null => PLAYOFF_CUPS[lg as LeagueCode]?.findLast(([from]) => year >= from)?.[1] ?? null;
 
 /** The leagues a franchise can have seasons in besides the page's own: a club's page points to its seasons there (the AAFC's Browns, the AFL's Oilers, the Maroons in the NHL, PCHA and WCHL). */
 export const RELATED_LEAGUES: Partial<Record<LeagueCode, readonly LeagueCode[]>> = Object.fromEntries(
@@ -112,7 +158,7 @@ export function isLeague(code: string): code is LeagueCode {
 }
 
 /** The leagues whose seasons span two calendar years: 1993-94 (the NHL, the NBA and the hockey leagues beside the NHL). The others are one: 2025. */
-const TWO_YEAR_SEASONS: ReadonlySet<string> = new Set(["nhl", "pwhl", "nba", "nha", "pcha", "wchl", "wha", "ahl", "echl"]);
+const TWO_YEAR_SEASONS: ReadonlySet<string> = new Set(["nhl", "pwhl", "nba", "nha", "pcha", "wchl", "wha", "ahl", "echl", "ihl", "ihl2", "ohl", "whl", "qmjhl", "ushl", "sphl", "nahl", "fphl", "bchl", "ajhl", "sjhl", "mjhl", "ojhl", "cchl", "mhl"]);
 
 /** A season as an address segment: 1999-00 for the two-year leagues (the short form, always), 2019 for the others. Addresses never change. */
 export function seasonSeg(lg: string, y: number): string {

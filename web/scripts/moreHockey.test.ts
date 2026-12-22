@@ -16,7 +16,7 @@ test("the AHL is a league of its own on the More hockey page: no parent, no menu
   assert.ok(!LEAGUES.some((l) => l.code === "ahl"), "the pickers and the menu list the leagues of the menu only");
   assert.ok(ALL_LEAGUES.some((l) => l.code === "ahl" && l.short === "AHL"));
   assert.equal(leagueTrail(["ahl", "1985"]), null, "the NHA-style trail is for a league with a parent");
-  assert.deepEqual(MORE_HOCKEY_LEVEL, { ahl: "minor", echl: "minor" });
+  assert.equal(MORE_HOCKEY_LEVEL.ahl, "minor");
 });
 
 test("the ECHL is another league of the minor level: a league of its own, no parent, no menu entry, listed after the AHL", () => {
@@ -28,7 +28,8 @@ test("the ECHL is another league of the minor level: a league of its own, no par
   assert.equal(familyOf("echl"), undefined);
   assert.equal(menuFamilyOf("echl"), "nhl");
   assert.equal(leagueTrail(["echl", "1996"]), null);
-  assert.deepEqual(Object.keys(MORE_HOCKEY_LEVEL), ["ahl", "echl"]);
+  assert.deepEqual(Object.keys(MORE_HOCKEY_LEVEL).slice(0, 2), ["ahl", "echl"]);
+  assert.equal(MORE_HOCKEY_LEVEL.echl, "minor");
 });
 
 test("the rival hockey leagues stay under the NHL's Other leagues and the NHL family does not hold the AHL", () => {

@@ -21,7 +21,7 @@
     "test:football": "node --test scripts/football.test.ts",
     "test:earlyfootball": "node --test scripts/earlyFootball.test.ts",
     "test:rivals": "node --test scripts/rivalLeagues.test.ts",
-    "test:morehockey": "node --test scripts/moreHockey.test.ts",
+    "test:morehockey": "node --conditions=react-server --test scripts/moreHockey.test.ts scripts/hockeyLeagues.test.ts",
     "test:ncaaf": "node --test scripts/ncaaf.test.ts",
     "test:families": "node --test scripts/leagueFamilies.test.ts",
     "test:todayhistory": "node --conditions=react-server --test scripts/todayHistory.test.ts",

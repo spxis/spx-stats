@@ -18,11 +18,11 @@ async function rows(query: string): Promise<Affiliation[]> {
 
 /** Every season of one minor-league club: its affiliations, oldest first. */
 export const getClubAffiliations = cache((league: string, franchise: number): Promise<Affiliation[]> =>
-  /^[a-z]{2,8}$/.test(league) && Number.isInteger(franchise) ? rows(`league=eq.${league}&franchise_id=eq.${franchise}&order=year.asc,position.asc`) : Promise.resolve([]));
+  /^[a-z0-9]{2,8}$/.test(league) && Number.isInteger(franchise) ? rows(`league=eq.${league}&franchise_id=eq.${franchise}&order=year.asc,position.asc`) : Promise.resolve([]));
 
 /** Every club of a league in one season, with the NHL club(s) it was affiliated with. */
 export const getSeasonAffiliations = (league: string, year: number): Promise<Affiliation[]> =>
-  /^[a-z]{2,8}$/.test(league) && Number.isInteger(year) ? rows(`league=eq.${league}&year=eq.${year}&order=franchise_id.asc,position.asc`) : Promise.resolve([]);
+  /^[a-z0-9]{2,8}$/.test(league) && Number.isInteger(year) ? rows(`league=eq.${league}&year=eq.${year}&order=franchise_id.asc,position.asc`) : Promise.resolve([]);
 
 /** Every minor-league club season that had this NHL franchise as a parent, oldest first. */
 export const getFarmClubs = cache((parentFranchise: number): Promise<Affiliation[]> =>

@@ -7,7 +7,7 @@
  * A release that changed only some leagues refreshes api:<view>:<league> and api:<view>:all for those; one that cannot say
  * which refreshes api:<view>.
  */
-const LEAGUE = /(?:^|&)league=eq\.([A-Za-z]+)(?:&|$)/;
+const LEAGUE = /(?:^|&)league=eq\.([A-Za-z0-9]+)(?:&|$)/;
 
 export function tagsFor(view: string, query: string): string[] {
   const league = LEAGUE.exec(query)?.[1]?.toLowerCase() ?? "all";

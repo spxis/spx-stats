@@ -10,6 +10,7 @@ import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { pageMeta } from "@/lib/meta";
 import { leagueSat } from "@/lib/noSeason";
+import { logoKey } from "@/lib/logoFit";
 import { moreHockeyGroups } from "@/lib/moreHockey";
 import { MORE_HOCKEY_PATH } from "@/lib/leagueFamilies";
 
@@ -21,7 +22,7 @@ export const generateMetadata = guardMeta(async () => {
 });
 
 /**
- * Hockey beyond the NHL, league by league and level by level: the AHL and the ECHL now, then the leagues that follow them. A kept page that reads no query: only the leagues the
+ * Hockey beyond the NHL, league by league and level by level: minor, junior and defunct leagues. A kept page that reads no query: only the leagues the
  * archive holds are listed (lib/moreHockey.ts), each with its years, seasons, champions and latest champion, and a link to its own page.
  */
 export default guard(async function MoreHockeyPage() {
@@ -29,9 +30,11 @@ export default guard(async function MoreHockeyPage() {
   const [{ seasons }, brands] = await Promise.all([getSummary(), getBrands()]);
   // (a season the league did not play is no season held: the same count as the league's own page)
   const groups = moreHockeyGroups(seasons.filter((s) => !leagueSat(s)));
+  // The page names one club a league (its latest champion): it carries those clubs' addresses and logo fits, not every club of every league listed.
+  const champions = groups.flatMap((g) => g.leagues).filter((l) => l.latest?.franchise != null);
   return (
     <SportMark sport="nhl">
-      <TeamData leagues={groups.flatMap((g) => g.leagues.map((l) => l.code))}>
+      <TeamData teams={new Set(champions.map((l) => `${l.code}:${l.latest!.franchise}`))} logos={new Set(champions.flatMap((l) => logoKey(logoFor(brands, l.latest!.franchise)) ?? []))}>
       <AccentStyle league="nhl" />
       <section className="head fade">
         <span className="eyebrow">{say("hockey.eyebrow")}</span>

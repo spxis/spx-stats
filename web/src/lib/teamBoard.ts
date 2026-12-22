@@ -4,7 +4,7 @@
  * a kept, static copy for everyone. Pure and import-light, so the page, the board and a node script share it.
  */
 import { fold } from "./fold.ts";
-import { LEAGUE_CODES } from "./leagues.ts";
+import { isMoreHockey, LEAGUE_CODES } from "./leagues.ts";
 import { currentGroups, currentYear, everIn, type LeagueGroups, type Place } from "./teamGroups.ts";
 import { rangeFromQuery, type YearSpan } from "./yearRange.ts";
 
@@ -85,7 +85,7 @@ export function leagueSpan(rows: readonly BoardTeam[], league: string): { min: n
 export function readFilters(search: string, rows: readonly BoardTeam[], groups: Readonly<Record<string, Pick<LeagueGroups, "confs" | "divs">>>, saved = ""): BoardFilters {
   const q = new URLSearchParams(search);
   const lg = cleanText(q.get("league"), 8).toLowerCase();
-  const league = (LEAGUE_CODES as readonly string[]).includes(lg) ? lg : "";
+  const league = (LEAGUE_CODES as readonly string[]).includes(lg) && (!isMoreHockey(lg) || rows.some((t) => t.lg === lg)) ? lg : "";
   const status = (STATUSES as readonly string[]).includes(q.get("status") ?? "") ? (q.get("status") as Status) : "all";
   const span = leagueSpan(rows, league);
   const f = wholeNumber(q.get("from")), t = wholeNumber(q.get("to"));

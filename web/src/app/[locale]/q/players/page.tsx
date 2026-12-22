@@ -13,7 +13,8 @@ import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import type { Speaker } from "@/lib/i18n/i18n";
 import { ListHeading } from "@/components/ListHeading";
 import { listTitle, playersFilters } from "@/lib/listTitle";
-import { isLeague, LG } from "@/lib/leagues";
+import { isLeague, LG, isMoreHockey } from "@/lib/leagues";
+import { unreleased } from "@/lib/moreHockey";
 import { pageMeta } from "@/lib/meta";
 import type { PlayerIndexRow } from "@/lib/api/people";
 import { countryName } from "@/lib/people-format";
@@ -27,7 +28,7 @@ import { getPlayerPaths } from "@/lib/playerLinks";
 import { getPlayerTeams, playerTeamsReady } from "@/lib/playerTeams";
 import { championshipCounts } from "@/lib/playerTitles";
 import { split, stintLine } from "@/lib/playerTeamModel";
-import { getBrands } from "@/lib/data";
+import { getBrands, getSummary } from "@/lib/data";
 import { logoFor } from "@/lib/brand";
 import { getLeagueClubs, getPaths, getSlugs, teamOf } from "@/lib/teamSlugs";
 import { TeamLogoList } from "@/components/PlayerTeamChips";
@@ -49,7 +50,7 @@ const pageOf = (v: string) => (/^\d{1,4}$/.test(v) && Number(v) > 0 ? Number(v) 
 /** The filters that narrow the list, said after the page word: the league, team and country (the team is a club's address, which belongs to its league). */
 async function filtersOf(sp: Record<string, string | string[] | undefined>, { say, locale }: Speaker): Promise<string[]> {
   const asked = first(sp.league);
-  const league = isLeague(asked) ? asked : "";
+  const league = isLeague(asked) && !(isMoreHockey(asked) && unreleased(asked, (await getSummary()).seasons)) ? asked : "";
   const nat = /^[A-Za-z]{2}$/.test(first(sp.nat)) ? first(sp.nat).toUpperCase() : "";
   const hit = league && first(sp.team) && (await playerTeamsReady()) ? await teamOf(league, first(sp.team)) : null;
   const club = hit ? (await getSlugs()).leagues[league]?.clubs.get(hit.f)?.name : undefined;
@@ -70,7 +71,8 @@ export default guard(async function PlayersPage({ searchParams }: PageProps<"/[l
   const { say, plural, fmt } = speaker;
   const filters = await filtersOf(sp, speaker);
   const player = await getPlayerPaths();
-  const league = isLeague(first(sp.league)) ? first(sp.league) : "";
+  const picked = first(sp.league);
+  const league = isLeague(picked) && !(isMoreHockey(picked) && unreleased(picked, (await getSummary()).seasons)) ? picked : "";
   const q = clean(first(sp.q));
   const nat = /^[A-Za-z]{2}$/.test(first(sp.nat)) ? first(sp.nat).toUpperCase() : "";
   const sort = parseSort(sp.sort, Object.keys(PLAYER_SORTS), DEF_SORT).slice(0, 1);

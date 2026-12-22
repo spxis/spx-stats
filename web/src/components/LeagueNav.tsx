@@ -4,7 +4,7 @@ import IntentLink from "@/components/IntentLink";
 import { useRouter, useSelectedLayoutSegments } from "next/navigation";
 import type { MouseEvent } from "react";
 import { codeLabel, familyOf, FOOTBALL_LEAGUES, menuEntries, menuFamilyOf, MORE_HOCKEY_PATH } from "@/lib/leagueFamilies";
-import { isLeague } from "@/lib/leagues";
+import { isLeague, isMoreHockey } from "@/lib/leagues";
 import { useSpeaker } from "./i18n/LocaleProvider";
 
 /** Pages that mean the same in every league, so switching league keeps their date or view. */
@@ -39,8 +39,8 @@ export function LeagueNav() {
         <div className="lg-sub">
           {current && isLeague(current) ? (
             <>
-              <IntentLink className="sub" href={`/${current}/scores`} aria-current={parts[2] === "scores" ? "page" : undefined}>{say("nav.scores")}</IntentLink>
-              <IntentLink className="sub" href={`/${current}/all-time`} aria-current={parts[2] === "all-time" ? "page" : undefined}>{say("nav.allTime")}</IntentLink>
+              <IntentLink className={isMoreHockey(current) ? "sub mh-only" : "sub"} href={`/${current}/scores`} aria-current={parts[2] === "scores" ? "page" : undefined}>{say("nav.scores")}</IntentLink>
+              <IntentLink className={isMoreHockey(current) ? "sub mh-only" : "sub"} href={`/${current}/all-time`} aria-current={parts[2] === "all-time" ? "page" : undefined}>{say("nav.allTime")}</IntentLink>
             </>
           ) : null}
           {family === "football" ? FOOTBALL_LEAGUES.map((code) => (
