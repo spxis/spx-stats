@@ -214,7 +214,8 @@ def main():
             psql(PROD, "insert into meta.score_update_request (requested_by, kind, scope, sources) values ('x@example.test', 'live', 'main5', '%s')" % bad_sources)
             run_runner()
             r = last()
-            check("a forged source %s is refused by the runner without running anything" % bad_sources, r["status"] == "failed" and len(calls()) == n and "Not a source" in (r["summary"] or ""), (r, calls()[n:]))
+            why = "A confirm-only check is for one game" if bad_sources == "{nhl_api}" else "Not a source"   # NHL.com confirms one game or one day, never a whole refresh
+            check("a forged source %s is refused by the runner without running anything" % bad_sources, r["status"] == "failed" and len(calls()) == n and why in (r["summary"] or ""), (r, calls()[n:]))
             age()
         psql(PROD, "insert into meta.score_update_request (requested_by, kind, scope, league) values ('x@example.test', 'live', 'league', 'wnba')")
         run_runner()

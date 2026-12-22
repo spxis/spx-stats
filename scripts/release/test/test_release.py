@@ -5,6 +5,8 @@ Management API. The source database is only used as a template and is never modi
 
     python3 -I scripts/release/test/test_release.py [--source spx_stats]
 
+The template database spx_rel_base is kept between runs: drop it after make_base changes.
+
 Needs psql, git and python3 (standard library only). Environment: TEST_PG_HOST (127.0.0.1), TEST_PG_PORT (55432).
 Exit code: 0 all passed, 1 a check failed.
 """
@@ -22,12 +24,15 @@ import urllib.request
 
 os.environ.setdefault("RELEASE_CHECKS_SKIP_MISSING", "1")   # the template may be a copy older than DS1: a check of a table it lacks is skipped (release.py run_checks)
 os.environ.setdefault("RELEASE_TURSO_TABLES", "none")   # these tests use the Turso table names as plain production tables; test_turso.py covers Turso
+os.environ.setdefault("RELEASE_MAX_DB_MB", "4000")   # the template's size says nothing about production's; the limit itself is tested in guardrails() and test_guard.py
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 RELEASE = os.path.join(HERE, "..", "release.py")
 COMPARE = os.path.join(REPO, "scripts", "sync", "compare.py")
 MOCK = os.path.join(HERE, "mock_api.py")
+sys.path.insert(0, os.path.join(REPO, "scripts", "sync"))
+from compare import PUBLISH_FILTER  # noqa: E402
 HOST = os.environ.get("TEST_PG_HOST", "127.0.0.1")
 PORT = os.environ.get("TEST_PG_PORT", "55432")
 BASE, DS1, PROD = "spx_rel_base", "spx_rel_ds1", "spx_rel_prod"
@@ -61,13 +66,24 @@ def make_base(source):
     print("building the small template database %s from %s (one time, about a minute)" % (BASE, source), flush=True)
     psql("postgres", "create database %s template %s" % (BASE, source))
     psql(BASE, """
-        drop schema if exists legacy_alignment, legacy_files, legacy_franchise_info, legacy_lahman, legacy_mongo, legacy_nflverse,
-          legacy_nhlapi, legacy_people, legacy_retrosheet, legacy_spx, legacy_team_brand, legacy_wikidata, legacy_wikipedia_awards,
-          legacy_wikipedia_cfl, legacy_wikipedia_nba cascade;
+        do $$ declare r record; begin
+          for r in select nspname from pg_namespace where starts_with(nspname, 'backup_') loop
+            execute format('drop schema %%I cascade', r.nspname);
+          end loop;
+          -- emptied, not dropped: db/checks read these tables, and a ds1_step dry run stops on a missing one
+          for r in select schemaname, tablename from pg_tables where starts_with(schemaname, 'legacy_') loop
+            execute format('truncate %%I.%%I cascade', r.schemaname, r.tablename);
+          end loop;
+        end $$;
+        -- first: the game delete below scans betting_line for every game
+        truncate core.external_id, core.betting_line, core.batted_ball_player, core.batted_ball_player_hand, meta.verification, meta.data_issue;
         delete from core.game where game_date not between '2012-10-01' and '2012-12-31';
-        truncate core.external_id, core.betting_line, meta.verification, meta.data_issue;
+        update core.brand_venue_info set status = 'open' where status = 'demolished';   -- check 064 wants their meta.data_issue rows
         delete from core.player_season_stat where random() > 0.02;
+        refresh materialized view api.season_summary;
+        refresh materialized view api.standing_index;
         \\i %s
+        truncate meta.data_release;   -- DS1's own release history is not part of a test
     """ % os.path.join(REPO, "db", "migrations", "045_data_releases.sql"))
     psql(BASE, "vacuum full")
 
@@ -82,6 +98,8 @@ def fresh():
             psql(db, "\\i %s" % os.path.join(REPO, "db", "migrations", "135_row_id_map.sql"))
             psql(db, "\\i %s" % os.path.join(REPO, "db", "migrations", "136_row_id_map_stint_owner.sql"))
             psql(db, "\\i %s" % os.path.join(REPO, "db", "build", "221_row_id_map.sql"))
+    for table, published in PUBLISH_FILTER.items():   # production holds only what DS1 publishes of a table
+        psql(PROD, "delete from %s where not (%s)" % (table, published))
     h = __import__("hashlib").sha256(SECRET.encode()).hexdigest()
     psql(PROD, "insert into meta.release_secret (secret_hash) values ('%s')" % h)
 
@@ -299,10 +317,11 @@ def failure_cases(env):
         insert into core.person (full_name, kind) select 'Test Person ' || g, 'player' from generate_series(1, 20) g;
         insert into core.person (full_name, kind) values ('BAD NAME', 'player');
     """)
-    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     pre = person_fp(PROD)
     rc, out, err = env.rel("prepare", "--title", "Fails halfway", "--tables", "core.person")
     n = number_of(out)
+    # added after the prepare: its rehearsal of the apply would otherwise block the release
+    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     approve(n)
     rc, out, err = env.rel("run")
     ok("a failing apply marks the release failed", status(n) == "failed" and status(n, DS1) == "failed", out + err)
@@ -501,9 +520,9 @@ def refresh_case(env):
 
     # an apply that fails before it commits changes nothing, so there is nothing to refresh
     psql(DS1, "insert into core.person (full_name, kind) values ('BAD NAME', 'player')")
-    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     rc, out, err = env.rel("prepare", "--title", "Fails halfway", "--tables", "core.person")
     n = number_of(out)
+    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     approve(n)
     before = runs()
     rc, out, err = env.rel("run")

@@ -3,6 +3,8 @@
 
     docker run -d --name spx-libsql-test -p 127.0.0.1:7743:8080 ghcr.io/tursodatabase/libsql-server:latest
     python3 -I scripts/release/test/test_runlog_feed.py [http://127.0.0.1:7743]      (remove the container by name afterwards)
+
+Without a server at that address the tests are skipped.
 """
 import json
 import os
@@ -14,6 +16,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "runlog"))
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:7743"
+try:
+    urllib.request.urlopen(URL + "/health", timeout=5).close()
+except OSError:
+    print("skip  no libSQL server at %s (the header of this file says how to start one)" % URL)
+    sys.exit(0)
 os.environ["TURSO_DATABASE_URL"] = URL
 os.environ["RUNLOG_SPOOL"] = os.path.join(tempfile.mkdtemp(prefix="spx-feed-test-"), "spool.jsonl")
 import runlog as R  # noqa: E402

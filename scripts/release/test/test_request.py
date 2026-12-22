@@ -365,8 +365,8 @@ def revalidate_cases(x):
     ok("the views come from DS1's catalog", views and "api:" + views.split(",")[0] in tags, views)
     # a table no api view reads: every api tag is refreshed
     x.reset()
-    psql(DS1, "update core.venue set city = city || ' (a)' where venue_id = (select min(venue_id) from core.venue)")
-    rc, out, err = x.env.rel("prepare", "--title", "Venue city", "--tables", "core.venue")
+    psql(DS1, "update core.franchise_owner set share_note = coalesce(share_note, '') || ' (a)' where franchise_owner_id = (select min(franchise_owner_id) from core.franchise_owner)")
+    rc, out, err = x.env.rel("prepare", "--title", "Owner note", "--tables", "core.franchise_owner")
     n = number_of(out)
     approve(n)
     x.run()

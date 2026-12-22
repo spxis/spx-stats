@@ -239,7 +239,7 @@ def auto_resume(env):
     a, _ = prep_daily(env)
     psql(DS1, "update core.game set home_score = home_score + 1 where game_id = %s" % ids[0])
     psql(PROD, "update core.game set status = 'scheduled' where game_id = %s" % ids[0])
-    b, _ = prep_daily(env)
+    b, _ = prep_daily(env, by="other-job")   # the same actor's newer release would withdraw the older one
     backdate(a)
     backdate(b)
     rc, out, err = env.rel("run")
@@ -256,10 +256,11 @@ def auto_resume(env):
 def auto_failure(env):
     fresh()
     ids = sched(3)
-    psql(PROD, "alter table core.game add constraint no_999 check (home_score is distinct from 999)")
     psql(DS1, "update core.game set home_score = 999 where game_id = %s" % ids[0])
     pre = game_fp(PROD)
     n, _ = prep_daily(env)
+    # added after the prepare: its rehearsal of the apply would otherwise block the release
+    psql(PROD, "alter table core.game add constraint no_999 check (home_score is distinct from 999)")
     ok("the release looks eligible", auto_of(n)["eligible"] is True, auto_of(n))
     backdate(n)
     rc, out, err = env.rel("run")
@@ -279,9 +280,9 @@ def auto_failure(env):
     # a manual release failing does not pause
     fresh()
     psql(DS1, "insert into core.person (full_name, kind) values ('BAD NAME', 'player')")
-    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     rc, out, err = env.rel("prepare", "--title", "Fails", "--tables", "core.person")
     p = number_of(out)
+    psql(PROD, "alter table core.person add constraint no_bad check (full_name <> 'BAD NAME')")
     approve(p)
     env.rel("run")
     ok("a failing manual release does not pause automatic approvals", status(p) == "failed" and flag().startswith("false"))
@@ -353,6 +354,7 @@ def auto_drift(env):
 
 def add_daily_source():
     for db in (DS1, PROD):
+        psql(db, "update meta.source set code = code || '_template' where code = 'wikipedia_daily'")   # a copy of real data already has one
         psql(db, "insert into meta.source (source_id, code, name, kind) overriding system value "
                  "values (777, 'wikipedia_daily', 'Wikipedia (daily scores)', 'website')")
 

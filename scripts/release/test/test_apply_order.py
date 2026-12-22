@@ -15,7 +15,7 @@ production, seeded with a tiny schema with the same shapes as the real failures:
   - exclusion constraints on referenced tables (release 2026.10.15-11): franchise_identity rebuilt with new ids and the same ranges, a
     child re-pointed, a range that shrinks while a new row takes its old part, and tables where the block must not empty a range
   - prepare's rehearsal of the apply on production (a statement that always rolls back), withdraw, and the older pending releases a new
-    prepare withdraws, on a small meta.data_release (migrations 045 and 047), through psql and through mock_api.py (port 7742)
+    prepare withdraws, on a small meta.data_release (migrations 045 and 047), through psql and through mock_api.py (on a free port)
   - a foreign key loop, which must be refused at prepare, with the loop built from both databases' keys
 It runs the real publish_plan, stage_and_apply, snapshot and restore from release.py. Exit code: 0 all passed, 1 a check failed.
 """
@@ -734,7 +734,9 @@ def scenario_rehearsal(snap):
     st.drop()
 
     # the same through the HTTP stand-in for the Management API
-    port = "7742"
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = str(s.getsockname()[1])
     mock = subprocess.Popen([sys.executable, "-I", os.path.join(HERE, "mock_api.py"), port, dsn("rp_prod")])
     try:
         for _ in range(50):
