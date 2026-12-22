@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
-import { boardAddNote, boardEdit, boardGet, boardHistory, boardNotes, boardRelate, boardResolveId, boardSetParent } from "../src/lib/board/client.ts";
+import { boardAddNote, boardEdit, boardGet, boardHistory, boardNotes, boardRelate, boardResolveId, boardSetParent, boardShip } from "../src/lib/board/client.ts";
 import { CAPS, draftProblems, editProblems, looksLikeShortId, noteProblems, ticketLine, underParents, type Ticket } from "../src/lib/board/rules.ts";
 
 /** Run in web/: pnpm test:board */
@@ -116,6 +116,14 @@ test("a done ticket, a missing one and a cap are each said in words", async () =
   answer = () => ({ status: 422, body: { ok: false, problems: ["too long"] } });
   const capped = await boardEdit("x", { title: "A better title here" }, "m");
   assert.deepEqual(!capped.ok && capped.reason === "invalid" && capped.problems, ["too long"]);
+});
+
+test("a move the board could not read says which field, not that the move is not allowed", async () => {
+  answer = () => ({ status: 400, body: { ok: false, error: "invalid_payload", details: [{ path: ["entryId"], message: "Too long" }] } });
+  await assert.rejects(boardShip("x", { version: "1.0.0", entryId: "long words", releasedAt: new Date(0) }, "m"), /entryId: Too long/);
+  answer = () => ({ status: 409, body: { ok: false, error: "illegal", ticket: ticket({ status: "dropped" }) } });
+  const illegal = await boardShip("x", { version: "1.0.0", entryId: "a", releasedAt: new Date(0) }, "m");
+  assert.ok(!illegal.ok && illegal.reason === "illegal" && illegal.from === "dropped");
 });
 
 test("history: entries, a missing ticket, and a Sumilabu without it", async () => {

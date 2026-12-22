@@ -156,6 +156,11 @@ export type MoveOutcome =
 function outcome(status: number, body: Json): MoveOutcome {
   if (status === 200) return { ok: true, ticket: asTicket(body) };
   if (status === 404 || body.error === "missing") return { ok: false, reason: "missing" };
+  if (status === 400) {
+    const details = (body.details as { path?: unknown[]; message?: string }[] | undefined) ?? [];
+    const why = details.map((d) => `${(d.path ?? []).join(".")}: ${d.message ?? "refused"}`).join("; ");
+    throw new BoardError(`The board could not read that: ${why || String(body.error ?? "refused")}.`, 400);
+  }
   const view = (body.ticket as Ticket | null) ?? null;
   if (body.error === "held") return { ok: false, reason: "held", heldBy: (body.heldBy as string | null) ?? view?.claimedBy ?? "somebody" };
   return { ok: false, reason: "illegal", from: view?.status ?? "open" };
