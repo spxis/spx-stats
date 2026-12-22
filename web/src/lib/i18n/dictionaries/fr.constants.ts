@@ -2299,4 +2299,9 @@ export const FR: Dictionary = {
   "wiki.linkTitle": "Aider à ajouter ce pointage à Wikipédia",
   "about.wiki": "Certains pointages récents manquent encore. Si vous voulez améliorer Wikipédia, consultez {link}.",
   "about.wikiLink": "Aider à compléter Wikipédia",
+  "invite.title": "Sur invitation seulement",
+  "invite.lede": "Pour le moment, SPXN est fermé au public. Connectez-vous avec le compte Google qui a reçu l’invitation.",
+  "invite.denied": "Ce compte Google ne figure pas sur la liste des invités. Connectez-vous avec un autre compte ou demandez une invitation.",
+  "invite.deniedSignedIn": "{email} ne figure pas sur la liste des invités. Déconnectez-vous et utilisez un autre compte Google, ou demandez une invitation.",
+  "invite.noSignIn": "La connexion n’est pas configurée sur ce serveur. Personne ne peut donc encore accéder au site.",
 };

@@ -2299,4 +2299,9 @@ export const JA: Dictionary = {
   "wiki.linkTitle": "このスコアをWikipediaに書き足すお手伝い",
   "about.wiki": "最近のスコアにまだ足りないものがあります。Wikipediaをよくしたい方は{link}をご覧ください。",
   "about.wikiLink": "Wikipediaの空欄を埋める",
+  "invite.title": "招待制",
+  "invite.lede": "SPXNは今のところ一般公開していません。招待を受けたGoogleアカウントでログインしてください。",
+  "invite.denied": "そのGoogleアカウントは招待リストに載っていません。別のアカウントでログインするか、招待を依頼してください。",
+  "invite.deniedSignedIn": "{email}は招待リストに載っていません。ログアウトして別のGoogleアカウントでログインするか、招待を依頼してください。",
+  "invite.noSignIn": "このサーバーではログインが設定されていないため、まだ誰も入れません。",
 };

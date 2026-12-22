@@ -204,6 +204,11 @@ export const READBACK: Readonly<Record<string, string>> = {
   "map.viewState": "State / province (the combined word for a US state and a Chinese-style province).",
   "h2h.pick.button": "Change the team: {team}",
   "h2h.pick.neverTitle": "Because they have no season in common, these 2 teams have not played each other.",
+  "invite.title": "By invitation only.",
+  "invite.lede": "SPXN is not open to the public for now. Please sign in with the Google account that received the invitation.",
+  "invite.denied": "That Google account is not on the invite list. Please sign in with another account or request an invitation.",
+  "invite.deniedSignedIn": "{email} is not on the invite list. Please sign out and sign in with a different Google account, or request an invitation.",
+  "invite.noSignIn": "Because sign-in is not set up on this server, nobody can enter yet.",
 };
 
 /**

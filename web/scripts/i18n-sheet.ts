@@ -17,6 +17,8 @@ export const SCOPE: readonly { file: string; place: string }[] = [
   { file: "src/app/[locale]/s/terms/page.tsx", place: "Terms page, /terms" },
   { file: "src/components/Credits.tsx", place: "Terms page, /terms (credits)" },
   { file: "src/app/[locale]/s/privacy/page.tsx", place: "Privacy page, /privacy" },
+  { file: "src/app/[locale]/s/closed/page.tsx", place: "Invite page, any address while the site is closed" },
+  { file: "src/app/(dyn)/invite-only/page.tsx", place: "Invite page, /invite-only" },
 ];
 
 export const SHEET_FILE = "docs/i18n-review.md";

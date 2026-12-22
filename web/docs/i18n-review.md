@@ -17,7 +17,7 @@ reviewed legal copy.
 Not translated on purpose: team, player and venue names, league codes (NHL, NBA, MLB, NFL, CFL), and the names
 SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia Commons, Vercel, Supabase and GitHub.
 
-## 1. About, Terms, Privacy and the footer (127)
+## 1. About, Terms, Privacy and the footer (132)
 
 | Where a reader meets it | English on the site | French | Japanese | What the Japanese says back | Correction |
 | --- | --- | --- | --- | --- | --- |
@@ -148,6 +148,11 @@ SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia 
 | Privacy page, /privacy | Ask by opening an issue on GitHub: {link}. If this page changes, the date below changes. | Posez-les en ouvrant un ticket sur GitHub : {link}. Si cette page change, la date ci-dessous change. | **GitHubでIssueを作ってお尋ねください：{link}。このページが変わったときは、下の日付も変わります。** | Please create an Issue on GitHub and ask: {link}. When this page changes, the date below changes too. |  |
 | Privacy page, /privacy | This page is a plain-language description, not legal advice. | Cette page est une description en langage simple, et non un avis juridique. | **このページは分かりやすく書いた説明であり、法的な助言ではありません。** | This page is an explanation written to be easy to understand, and is not legal advice. |  |
 | Privacy page, /privacy (tab title and search result) | What SPXN stores on your device, what it does not collect, and who else sees your visit. | Ce que SPXN enregistre sur votre appareil, ce qu’il ne recueille pas et qui d’autre voit votre visite. | **SPXNがあなたの端末に保存するもの、集めないもの、訪問を見る第三者について。** | What SPXN saves on your device, what it does not collect, and the third parties that can see your visit. |  |
+| Invite page, any address while the site is closed; Invite page, /invite-only | Invite only | Sur invitation seulement | **招待制** | By invitation only. |  |
+| Invite page, any address while the site is closed; Invite page, /invite-only | SPXN is closed to the public for now. Sign in with the Google account that was invited. | Pour le moment, SPXN est fermé au public. Connectez-vous avec le compte Google qui a reçu l’invitation. | **SPXNは今のところ一般公開していません。招待を受けたGoogleアカウントでログインしてください。** | SPXN is not open to the public for now. Please sign in with the Google account that received the invitation. |  |
+| Invite page, any address while the site is closed; Invite page, /invite-only | Sign-in is not set up on this server, so nobody can come in yet. | La connexion n’est pas configurée sur ce serveur. Personne ne peut donc encore accéder au site. | **このサーバーではログインが設定されていないため、まだ誰も入れません。** | Because sign-in is not set up on this server, nobody can enter yet. |  |
+| Invite page, /invite-only | {email} is not on the invite list. Sign out and use another Google account, or ask for an invite. | {email} ne figure pas sur la liste des invités. Déconnectez-vous et utilisez un autre compte Google, ou demandez une invitation. | **{email}は招待リストに載っていません。ログアウトして別のGoogleアカウントでログインするか、招待を依頼してください。** | {email} is not on the invite list. Please sign out and sign in with a different Google account, or request an invitation. |  |
+| Invite page, /invite-only | That Google account is not on the invite list. Sign in with another one, or ask for an invite. | Ce compte Google ne figure pas sur la liste des invités. Connectez-vous avec un autre compte ou demandez une invitation. | **そのGoogleアカウントは招待リストに載っていません。別のアカウントでログインするか、招待を依頼してください。** | That Google account is not on the invite list. Please sign in with another account or request an invitation. |  |
 
 ## 2. Doubts already listed in web/I18N_TODO.md (27)
 
