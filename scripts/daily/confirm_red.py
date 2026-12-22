@@ -105,6 +105,9 @@ def confirm(games, limiter=None, http=None, env=None, now=None, log=print):
             except Throttled as e:
                 lim.penalize(SOURCE, e.wait, SRC.CONFIRM_PURPOSE); stop = True
                 outcome = {g["source_key"]: "unavailable" for g in days[day]}
+            except LM.SourceHeld as e:
+                log("confirm-only check of %s skipped: %s" % (SOURCE, e))
+                requests -= 1; stop = True
             except Exception as e:
                 log("confirm-only check of %s failed: %s" % (day.isoformat(), str(e)[:120]))
                 outcome = {g["source_key"]: "unavailable" for g in days[day]}

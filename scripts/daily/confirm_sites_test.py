@@ -168,6 +168,16 @@ def run_unit():
     r2, su2 = CS.confirm(only, L2, stub(slow, s2), env, now)
     st, _, t = L2.store.read("yahoo_sports")
     check(len(s2) == 2 and st.get("hold_until", 0) - t > 100 and all(r["outcome"] == "unavailable" for r in r2) and len(r2) == 2, "429: nobody asks for the Retry-After, the run stops asking that source (%d requests, %d rows)" % (len(s2), len(r2)))
+    for refusal in (CR.Throttled(3600), CR.Throttled(120)):
+        no = dict(pages, **{u: refusal for u in pages if "usatoday" in u})
+        s2 = []
+        L2, c2 = limiter()
+        r2, su2 = CS.confirm(allg, L2, stub(no, s2), env, now, log=lambda m: None)
+        check(len([u for u in s2 if "usatoday" in u]) == 1 and c2.t - 1000.0 < 120, "refusal: one league's refusal stops the source for every league, with no wait (%d requests, %.0f s)" % (len([u for u in s2 if "usatoday" in u]), c2.t - 1000.0))
+        check(su2["usatoday"]["left_out"] > 0 and su2["yahoo_sports"]["requests"] == len([u for u in s2 if "yahoo" in u]) > 1, "refusal: the other leagues count as left out, and Yahoo is still asked")
+        s3, t3 = [], c2.t
+        r3, su3 = CS.confirm(allg, L2, stub(no, s3), env, now, log=lambda m: None)
+        check(not [u for u in s3 if "usatoday" in u] and su3["usatoday"]["requests"] == 0 and c2.t - t3 < 120, "refusal: the next run does not wait for the hold either (%.0f s)" % (c2.t - t3))
     odd = {Y % ("nhl", "2026-10-18"): page("yahoo_cfl_empty.html"), Y % ("nhl", "2026-10-17"): page("yahoo_nhl_scoreboard.html"), U % "hockey/nhl": "<html>a new layout</html>"}
     s2 = []
     L2, _ = limiter()

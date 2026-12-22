@@ -40,6 +40,10 @@ CACHE_KEEP = 3600               # cached answers older than this are deleted
 MIGRATION = os.path.join(HERE, "..", "..", "db", "migrations", "137_ingest_source_limiter.sql")
 
 
+class SourceHeld(RuntimeError):
+    """The source refused a request a while ago and nobody may ask it yet; a confirm-only check does not wait for that."""
+
+
 class LimiterTimeout(RuntimeError):
     pass
 
@@ -335,8 +339,12 @@ class Limiter:
         return hit[1] if hit is not None and hit[0] <= ttl else None
 
     def confirm(self, source, key, fn):
-        """-> the value `fn()` returns (ONE request), for a confirm-only source. Queued and spaced like any other, never cached, never stored."""
+        """-> the value `fn()` returns (ONE request), for a confirm-only source. Queued and spaced like any other, never cached, never stored.
+        Raises SourceHeld at once when the source is held after a refusal: the check is optional, so the run does not wait."""
         self._spec(source, SRC.CONFIRM_PURPOSE)
+        st, _, now = self.store.read(source)
+        if st.get("hold_until", 0) > now:
+            raise SourceHeld("%s refused an earlier request, not asked for %d s more" % (source, st["hold_until"] - now))
         with self.slot(source, key, SRC.CONFIRM_PURPOSE):
             v = fn()
             self.stats["confirmed"] = self.stats.get("confirmed", 0) + 1

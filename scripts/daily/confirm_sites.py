@@ -175,11 +175,11 @@ def _http(url):
 
 
 def _check(source, league, games, lim, http, env, now, log, used=0):
-    """One source, one league -> (rows, requests). `used`: requests this source already made in the run (the cap is per source)."""
+    """One source, one league -> (rows, requests, refused). `refused`: the site said no, ask it nothing more in this run. `used`: requests this source already made in the run (the cap is per source)."""
     site = SITES[source]
     days = {}
     for g in CR.candidates(games, league): days.setdefault(g["date"], []).append(g)
-    rows, requests, stop, seen, read = [], 0, False, [], False
+    rows, requests, stop, refused, seen, read = [], 0, False, False, [], False
     covered = lambda d: any(r["date"] == d.isoformat() for r in seen)
     for day in sorted(days, reverse=True):
         outcome = None
@@ -196,7 +196,10 @@ def _check(source, league, games, lim, http, env, now, log, used=0):
                     del page
                     outcome = "judge"
                 except CR.Throttled as e:
-                    lim.penalize(source, e.wait, SRC.CONFIRM_PURPOSE); stop = True; outcome = "unavailable"
+                    lim.penalize(source, e.wait, SRC.CONFIRM_PURPOSE); stop = refused = True; outcome = "unavailable"
+                except LM.SourceHeld as e:
+                    log("confirm-only check of %s skipped: %s" % (source, e))
+                    requests -= 1; stop = refused = True
                 except LayoutChanged as e:
                     log("confirm-only check of %s %s %s: layout not recognised (%s)" % (source, league, day.isoformat(), str(e)[:80]))
                     stop = True; outcome = "unavailable"
@@ -207,7 +210,7 @@ def _check(source, league, games, lim, http, env, now, log, used=0):
             outcome = "judge"
         if outcome:
             for g in days[day]: rows.append(CR.row(g, judge(g, seen) if outcome == "judge" else outcome, now, source))
-    return rows, requests
+    return rows, requests, refused
 
 
 def confirm(all_games, limiter=None, http=None, env=None, now=None, log=print):
@@ -217,9 +220,9 @@ def confirm(all_games, limiter=None, http=None, env=None, now=None, log=print):
     lim, http, now = limiter or LM.default(), http or _http, now or datetime.datetime.now(datetime.timezone.utc)
     rows, summary = [], {}
     for source in on:
-        mine, requests, left = [], 0, 0
+        mine, requests, left, refused = [], 0, 0, False
         for league in sorted(set(SRC.SOURCES[source]["leagues"]) & set(all_games)):
-            got, n = _check(source, league, all_games[league], lim, http, env, now, log, requests)
+            got, n, refused = ([], 0, True) if refused else _check(source, league, all_games[league], lim, http, env, now, log, requests)
             mine += got; requests += n
             left += len(CR.candidates(all_games[league], league)) - len(got)
         c = lambda o: sum(1 for r in mine if r["outcome"] == o)
