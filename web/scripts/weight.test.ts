@@ -810,7 +810,8 @@ test("every route of the site has a sample in the budget list, and every excepti
   };
   walk(roots, "");
   assert.ok(routes.length > 60, "the app folder was read");
-  const missing = routes.filter((r) => !(r in KIND_SAMPLES));
+  // "closed" has no address of its own: the proxy draws it in place of the page a signed-out browser asked for.
+  const missing = routes.filter((r) => r !== "closed" && !(r in KIND_SAMPLES));
   assert.deepEqual(missing, [], `add a sample (the heaviest page you know of the kind) to KIND_SAMPLES for: ${missing.join(", ")}`);
   const gone = Object.keys(KIND_SAMPLES).filter((k) => !routes.includes(k));
   assert.deepEqual(gone, [], `KIND_SAMPLES names routes that no longer exist: ${gone.join(", ")}`);
