@@ -69,6 +69,21 @@ docker exec "$NAME" psql -U postgres -d ds1 -c "update core.widget set n = 2 whe
 out="$(run)"; rc=$?
 echo "$out" | grep -q "core.widget: DS1 1,000 / production 1,000 (rows differ)" && [ "$rc" = 1 ] && ok "same count, different rows fails" || bad "same count, different rows fails ($rc): $out"
 
+docker exec "$NAME" psql -U postgres -d ds1 -c "update core.widget set n = 1 where id = 1" -c "create table core.later (id int primary key)" >/dev/null
+out="$(run)"; rc=$?
+[ "$rc" = 0 ] && echo "$out" | grep -q "core.later: empty on DS1, not on production yet" && echo "$out" | grep -q "2 published tables, all equal" \
+  && ok "an empty table production does not have is named, not counted" || bad "an empty table production does not have ($rc): $out"
+
+docker exec "$NAME" psql -U postgres -d ds1 -c "insert into core.later values (1)" >/dev/null
+out="$(run)"; rc=$?
+[ "$rc" = 1 ] && echo "$out" | grep -q "core.later: DS1 1 / production absent" && ok "one row in it fails" || bad "one row in it fails ($rc): $out"
+docker exec "$NAME" psql -U postgres -d ds1 -c "drop table core.later" >/dev/null
+
+docker exec "$NAME" psql -U postgres -d prod -c "create table core.gone (id int primary key)" >/dev/null
+out="$(run)"; rc=$?
+[ "$rc" = 1 ] && echo "$out" | grep -q "core.gone: DS1 absent / production 0" && ok "a table only production has fails" || bad "a table only production has fails ($rc): $out"
+docker exec "$NAME" psql -U postgres -d prod -c "drop table core.gone" >/dev/null
+
 out="$(python3 -I "$PY" --tables --ds1-dsn "$DS1" --prod-dsn "postgresql://postgres@127.0.0.1:1/nope" 2>&1)"; rc=$?
 [ "$rc" = 2 ] && echo "$out" | grep -q "could not compare" && ok "unreachable production exits 2" || bad "unreachable production exits 2 ($rc): $out"
 

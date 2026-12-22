@@ -107,19 +107,24 @@ def turso_report(ds1, turso_side, names, tmod):
 
 def table_report(ds1, prod, turso_side=None):
     """Compare every published table. Returns (exit code, lines). Reuses compare.py: catalog, Table, count_rows, bucket_pass.
+    A table with no rows on DS1 that production does not have is named and not counted: a build from it can publish nothing.
     The tables of turso.TABLES are never compared with production: with turso_side they go DS1 against Turso, without it they are
     skipped with a note and do not count."""
     compare = _compare()
     tmod = _turso_module()
     started = time.monotonic()
     c1, c2 = compare.catalog(ds1), compare.catalog(prod)
-    lines, bad = [], 0
+    lines, bad, empty = [], 0, 0
     tnames = sorted(tmod.TABLES)
     names = sorted((set(c1) | set(c2)) - set(tnames))
     for name in names:
         if name not in c1 or name not in c2:
             n1 = _count(ds1, name, compare) if name in c1 else None
             n2 = _count(prod, name, compare) if name in c2 else None
+            if n1 == 0 and n2 is None:
+                lines.append("same-data: %s: empty on DS1, not on production yet: nothing to publish, not counted" % name)
+                empty += 1
+                continue
             lines.append("same-data: %s: DS1 %s / production %s" % (name, "absent" if n1 is None else _n(n1), "absent" if n2 is None else _n(n2)))
             bad += 1
             continue
@@ -136,7 +141,7 @@ def table_report(ds1, prod, turso_side=None):
             extra = " (rows differ)" if rows_differ and n1 == n2 else ""
             lines.append("same-data: %s: DS1 %s / production %s%s" % (name, _n(n1), _n(n2), extra))
             bad += 1
-    total = len(names)
+    total = len(names) - empty
     if tnames and turso_side is None:
         lines.append("same-data: SKIPPED %d Turso tables (no Turso credentials: TURSO_DATABASE_URL and TURSO_READ_TOKEN or keychain), "
                      "not compared and not counted: %s" % (len(tnames), ", ".join(tnames)))

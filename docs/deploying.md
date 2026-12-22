@@ -27,7 +27,7 @@ production on 2026-10-14). One command from the repo root builds the pages from 
   checks with `scripts/mac/same-data.py` that it serves what production serves (latest release number, `api.season_summary`, and every
   published table by row count and the drift check's bucket hashes; the DS1 side of `PUBLISH_FILTER` is filtered) and **stops if not**: DS1 can be
   ahead (a release waiting for approval, scores loaded since the last release) or have a stale materialized view, and a build from it would publish
-  rows John has not approved. `--force` continues when the data differs. A side that cannot be read (exit 2) always stops, `--force` included.
+  rows John has not approved. A table that is empty on DS1 and not on production yet is named and not counted. `--force` continues when the data differs. A side that cannot be read (exit 2) always stops, `--force` included.
   The tables of `TABLES` in `scripts/release/turso.py` (`meta.verification`, `meta.data_issue`, `core.external_id`, `core.batted_ball_player`, `core.batted_ball_player_hand`,
   `core.betting_line`, the derived `api` tables) are not on production, so they are compared DS1 against Turso (the release runner's own
   `turso.diff_table`; Turso from `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` or `TURSO_READ_TOKEN`, else the keychain items `spx-stats TURSO_DATABASE_URL`
