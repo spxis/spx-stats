@@ -12,11 +12,11 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     VERCEL_GIT_COMMIT_SHA=${SPX_SHA}
 LABEL org.opencontainers.image.revision=${SPX_SHA}
 
-RUN npm install -g pnpm@10.28.0 && mkdir -p /app/web/.next && chown -R node:node /app
+RUN npm install -g pnpm@10.34.10 && mkdir -p /app/web/.next && chown -R node:node /app
 USER node
 WORKDIR /app/web
 
-COPY --chown=node:node web/package.json web/pnpm-lock.yaml ./
+COPY --chown=node:node web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY --chown=node:node web/ ./
 

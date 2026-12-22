@@ -2,7 +2,7 @@
   "name": "spx-stats-ops",
   "private": true,
   "description": "Everyday Mac jobs for this project, run from the repo root: pnpm run <name>. The site itself lives in web/.",
-  "packageManager": "pnpm@10.28.0",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "pull": "git pull -q --ff-only origin main && git log --oneline -1",
     "preview": "bash scripts/mac/ds1-preview.sh --status",
