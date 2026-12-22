@@ -21,6 +21,8 @@ of the release prepared for an admin's **Request scores update** (below).
      drift comparison of them without both). After a code change in `scripts/release` the runner must be rebuilt (Build) before the next prepare.
    - `PGPASSWORD`: the DS1 password. `PGHOST=127.0.0.1` (DS1 is on the same NAS and the container uses host networking, because
      bridge containers had no DNS on that NAS). `PGPORT`, `PGUSER`, `PGDATABASE` are already right.
+   Then run `chmod 600 release-runner.env*` in that folder over ssh, once now and after each change or copy: a file made in the file
+   manager can be read, and changed, by every account on the NAS.
 4. In the NAS's container UI (its Docker or Compose project screen) open Project, then Create. Name `spx-release-runner`, path the folder from step 1, source
    "Use existing docker-compose.yml". Next until it asks to build and start; accept.
 5. Read the log in the container UI: Container, then `spx-release-runner`, then Log. Within a minute you should see lines like
