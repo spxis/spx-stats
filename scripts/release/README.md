@@ -135,10 +135,11 @@ Rules and behaviour:
   restored (rows saved before the apply in `release-snapshots/<number>/*.tsv.gz` and in DS1 schema `backup_release_<id>`) and the release
   is marked failed; if the restore itself fails the error says so (`AfterCommit`) and the drift check shows the table as differing.
 - **Rollback** (`release.py rollback --release <n>`) restores the same snapshot the same way.
-- **Drift.** The nightly check compares these tables with Turso, and proposes a separate "Drift fix ... (Turso)" release. If the runner has
+- **Drift.** The nightly check compares these tables with Turso, and proposes a separate "Drift fix ... (Turso)" release, and another,
+  "(Turso records)", for the record-keeping tables below, so one kind never blocks the other. If the runner has
   no `TURSO_DATABASE_URL` the tables show as "differs: Turso is not configured" and nothing is proposed.
 - **Daily scores.** `prepare --kind daily_scores` now defaults to `core.game` only, and the daily hook leaves Turso tables (`meta.verification`,
-  `meta.data_issue`) out of its releases; their changes reach Turso through the drift fix, which John approves. Only `kind publish` goes to Turso.
+  `meta.data_issue`) out of its releases; their changes reach Turso with the record-keeping copy below. Only `kind publish` goes to Turso.
 - **Site cache.** After a Turso release the runner revalidates the tags `turso` and `turso:<table>` (`web/src/lib/turso/client.ts`).
 - **Schema.** `python3 -I scripts/release/release.py turso-schema [--tables a,b]` prints the `create table/index if not exists` statements
   built from DS1's catalog; `--apply` runs them on Turso (idempotent; a column added on DS1 later needs `alter table ... add column` by hand,
@@ -148,6 +149,24 @@ Rules and behaviour:
   Turso names plain production tables again, which is how the older tests still use them.
 - **Dropping them from production.** `db/migrations/131_drop_turso_tables_production.sql` (production only, not applied) after the checklist in its
   header. `api.games` / `api.soccer_matches` keep their columns and answer `null` for `checked`; the site fills it from Turso.
+
+## The record-keeping copy publishes itself
+
+`api.provenance`, `api.quality`, `api.totals`, `api.grey_only_rows`, `meta.data_issue` and `meta.verification` in Turso publish
+themselves after each scores run (`turso_records_pass`, a step of `run`). Nothing else does: every other table waits for John, and
+production is never written this way.
+
+- **When.** The newest finished run in `ingest.daily_run` (`ok`, `warning`, or any that committed data) has not been looked after, no
+  run is going on, and "Hold all auto-approvals" is off. The runner prepares one release of the tables that differ, approves it as
+  `auto:turso-records` and applies it in the same pass.
+- **One attempt per run**, remembered in `.turso-records-run` beside the run lock (delete it to try again). Nothing differs: no release.
+- **Reads of Turso per publish: three** (compare, check right before the apply, read back). Nothing differs: one.
+- **It waits for John**, with the reason shown, when there is a blocker (a failed check, the 5 percent shrink rule, a missing table)
+  or more than 20,000 rows would change. The next run replaces it.
+- **Moved data** between prepare and apply: the release is withdrawn and the next finished run makes a new one.
+- **A failure** is recorded on the release and raises an alert. It never pauses the automatic approval of scores. The snapshot is
+  restored as for any Turso release.
+- A pending drift proposal of only these tables is withdrawn once this has published.
 
 ## Tables published in part (`PUBLISH_FILTER`)
 
@@ -186,8 +205,8 @@ unchanged since its preview. One narrow exception: an existing `meta.data_issue`
 other kind, a game not in the release) makes the release ineligible, with the reason.
 
 - **Eligible:** the runner approves it as `auto:daily-scores` once it is 10 minutes old (measured from `created_at` on production's
-  clock, never earlier), at most one release per run, oldest first, then applies it in the same run. Nothing else is ever approved
-  by the runner: at apply time an `auto:` approval is refused unless the release is `daily_scores` and approved as exactly
+  clock, never earlier), at most one release per run, oldest first, then applies it in the same run. The runner approves nothing
+  else except "The record-keeping copy publishes itself" above: at apply time an `auto:` approval is refused unless the release is `daily_scores` and approved as exactly
   `auto:daily-scores`, and a release that no longer meets the policy (or changed since the preview) goes back to `pending`
   with the reasons, untouched.
 - **Ineligible:** stays pending for John, reasons shown at `/admin/data`. John can approve it by hand as usual.

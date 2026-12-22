@@ -2,7 +2,8 @@
 """Numbered, validated, logged data releases. DS1 is the only place data is written; production changes only here.
 
   prepare   check DS1, compare DS1 with production, write a pending release (with a preview) on both sides
-  run       (the NAS runner calls this every minute) apply the releases John approved at /admin/data
+  run       (the NAS runner calls this every minute) apply the releases John approved at /admin/data, and the two kinds
+            that approve themselves (daily scores, and the record-keeping copy in Turso)
   rollback  prepare a release that restores the snapshot of an earlier one (it needs approval like any other)
   withdraw  take a pending release off the approval list (shown as rejected, with the reason)
   drift     compare every table, write meta.sync_status, and propose one pending fix release when anything differs
@@ -18,7 +19,7 @@ db/migrations or db/build file on DS1 in one transaction, at a pinned git sha), 
 
 DS1: psql with the PG* environment (SPX_DS1_HOST fills in the defaults, as in scripts/sync/compare.py).
 Production: Supabase Management API with SUPABASE_ACCESS_TOKEN. The approval itself is made on production by the site
-through api.approve_release (migration 045); nothing here approves anything.
+through api.approve_release (migration 045); only the two automatic cases of `run` approve anything here.
 Tests: --ds1-dsn points DS1 at any Postgres, --api-url points the production calls at a stand-in API.
 Exit code: 0 ok, 1 refused or blocked, 2 error.
 """
@@ -76,6 +77,10 @@ AUTO_MAX_SIDE_ROWS = 2000
 AUTO_ISSUE_SOURCE = "wikipedia_daily"
 AUTO_ISSUE_COLUMNS = {"resolution", "resolved_at"}
 AUTO_DRIFT_DAYS = 14
+# The record-keeping copy in Turso, which publishes itself after each scores run: only these tables, only as a publish release.
+TURSO_AUTO_ACTOR = "auto:turso-records"
+TURSO_AUTO_TABLES = ("api.provenance", "api.quality", "api.totals", "api.grey_only_rows", "meta.data_issue", "meta.verification")
+TURSO_AUTO_MAX_ROWS = 20000
 REQUEST_PREFIX = "request:"
 HEARTBEAT_MINUTES = 30
 DAILY_TIMEOUT = int(os.environ.get("RELEASE_DAILY_TIMEOUT", "2400"))
@@ -1245,8 +1250,11 @@ def is_gated(approved_by):
     return str(approved_by or "").lower().startswith(("auto:", REQUEST_PREFIX))
 
 
-def gated_actor_ok(approved_by, kind):
-    """Only daily_scores can be approved this way, as exactly AUTO_ACTOR or as request:<an admin>."""
+def gated_actor_ok(approved_by, kind, tables=()):
+    """Only daily_scores can be approved this way, as exactly AUTO_ACTOR or as request:<an admin>. The one other way is
+    TURSO_AUTO_ACTOR, for a publish release whose tables are all in TURSO_AUTO_TABLES and all go to Turso."""
+    if approved_by == TURSO_AUTO_ACTOR:
+        return kind == "publish" and bool(tables) and all(n in TURSO_AUTO_TABLES and T.is_turso(n) for n in tables)
     if kind != "daily_scores":
         return False
     return approved_by == AUTO_ACTOR or (str(approved_by).startswith(REQUEST_PREFIX) and len(str(approved_by)) > len(REQUEST_PREFIX))
@@ -1286,6 +1294,93 @@ def auto_pass(ctx):
             rl("auto-approve", dict(mine, approved_by=AUTO_ACTOR), "ok", "release %s approved automatically by the daily-scores policy" % mine["number"], actor=AUTO_ACTOR,
                detail={"policy_reasons": []})
             return
+
+
+# ---------------------------------------------------------------------------------------------------- the Turso record-keeping copy
+
+def records_reasons(preview):
+    """Why a release of the record-keeping copy may NOT publish itself; an empty list means it may."""
+    why = ["blocked: " + b for b in preview["blockers"]]
+    rows = sum(preview["totals"][k] for k in ("add", "change", "remove"))
+    if rows > TURSO_AUTO_MAX_ROWS:
+        why.append("%d rows would change (the limit is %d)" % (rows, TURSO_AUTO_MAX_ROWS))
+    return why
+
+
+def records_gate(ctx, rel):
+    """Right before the apply: -> (reasons, pre, moved). moved: DS1 or Turso is no longer what the preview compared."""
+    names = list(rel["tables"])
+    checks = run_checks(ctx.ds1)
+    diffs, blockers, warnings = diff_tables(ctx, names)
+    now = build_preview(ctx, names, False, diffs, blockers, warnings)
+    now["blockers"] = check_blockers(checks) + now["blockers"]
+    pv = rel["preview"]["tables"]
+    moved = any((pv[n]["ds1_fp"], pv[n]["prod_fp"]) != (now["tables"][n]["ds1_fp"], now["tables"][n]["prod_fp"]) for n in diffs)
+    return records_reasons(now), (diffs, now), moved
+
+
+def withdraw_records(ctx, created_by, reason):
+    """Withdraw the pending, not held, publish releases of created_by that hold nothing but tables of the record-keeping copy."""
+    for o in ctx.prod.run("select number from meta.data_release r where status = 'pending' and kind = 'publish' and created_by = %s "
+                          "and tables <@ %s and (to_jsonb(r) ->> 'held_at') is null order by id"
+                          % (C.ql(created_by), text_array(TURSO_AUTO_TABLES))):
+        try:
+            withdraw_release(ctx, o["number"], reason, by=TURSO_AUTO_ACTOR)
+            if RF is not None:
+                RF.alert("release:" + o["number"], "resolve")
+        except (Refused, RuntimeError) as e:
+            log("could not withdraw %s: %s" % (o["number"], scrub(e)))
+
+
+def turso_records_pass(ctx):
+    """Once for each finished scores run: prepare one release of the record-keeping tables that differ and approve it as
+    TURSO_AUTO_ACTOR, for this same run to apply. The run looked after is remembered in a file beside the run lock, so a
+    comparison (a read of those whole tables from Turso) is made once, whatever comes of it. Delete the file to try again."""
+    names = sorted(n for n in TURSO_AUTO_TABLES if T.is_turso(n))
+    if not names:
+        return
+    last = ctx.ds1.run("select run_id, finished_at from ingest.daily_run where finished_at is not null "
+                       "and (outcome in ('ok', 'warning') or summary ->> 'committed' = 'true') order by finished_at desc, run_id desc limit 1")
+    if not last:
+        return
+    mark, done = os.path.join(SNAP_DIR, ".turso-records-run"), "%d %s\n" % (last[0]["run_id"], last[0]["finished_at"])
+    if os.path.exists(mark) and open(mark).read() == done:
+        return
+    if daily_running(ctx) or read_flag(ctx)["paused"]:
+        return
+    if ctx.prod.run("select number from meta.data_release where status = 'pending' and created_by = %s and held_at is not null"
+                    % C.ql(TURSO_AUTO_ACTOR)):
+        return
+    with open(mark, "w") as f:
+        f.write(done)
+    try:
+        diffs, blockers, warnings = diff_tables(ctx, names)
+        changed = [n for n in names if n not in diffs or any(diffs[n][1][k] for k in ("only1", "only2", "differ"))]
+        withdraw_records(ctx, TURSO_AUTO_ACTOR, "a newer scores run replaces it")
+        if changed:
+            day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+            row = prepare_publish(ctx, "Record copy %s (Turso)" % day, changed, notes="Publishes itself after a scores run: %s." % ", ".join(changed),
+                                  created_by=TURSO_AUTO_ACTOR, diff_cache=(diffs, blockers, warnings), quiet=True)
+        if RF is not None:
+            RF.alert("turso-records", "resolve")
+    except Exception as e:  # noqa: BLE001 - one attempt for each scores run: say so, never loop
+        log("the Turso record copy was not prepared: " + scrub(e))
+        if RF is not None:
+            RF.note("turso-records", "job", "failed", "the Turso record copy was not prepared: %s" % scrub(e)[:200], alert=("turso-records", "raise"))
+        return
+    if not changed:
+        return
+    reasons = records_reasons(row["preview"])
+    if reasons:
+        mark_not_auto(ctx, row, reasons)
+        rl("auto-approve", row, "warning", "release %s waits for approval: %s" % (row["number"], "; ".join(reasons)[:200]),
+           actor=TURSO_AUTO_ACTOR, alert=("release:" + row["number"], "raise"))
+        return
+    guard = "held_at is null and digest = %s and (select paused is false from meta.auto_approval)" % C.ql(row["digest"])
+    if prod_exec(ctx.prod, update_sql(row["id"], {"status": "approved", "approved_by": TURSO_AUTO_ACTOR, "approved_at": "NOW"}, "pending", guard)):
+        log("release %s approved automatically (%s)" % (row["number"], TURSO_AUTO_ACTOR))
+        rl("auto-approve", dict(row, approved_by=TURSO_AUTO_ACTOR), "ok", "release %s approved automatically (Turso record copy)" % row["number"],
+           actor=TURSO_AUTO_ACTOR)
 
 
 def row_hashes(side, t, keys):
@@ -1334,28 +1429,31 @@ def publish_plan(ctx, items):
     return plan
 
 
-def run_publish_turso(ctx, rel):
+def run_publish_turso(ctx, rel, pre=None):
     """A publish to Turso: same checks, the same "nothing moved since the preview" test, a snapshot, the apply in batches, a full
     read-back that must equal DS1, and a restore from the snapshot when it does not (or when the apply stopped half way)."""
     started = time.time()
     names = list(rel["tables"])
     replace = bool((rel["options"] or {}).get("replace"))
     pv = rel["preview"]
-    checks = run_checks(ctx.ds1)
-    problems = check_blockers(checks)
-    if problems:
-        raise Refused("checks fail now: " + "; ".join(problems))
-    diffs, blockers, warnings = diff_tables(ctx, names)
-    for n in names:
-        if blockers[n]:
-            raise Refused("%s: %s" % (n, "; ".join(blockers[n])))
-    now = build_preview(ctx, names, replace, diffs, blockers, warnings)
-    for n in names:
-        a, b = pv["tables"][n], now["tables"][n]
-        if (a["ds1_fp"], a["prod_fp"]) != (b["ds1_fp"], b["prod_fp"]):
-            raise Refused("%s changed since the preview (DS1 or Turso moved): prepare the release again" % n)
-    if now["blockers"]:
-        raise Refused("; ".join(now["blockers"]))
+    if pre:
+        diffs, now = pre
+    else:
+        checks = run_checks(ctx.ds1)
+        problems = check_blockers(checks)
+        if problems:
+            raise Refused("checks fail now: " + "; ".join(problems))
+        diffs, blockers, warnings = diff_tables(ctx, names)
+        for n in names:
+            if blockers[n]:
+                raise Refused("%s: %s" % (n, "; ".join(blockers[n])))
+        now = build_preview(ctx, names, replace, diffs, blockers, warnings)
+        for n in names:
+            a, b = pv["tables"][n], now["tables"][n]
+            if (a["ds1_fp"], a["prod_fp"]) != (b["ds1_fp"], b["prod_fp"]):
+                raise Refused("%s changed since the preview (DS1 or Turso moved): prepare the release again" % n)
+        if now["blockers"]:
+            raise Refused("; ".join(now["blockers"]))
     items = [(n, diffs[n][0], diffs[n][1]) for n in sorted(names)]
     schema = T.snapshot(ctx, rel["id"], rel["number"], items, SNAP_DIR)
     before_fp = {n: now["tables"][n]["prod_fp"] for n in names}
@@ -1396,7 +1494,7 @@ def run_publish_turso(ctx, rel):
 def run_publish(ctx, rel, pre=None):
     """pre: (diffs, now) from auto_gate, which has just done the checks and the comparison below on the same data."""
     if target_of(list(rel["tables"])) == "turso":
-        return run_publish_turso(ctx, rel)
+        return run_publish_turso(ctx, rel, pre)
     started = time.time()
     names = list(rel["tables"])
     options = rel["options"] or {}
@@ -2071,12 +2169,15 @@ def cmd_run(ctx, args):
     except OSError:
         log("another run is in progress")
         return 0
-    stale = ctx.ds1.run("select id, number, approved_by from meta.data_release where status = 'running'")
+    stale = ctx.ds1.run("select id, number, kind, tables, approved_by from meta.data_release where status = 'running'")
     for r in stale:
         log("release id %d was left running by a runner that stopped: marking it failed" % r["id"])
         set_release(ctx, r["id"], {"status": "failed", "finished_at": "NOW",
                                    "error": "The runner stopped while this release was running. Check production with the drift report."})
-        if is_gated(r["approved_by"]):
+        if r["approved_by"] == TURSO_AUTO_ACTOR and gated_actor_ok(r["approved_by"], r["kind"], r["tables"]):
+            rl("apply", r, "failed", "release %s was left running by a runner that stopped" % r["number"], actor="release-runner",
+               alert=("release:" + r["number"], "raise"))
+        elif is_gated(r["approved_by"]):
             pause_auto(ctx, "Automatic release %s was left running by a runner that stopped." % r["number"])
     try:
         request_pass(ctx)
@@ -2086,6 +2187,10 @@ def cmd_run(ctx, args):
         auto_pass(ctx)
     except Exception as e:  # noqa: BLE001 - a missing migration or a network error must not stop the manual releases
         log("automatic approval step skipped: " + scrub(e))
+    try:
+        turso_records_pass(ctx)
+    except Exception as e:  # noqa: BLE001 - a missing migration or a network error must not stop the manual releases
+        log("Turso record copy step skipped: " + scrub(e))
     asked = ctx.prod.run("select id, number, kind, status, digest, tables, options, approved_by, approved_at "
                          "from meta.data_release where status in ('approved', 'rejected') order by id")
     did = 0
@@ -2110,32 +2215,52 @@ def cmd_run(ctx, args):
         auto = is_gated(p["approved_by"])
         if not auto:
             rl("approve", dict(mine, approved_by=p["approved_by"], approved_at=p["approved_at"]), "ok", "release %s approved by %s" % (p["number"], p["approved_by"]), actor=p["approved_by"])
+        # the record copy's own release never pauses the scores approvals, whatever goes wrong with it
+        records = p["approved_by"] == TURSO_AUTO_ACTOR and gated_actor_ok(p["approved_by"], mine["kind"], mine["tables"])
+        pauses = auto and not records
         if not same_release(p, mine) or digest_check(mine) is False:
             log("release %s: production's copy does not match DS1's copy: refusing it" % p["number"])
             set_release(ctx, mine["id"], {"status": "failed", "finished_at": "NOW",
                                           "error": "The approved release does not match the copy on DS1; refused."})
-            if auto:
+            if records:
+                rl("apply", mine, "failed", "release %s refused: it does not match DS1's copy" % p["number"], actor="release-runner",
+                   alert=("release:" + p["number"], "raise"))
+            if pauses:
                 pause_auto(ctx, "Automatically approved release %s does not match DS1's copy." % p["number"])
             continue
         pre, guard = None, None
         if auto:
-            if not gated_actor_ok(p["approved_by"], mine["kind"]):
+            if not gated_actor_ok(p["approved_by"], mine["kind"], mine["tables"]):
                 log("release %s: only daily_scores can be approved automatically: refusing it" % p["number"])
                 set_release(ctx, mine["id"], {"status": "failed", "finished_at": "NOW",
                                               "error": "Refused: automatic approval is only for daily_scores releases."})
                 pause_auto(ctx, "Release %s was approved automatically but is not a daily_scores release." % p["number"])
                 continue
+            moved = False
             try:
                 flag = read_flag(ctx)
-                reasons, pre = ([], None) if flag["paused"] else auto_gate(ctx, mine)
+                if records and not flag["paused"]:
+                    reasons, pre, moved = records_gate(ctx, mine)
+                else:
+                    reasons, pre = ([], None) if flag["paused"] else auto_gate(ctx, mine)
             except Exception as e:  # noqa: BLE001 - cannot tell, so do not apply; it stays approved and is looked at again
+                if records:  # looking again would read the whole tables every minute: record it and stop
+                    set_release(ctx, mine["id"], {"status": "failed", "finished_at": "NOW", "error": "Could not check before the apply: " + scrub(e)})
+                    rl("apply", mine, "failed", "release %s could not be checked: %s" % (p["number"], scrub(e)[:200]), actor="release-runner",
+                       alert=("release:" + p["number"], "raise"))
                 log("release %s: could not check the automatic approval, leaving it: %s" % (p["number"], scrub(e)))
                 continue
-            if flag["paused"] or reasons:
+            if flag["paused"] or reasons or moved:
                 prod_exec(ctx.prod, update_sql(p["id"], {"status": "pending", "approved_by": None, "approved_at": None}, "approved",
                                                "approved_by ~ '^(auto|request):'"))
                 if flag["paused"]:
                     log("release %s: automatic approvals are paused, so it goes back to pending" % p["number"])
+                elif moved:
+                    withdraw_release(ctx, mine["number"], "the data moved between prepare and apply", by=TURSO_AUTO_ACTOR)
+                elif records:
+                    mark_not_auto(ctx, mine, reasons)
+                    rl("apply", mine, "warning", "release %s waits for approval: %s" % (p["number"], "; ".join(reasons)[:200]),
+                       actor="release-runner", alert=("release:" + p["number"], "raise"))
                 else:
                     mark_not_auto(ctx, mine, reasons)
                 continue
@@ -2150,17 +2275,25 @@ def cmd_run(ctx, args):
             result = handler(ctx, mine, pre) if mine["kind"] in PUBLISH_KINDS else handler(ctx, mine)
             if mine["kind"] != "ds1_step":
                 result["revalidate"] = revalidate_site(ctx, mine["tables"], result.get("leagues"))
-            result["sync_status"] = refresh_sync(ctx, mine["tables"])
+            known = None
+            if records:  # the apply has just read these tables back and found them equal to DS1: no fourth read of Turso
+                known = [(n, v["rows_after"], v["rows_after"], "same", "Turso") for n, v in result["tables"].items()]
+            result["sync_status"] = refresh_sync(ctx, mine["tables"], known)
             set_release(ctx, mine["id"], {"status": "done", "finished_at": "NOW", "result": result, "error": None})
             log("release %s done" % mine["number"])
             rl("apply", mine, "ok", "release %s applied (%s)" % (mine["number"], mine["kind"]), actor="release-runner", detail={"result": {k: result.get(k) for k in ("totals", "revalidate", "sync_status", "refresh") if result.get(k) is not None}},
                alert=("release:" + mine["number"], "resolve"))
+            if records:
+                try:
+                    withdraw_records(ctx, "drift", "published by %s" % mine["number"])
+                except Exception as e:  # noqa: BLE001 - the release is done; a left-over proposal can wait
+                    log("could not withdraw the drift proposal: " + scrub(e))
         except Refused as e:
             set_release(ctx, mine["id"], {"status": "failed", "finished_at": "NOW", "error": "Refused: " + scrub(e)})
             log("release %s refused: %s" % (mine["number"], scrub(e)))
             rl("apply", mine, "failed", "release %s refused: %s" % (mine["number"], scrub(e)[:200]), actor="release-runner", detail={"error": scrub(e)[:500]},
                alert=("release:" + mine["number"], "raise"))
-            if auto:
+            if pauses:
                 pause_auto(ctx, "Automatic release %s was refused: %s" % (mine["number"], scrub(e)))
         except Exception as e:  # noqa: BLE001 - every failure is recorded
             failed = {"status": "failed", "finished_at": "NOW", "error": scrub(e)}
@@ -2170,7 +2303,7 @@ def cmd_run(ctx, args):
             log("release %s failed: %s" % (mine["number"], scrub(e)))
             rl("apply", mine, "failed", "release %s failed: %s" % (mine["number"], scrub(e)[:200]), actor="release-runner", detail={"error": scrub(e)[:500]},
                alert=("release:" + mine["number"], "raise"))
-            if auto:
+            if pauses:
                 pause_auto(ctx, "Automatic release %s failed: %s" % (mine["number"], scrub(e)))
         did += 1
     if not did:
@@ -2231,7 +2364,7 @@ def compare_any(ctx, c1, c2, n):
     return compare_turso(ctx, n) if T.is_turso(n) else compare_table(ctx, c1, c2, n)
 
 
-def refresh_sync(ctx, names):
+def refresh_sync(ctx, names, known=None):
     """After a release changed production (or DS1): compare just its tables again and write their rows in meta.sync_status on both
     sides, so /admin/data does not go on showing the result of an older comparison. Returns "ok" or "failed: <why>"."""
     try:
@@ -2239,7 +2372,7 @@ def refresh_sync(ctx, names):
         names = sorted(n for n in set(names) if n in c1 or n in c2 or T.is_turso(n))
         if not names:
             return "ok"
-        sql = sync_sql([compare_any(ctx, c1, c2, n)[0] for n in names], only=names)
+        sql = sync_sql(known or [compare_any(ctx, c1, c2, n)[0] for n in names], only=names)
         ctx.w.exec(sql)
         prod_exec(ctx.prod, sql)
         return "ok"
@@ -2286,7 +2419,9 @@ def run_drift(ctx):
         set_release(ctx, o["id"], {"status": "rejected", "approved_by": "drift", "approved_at": "NOW", "error": "Replaced by a newer drift proposal."})
     day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     numbers = []
-    for group, label in ((T.split_names(fixable)[1], ""), (T.split_names(fixable)[0], " (Turso)")):
+    turso, other = T.split_names(fixable)
+    records = [n for n in turso if n in TURSO_AUTO_TABLES]
+    for group, label in ((other, ""), ([n for n in turso if n not in records], " (Turso)"), (records, " (Turso records)")):
         if not group:
             continue
         try:

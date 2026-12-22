@@ -129,7 +129,7 @@ const kindLabel = (kind: string) => (kind === "ds1_step" ? "DS1 step" : kind ===
 
 function AutoNote({ r, paused }: { r: Release; paused: boolean }) {
   const a = r.preview?.auto;
-  if (r.kind !== "daily_scores" || !a) return null;
+  if (!a || (r.kind !== "daily_scores" && a.eligible)) return null;
   if (r.held_at) return <p className="note">Held by {r.held_by} at {when(r.held_at)}. It will not be approved automatically.</p>;
   if (a.eligible) {
     return (
@@ -368,7 +368,7 @@ function SettingsTab({ data, query, paused }: { data: Dashboard; query: Query; p
                 Auto-approval paused since {when(data.auto.paused_at)} by {data.auto.paused_by} ({data.auto.reason}). Releases are still prepared but wait for you.
               </p>
             ) : (
-              <p className="note">Auto-approval is on. A daily scores release that meets the policy approves itself 10 minutes after it is prepared.</p>
+              <p className="note">Auto-approval is on. A daily scores release that meets the policy approves itself 10 minutes after it is prepared. The record-keeping copy in Turso publishes itself after each scores run.</p>
             )}
             <AutoSwitch paused={paused} />
           </>

@@ -9,10 +9,13 @@ stands in for Turso. Nothing real is touched.
 Exit code: 0 all passed, 1 a check failed.
 """
 import argparse
+import http.server
 import json
 import os
 import subprocess
 import sys
+import threading
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,6 +42,7 @@ def reset_turso(side):
 
 def seed_ds1():
     psql(DS1, """
+        delete from ingest.daily_run;
         drop materialized view if exists api.person_admin cascade;
         drop materialized view if exists api.provenance cascade;
         insert into core.person (full_name, kind) select 'Turso Person ' || g, 'player' from generate_series(1, 30) g;
@@ -208,6 +212,297 @@ def failure_cases(env, side):
     ok("without TURSO_DATABASE_URL the error names it", rc == 2 and "TURSO_DATABASE_URL" in err, out + err)
 
 
+RECORDS = ["api.provenance", "api.quality", "api.totals", "api.grey_only_rows", "meta.data_issue", "meta.verification"]
+ACTOR = "auto:turso-records"
+NOWHERE = "http://127.0.0.1:1"   # no Turso there: a run that compares says so, a run that does not stays quiet
+
+
+class Counter:
+    """Stands in front of the libSQL server and counts the whole-table reads (the first page of one), by table."""
+
+    def __init__(self, upstream):
+        self.reads = []
+        counter = self
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+                for r in json.loads(body).get("requests", []):
+                    sql = (r.get("stmt") or {}).get("sql", "")
+                    if sql.startswith("select ") and " order by " in sql and " limit 5000" in sql and " where " not in sql:
+                        counter.reads.append(sql.split(' from "')[1].split('"')[0])
+                with urllib.request.urlopen(urllib.request.Request(upstream + self.path, data=body, headers={"content-type": "application/json"})) as u:
+                    out = u.read()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = "http://127.0.0.1:%d" % self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+
+def scores_run(outcome="ok", committed=None, finished=True):
+    summary = json.dumps({} if committed is None else {"committed": committed})
+    psql(DS1, "insert into ingest.daily_run (outcome, finished_at, summary) values ('%s', %s, '%s')" % (outcome, "clock_timestamp()" if finished else "null", summary))
+
+
+def change(tag):
+    """Something for the record-keeping copy to publish: one more data issue on DS1."""
+    psql(DS1, "insert into meta.data_issue (source_id, entity_kind, entity_key, issue) values ((select min(source_id) from meta.source), 'game', '%s', 'x')" % tag)
+
+
+def releases(where="true"):
+    got = psql(PROD, "select string_agg(number, ',' order by id) from meta.data_release where %s" % where)
+    return got.split(",") if got else []
+
+
+def mine():
+    return releases("created_by = '%s'" % ACTOR)
+
+
+def field(num, what):
+    return psql(PROD, "select %s from meta.data_release where number = '%s'" % (what, num))
+
+
+def paused():
+    return psql(PROD, "select paused from meta.auto_approval") == "t"
+
+
+def alerts(side):
+    return {r["key"]["value"]: r["state"]["value"] for r in side.query("select key, state from alert")} if "alert" in side.tables() else {}
+
+
+def as_actor(num, actor=ACTOR):
+    psql(PROD, "update meta.data_release set status = 'approved', approved_by = '%s', approved_at = now() where number = '%s'" % (actor, num))
+
+
+def records_start(env, side):
+    """A fresh pair of databases with the record-keeping copy already published once."""
+    TR.fresh()
+    seed_ds1()
+    reset_turso(side)
+    mark = os.path.join(env.snap, ".turso-records-run")
+    if os.path.exists(mark):
+        os.remove(mark)
+    rc, out, err = env.rel("turso-schema", "--apply", "--tables", ",".join(RECORDS + ["core.external_id", "core.betting_line"]))
+    ok("the record tables exist in Turso", rc == 0, out + err)
+
+
+def records_publish(env, side):
+    scores_run()
+    rc, out, err = env.rel("run")
+    return mine()[-1] if mine() else None, out + err
+
+
+def records_flow(env, side):
+    records_start(env, side)
+    rc, out, err = env.rel("run")
+    ok("no finished scores run: nothing happens", mine() == [] and rc == 0, out + err)
+    scores_run(finished=False, outcome="running")
+    rc, out, err = env.rel("run")
+    ok("a scores run in progress: nothing happens", mine() == [], out + err)
+    psql(DS1, "delete from ingest.daily_run")
+    scores_run(outcome="failed")
+    rc, out, err = env.rel("run")
+    ok("a failed run that committed nothing: nothing happens", mine() == [], out + err)
+    scores_run(outcome="failed", committed=True)
+    scores_run(finished=False, outcome="running")
+    rc, out, err = env.rel("run")
+    ok("a finished run waits while another is going on", mine() == [], out + err)
+    psql(DS1, "delete from ingest.daily_run where outcome = 'running'")
+    rc, out, err = env.rel("run")
+    n = mine()[-1] if mine() else None
+    ok("a failed run that committed data counts: one release, applied in the same pass", n and TR.status(n) == "done" and TR.status(n, DS1) == "done", out + err)
+    ok("approved by its own name, on both sides", n and field(n, "approved_by") == ACTOR and psql(DS1, "select approved_by from meta.data_release where number = '%s'" % n) == ACTOR)
+    tables = field(n, "array_to_string(tables, ',')").split(",")
+    ok("only tables of the set, and only those that differ", set(tables) <= set(RECORDS) and "meta.data_issue" in tables, tables)
+    ok("the other Turso tables are left for John", turso_rows(side, "core_external_id") == [] and turso_rows(side, "core_betting_line") == [])
+    ok("Turso has the data issues and checks", len(turso_rows(side, "meta_data_issue")) == 12 and len(turso_rows(side, "meta_verification")) == 10)
+    ok("sync status says they match, with Turso's counts",
+       psql(PROD, "select state || ' ' || prod_rows || ' ' || detail from meta.sync_status where table_name = 'meta.data_issue'") == "same 12 Turso")
+
+    counter = Counter(env.turso)
+    change("c1")
+    scores_run()
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": counter.url})
+    n2 = mine()[-1]
+    ok("the next run publishes what changed", n2 != n and TR.status(n2) == "done", out + err)
+    changed = field(n2, "array_to_string(tables, ',')").split(",")
+    ok("three whole reads of each table published, one of each that did not differ",
+       all(counter.reads.count(T.tname(t)) == (3 if t in changed else 1) for t in RECORDS) and len(counter.reads) == 6 + 2 * len(changed),
+       (changed, counter.reads))
+
+    change("c2")
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": NOWHERE})
+    ok("one attempt for each scores run: the same run is not compared again", mine()[-1] == n2 and "was not prepared" not in out, out + err)
+    records_publish(env, side)
+    n3 = mine()[-1]
+    scores_run()
+    counter.reads.clear()
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": counter.url})
+    ok("nothing differs: no release, one read of each", mine()[-1] == n3 and len(counter.reads) == 6, (out + err, counter.reads))
+    change("c3")
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": counter.url})
+    ok("and no comparison again until the next finished run", mine()[-1] == n3 and len(counter.reads) == 6, out + err)
+    counter.server.shutdown()
+
+    psql(PROD, "update meta.auto_approval set paused = true")
+    scores_run()
+    rc, out, err = env.rel("run")
+    ok("the paused switch stops it", mine()[-1] == n3, out + err)
+    psql(PROD, "update meta.auto_approval set paused = false")
+    rc, out, err = env.rel("run")
+    n4 = mine()[-1]
+    ok("after resume that run is looked after", n4 != n3 and TR.status(n4) == "done", out + err)
+    ok("scores approvals never paused", not paused())
+
+
+def records_refusals(env, side):
+    records_start(env, side)
+    published, _ = records_publish(env, side)
+    before = {t: turso_rows(side, t) for t in ("meta_data_issue", "core_external_id")}
+
+    def forged(name, args, actor=ACTOR):
+        psql(PROD, "update meta.auto_approval set paused = false, paused_by = null, reason = null")
+        rc, out, err = env.rel(*args)
+        n = TR.number_of(out)
+        ok("prepared: " + name, n is not None, out + err)
+        as_actor(n, actor)
+        rc, out, err = env.rel("run")
+        ok("refused: " + name, TR.status(n) == "failed" and field(n, "error").startswith("Refused"), out + err + TR.status(n))
+        ok("Turso untouched: " + name, all(turso_rows(side, t) == v for t, v in before.items()))
+        ok("and it pauses, as any wrong automatic approval does: " + name, paused())
+
+    change("f1")
+    forged("a table outside the set", ("prepare", "--title", "Outside", "--tables", "core.external_id"))
+    forged("one outside table in the list", ("prepare", "--title", "Mixed", "--tables", "meta.data_issue,core.external_id"))
+    psql(PROD, "update core.venue set city = city || ' (t)' where venue_id = (select min(venue_id) from core.venue)")
+    venue = psql(PROD, "select md5(string_agg(t::text, ',' order by venue_id)) from core.venue t")
+    forged("a production table", ("prepare", "--title", "Production", "--tables", "core.venue"))
+    ok("production untouched", psql(PROD, "select md5(string_agg(t::text, ',' order by venue_id)) from core.venue t") == venue)
+    psql(PROD, "update core.game set status = 'scheduled', home_score = null, away_score = null where game_id = (select min(game_id) from core.game where status = 'final')")
+    forged("a daily_scores release", ("prepare", "--kind", "daily_scores", "--title", "Scores as records"))
+    forged("the wrong kind, tables of the set", ("rollback", "--release", published))
+    forged("the scores actor on the record tables", ("prepare", "--title", "Scores actor", "--tables", "meta.data_issue"), actor="auto:daily-scores")
+
+
+def records_limits(env, side):
+    records_start(env, side)
+    records_publish(env, side)
+    before = turso_rows(side, "meta_data_issue")
+
+    psql(DS1, "insert into meta.data_issue (source_id, entity_kind, entity_key, issue) select (select min(source_id) from meta.source), 'game', 'big' || g, 'x' from generate_series(1, 20001) g")
+    n, out = records_publish(env, side)
+    ok("more than 20,000 rows stays pending", TR.status(n) == "pending" and turso_rows(side, "meta_data_issue") == before, out)
+    ok("with the reason shown", "the limit is 20000" in field(n, "preview -> 'auto' ->> 'reasons'") and field(n, "preview -> 'auto' ->> 'eligible'") == "false")
+    ok("and raises an alert, without pausing", alerts(side).get("release:" + n) == "open" and not paused(), alerts(side))
+    as_actor(n)
+    rc, o, e = env.rel("run")
+    ok("approved by the actor anyway: the limit sends it back before the apply", TR.status(n) == "pending" and turso_rows(side, "meta_data_issue") == before, o + e)
+
+    psql(PROD, "update meta.data_release set held_at = now(), held_by = 'tester@example.com' where number = '%s'" % n)
+    psql(DS1, "delete from meta.data_issue where entity_key like 'big%'")
+    change("h1")
+    n2, out = records_publish(env, side)
+    ok("a held release stops it: nothing new, nothing applied", n2 == n and TR.status(n) == "pending" and turso_rows(side, "meta_data_issue") == before, out)
+    psql(PROD, "update meta.data_release set held_at = null where number = '%s'" % n)
+    rc, o, e = env.rel("run")
+    n3 = mine()[-1]
+    ok("released from the hold: the stale one is withdrawn and a new one publishes",
+       n3 != n and TR.status(n) == "rejected" and TR.status(n3) == "done", o + e)
+    ok("and the old alert is closed", alerts(side).get("release:" + n) == "resolved", alerts(side))
+
+    check = os.path.join(env.repo, "db", "checks", "001_flag.sql")
+    with open(check, "w") as f:
+        f.write("-- what: a test blocker\nselect 1 from meta.data_issue where entity_key = 'bad'\n")
+    change("bad")
+    held = turso_rows(side, "meta_data_issue")
+    n4, out = records_publish(env, side)
+    ok("a failing check keeps it pending", n4 != n3 and TR.status(n4) == "pending" and "check 001_flag" in field(n4, "preview -> 'auto' ->> 'reasons'")
+       and turso_rows(side, "meta_data_issue") == held and not paused(), out)
+    os.remove(check)
+
+    psql(DS1, "delete from meta.data_issue where data_issue_id in (select data_issue_id from meta.data_issue order by data_issue_id limit 6)")
+    n5, out = records_publish(env, side)
+    ok("shrinking by more than 5 percent keeps it pending", n5 != n4 and TR.status(n5) == "pending" and "would shrink" in field(n5, "preview -> 'auto' ->> 'reasons'")
+       and turso_rows(side, "meta_data_issue") == held, out)
+
+
+def records_failures(env, side):
+    records_start(env, side)
+    records_publish(env, side)
+    before = turso_rows(side, "meta_data_issue")
+
+    # DS1 moves between prepare and apply
+    change("m1")
+    rc, out, err = env.rel("--by", ACTOR, "prepare", "--title", "Moves", "--tables", "meta.data_issue")
+    n = TR.number_of(out)
+    as_actor(n)
+    change("m2")
+    rc, out, err = env.rel("run")
+    ok("data moved between prepare and apply: withdrawn, not left pending or failed",
+       TR.status(n) == "rejected" and TR.status(n, DS1) == "rejected" and "moved between prepare and apply" in field(n, "error"), out + err + TR.status(n))
+    ok("and nothing written, nothing paused", turso_rows(side, "meta_data_issue") == before and not paused())
+    n2, out = records_publish(env, side)
+    ok("the next finished run publishes a new one", n2 != n and TR.status(n2) == "done" and len(turso_rows(side, "meta_data_issue")) == len(before) + 2, out)
+
+    # a row Turso refuses
+    before = turso_rows(side, "meta_data_issue")
+    side.exec_script(["create trigger boom before insert on meta_data_issue when new.entity_key = 'boom' begin select raise(abort, 'boom'); end"])
+    change("boom")
+    n3, out = records_publish(env, side)
+    ok("a failing apply is recorded on the release and restored", TR.status(n3) == "failed" and "snapshot was restored" in field(n3, "error")
+       and turso_rows(side, "meta_data_issue") == before, out)
+    ok("it raises the alert and does not pause the scores approvals", alerts(side).get("release:" + n3) == "open" and not paused(), alerts(side))
+    rc, out, err = env.rel("run")
+    ok("and is not tried again for the same run", mine()[-1] == n3 and "running release" not in out, out + err)
+    side.exec_script(["drop trigger boom"])
+
+    # the check right before the apply cannot read Turso
+    rc, out, err = env.rel("--by", ACTOR, "prepare", "--title", "Unreadable", "--tables", "meta.data_issue")
+    n4 = TR.number_of(out)
+    as_actor(n4)
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": NOWHERE})
+    ok("a check that cannot be made fails the release once, without pausing", TR.status(n4) == "failed" and not paused(), out + err + TR.status(n4))
+
+    # the runner stopped half way
+    rc, out, err = env.rel("--by", ACTOR, "prepare", "--title", "Stopped", "--tables", "meta.data_issue")
+    n5 = TR.number_of(out)
+    for db in (DS1, PROD):
+        psql(db, "update meta.data_release set status = 'running', approved_by = '%s' where number = '%s'" % (ACTOR, n5))
+    rc, out, err = env.rel("run")
+    ok("a release left running is marked failed, without pausing", TR.status(n5) == "failed" and not paused(), out + err)
+
+    # Turso cannot be read at the comparison
+    count = len(mine())
+    scores_run()
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": NOWHERE})
+    ok("a comparison that fails says so and does not pause", "was not prepared" in out and len(mine()) == count and not paused(), out + err)
+    rc, out, err = env.rel("run", env={"TURSO_DATABASE_URL": NOWHERE})
+    ok("and does not loop", "was not prepared" not in out, out + err)
+
+
+def records_drift(env, side):
+    records_start(env, side)
+    records_publish(env, side)
+    change("d1")
+    psql(DS1, "insert into core.betting_line (game_id, source_id, source_key, favourite) select game_id, (select min(source_id) from meta.source), 'd' || game_id, 'home' from core.game limit 1 offset 20")
+    rc, out, err = env.rel("drift")
+    pend = {field(n, "array_to_string(tables, ',')"): n for n in releases("status = 'pending' and created_by = 'drift'")}
+    records = [n for t, n in pend.items() if set(t.split(",")) <= set(RECORDS)]
+    others = [n for t, n in pend.items() if not set(t.split(",")) & set(RECORDS) and "core.betting_line" in t]
+    ok("drift proposes the record tables apart from the other Turso tables", rc == 1 and len(records) == 1 and len(others) == 1, (pend, out + err))
+    ok("named as such", records and field(records[0], "title").endswith("(Turso records)"))
+    n, out = records_publish(env, side)
+    ok("publishing withdraws the drift proposal of record tables only",
+       TR.status(n) == "done" and records and TR.status(records[0]) == "rejected" and others and TR.status(others[0]) == "pending", out)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default="spx_stats")
@@ -224,16 +519,18 @@ def main():
     for cmd in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "x"]):
         subprocess.run(["git", "-C", env.repo] + cmd, check=True, capture_output=True)
     base_rel = env.rel
+    spool = os.path.join(env.tmp, "runlog.jsonl")
 
     def rel(*args, env=None, no_turso=False):
         e = dict(env or {})
         if not no_turso:
             e.setdefault("TURSO_DATABASE_URL", a.turso)
+        e.setdefault("RUNLOG_SPOOL", spool)
         return base_rel(*args, env=e)
-    env.rel = rel
+    env.rel, env.turso = rel, a.turso
     side = T.TursoSide(a.turso)
     try:
-        for fn in (main_flow, failure_cases):
+        for fn in (main_flow, failure_cases, records_flow, records_refusals, records_limits, records_failures, records_drift):
             if a.only and fn.__name__ not in a.only.split(","):
                 continue
             print("--- " + fn.__name__, flush=True)
