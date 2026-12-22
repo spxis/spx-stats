@@ -44,7 +44,7 @@ def report(rl, result, rc, error=None):
             counts = {k: x.get(k) for k in ("games_changed", "games_skipped") if x.get(k) is not None}
             if x.get("clubs_skipped"):
                 counts["clubs_skipped"] = len(x["clubs_skipped"])
-            detail = {k: x[k] for k in ("reason", "clubs_skipped", "games_unreadable") if x.get(k)}
+            detail = {k: x[k] for k in ("reason", "clubs_skipped", "games_unreadable", "games_held") if x.get(k)}
             rl.item(lg, x.get("outcome"), x.get("reason") or ("%s games changed" % x.get("games_changed", 0) if x.get("committed") else x.get("outcome")), counts or None, detail or None)
         failed = [lg for lg, x in lrs.items() if x.get("outcome") == "failed"]
         warned = [lg for lg, x in lrs.items() if x.get("outcome") == "warning"]

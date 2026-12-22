@@ -72,6 +72,7 @@ day() {
   P -t -A <<'SQL'
 begin;
 create temp table _skip (club text not null);
+create temp table _held (game_ref text not null, league text, home text, away text, game_date date);
 create temp table _checks (name text, ok boolean, detail text);
 \set league mlb
 \i /152.sql

@@ -232,14 +232,27 @@ its own checks (`checks.sql` looks only at that league, psql variable `:league`)
   `<league>:<season>:<club>`, issue starting `daily: left out`) records it and is closed by the first run that no longer leaves the club out. More than
   3 percent of the clubs unexplained is a mapping fault: the check fails and that league is blocked.
 - **Game:** a page that cannot be parsed costs that page; a game that cannot be staged is left out and named in `league_results.<league>.games_unreadable`.
-- **Corrupt data still blocks:** every other check (a final game changed, a game of another source deleted, a second report that is not a no-op, the
-  raw archive's hashes, ...) failing blocks its league and writes nothing for it.
+- **Game at fault:** when a failed check can name its games (doubled games, a changed final of another source, a final without a score, a staged game
+  that did not become a game, a second report or bulk step that changes them, or the one observation the report call refuses), those games are left out
+  and the rehearsal runs again with every check. Their stored rows stay as they are and the retire step leaves them alone; the club count ignores the
+  days around them. A doubled group that is already stored is excused only while its games are held and the run does not touch them. Each held game gets
+  a `meta.data_issue` row (`entity_kind = 'game'`, the `game_ref`, issue `daily: left out, <check>`), closed by the first run that no longer holds it.
+  The league is `warning`, the run exits 0 (no retry) and the next run tries the games again. More than 1 percent of the league's staged games
+  (`HELD_SHARE` in `apply.py`; at least one game is allowed) blocks the league. 1 percent is 13 NHL games or 12 NBA games; the six doubled groups of
+  November and December 2026 were at most 10 NBA games of 1,200 and 2 NHL games of 1,344.
+- **Broad faults still block:** every other check (a game of another source deleted or changed outside the function, SPX-era games, the raw
+  archive's hashes, team season identities, the log, the role, a mapping fault, an SQL error) failing blocks its league and writes nothing for it.
 
 The heartbeat `summary.league_results` has, per league, `outcome` (`ok`, `warning` when something was left out, `skipped`, `failed`), `reason`,
-`games_skipped`, `clubs_skipped`, `games_changed`; `summary.games_skipped` is the total. The Cleveland Guardians case (2026-10-16 to 18, 174 article rows
+`games_skipped`, `clubs_skipped`, `games_held`, `games_changed`; `summary.games_skipped` is the total.
+
+`summary.games_held` (for programs: the home server's daily check reads it from the newest finished `ingest.daily_run` row) is a list, empty when
+nothing is held, of `{"game": <game_ref>, "league": "nba", "date": "YYYY-MM-DD", "home": <club>, "away": <club>, "reason": <failed check>}`.
+How long a game has been held is `meta.data_issue.found_at` of its open row. The Cleveland Guardians case (2026-10-16 to 18, 174 article rows
 against 181 games in core): the 7 extra games were games core holds that the club's article does not list yet (most likely the ALCS games from the
 league page); they are now counted as off-page games, and any club still unexplained is left out alone. Tests: `run.py --self-test`
-(one club, one league, all leagues pass, all fail, one game, one page) and `bash scripts/daily/test/clubcheck-test.sh` (scratch Postgres in Docker).
+(one club, one league, all leagues pass, all fail, one game, one page), `bash scripts/daily/test/clubcheck-test.sh` and `bash scripts/daily/test/held-test.sh` (games
+at fault, end to end; scratch Postgres in Docker).
 
 **Games no source lists any more are retired** (`retire.sql`, `revive.sql`, migration 162; SPX-761, 2026-10-29). The job makes a scheduled game from every row an
 article lists, including the games a playoff series plays only "if necessary" (the NLCS games 5 to 7 after a sweep, the ALCS game 7). When the series ends early

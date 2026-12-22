@@ -553,7 +553,7 @@ def test_isolation():
     import contextlib, io, json, tempfile, types
     import apply as A, run as R
 
-    def go(fail=(), raise_in=(), bad_game=None, skipped_clubs=None, errors=None, missing=None):
+    def go(fail=(), raise_in=(), bad_game=None, skipped_clubs=None, errors=None, missing=None, held=None):
         leagues = ["nhl", "nba", "mlb", "nfl", "cfl"]
         calls, staged_seen = [], {}
 
@@ -573,7 +573,7 @@ def test_isolation():
                 if league in fail:
                     result["reason"] = "a check failed: each club article's rows = the club's games in core | 6 of 101 clubs unexplained"
                     return 1
-                result.update(committed=True, pages_new=2, clubs_skipped=(skipped_clubs or {}).get(league, []), games_skipped=len((skipped_clubs or {}).get(league, [])) * 3,
+                result.update(committed=True, pages_new=2, clubs_skipped=(skipped_clubs or {}).get(league, []), games_skipped=len((skipped_clubs or {}).get(league, [])) * 3, games_held=(held or {}).get(league, []),
                               load=dict(games_changed=4, tables={"core.game": dict(ins=0, upd=4, **{"del": 0})}))
                 return 0
 
@@ -604,6 +604,11 @@ def test_isolation():
     x = res["league_results"]["mlb"]
     check(rc == 0 and x["outcome"] == "warning" and x["clubs_skipped"] == ["Cleveland Guardians"] and x["games_skipped"] == 3 and x["committed"], "one club left out: its league still commits, with a warning that names the club and counts the games")
     check(all(res["league_results"][lg]["outcome"] == "ok" for lg in ("nhl", "nba", "nfl", "cfl")), "one club left out: the other leagues are untouched")
+    held = dict(game="wpdaily:nba:1", league="nba", date="2026-11-06", home="H", away="A", reason="no duplicate games")
+    rc, res, calls, staged = go(held={"nba": [held]})
+    x = res["league_results"]["nba"]
+    check(rc == 0 and x["outcome"] == "warning" and x["games_skipped"] == 1 and "2026-11-06 A at H" in x["reason"] and res["games_held"] == [held],
+          "a held game: the run is done (no retry), the league warns, and the heartbeat lists the game and why")
     rc, res, calls, staged = go(bad_game="nhl:3")
     check(staged["nhl"] == 4 and staged["nba"] == 5 and res["league_results"]["nhl"]["games_skipped"] == 1 and res["league_results"]["nhl"]["outcome"] == "warning" and rc == 0,
           "one game that cannot be staged is left out alone: the other four of its league and every other league are saved")
@@ -649,6 +654,8 @@ def test_isolation():
         check(rc == 1 and not res["committed"] and "second time" in res["reason"] and not any(s["label"] == "load" for s in seen), "apply: a check that finds corrupt data blocks the league, nothing is loaded")
     finally:
         A.run_script, A.run_script_text, A.held_revisions = saved
+    out = ('DAILY_BAD {"check": "no duplicate games", "games": ["k1"]}\npsql:x.sql:2: ERROR:  observation 1: violates check constraint\n')
+    check(A.at_fault(out, obs) == {"k1": "no duplicate games", "k2": "the database refused the report: violates check constraint"}, "apply: the games a failed rehearsal names")
     A_main = A.main_script
     with tempfile.TemporaryDirectory() as wd:
         for n in ("archive.sql", "load.sql", "report.sql"): open(os.path.join(wd, n), "w").write("")

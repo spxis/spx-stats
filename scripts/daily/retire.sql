@@ -21,7 +21,7 @@
 -- Each retired game also loses its game external ids and verifications; the daily source's open data issues about it are closed; every game_ref that pointed
 -- at it goes on ingest.game_retired, which ingest.replay skips (migration 162) and revive.sql takes it off again when an article lists the game or a result
 -- arrives. The observation log itself is never changed.
--- Needs: temp tables src, sg0, club, _skip, _checks (db/build/152 and apply.py), psql variable :league, migration 162. Runs as the owner.
+-- Needs: temp tables src, sg0, club, _skip, _held, _checks (db/build/152 and apply.py), psql variable :league, migration 162. Runs as the owner.
 create temp table _readable as
 select c.franchise_id, p.league, p.season
 from (select distinct on (source, title) * from legacy_wikipedia_daily.page where source = 'wikipedia' and kind = 'team' order by source, title, page_id desc) p
@@ -65,6 +65,9 @@ where g.source_id = (select source_id from src) and g.status = 'scheduled' and g
   and (s.league_code, s.start_year) in (select league, season from legacy_wikipedia_daily.game)
   and exists (select 1 from _readable r where r.league = s.league_code and r.season = s.start_year and r.franchise_id = h.franchise_id)
   and exists (select 1 from _readable r where r.league = s.league_code and r.season = s.start_year and r.franchise_id = a.franchise_id)
+  and not exists (select 1 from _held x join club hc on hc.league = x.league and hc.name = x.home join club ac on ac.league = x.league and ac.name = x.away
+                  where x.league = s.league_code and abs(g.game_date - x.game_date) <= 3
+                    and h.franchise_id in (hc.franchise_id, ac.franchise_id) and a.franchise_id in (hc.franchise_id, ac.franchise_id))   -- a game held back is left as it is
   and (   (g.phase = 'playoffs' and exists (select 1 from _decided d where d.league = s.league_code and d.season = s.start_year
                                               and d.f1 = least(h.franchise_id, a.franchise_id) and d.f2 = greatest(h.franchise_id, a.franchise_id)))        -- R3
        or (not exists (select 1 from _listed l where l.game_id = g.game_id)                                                      -- R1

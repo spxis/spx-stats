@@ -54,13 +54,25 @@ insert into _checks
 select 'every final game has both scores', count(*) = 0, count(*) || ' finals without a score'
 from core.game g join core.season s using (season_id)
 where g.status = 'final' and (g.home_score is null or g.away_score is null) and s.league_code in (select league from scope);
+-- the games held back this run (main script's _held), by franchise
+create temp table _heldg as
+select x.game_ref, x.league, x.game_date, x.home, x.away, h.franchise_id as hf, a.franchise_id as af
+from _held x join club h on h.league = x.league and h.name = x.home join club a on a.league = x.league and a.name = x.away;
+create temp table _dup as
+select s.league_code || ' ' || s.start_year || ' ' || g.game_date || ' ' || least(h.franchise_id, a.franchise_id) || '/' || greatest(h.franchise_id, a.franchise_id) as k,
+       s.league_code as league, g.game_date, least(h.franchise_id, a.franchise_id) as f1, greatest(h.franchise_id, a.franchise_id) as f2, array_agg(g.game_id) as ids
+from core.game g join core.season s using (season_id)
+join core.team_season h on h.team_season_id = g.home_team_season_id join core.team_season a on a.team_season_id = g.away_team_season_id
+where (s.league_code, s.start_year) in (select league, season from scope) and g.status <> 'cancelled' and g.phase in ('regular', 'playoffs')
+group by 1, 2, 3, 4, 5 having count(*) > case when s.league_code = 'mlb' then 2 else 1 end;
+-- a doubled group already stored before this run, not touched by it, whose games are held back loads nothing: it does not stop the others
+delete from _dup d
+where exists (select 1 from _heldg x where x.league = d.league and x.game_date = d.game_date and least(x.hf, x.af) = d.f1 and greatest(x.hf, x.af) = d.f2)
+  and not exists (select 1 from unnest(d.ids) i(game_id)
+                  where not exists (select 1 from _gh b join _gh a on a.game_id = b.game_id and a.snap = 'after' and a.h = b.h where b.snap = 'before' and b.game_id = i.game_id));
 insert into _checks
 select 'no duplicate games (same teams, same day; MLB: at most a doubleheader)', count(*) = 0, count(*) || ' duplicated groups' || coalesce(': ' || string_agg(k, '; ' order by k) filter (where k is not null), '')
-from (select s.league_code || ' ' || s.start_year || ' ' || g.game_date || ' ' || least(h.franchise_id, a.franchise_id) || '/' || greatest(h.franchise_id, a.franchise_id) as k, s.league_code, count(*) n
-      from core.game g join core.season s using (season_id)
-      join core.team_season h on h.team_season_id = g.home_team_season_id join core.team_season a on a.team_season_id = g.away_team_season_id
-      where (s.league_code, s.start_year) in (select league, season from scope) and g.status <> 'cancelled' and g.phase in ('regular', 'playoffs')
-      group by 1, 2 having count(*) > case when s.league_code = 'mlb' then 2 else 1 end) d;
+from _dup;
 insert into _checks
 select 'a game belongs to the season of both its team seasons', count(*) = 0, count(*) || ' crossed'
 from core.game g join core.team_season h on h.team_season_id = g.home_team_season_id join core.team_season a on a.team_season_id = g.away_team_season_id
@@ -111,7 +123,55 @@ from (select distinct on (source, title) * from legacy_wikipedia_daily.page wher
 join club c on c.league = p.league and c.name = p.club
 join core.season s on s.league_code = p.league and s.start_year = p.season
 where (p.league, p.season) in (select league, season from scope) and p.league <> 'nfl';
+-- the days around a game held back are taken off both sides of a club's count: its article's rows and its games in core
+update _clubcount c set held = c.held
+  + (select count(*) from legacy_wikipedia_daily.claim k
+     where k.page_id = (select max(page_id) from legacy_wikipedia_daily.page p where p.kind = 'team' and p.title = c.title)
+       and k.phase <> 'preseason' and k.status in ('final', 'scheduled', 'cancelled')
+       and exists (select 1 from _heldg x where x.league = c.league and x.home = any (k.teams) and x.away = any (k.teams) and abs(k.game_date - x.game_date) <= 1))
+  - (select count(*) from core.game g join core.season s using (season_id)
+     join core.team_season h on h.team_season_id = g.home_team_season_id join core.team_season a on a.team_season_id = g.away_team_season_id
+     where s.league_code = c.league and s.start_year = c.season and g.status <> 'postponed' and g.phase in ('regular', 'playoffs')
+       and c.franchise_id in (h.franchise_id, a.franchise_id)
+       and exists (select 1 from _heldg x where x.league = c.league and least(x.hf, x.af) = least(h.franchise_id, a.franchise_id)
+                     and greatest(x.hf, x.af) = greatest(h.franchise_id, a.franchise_id) and abs(g.game_date - x.game_date) <= 1));
 \i :clubcheck
+
+-- the games at fault, for the failed checks that can name them: run.py leaves those games out and rehearses again (apply.py)
+create temp view _ref as
+select game_id, source_key as game_ref from core.game where source_id = (select source_id from src)
+union select entity_id, external_key from core.external_id where source_id = (select source_id from src) and entity_kind = 'game'
+union select game_id, game_ref from ingest.game_observation where game_id is not null and last_seen >= now();
+create temp table _bad (name text, game_ref text);
+insert into _bad
+select 'no duplicate games (same teams, same day; MLB: at most a doubleheader)', r.game_ref from _dup d join _ref r on r.game_id = any (d.ids)
+union all
+select 'no duplicate games (same teams, same day; MLB: at most a doubleheader)', x.source_key from _dup d join sg x
+  on x.league = d.league and x.game_date = d.game_date and least(x.hf, x.af) = d.f1 and greatest(x.hf, x.af) = d.f2
+union all
+select 'a final game of another source is never changed (confirmed or disputed, not overwritten)', r.game_ref
+from _gh b join _gh a on a.game_id = b.game_id and a.snap = 'after' join _ref r on r.game_id = b.game_id
+where b.snap = 'before' and b.source_id <> (select source_id from src) and b.st in ('final', 'forfeit') and a.h <> b.h
+union all
+select 'every final game has both scores', r.game_ref from core.game g join core.season s using (season_id) join _ref r using (game_id)
+where g.status = 'final' and (g.home_score is null or g.away_score is null) and s.league_code in (select league from scope)
+union all
+select 'every result and cancelled game staged is a game', source_key from _missing_result
+union all
+select 'every staged scheduled game of a new season is a game', source_key from _missing_scheduled
+union all
+select 'the same report a second time adds no observation and changes no game', c ->> 'game_ref' from _res2, jsonb_array_elements(j -> 'changed') c
+union all
+select 'the same report a second time adds no observation and changes no game', game_ref from ingest.game_observation
+where first_seen = now() group by game_ref having count(*) > 1
+union all
+select 'the bulk step a second time makes no game', c ->> 'game_ref' from _rep2, jsonb_array_elements(j -> 'changed') c;
+\pset tuples_only on
+\pset format unaligned
+select 'DAILY_BAD ' || jsonb_build_object('check', b.name, 'games', jsonb_agg(distinct b.game_ref))::text
+from _bad b join _checks c on c.name = b.name and not c.ok group by b.name;
+\pset format aligned
+\pset tuples_only off
 
 \echo
 \echo '== Checks =='

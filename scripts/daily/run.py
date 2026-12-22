@@ -268,13 +268,13 @@ def write_leagues(a, built, league_errors, seasons, plans, report, all_games, le
         import apply as A
     results = result["league_results"] = {}
     for lg, err in league_errors.items():
-        results[lg] = dict(outcome="failed", reason="could not read its sources: " + err, games_skipped=0, clubs_skipped=[])
+        results[lg] = dict(outcome="failed", reason="could not read its sources: " + err, games_skipped=0, clubs_skipped=[], games_held=[])
     result["leagues"] = []
     rc = 1 if league_errors else 0
     tables, changed = {}, 0
     for lg in built:
         r = report[lg]
-        lr = results[lg] = dict(outcome="failed", reason=None, games_skipped=0, clubs_skipped=[])
+        lr = results[lg] = dict(outcome="failed", reason=None, games_skipped=0, clubs_skipped=[], games_held=[])
         if r["missing"]:
             lr.update(outcome="skipped", reason="pages missing: " + ", ".join(r["missing"][:3]))
             print("\n%s NOT applied: %s" % (lg.upper(), lr["reason"])); continue
@@ -307,7 +307,8 @@ def write_leagues(a, built, league_errors, seasons, plans, report, all_games, le
                            rehearse_only=a.rehearse and not a.apply, result=res, files=files, league=lg)
         except Exception as e:
             code, res, unstaged = 1, dict(reason="%s: %s" % (type(e).__name__, str(e)[:300])), []
-        lr["games_skipped"] = len(unstaged) + res.get("games_skipped", 0)
+        lr["games_held"] = res.get("games_held", [])
+        lr["games_skipped"] = len(unstaged) + res.get("games_skipped", 0) + len(lr["games_held"])
         lr["clubs_skipped"] = res.get("clubs_skipped", [])
         if unstaged: lr["games_unreadable"] = unstaged[:20]
         if code != 0:
@@ -318,6 +319,7 @@ def write_leagues(a, built, league_errors, seasons, plans, report, all_games, le
         lr.update(outcome="warning" if lr["games_skipped"] or lr["clubs_skipped"] else "ok", committed=bool(res.get("committed")), pages_new=res.get("pages_new"))
         if lr["outcome"] == "warning":
             lr["reason"] = "left out: %d club(s)%s, %d game(s)" % (len(lr["clubs_skipped"]), " (" + ", ".join(lr["clubs_skipped"]) + ")" if lr["clubs_skipped"] else "", lr["games_skipped"])
+            if lr["games_held"]: lr["reason"] += "; held: " + ", ".join("%s %s at %s" % (h["date"], h["away"], h["home"]) for h in lr["games_held"])
         load = res.get("load") or {}
         if res.get("committed"):
             lr["games_changed"] = load.get("games_changed", 0)
@@ -328,6 +330,7 @@ def write_leagues(a, built, league_errors, seasons, plans, report, all_games, le
                 m["ins"] += n.get("ins", 0); m["upd"] += n.get("upd", 0); m["del_"] += n.get("del", 0)
     result["skipped"] = ["%s (%s)" % (lg.upper(), x["reason"]) for lg, x in results.items() if x["outcome"] == "skipped"]
     result["games_skipped"] = sum(x["games_skipped"] for x in results.values())
+    result["games_held"] = [h for x in results.values() for h in x["games_held"]]
     result["committed"] = any(x.get("committed") for x in results.values())
     result["load"] = dict(games_changed=changed, tables={t: dict(ins=m["ins"], upd=m["upd"], **{"del": m["del_"]}) for t, m in tables.items()})
     return rc

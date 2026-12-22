@@ -34,6 +34,8 @@ CLUBCHECK = os.path.join(HERE, "clubcheck.sql")
 REVIVE = os.path.join(HERE, "revive.sql")
 RETIRE = os.path.join(HERE, "retire.sql")
 LEAGUECHECK = os.path.join(HERE, "leaguecheck.sql")
+# more games at fault than this share of the league's staged games (at least one game is allowed) is a broad fault and blocks the league
+HELD_SHARE = 0.01
 
 
 def lit(s):
@@ -221,7 +223,7 @@ def report_sql(observations):
     return "set local role ingest_writer;\nselect ingest.report_results(%s) as j \\gset\nreset role;\n" % jlit(observations)
 
 
-def main_script(workdir, with_archive, commit, league="", skip=()):
+def main_script(workdir, with_archive, commit, league="", skip=(), held=()):
     """The one transaction: migrations, snapshot, [archive], raw load, 152, report, bulk step, report again, snapshot, checks, commit or rollback."""
     mig = []
     for i, m in enumerate(MIGRATIONS):
@@ -233,6 +235,8 @@ def main_script(workdir, with_archive, commit, league="", skip=()):
     s = ["\\set ON_ERROR_STOP on", "\\set commit " + ("true" if commit else "false"), "\\set league " + lit(league), "\\set clubcheck " + CLUBCHECK, "\\set leaguecheck " + LEAGUECHECK,
          "begin;", "set client_min_messages = warning;",
          "create temp table _skip (club text not null);"] + ["insert into _skip values (%s);" % lit(c) for c in skip] + [
+         "create temp table _held (game_ref text not null, league text, home text, away text, game_date date);"] + [
+         "insert into _held values (%s);" % ", ".join(lit(h[k]) for k in ("game", "league", "home", "away", "date")) for h in held] + [
          "create temp table _snap (snap text, what text, league text, k text, n bigint);",
          "create temp table _gh (snap text, game_id bigint, source_id smallint, game_date date, st text, h text);",
          "create temp table _checks (name text not null, ok boolean not null, detail text);"]
@@ -298,6 +302,16 @@ def failed_checks(out):
     return [ln[len("DAILY_FAIL "):] for ln in out.splitlines() if ln.startswith("DAILY_FAIL ")]
 
 
+def at_fault(out, observations):
+    """{game_ref: why} for the games a failed rehearsal names: the DAILY_BAD lines of checks.sql, or the one observation the report call refused."""
+    got = {}
+    for line in lines_of(out, "DAILY_BAD"):
+        for ref in line["games"]: got.setdefault(ref, line["check"])
+    refused = re.search(r"ERROR:\s+observation (\d+): (.*)", out)
+    if refused: got.setdefault(observations[int(refused.group(1))]["game_ref"], "the database refused the report: " + refused.group(2)[:200])
+    return got
+
+
 def without_clubs(staged, observations, clubs):
     """Staged games and observations without any game a skipped club plays in. -> (staged, observations, dropped source keys)"""
     clubs = set(clubs)
@@ -308,7 +322,7 @@ def without_clubs(staged, observations, clubs):
 
 
 def record_issues(league, season, issues, day):
-    """One meta.data_issue row per club left out of a committed league load, once; the open rows of this league and season for clubs no
+    """One meta.data_issue row per club or game left out of a committed league load, once; the open rows of this league and season for those no
     longer left out are closed. Best effort: a failure here never changes the load's outcome."""
     try:
         sid = "(select source_id from meta.source where code = 'wikipedia_daily')"
@@ -319,8 +333,8 @@ def record_issues(league, season, issues, day):
                        % (sid, lit(s["kind"]), lit(s["key"]), lit(s["issue"]), lit("left out of the daily load on %s; the rest of the league was saved" % day),
                           sid, lit(s["kind"]), lit(s["key"]), lit(s["issue"])))
         keys = "{" + ",".join('"%s"' % s["key"].replace("\\", "\\\\").replace('"', '\\"') for s in issues) + "}"
-        sql.append("update meta.data_issue set resolved_at = now() where source_id = %s and resolved_at is null and issue like 'daily: left out%%' and entity_key like %s and entity_key <> all (%s::text[]);"
-                   % (sid, lit("%s:%s:%%" % (league, season)), lit(keys)))
+        sql.append("update meta.data_issue set resolved_at = now() where source_id = %s and resolved_at is null and issue like 'daily: left out%%' and (entity_key like %s or entity_key like %s) and entity_key <> all (%s::text[]);"
+                   % (sid, lit("%s:%s:%%" % (league, season)), lit("wpdaily:%s:%s:%%" % (league, season)), lit(keys)))
         sql.append("commit;")
         rc, out = run_script_text("\n".join(sql), "issues", os.path.join(tempfile.gettempdir(), "spx-daily-issues.log"))
         return rc == 0
@@ -335,7 +349,8 @@ def apply(todo_pages, pages_state, raw_dir, staged_games, observations, leagues_
     pages_new, archive_rows, committed, the DAILY_SUMMARY of the committed load, and what was left out.
     One league per call (`league`; run.py calls it once for each): its rehearsal, its checks and its commit are its own.
     A club the club-count check cannot explain is left out of that league's load (its games are not staged or reported) and the rehearsal runs
-    again without it; a check that still fails blocks the league and nothing is written for it."""
+    again without it. A game a failed check names is left out the same way (its stored row stays as it is), up to HELD_SHARE of the league's games.
+    A check that still fails, or that names no game, blocks the league and nothing is written for it."""
     if result is None: result = {}
     os.makedirs(log_dir, exist_ok=True)
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -344,27 +359,41 @@ def apply(todo_pages, pages_state, raw_dir, staged_games, observations, leagues_
     archive, pages, claims = plan_load(todo_pages, held, pages_state, raw_dir, nfl, files)
     print("\nDS1 holds %d page revisions; new to load: %d (%d claim rows); staged games: %d; observations to report: %d" % (
         len(held), len(pages), sum(len(c[3]) for c in claims), len(staged_games), len(observations)))
-    result.update(pages_new=len(pages), archive_rows=len(archive), committed=False, clubs_skipped=[], games_skipped=0)
-    skip, dropped = [], []
+    result.update(pages_new=len(pages), archive_rows=len(archive), committed=False, clubs_skipped=[], games_skipped=0, games_held=[])
+    skip, dropped, held = [], [], {}
+    limit = max(1, int(len(staged_games) * HELD_SHARE))
     with tempfile.TemporaryDirectory(prefix="spx-daily-") as wd:
         open(os.path.join(wd, "archive.sql"), "w").write(archive_sql(archive))
-        for attempt in (0, 1):
+        while True:
             st, ob, dropped = without_clubs(staged_games, observations, skip)
+            st, ob = [r for r in st if r["source_key"] not in held], [o for o in ob if o["game_ref"] not in held]
             open(os.path.join(wd, "load.sql"), "w").write(load_sql(pages, claims, st, leagues_seasons))
             open(os.path.join(wd, "report.sql"), "w").write(report_sql(ob))
             print("\n===== REHEARSAL%s (one transaction, ends in ROLLBACK; log %s) =====" % (" " + league.upper() if league else "", log))
-            rc, out = run_script(main_script(wd, True, False, league, skip), "rehearsal", log)
+            rc, out = run_script(main_script(wd, True, False, league, skip, held.values()), "rehearsal", log)
             if rc or "RESULT: rolled back (rehearsal)" not in out:
                 result["failed_checks"] = failed_checks(out)
                 result["reason"] = ("a check failed: " + "; ".join(result["failed_checks"])[:400]) if result["failed_checks"] else "the rehearsal stopped with an error (exit %d)" % rc
+                named = at_fault(out, ob)
+                new = [r for r in st if r["source_key"] in named]
+                if new and len(held) + len(new) <= limit:
+                    for r in new:
+                        held[r["source_key"]] = dict(game=r["source_key"], league=r["league"], date=r["game_date"], home=r["home_name"], away=r["away_name"], reason=named[r["source_key"]])
+                    print("\n%d game(s) at fault: %s. They are left out; rehearsing again without them." % (len(new), ", ".join(r["source_key"] for r in new)))
+                    continue
+                if new:
+                    result["reason"] = "%d games at fault, more than the %d allowed of %d: %s" % (len(held) + len(new), limit, len(staged_games), result["reason"])
                 print("\nREHEARSAL FAILED: nothing was written to DS1 for this league. Stopping it."); return 1
             odd = [c for c in lines_of(out, "DAILY_CLUB") if c["club"] not in skip]
-            if odd and attempt == 0:
+            if odd and "club_details" not in result:
                 skip = sorted({c["club"] for c in odd})
                 result["club_details"] = odd
                 print("\n%d club(s) cannot be explained by their articles: %s. Their games are left out; rehearsing again without them." % (len(skip), ", ".join(skip)))
                 continue
             break
+        result.pop("failed_checks", None)
+        result.pop("reason", None)
+        result["games_held"] = list(held.values())
         result["clubs_skipped"] = skip
         result["games_skipped"] = len(dropped)
         if rehearse_only:
@@ -379,7 +408,7 @@ def apply(todo_pages, pages_state, raw_dir, staged_games, observations, leagues_
                 result["reason"] = "the archive step failed (exit %d)" % rc
                 print("\nARCHIVE FAILED; nothing loaded."); return 1
         print("\n===== LOAD (one transaction; commits only if every check passes) =====")
-        rc, out = run_script(main_script(wd, False, True, league, skip), "load", log)
+        rc, out = run_script(main_script(wd, False, True, league, skip, held.values()), "load", log)
         if rc or "RESULT: committed" not in out:
             result["failed_checks"] = failed_checks(out)
             result["reason"] = ("a check failed: " + "; ".join(result["failed_checks"])[:400]) if result["failed_checks"] else "the load stopped with an error (exit %d)" % rc
@@ -388,6 +417,7 @@ def apply(todo_pages, pages_state, raw_dir, staged_games, observations, leagues_
     if leagues_seasons:
         season = leagues_seasons[0][1]
         issues = [dict(kind="club", key="%s:%s:%s" % (league, season, c), issue="daily: left out, its article's games do not match the database") for c in skip]
+        issues += [dict(kind="game", key=h["game"], issue="daily: left out, " + h["reason"]) for h in held.values()]
         result["issues_recorded"] = record_issues(league, season, issues, datetime.date.today().isoformat())
     print("\n===== api.refresh() =====")
     rc, out = run_script_text("select api.refresh();", "refresh", log)
