@@ -1,10 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { mlbStage, nflStage, type Stage } from "@/lib/fieldPlayStage";
 import { mlbFrame, mlbTimeline, nflFrame, nflTimeline, type PlayWire } from "@/lib/playTimeline";
 import { useSpeaker } from "./i18n/LocaleProvider";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import "./fieldplays.css";
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
@@ -26,8 +27,12 @@ interface View { label: string; lines: [string, string]; final: string; chip: nu
  */
 export default function FieldPlayer({ sport, src, onClose }: { sport: "mlb" | "nfl"; src: string; onClose: () => void }) {
   const { say } = useSpeaker();
-  const { state, data } = useFetchedJson<PlayWire>(src, "plays", true);
-  if (state === "failed" || state === "empty" || (state === "done" && data?.sport !== sport)) {
+  const { isError, data } = useQuery({
+    queryKey: ["json", src, "plays"],
+    queryFn: ({ signal }) => readJsonField<PlayWire>(src, "plays", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
+  if (isError || data === null || (data && data.sport !== sport)) {
     return (
       <div className="fpp">
         <p className="note" role="status">{say("fp.playFailed")}</p>

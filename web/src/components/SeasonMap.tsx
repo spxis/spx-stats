@@ -1,12 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Pin } from "./mapDraw";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { MapViewerLazy } from "./MapViewerLazy";
 import { MapHost } from "./TeamMap";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import "./mapviewer.css";
 
 /* The map on a team's season page. A small map in the corner and the "Home venue" line open a dialog with a large map of every
@@ -89,7 +90,11 @@ const NO_PINS: Pin[] = [];
 
 function Dialog({ dataHref, me, leagueShort, seasonLabel, mode }: DialogProps & { mode: Mode }) {
   const { say } = useSpeaker();
-  const { state, data } = useFetchedJson<MapAnswer>(dataHref, "map", true);
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataHref, "map"],
+    queryFn: ({ signal }) => readJsonField<MapAnswer>(dataHref, "map", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const pins = data?.pins ?? NO_PINS;
   const clubCount = data?.clubCount ?? pins.length;
   const team = useSearchParams().get("mapteam");
@@ -138,7 +143,7 @@ function Dialog({ dataHref, me, leagueShort, seasonLabel, mode }: DialogProps & 
         <MapViewerLazy pins={pins} title={label} bar={bar} selected={chosen.f} zoomToSelected={mode === "venue"}
           onPick={(f) => { const p = pins.find((x) => x.f === f); if (p) chooseTeam(f === me ? null : p.slug ?? null); }}
           note={say("tmap.note", { n: pins.length, total: clubCount, season: seasonLabel })} />
-      ) : <p className="note" role="status">{say(state === "failed" || state === "empty" ? "load.failed" : "load.loading")}</p>}
+      ) : <p className="note" role="status">{say(isError || data === null ? "load.failed" : "load.loading")}</p>}
     </dialog>
   );
 }

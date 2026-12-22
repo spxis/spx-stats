@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, JetBrains_Mono, Source_Sans_3 } from "next/font/google";
 import type { ReactNode } from "react";
+import { AppQueryProvider } from "@/components/AppQueryProvider";
 import { AccountProvider, AdminBar, type Account } from "@/components/auth/Account";
 import { LeagueCrumbs } from "@/components/LeagueCrumbs";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
@@ -53,17 +54,19 @@ export function SiteShell({ locale, account, children }: { locale: Locale; accou
         <script dangerouslySetInnerHTML={{ __html: RANGE_HOLD_SCRIPT }} />
       </head>
       <body>
-        <LocaleProvider locale={locale}>
-          <AccountProvider enabled={authEnabled()} initial={account}>
-            <AdminBar />
-            <SiteHeader />
-            <main id="app" tabIndex={-1} className="page">
-              <LeagueCrumbs />
-              {children}
-            </main>
-            <SiteFooter />
-          </AccountProvider>
-        </LocaleProvider>
+        <AppQueryProvider>
+          <LocaleProvider locale={locale}>
+            <AccountProvider enabled={authEnabled()} initial={account}>
+              <AdminBar />
+              <SiteHeader />
+              <main id="app" tabIndex={-1} className="page">
+                <LeagueCrumbs />
+                {children}
+              </main>
+              <SiteFooter />
+            </AccountProvider>
+          </LocaleProvider>
+        </AppQueryProvider>
       </body>
     </html>
   );

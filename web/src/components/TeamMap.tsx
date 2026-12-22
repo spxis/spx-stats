@@ -1,12 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/locale";
 import { chizu, frame, NS, pinText, type Pin } from "./mapDraw";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { MapViewerLazy } from "./MapViewerLazy";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import type { FranchiseMapView } from "@/lib/mapView";
 
 /* Team maps, drawn with Chizu (MIT, https://github.com/johnmorrisdotca/chizu) from Natural Earth
@@ -76,7 +77,12 @@ export function TeamMapCorner({ me, dataHref, seasonLabel, leagueShort, name }: 
   const label = say("map.label", { league: leagueShort, season: seasonLabel });
   useEffect(() => { if (open) dlg.current?.showModal(); }, [open]);
   const [asked, setAsked] = useState(false);
-  const { data } = useFetchedJson<FranchiseMapView>(dataHref, "view", asked);
+  const { data } = useQuery({
+    queryKey: ["json", dataHref, "view"],
+    queryFn: ({ signal }) => readJsonField<FranchiseMapView>(dataHref, "view", signal),
+    enabled: asked,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   if (hidden) return null;
   const others = data?.league ?? [];
   const all = others.some((p) => p.f === me.f) ? others : [...others, me];

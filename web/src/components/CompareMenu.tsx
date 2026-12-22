@@ -1,10 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "@/components/Link";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { TeamLogo } from "./TeamLogo";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import "./h2h.css";
 
 export type CompareGroup = "division" | "conference" | "other" | "league" | "none";
@@ -41,7 +42,13 @@ export function CompareMenu({ name, season: season0, clubs: clubs0, labels: labe
   const [query, setQuery] = useState("");
   const [only, setOnly] = useState<CompareGroup | "all">("all");
   const [wanted, setWanted] = useState(false);
-  const lazy = useFetchedJson<{ season: string; list: CompareClub[]; labels: { division: string | null; conference: string | null } }>(dataHref ?? "", "view", wanted && !!dataHref);
+  const dataUrl = dataHref ?? "";
+  const lazy = useQuery({
+    queryKey: ["json", dataUrl, "view"],
+    queryFn: ({ signal }) => readJsonField<{ season: string; list: CompareClub[]; labels: { division: string | null; conference: string | null } }>(dataUrl, "view", signal),
+    enabled: wanted && !!dataHref,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const clubs = clubs0 ?? lazy.data?.list ?? NONE;
   const season = season0 ?? lazy.data?.season ?? "";
   const labels = labels0 ?? lazy.data?.labels ?? NO_LABELS;
@@ -147,7 +154,7 @@ export function CompareMenu({ name, season: season0, clubs: clubs0, labels: labe
               })}
             </ul>
             <div className="sr-only" role="status">{items.length ? say("h2h.pick.results", { n: fmt(items.length) }) : say("h2h.pick.none")}</div>
-            {items.length ? null : <p className="pnone">{lazy.state === "loading" ? say("load.loading") : say("h2h.pick.none")}</p>}
+            {items.length ? null : <p className="pnone">{wanted && !!dataHref && lazy.isPending ? say("load.loading") : say("h2h.pick.none")}</p>}
           </div>
         ) : null}
       </div>

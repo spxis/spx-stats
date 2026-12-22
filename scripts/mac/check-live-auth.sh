@@ -43,7 +43,7 @@ UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, l
 previous_url() {
   local list new_host
   command -v vercel >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
-  list="$(vercel list "$PROJECT" --scope "$SCOPE" --json --limit 10 2>/dev/null)" || return 0
+  list="$(vercel list "$PROJECT" --scope "$SCOPE" --format json 2>/dev/null)" || return 0
   new_host="${NEW#https://}"; new_host="${new_host%%/*}"
   printf '%s' "$list" | jq -r --arg new "$new_host" '[.deployments[] | select(.state=="READY" and ((.target // "production") == "production") and (.url != $new))] | .[0].url // empty' 2>/dev/null
 }

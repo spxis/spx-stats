@@ -1,10 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { createContext, useContext, useMemo } from "react";
 import { unpackGames } from "@/lib/gamesCodec";
 import type { ClubTeam, GameTuple } from "@/lib/season";
 import { seasonGamesPath, type SeasonGamesView } from "@/lib/seasonRows";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 
 interface SeasonGamesValue { ready: boolean; failed: boolean; games: GameTuple[]; teams: Map<number, ClubTeam> }
 
@@ -19,10 +20,15 @@ const Ctx = createContext<SeasonGamesValue | null>(null);
  * server-drawn parts of the page go through as children.
  */
 export function SeasonGamesProvider({ seasonPath, children }: { seasonPath: string; children: React.ReactNode }) {
-  const { state, data } = useFetchedJson<SeasonGamesView>(seasonGamesPath(seasonPath), "view", true);
+  const dataUrl = seasonGamesPath(seasonPath);
+  const { isError, data } = useQuery({
+    queryKey: ["json", dataUrl, "view"],
+    queryFn: ({ signal }) => readJsonField<SeasonGamesView>(dataUrl, "view", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const games = useMemo(() => (data ? unpackGames(data.games) : NONE), [data]);
   const teams = useMemo(() => (data ? new Map(data.teams.map((t) => [t.id, t])) : NO_TEAMS), [data]);
-  const value = useMemo(() => ({ ready: !!data, failed: state === "failed", games, teams }), [data, state, games, teams]);
+  const value = useMemo(() => ({ ready: !!data, failed: isError, games, teams }), [data, isError, games, teams]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

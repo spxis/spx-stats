@@ -1,11 +1,13 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { fold } from "@/lib/fold";
 import { positionsText } from "@/lib/people-format";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { TeamLogo } from "./TeamLogo";
+import { useDebouncedValue } from "./useDebouncedValue";
 import "./search.css";
 
 interface Suggestion {
@@ -45,43 +47,27 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
   const router = useRouter();
   const uid = useId();
   const root = useRef<HTMLFormElement>(null);
-  const kept = useRef(new Map<string, Suggestion[]>());
   const [text, setText] = useState(defaultValue);
-  const [items, setItems] = useState<Suggestion[]>([]);
-  const [shown, setShown] = useState("");
   const [open, setOpen] = useState(false);
-  const [at, setAt] = useState(-1);
-  const [busy, setBusy] = useState(false);
 
   const key = fold(text);
   const wanted = key.length >= MIN;
 
-  useEffect(() => {
-    if (!wanted) return;
-    const had = kept.current.get(`${league}|${key}`);
-    if (had) {
-      const t = setTimeout(() => { setItems(had); setShown(key); setBusy(false); }, 0);
-      return () => clearTimeout(t);
-    }
-    const ctl = new AbortController();
-    const timer = setTimeout(async () => {
-      setBusy(true);
-      try {
-        const res = await fetch(`/api/${kind === "people" ? "admin/people" : kind}/suggest?q=${encodeURIComponent(text.trim())}${league ? `&league=${league}` : ""}`, { signal: ctl.signal });
-        if (!res.ok) throw new Error(String(res.status));
-        const body = (await res.json()) as { data: Suggestion[] };
-        kept.current.set(`${league}|${key}`, body.data);
-        setItems(body.data);
-        setShown(key);
-        setAt(-1);
-      } catch (e) {
-        if ((e as Error).name !== "AbortError") { setItems([]); setShown(key); }
-      } finally {
-        if (!ctl.signal.aborted) setBusy(false);
-      }
-    }, WAIT);
-    return () => { clearTimeout(timer); ctl.abort(); };
-  }, [kind, league, text, key, wanted]);
+  const settled = useDebouncedValue(text, WAIT);
+  const { data: items, isFetching, isPlaceholderData } = useQuery({
+    queryKey: ["suggestions", kind, league, key],
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`/api/${kind === "people" ? "admin/people" : kind}/suggest?q=${encodeURIComponent(text.trim())}${league ? `&league=${league}` : ""}`, { signal });
+      if (!res.ok) throw new Error(String(res.status));
+      return ((await res.json()) as { data: Suggestion[] }).data;
+    },
+    enabled: wanted && text === settled,
+    placeholderData: (previous, query) => query?.queryKey[1] === kind && query?.queryKey[2] === league ? previous : undefined,
+  });
+
+  const [active, setActive] = useState<{ items: Suggestion[] | undefined; index: number }>({ items: undefined, index: -1 });
+  const at = active.items === items ? active.index : -1;
+  const setAt = (index: number) => setActive({ items, index });
 
   useEffect(() => {
     if (!open) return;
@@ -94,7 +80,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
     if (at >= 0) document.getElementById(`${uid}-${at}`)?.scrollIntoView({ block: "nearest" });
   }, [at, uid]);
 
-  const list = wanted ? items : [];
+  const list = wanted ? items ?? [] : [];
   const visible = open && list.length > 0;
   const listId = `${uid}-list`;
 
@@ -108,10 +94,10 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
     if (e.key === "ArrowDown") {
       e.preventDefault();
       if (!visible) { if (list.length) setOpen(true); return; }
-      setAt((i) => (i + 1) % list.length);
+      setAt((at + 1) % list.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (visible) setAt((i) => (i <= 0 ? list.length - 1 : i - 1));
+      if (visible) setAt(at <= 0 ? list.length - 1 : at - 1);
     } else if (e.key === "Enter") {
       if (visible && list[at]) { e.preventDefault(); go(list[at]); }
     } else if (e.key === "Escape") {
@@ -146,7 +132,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={visible && at >= 0 ? `${uid}-${at}` : undefined}
-          aria-busy={busy || undefined}
+          aria-busy={isFetching || undefined}
           onChange={(e) => { setText(e.target.value); setOpen(true); setAt(-1); }}
           onFocus={() => { if (list.length) setOpen(true); }}
           onKeyDown={onKey}
@@ -170,7 +156,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
             </li>
           ))}
         </ul>
-        <div className="sr-only" role="status">{visible && shown === key ? say("search.results", { n: fmt(list.length) }) : ""}</div>
+        <div className="sr-only" role="status">{visible && !isPlaceholderData ? say("search.results", { n: fmt(list.length) }) : ""}</div>
       </div>
       <button type="submit">{buttonLabel}</button>
     </form>

@@ -76,7 +76,7 @@ Run in `web/`, in this order:
 - `pnpm lint`
 - `pnpm exec next typegen` (first on a fresh checkout)
 - `pnpm exec tsc --noEmit`
-- `pnpm build`
+- `SPX_AUTH_CONFIGURED=1 SPX_REST_URL=http://127.0.0.1:7750/ pnpm build` (on a Mac `pnpm build` refuses to start without `SPX_REST_URL`)
 - `pnpm test:routing` (when you touch a page, a query parameter or `next.config.ts`)
 
 From the repo root:

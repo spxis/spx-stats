@@ -1,10 +1,11 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { opponentsRestPath } from "@/lib/opponentHeatPath";
 import type { OpponentHeatView } from "@/lib/opponentHeat";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { OpponentHeat } from "./OpponentHeat";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 
 /**
@@ -15,13 +16,19 @@ import { useSeen } from "./useSeen";
 export function OpponentHeatLazy({ teamPath }: { teamPath: string }) {
   const { say } = useSpeaker();
   const [ref, seen] = useSeen<HTMLDivElement>();
-  const { state, data } = useFetchedJson<OpponentHeatView>(opponentsRestPath(teamPath), "view", seen);
+  const dataUrl = opponentsRestPath(teamPath);
+  const { isError, isPending, data } = useQuery({
+    queryKey: ["json", dataUrl, "view"],
+    queryFn: ({ signal }) => readJsonField<OpponentHeatView>(dataUrl, "view", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   if (data) return <OpponentHeat view={data} />;
   return (
-    <div ref={ref} id="opponents" style={{ minHeight: state === "failed" || state === "empty" ? undefined : 420 }}>
-      {state === "loading" ? <p className="note" role="status">{say("load.loading")}</p> : null}
-      {state === "empty" ? <p className="note">{say("opheat.none")}</p> : null}
-      {state === "failed" ? <p className="note" role="status">{say("load.failed")}</p> : null}
+    <div ref={ref} id="opponents" style={{ minHeight: isError || data === null ? undefined : 420 }}>
+      {seen && isPending ? <p className="note" role="status">{say("load.loading")}</p> : null}
+      {data === null ? <p className="note">{say("opheat.none")}</p> : null}
+      {isError ? <p className="note" role="status">{say("load.failed")}</p> : null}
     </div>
   );
 }

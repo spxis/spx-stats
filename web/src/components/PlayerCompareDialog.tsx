@@ -1,7 +1,9 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import Link from "@/components/Link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { ARCHIVE_STALE_MS, readJson, readJsonField } from "@/lib/clientJson";
 import { atUtc } from "@/lib/format";
 import type { PhraseKey } from "@/lib/i18n/phrases.constants";
 import { isLeague, LG, seasonLabel } from "@/lib/leagues";
@@ -12,7 +14,7 @@ import { showStat } from "@/lib/playerStats";
 import { positionsShort } from "@/lib/positions";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { lines } from "./PlayerRadar";
-import { useFetchedJson } from "./useFetchedJson";
+import { useDebouncedValue } from "./useDebouncedValue";
 import "./playercompare.css";
 
 const LEAGUES = ["nhl", "nba", "mlb", "nfl", "cfl"] as const;
@@ -29,15 +31,26 @@ export default function PlayerCompareDialog({ selfId, vs, onPick, onClose }: { s
   const [phase, setPhase] = useState<Phase>("regular");
   const [group, setGroup] = useState("");
   const [changing, setChanging] = useState(false);
-  const self = useFetchedJson<CompareData>(`/api/players/${selfId}/compare`, "player", true);
-  const other = useFetchedJson<CompareData>(vs == null ? "" : `/api/players/${vs}/compare`, "player", vs != null);
+  const selfUrl = `/api/players/${selfId}/compare`;
+  const otherUrl = vs == null ? "" : `/api/players/${vs}/compare`;
+  const self = useQuery({
+    queryKey: ["json", selfUrl, "player"],
+    queryFn: ({ signal }) => readJsonField<CompareData>(selfUrl, "player", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
+  const other = useQuery({
+    queryKey: ["json", otherUrl, "player"],
+    queryFn: ({ signal }) => readJsonField<CompareData>(otherUrl, "player", signal),
+    enabled: vs != null,
+    staleTime: ARCHIVE_STALE_MS,
+  });
 
   useEffect(() => { if (dlg.current && !dlg.current.open) dlg.current.showModal(); }, []);
 
   const a = useMemo(() => (self.data ? sideOf(self.data, phase) : null), [self.data, phase]);
   const b = useMemo(() => (other.data ? sideOf(other.data, phase) : null), [other.data, phase]);
   const common = useMemo(() => (a && b ? commonGroups(a, b) : []), [a, b]);
-  const picking = vs == null || changing || other.state === "empty" || other.state === "failed";
+  const picking = vs == null || changing || other.data === null || (other.isError && !other.data);
 
   return (
     <dialog ref={dlg} className="mapdlg pcmp" aria-label={say("pcmp.title")} onClose={onClose} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
@@ -46,12 +59,12 @@ export default function PlayerCompareDialog({ selfId, vs, onPick, onClose }: { s
         <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>
       </div>
       <div className="pcmp-heads">
-        <Head data={self.data} state={self.state} />
-        {vs != null && !picking ? <Head data={other.data} state={other.state} onChange={() => setChanging(true)} /> : (
+        <Head data={self.data} failed={self.isError} />
+        {vs != null && !picking ? <Head data={other.data} failed={other.isError} onChange={() => setChanging(true)} /> : (
           <div className="pcmp-head pcmp-choose">
             <h3>{say("pcmp.choose")}</h3>
             {self.data ? <Picker selfId={selfId} positions={self.data.positions} onPick={(id) => { setChanging(false); onPick(id); }} /> : <p className="note">{say("load.loading")}</p>}
-            {vs != null && other.state === "failed" ? <p className="note" role="alert">{say("pcmp.failed")}</p> : null}
+            {vs != null && other.isError ? <p className="note" role="alert">{say("pcmp.failed")}</p> : null}
           </div>
         )}
       </div>
@@ -64,9 +77,9 @@ export default function PlayerCompareDialog({ selfId, vs, onPick, onClose }: { s
   );
 }
 
-function Head({ data, state, onChange }: { data: CompareData | null; state: string; onChange?: () => void }) {
+function Head({ data, failed, onChange }: { data?: CompareData | null; failed: boolean; onChange?: () => void }) {
   const { say } = useSpeaker();
-  if (!data) return <div className="pcmp-head"><p className="note" role={state === "failed" ? "alert" : "status"}>{state === "failed" ? say("pcmp.failed") : say("load.loading")}</p></div>;
+  if (!data) return <div className="pcmp-head"><p className="note" role={failed ? "alert" : "status"}>{failed ? say("pcmp.failed") : say("load.loading")}</p></div>;
   const f = data.facts;
   const sub = [f.leagues.map(leagueName).join("/"), positionsShort(f.positions), f.first != null ? (f.last != null && f.last !== f.first ? `${f.first}–${f.last}` : String(f.first)) : ""].filter(Boolean).join(" · ");
   return (
@@ -86,23 +99,17 @@ function Picker({ selfId, positions, onPick }: { selfId: number; positions: Comp
   const [league, setLeague] = useState("");
   const [position, setPosition] = useState("");
   const [decade, setDecade] = useState<number | null>(null);
-  const [found, setFound] = useState<{ query: string; rows: Found[] } | null>(null);
   const query = pickerQuery({ q, league, position, decade });
   const choices = useMemo(() => positions.filter((p) => p[0] === league), [positions, league]);
 
-  useEffect(() => {
-    if (!query) return;
-    const ctl = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/players?${query}`, { signal: ctl.signal, headers: { accept: "application/json" } })
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<{ data: Found[] }>; })
-        .then((body) => setFound({ query, rows: body.data }))
-        .catch(() => { if (!ctl.signal.aborted) setFound({ query, rows: [] }); });
-    }, 200);
-    return () => { clearTimeout(timer); ctl.abort(); };
-  }, [query]);
-
-  const rows = query && found?.query === query ? found.rows.filter((r) => r.id !== selfId) : null;
+  const settled = useDebouncedValue(query ?? "", 200);
+  const href = `/api/players?${query ?? ""}`;
+  const { data: found, isError } = useQuery({
+    queryKey: ["json", href, "data"],
+    queryFn: async ({ signal }) => (await readJson<{ data: Found[] }>(href, signal)).data,
+    enabled: !!query && query === settled,
+  });
+  const rows = !query ? null : found ? found.filter((r) => r.id !== selfId) : isError ? [] : null;
   const nameAt = (p: CompareData["positions"][number]) => (locale === "fr" ? p[3] : locale === "ja" ? p[4] : p[2]) || p[2];
   return (
     <div className="pcmp-picker">

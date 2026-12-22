@@ -352,7 +352,7 @@ Several sessions run servers in this block at once: stop only your own server by
 
 No `.env` is needed: the defaults point at the live Supabase project's public read-only key.
 
-**`pnpm build` with no settings reads production** (a parallel build stalled it on 2026-10-14): one at a time, never two at once.
+**`pnpm build` reads production unless told otherwise, and production egress is billed** (a parallel build stalled it on 2026-10-14): on a Mac it refuses to start without `SPX_REST_URL`. Build against the read-only DS1 preview, `SPX_AUTH_CONFIGURED=1 SPX_REST_URL=http://127.0.0.1:7750/ pnpm build`, one at a time, never two at once; `SPX_ALLOW_PROD_BUILD=1` is for the rare build that must read production (`pnpm test:buildguard`). Use the same `SPX_REST_URL` for `pnpm dev` and `pnpm start` when the preview is up.
 
 **Local preview on DS1 data and signing in** (`bash scripts/mac/ds1-preview.sh`, the always-on site on 7700, "Sign in (this Mac)", dev sign-in for an agent's own `next dev`): [docs/local-preview.md](docs/local-preview.md).
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import type { SeasonPathView } from "@/lib/seasonPathData";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { PlayoffPath } from "./PlayoffPath";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { useSeen } from "./useSeen";
 
 /**
@@ -13,12 +14,17 @@ import { useSeen } from "./useSeen";
 export function PlayoffPathLazy({ href }: { href: string }) {
   const { say } = useSpeaker();
   const [ref, seen] = useSeen<HTMLDivElement>("700px 0px");
-  const { state, data } = useFetchedJson<SeasonPathView>(href, "view", seen);
+  const { isError, isPending, data } = useQuery({
+    queryKey: ["json", href, "view"],
+    queryFn: ({ signal }) => readJsonField<SeasonPathView>(href, "view", signal),
+    enabled: seen,
+    staleTime: ARCHIVE_STALE_MS,
+  });
   if (data) return <PlayoffPath {...data} />;
   return (
-    <div ref={ref} style={{ minHeight: state === "failed" ? undefined : 620 }}>
-      {state === "loading" ? <p className="note" role="status">{say("sankey.loading")}</p> : null}
-      {state === "failed" ? <p className="note">{say("load.failed")}</p> : null}
+    <div ref={ref} style={{ minHeight: isError ? undefined : 620 }}>
+      {seen && isPending ? <p className="note" role="status">{say("sankey.loading")}</p> : null}
+      {isError ? <p className="note">{say("load.failed")}</p> : null}
     </div>
   );
 }

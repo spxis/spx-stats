@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { clubKey, groupViews, indexRefs, unpackRef, playerPresets, peakRun, type Phase, type RefPack } from "@/lib/playerBoard";
 import { readBoard, type BoardWire } from "@/lib/playerBoardWire";
@@ -14,7 +15,7 @@ import { PlayerHero } from "./PlayerHero";
 import { PlayerPath } from "./PlayerPath";
 import { PlayerSpray } from "./PlayerSpray";
 import { PlayerSeasonsTable, PlayerStatTables } from "./PlayerTables";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { YearRange } from "./YearRange";
 import "./playerboard.css";
 
@@ -70,7 +71,12 @@ export function PlayerBoard({ wire, id }: { wire: BoardWire; id: number }) {
   const raw = useSyncExternalStore(subscribe, readQuery, () => "");
   const state = useMemo(() => parsePlayerState(raw, min, max, validClubs), [raw, min, max, validClubs]);
   // The league's figures (ranks, percentiles, the radar, the league line) are fetched once the board is drawn, not carried by the page; until they are here the board leaves out what needs them.
-  const fetched = useFetchedJson<RefPack[]>(`/api/players/${id}/refs`, "refs", true);
+  const dataUrl = `/api/players/${id}/refs`;
+  const fetched = useQuery({
+    queryKey: ["json", dataUrl, "refs"],
+    queryFn: ({ signal }) => readJsonField<RefPack[]>(dataUrl, "refs", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const refs = useMemo(() => indexRefs((fetched.data ?? []).map(unpackRef)), [fetched.data]);
 
   // A fresh page starts from its address; leaving it forgets what was chosen so the next player's page does too.

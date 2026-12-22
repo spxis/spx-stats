@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
 import { addressSearch, readParam, serverSearch, subscribeSearch, writeParams } from "@/lib/addressQuery";
 import { chainsFor, coachGraph, decadesOf, defaultDecade, type Stint } from "@/lib/coachMoves";
@@ -10,7 +11,7 @@ import { nickname } from "@/lib/series";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import type { SankeyLinkIn, SankeyNodeIn } from "./Sankey";
 import { SankeyLazy } from "./SankeyLazy";
-import { useFetchedJson } from "./useFetchedJson";
+import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 
 const DEFAULT_LEAGUE = "nhl";
 
@@ -24,7 +25,12 @@ export function CoachMoves() {
   const search = useSyncExternalStore(subscribeSearch, addressSearch, serverSearch);
   const lgParam = readParam(search, "lg");
   const lg = isLeague(lgParam) ? lgParam : DEFAULT_LEAGUE;
-  const { state, data: wire } = useFetchedJson<CoachWire>(coachRowsPath(lg), "data", true);
+  const dataUrl = coachRowsPath(lg);
+  const { isError, data: wire } = useQuery({
+    queryKey: ["json", dataUrl, "data"],
+    queryFn: ({ signal }) => readJsonField<CoachWire>(dataUrl, "data", signal),
+    staleTime: ARCHIVE_STALE_MS,
+  });
   const data = useMemo(() => (wire ? unpackCoach(lg, wire) : null), [wire, lg]);
   const careers = data?.careers;
   const decades = useMemo(() => (careers ? decadesOf(careers) : []), [careers]);
@@ -88,7 +94,7 @@ export function CoachMoves() {
           />
         </>
       ) : !data ? (
-        state === "failed" || state === "empty" ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>
+        isError || wire === null ? <p className="note">{say("load.failed")}</p> : <div className="sk-skeleton" role="status">{say("sankey.loading")}</div>
       ) : <p className="note">{say("coaches.none")}</p>}
       <p className="sk-note">{say("coaches.note")}</p>
     </div>
