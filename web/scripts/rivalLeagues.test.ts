@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { championRow, satYears, titleHolders } from "../src/lib/champions.ts";
 import { isGapYear, withGaps } from "../src/lib/coverage.ts";
 import { neutralSite } from "../src/lib/gameSurface.ts";
-import { ALL_LEAGUES, CHILDREN, isLeague, isMoreHockey, LEAGUE_CODES, LEAGUES, LG, PARENT, RELATED_LEAGUES, seasonLabel, topLeague } from "../src/lib/leagues.ts";
+import { ALL_LEAGUES, CHILDREN, isLeague, isMoreHockey, LEAGUE_CODES, LEAGUES, LG, MORE_HOCKEY_LEVEL, PARENT, RELATED_LEAGUES, seasonLabel, topLeague } from "../src/lib/leagues.ts";
 import { finalName, roundName } from "../src/lib/series.ts";
 import { championshipName, trophyPhrase } from "../src/lib/trophies.ts";
 import { leagueTrail, otherLeagues, trailHidden, trailLabels } from "../src/lib/otherLeagues.ts";
@@ -33,7 +33,7 @@ test("the AAFC is a league the site knows, a closed one, with single-year season
   assert.deepEqual(ALL_LEAGUES.find((l) => l.code === "aafc"), { code: "aafc", name: "All-America Football Conference", short: "AAFC", closed: true });
   assert.equal(LG.aafc, "AAFC");
   assert.equal(seasonLabel("aafc", 1947), "1947");
-  assert.ok(ALL_LEAGUES.filter((l) => l.closed).map((l) => l.code).every((c) => c in PARENT));
+  assert.ok(ALL_LEAGUES.filter((l) => l.closed).map((l) => l.code).every((c) => c in PARENT || MORE_HOCKEY_LEVEL[c] === "defunct"));
 });
 
 test("a rival league is no league of the menu: it hangs off its parent, in one place", () => {

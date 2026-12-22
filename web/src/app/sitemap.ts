@@ -3,7 +3,8 @@ import { getCityData } from "@/lib/cityData";
 import { getLeagueCounts } from "@/lib/countryData";
 import { trophiesPath, trophyPath } from "@/lib/awardTrophy";
 import { getSummary, getTeamIndex, getTeamSeasonIndex } from "@/lib/data";
-import { ALL_LEAGUES, SITE_URL } from "@/lib/leagues";
+import { ALL_LEAGUES, isLeague, SITE_URL } from "@/lib/leagues";
+import { unreleased } from "@/lib/moreHockey";
 import { getAllStar } from "@/lib/allStar";
 import { allStarPath, decadeOf, decadePath } from "@/lib/allStarView";
 import { getPaths } from "@/lib/teamSlugs";
@@ -25,11 +26,14 @@ const url = (path: string) => `${SITE_URL}${path}`;
 
 // The sitemap is built at deploy time, so a failed read of the archive leaves that part out instead of failing the build.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [summary, teams, teamSeasons, paths, cityData, venues, soccer, soccerTeams, countryData, mlsSeasons, mlsClubs, matchPairs, trophyList, allStar] = await Promise.allSettled([getSummary(), getTeamIndex(), getTeamSeasonIndex(), getPaths(), getCityData(), getVenueSlugs(), getTournaments(), getSoccerTeams(), getLeagueCounts(), getMlsSeasons(), getMlsClubs(), getMatchPairs(), getTrophyList(), Promise.all(ALL_LEAGUES.map(async (l) => ({ league: l.code, events: (await getAllStar(l.code)).events })))]);
-  const seasons = summary.status === "fulfilled" ? summary.value.seasons : [];
+  const [summary, teams, teamSeasons, paths, cityData, venues, soccer, soccerTeams, countryData, mlsSeasons, mlsClubs, matchPairs, trophyList, allStar] = await Promise.allSettled([getSummary(), getTeamIndex(), getTeamSeasonIndex(), getPaths(), getCityData(), getVenueSlugs(), getTournaments(), getSoccerTeams(), getLeagueCounts(), getMlsSeasons(), getMlsClubs(), getMatchPairs(), getTrophyList(), getSummary().then(({ seasons }) => Promise.all(ALL_LEAGUES.filter((l) => !unreleased(l.code, seasons)).map(async (l) => ({ league: l.code, events: (await getAllStar(l.code)).events }))))]);
+  const all = summary.status === "fulfilled" ? summary.value.seasons : [];
+  // A league with no released data is left out, and so is a competition the archive holds that has no pages of its own (the Memorial Cup).
+  const leagues = ALL_LEAGUES.filter((l) => !unreleased(l.code, all));
+  const seasons = all.filter((s) => isLeague(s.league) && !unreleased(s.league, all));
   const lastModified = summary.status === "fulfilled" ? new Date(summary.value.totals.refreshed_at) : new Date();
   const held = new Set(seasons.filter((s) => s.games > 0).map((s) => `${s.league}|${s.year}`));
-  const teamUrls = teams.status === "fulfilled" && paths.status === "fulfilled" ? teams.value.map((t) => ({ url: url(paths.value.team(t.league, t.franchise_id)), lastModified })) : [];
+  const teamUrls = teams.status === "fulfilled" && paths.status === "fulfilled" ? teams.value.filter((t) => isLeague(t.league)).map((t) => ({ url: url(paths.value.team(t.league, t.franchise_id)), lastModified })) : [];
   // A team's season page exists wherever the season holds games and the team has a record.
   const teamSeasonUrls =
     teamSeasons.status === "fulfilled" && paths.status === "fulfilled"
@@ -54,8 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...h2hUrls,
   ];
   // A trophy page exists for each award the archive holds, and a league's trophies page for each league that has one (lib/awardTrophy.ts).
-  const trophyUrls = trophyList.status === "fulfilled" && trophyList.value.length
-    ? [trophiesPath(), ...[...new Set(trophyList.value.map((t) => t.league))].map((l) => trophiesPath(l)), ...trophyList.value.map((t) => trophyPath(t.code))].map((p) => ({ url: url(p), lastModified }))
+  const awards = trophyList.status === "fulfilled" ? trophyList.value.filter((t) => isLeague(t.league)) : [];
+  const trophyUrls = awards.length
+    ? [trophiesPath(), ...[...new Set(awards.map((t) => t.league))].map((l) => trophiesPath(l)), ...awards.map((t) => trophyPath(t.code))].map((p) => ({ url: url(p), lastModified }))
     : [];
   // MLS pages exist once the archive holds a season.
   const mlsUrls = mlsSeasons.status === "fulfilled" && mlsSeasons.value.length
@@ -72,10 +77,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/"), lastModified },
     { url: url("/more-hockey"), lastModified },
     { url: url("/football"), lastModified },
-    ...ALL_LEAGUES.map((l) => ({ url: url(`/${l.code}`), lastModified })),
-    ...ALL_LEAGUES.map((l) => ({ url: url(`/${l.code}/alignment`), lastModified })),
-    ...ALL_LEAGUES.map((l) => ({ url: url(`/${l.code}/all-time`), lastModified })),
-    ...ALL_LEAGUES.map((l) => ({ url: url(scoresPath(l.code)), lastModified })),
+    ...leagues.map((l) => ({ url: url(`/${l.code}`), lastModified })),
+    ...leagues.map((l) => ({ url: url(`/${l.code}/alignment`), lastModified })),
+    ...leagues.map((l) => ({ url: url(`/${l.code}/all-time`), lastModified })),
+    ...leagues.map((l) => ({ url: url(scoresPath(l.code)), lastModified })),
     ...withGaps(seasons).map((s) => ({ url: url(seasonPath(s.league, s.year)), lastModified })),
     ...seasons.filter((s) => s.games > 0).map((s) => ({ url: url(leadersPath(s.league, s.year)), lastModified })),
     ...teamUrls,

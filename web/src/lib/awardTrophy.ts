@@ -32,14 +32,16 @@ export const trophiesPath = (league?: string): string => (league ? `/${league}/t
 export const trophyRowsPath = (code: string): string => `${trophyPath(code)}/rows`;
 /** The code a trophy page's address names, or null when it is not an award's address. */
 export function codeOfSlug(league: string, slug: string): string | null {
-  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && /^[a-z]+$/.test(league) ? `${league}_${slug.replace(/-/g, "_")}` : null;
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && /^[a-z0-9]+$/.test(league) ? `${league}_${slug.replace(/-/g, "_")}` : null;
 }
 
 /** Each league's championship award (the trophy its champions win), for a banner or a champions table to link to. A league with none here has no entry. */
 export const CHAMPIONSHIP_CODE: Readonly<Record<string, string>> = {
   nhl: "nhl_stanley_cup", pwhl: "pwhl_walter_cup", nba: "nba_larry_obrien", wnba: "wnba_championship", mlb: "mlb_world_series", nfl: "nfl_super_bowl",
   ncaaf: "ncaaf_championship", cfl: "cfl_grey_cup", nwsl: "nwsl_championship", afl: "afl_championship", aafc: "aafc_championship", nha: "nha_championship", pcha: "pcha_championship",
-  wchl: "wchl_championship", wha: "wha_championship", ahl: "ahl_calder_cup", echl: "echl_kelly_cup", na: "mlb_pennant_na", aa: "mlb_pennant_aa", ua: "mlb_pennant_ua", pl: "mlb_pennant_pl", fl: "mlb_pennant_fl",
+  wchl: "wchl_championship", wha: "wha_championship", ahl: "ahl_calder_cup", echl: "echl_kelly_cup",
+  ihl: "ihl_turner_cup", ihl2: "ihl2_turner_cup", ohl: "ohl_robertson_cup", whl: "whl_ed_chynoweth_cup", qmjhl: "qmjhl_gilles_courteau_trophy", ushl: "ushl_clark_cup", sphl: "sphl_presidents_cup", nahl: "nahl_robertson_cup", fphl: "fphl_commissioners_cup", bchl: "bchl_fred_page_cup", ajhl: "ajhl_inter_pipeline_cup", sjhl: "sjhl_championship", mjhl: "mjhl_turnbull_cup", ojhl: "ojhl_buckland", cchl: "cchl_bogart_cup", mhl: "mhl_championship",
+  na: "mlb_pennant_na", aa: "mlb_pennant_aa", ua: "mlb_pennant_ua", pl: "mlb_pennant_pl", fl: "mlb_pennant_fl",
 };
 
 /** Who or what won: a person, a franchise or a bare name, as one key, so the same winner counts once whichever source named them. */

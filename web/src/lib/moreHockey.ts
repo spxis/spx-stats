@@ -1,8 +1,17 @@
-import { leagueInfo, MORE_HOCKEY_LEVEL, type LeagueCode } from "./leagues.ts";
+import type { SeasonSummaryRow } from "./api/types.ts";
+import { isMoreHockey, leagueInfo, MORE_HOCKEY_LEVEL, type LeagueCode } from "./leagues.ts";
+import { leagueSat } from "./noSeason.ts";
 
 /** The levels of the More hockey page, in the order it lists them (college and women's hockey will be levels of their own). */
 export const HOCKEY_LEVELS = ["minor", "junior", "defunct"] as const;
 export type HockeyLevel = (typeof HOCKEY_LEVELS)[number];
+
+/**
+ * True for a More hockey league the archive holds no season of: its data is not released, so no list, picker or sitemap names it and its pages are the 404.
+ * It asks the season summary the pages already read, so it shows by itself once a data release brings its seasons.
+ */
+export const unreleased = (code: string, seasons: readonly Pick<SeasonSummaryRow, "league" | "games" | "champion" | "teams">[]): boolean =>
+  isMoreHockey(code) && !seasons.some((s) => s.league === code && !leagueSat(s));
 
 export interface MoreHockeyLeague {
   code: LeagueCode;

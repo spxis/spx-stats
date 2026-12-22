@@ -74,7 +74,7 @@ Moved word for word from [AGENTS.md](../AGENTS.md) on 2026-10-30, so that file s
   `db/build/232` from the standings' affiliation column: a code is placed on an NHL franchise only when exactly one NHL franchise's identity carries that abbreviation that season, else it keeps its
   label with no parent and is logged in `meta.data_issue` (`bash db/tests/ahl-affiliation.sh`, `db/checks/104`). The site shows the league on `/more-hockey` ("More hockey": minor and junior leagues by
   level, `MORE_HOCKEY_LEVEL` in `web/src/lib/leagues.ts`; one link under the NHL in the menu; no menu entry and no `PARENT` for the leagues on it), a club's NHL parent on its pages and in the season's
-  standings, and an NHL club's farm teams on its page. The next league is one more line in `MORE_HOCKEY_LEVEL`.
+  standings, and an NHL club's farm teams on its page. The IHL (`ihl`, and `ihl2` for 2007-10), the junior leagues, the SPHL and the FPHL are on the list too. A league on it shows nowhere (no list, chip or sitemap line, and its pages are the 404) until `api.season_summary` holds a season of it (`unreleased` in `web/src/lib/moreHockey.ts`).
   **The ECHL** (`echl`, 1988-89 to 2025-26, the East Coast Hockey League until 2002-03; the second league) is the same pipeline: `season.py echl`, `db/build/233` (franchises from the league article's
   timelines and list of defunct teams: the first Cincinnati Cyclones became the Birmingham Bulls and the Atlantic City Boardwalk Bullies, the second began as the Louisville RiverFrogs), `178` and `234`.
   The articles give the champion in an infobox only from 1999-2000 (the league's list of seasons names the others), the bracket as a template, a template page (`{{2013 Kelly Cup Playoffs}}`), game blocks
