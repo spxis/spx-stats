@@ -39,6 +39,7 @@ export const JA: Dictionary = {
   "league.sport.football": "アメリカンフットボール",
   "league.sport.soccer": "サッカー",
   "nav.about": "データについて",
+  "nav.football": "アメリカンフットボール",
   "nav.sources": "情報源",
   "nav.quality": "データの品質",
   "nav.logos": "ロゴ",
