@@ -22,7 +22,7 @@ if HERE not in sys.path: sys.path.insert(0, HERE)
 import games as G, sources as SRC, teams as T
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 DS1 = os.path.join(HERE, "ds1.sh")
-MIGRATIONS = [os.path.join(REPO, "db", "migrations", f) for f in ("043_legacy_wikipedia_daily.sql", "044_ingest_report_results.sql", "046_ingest_writer_role.sql", "055_daily_balldontlie.sql", "114_game_starts_at.sql", "162_ingest_game_retired.sql")]
+MIGRATIONS = [os.path.join(REPO, "db", "migrations", f) for f in ("043_legacy_wikipedia_daily.sql", "044_ingest_report_results.sql", "046_ingest_writer_role.sql", "055_daily_balldontlie.sql", "114_game_starts_at.sql", "162_ingest_game_retired.sql", "211_ingest_same_day_match.sql")]
 BUILD = os.path.join(REPO, "db", "build", "152_games_from_wikipedia_daily.sql")
 # the release tables a transaction wrote to so far (pg_stat_xact counts the rows inserted, updated and deleted in THIS transaction); the release hook
 # chooses its route from these names (release_hook.py), so a table written on an ordinary day sends that day's release to review

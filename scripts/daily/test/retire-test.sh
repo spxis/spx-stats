@@ -23,7 +23,7 @@ strip() { sed -E '/^[[:space:]]*(begin|commit)[[:space:]]*;[[:space:]]*$/Id' "$1
 
 P -c "create role anon nologin; create role authenticated nologin;" >/dev/null
 P < "$HERE/scratch-schema.sql" >/dev/null || { echo "scratch schema failed"; exit 1; }
-for m in 043_legacy_wikipedia_daily 044_ingest_report_results 046_ingest_writer_role 055_daily_balldontlie 114_game_starts_at 162_ingest_game_retired; do
+for m in 043_legacy_wikipedia_daily 044_ingest_report_results 046_ingest_writer_role 055_daily_balldontlie 114_game_starts_at 162_ingest_game_retired 211_ingest_same_day_match; do
   strip "$REPO/db/migrations/$m.sql" | P >/dev/null || { echo "migration $m failed"; exit 1; }
 done
 strip "$REPO/db/build/152_games_from_wikipedia_daily.sql" > /tmp/spx-retire-152-$PORT.sql
@@ -217,5 +217,42 @@ check "day 8b: the unplayed game of the undecided series stays" "$(P -t -A -c "s
 check "day 8b: no check failed" "$(printf '%s' "$out" | grep -c '^FAILED')" "0"
 out="$(day)"
 check "day 8c: a second run changes nothing" "$(printf '%s' "$out" | grep -c '^DAILY_RETIRED') $(printf '%s' "$out" | grep -c '^FAILED')" "0 0"
+
+# ---------------------------------------------------------------- day 9: balldontlie moved a game to an earlier day: the old day's game goes, unless balldontlie did not answer
+stage_reset; pages "1,2,3,4,5"
+game h 4 5 scheduled - bdl -1
+out="$(day)"
+P >/dev/null -c "update core.game set game_date = current_date - 4 where source_key like '%:h'"
+stage_reset; pages "1,2,3,4,5"
+game a 1 2 final 3-2 article 12
+out="$(day)"
+check "day 9: a past game only balldontlie listed stays when balldontlie listed nothing this run" "$(P -t -A -c "select count(*) from core.game where source_key like '%:h'")" "1"
+game g 1 3 scheduled - bdl -3
+out="$(day)"
+check "day 9: it is retired once balldontlie answers and no longer lists it" "$(P -t -A -c "select count(*) from core.game where source_key like '%:h'")" "0"
+
+# ---------------------------------------------------------------- day 10: the two articles stop agreeing on who was home: the game's key changes, the game does not
+P >/dev/null <<'SQL'
+insert into ref.league (league_code, sport_code) values ('nhl', 'baseball');
+insert into core.season (league_code, start_year, end_year, label, source_id) select 'nhl', 2026, 2027, '2026-27', source_id from meta.source where code = 'wikipedia_daily';
+insert into core.team_season (franchise_id, season_id, source_id)
+select f.franchise_id, s.season_id, s.source_id from core.franchise f, core.season s where s.league_code = 'nhl';
+SQL
+report() { # home away daysago
+  P -t -A >/dev/null <<SQL
+begin;
+select ingest.report_results(jsonb_build_array(jsonb_build_object('game_ref', 'wpdaily:nhl:2026:regular:' || (current_date - $3)::text || ':Club $1:Club $2:0',
+  'league', 'nhl', 'season', 2026, 'phase', 'regular', 'game_date', current_date - $3, 'game_no', 0,
+  'home_key', 'spx_database:$1', 'away_key', 'spx_database:$2', 'home_name', 'Club $1', 'away_name', 'Club $2', 'home_known', true, 'neutral', false,
+  'status', 'final', 'home_score', case when $1 = 1 then 5 else 2 end, 'away_score', case when $1 = 1 then 2 else 5 end, 'verdict', 'confirmed', 'source', 'wikipedia')));
+select ingest.replay(true, true);
+commit;
+SQL
+}
+nhl_games() { P -t -A -c "select count(*) from core.game g join core.season s using (season_id) where s.league_code = 'nhl'"; }
+report 1 2 6; report 2 1 6
+check "day 10: the same clubs on the same day under a new key are the same game" "$(nhl_games)" "1"
+report 2 1 5
+check "day 10: the return game the next day is a second game" "$(nhl_games)" "2"
 
 [ "$fail" = 0 ] && echo "retire: all passed" || { echo "retire: FAILED"; exit 1; }

@@ -188,6 +188,10 @@ def test_parsers():
     check(any(c["status"] == "scheduled" for c in cs), "cfl scheduled row")
     cs, bad = P.parse_nba(fx("nba_celtics.wikitext"), 2026, "Boston Celtics", NBA, "2026–27 Boston Celtics season")
     check(not [c for c in cs if c["phase"] != "preseason"], "nba: preseason games must not appear as regular season")
+    log = "{{NBA game log start|Boston Celtics|end_year=2027}}\n|- {{Game-won}}\n| 2\n| November 6\n| @ %s\n| {{NBA game|id=1|pf=119|pa=80}}\n{{NBA game log end}}\n"
+    cs, bad = P.parse_nba("== Game log ==\n=== Regular season ===\n" + log % "[[2026–27 Charlotte Hornets season|Charlotte]]" + "== NBA Cup ==\n=== Game log ===\n" + log % "Charlotte", 2026, "Boston Celtics",
+                          roster("nba", [("Boston Celtics", "Boston", "Celtics", "BOS"), ("Charlotte Hornets", "Charlotte", "Hornets", "CHA")]), "2026–27 Boston Celtics season")
+    check(len(cs) == 1, "nba: a game repeated in the NBA Cup log is one claim, found %d" % len(cs))
 
 
 def mk(page, home, away, hs, as_, date, **kw):

@@ -194,7 +194,7 @@ def parse_team_page(text, season, team):
         prev = r if r else prev
     seen, uniq = set(), []
     for v in views:   # the same game listed twice in one article (a regular-season table and a cup table, say) is one view
-        k = (v["phase"], v["date"], v.get("opp_link"), v.get("opp_text"), v.get("loc"), v.get("pf"), v.get("pa"), v.get("bullet"))
+        k = (v["phase"], v["date"], v.get("loc"), v.get("pf"), v.get("pa"), v.get("bullet"))
         if k in seen: continue
         seen.add(k); uniq.append(v)
     views = uniq

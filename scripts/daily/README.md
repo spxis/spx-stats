@@ -247,7 +247,8 @@ the articles drop those rows and nothing took the games back: they stayed "sched
 Guardians from the Brewers' rows "Guardians/Rays" before the pennant was decided (parsers no longer make a game from a row that names two clubs: `parsers.undecided`).
 The club-count check then failed MLB on every run from 2026-10-20 to 2026-10-29. Now, after the second report and before the checks, in the same transaction
 (rehearsal and load), the job deletes **its own scheduled games with no score** when both clubs' articles were read this run (they hold claims, and neither club
-was left out) and either **R1** no staged game of this run is matched to the game and every observation behind it came from an article, or **R2** only a second
+was left out) and either **R1** no staged game of this run is matched to the game and every observation behind it came from an article (a second source's game also goes when its date is 3 or
+more days past and balldontlie listed games of the league this run: it was moved), or **R2** only a second
 source still lists it (balldontlie keeps an unplayed game scheduled for good) and its date is 3 or more days past. More than 30 candidates in one league is a
 source that stopped listing games, not placeholders: nothing is retired (`DAILY_RETIRE_SKIPPED`). A final, postponed, suspended or cancelled game is never touched.
 A retired game loses its game external ids and verifications, its open data issues are closed, and its game_refs go on `ingest.game_retired`, which `ingest.replay`
@@ -420,7 +421,7 @@ archive, load, report, refresh (`observation()` builds what `ingest.report_resul
 checks · `selftest.py` + `fixtures/` the tests · `heartbeat.py` the `ingest.daily_run` row · `release_hook.py` `prepare_release()` ·
 `ingest-writer-login.sh` an optional DS1 login for the role · `../../daily/` the Docker job · `db/migrations/048_ingest_daily_run.sql` the heartbeat table ·
 `db/migrations/043_legacy_wikipedia_daily.sql` the staging schema · `055_daily_balldontlie.sql` lets it hold balldontlie's file · `044_ingest_report_results.sql` the API · `046_ingest_writer_role.sql` the
-role · `114_game_starts_at.sql` the recorded start and `162_ingest_game_retired.sql` the retired games and `ingest.replay` skipping them, applied last so a run does not put 044's functions back · `retire.sql` + `revive.sql` the retire step · `db/build/152_games_from_wikipedia_daily.sql` seasons and team seasons · `db/build/153_replay_daily_observations.sql` the replay ·
+role · `114_game_starts_at.sql` the recorded start and `162_ingest_game_retired.sql` the retired games and `ingest.replay` skipping them and `211_ingest_same_day_match.sql` (outside MLB, the same clubs on the same day are the same game under a new key), applied last so a run does not put 044's functions back · `retire.sql` + `revive.sql` the retire step · `db/build/152_games_from_wikipedia_daily.sql` seasons and team seasons · `db/build/153_replay_daily_observations.sql` the replay ·
 `db/tests/` (`run-ingest-tests.sh`, `run-rebuild-proof.sh`).
 Fixtures are excerpts of Wikipedia articles (CC BY-SA 4.0); the first line of each names the article and revision, and the
 authors are in the article history.

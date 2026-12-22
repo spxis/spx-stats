@@ -5,7 +5,8 @@
 -- this run's league, both clubs' season articles were read and parsed this run (they hold claims; neither club is in _skip), and one of:
 --   R1  no source lists it this run: no staged game of this run is matched to it (every game the sources list was reported or re-seen this transaction, and
 --       the match put its id on the observation), and every observation that ever pointed at it came from a club's article ('wikipedia'), never from a second
---       source (balldontlie, nflverse): a run without that source's key must not wipe the games only it lists.
+--       source (balldontlie, nflverse): a run without that source's key must not wipe the games only it lists. The exception: such a game whose date is 3 or more
+--       days past, in a run where balldontlie did list games of the league, was moved to another day and is retired too.
 --   R2  only a second source still lists it, and its date is 3 or more days past: balldontlie keeps an unplayed game "scheduled" for good (the NLCS games 5 to
 --       7 after a sweep, the ALCS game 7: still scheduled 4 days later), while both clubs' articles, which list every game that is played, have dropped it.
 --   R3  its series is decided: one club has already won the wins the round needs (4; 2 for an MLB Wild Card Series, 3 for a Division Series, by the staged round
@@ -68,7 +69,9 @@ where g.source_id = (select source_id from src) and g.status = 'scheduled' and g
                                               and d.f1 = least(h.franchise_id, a.franchise_id) and d.f2 = greatest(h.franchise_id, a.franchise_id)))        -- R3
        or (not exists (select 1 from _listed l where l.game_id = g.game_id)                                                      -- R1
            and exists (select 1 from ingest.game_observation o where o.game_id = g.game_id)
-           and not exists (select 1 from ingest.game_observation o where o.game_id = g.game_id and o.source <> 'wikipedia'))
+           and (not exists (select 1 from ingest.game_observation o where o.game_id = g.game_id and o.source <> 'wikipedia')
+                or (g.game_date <= current_date - 3                                                    -- moved: balldontlie answered and dropped that day
+                    and exists (select 1 from sg0 x where x.league = s.league_code and 'balldontlie' = any (x.sources)))))
        or (exists (select 1 from _listed l where l.game_id = g.game_id and not l.by_article) and g.game_date <= current_date - 3));   -- R2
 
 create temp table _retired as
