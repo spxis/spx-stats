@@ -95,6 +95,7 @@
     "test:flags": "node --test scripts/flags.test.ts",
     "test:review": "node --test scripts/personReview.test.ts",
     "test:adminPeople": "node --test scripts/adminPeople.test.ts",
+    "test:confirm": "node --test scripts/confirm.test.ts",
     "test:looks": "node --test scripts/seriesLooks.test.ts",
     "test:label": "node --test scripts/teamLabel.test.ts",
     "test:logofit": "node --test scripts/logoFit.test.ts",

@@ -368,3 +368,4 @@ Each line: key, EN source, current text, the batch's concern, and its alternativ
 - `credit.wwc2023` (the 2023 Women's World Cup credit, 2026-10-30) is English only until a batch adds FR and JA: the keychain's Anthropic key was refused, so the batch could not run.
 - `venuesData.licence` and `venuesData.columns` (2026-10-30, 0.175.0) were reworded in English for the new `wikipedia_fields` and `wikipedia_key` columns of the venue dataset. The FR and JA entries still carry the older wording (surface and roof "can come from" Wikipedia; no mention of the two columns): true but incomplete until a batch redoes them.
 - `wc.squad.choose` and `wc.squad.aria` (2026-11-02, 0.178.3, the World Cup squads grid) are English in the FR and JA dictionaries until a batch translates them.
+- `confirm.opsLeague.title`, `.body` and `.action` (2026-12-23, the dialog for one league's scores update) are English in the FR and JA dictionaries until a batch translates them.
