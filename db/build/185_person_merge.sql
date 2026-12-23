@@ -409,6 +409,25 @@ where k.person_id = m.kept;
 
 delete from core.person where person_id in (select loser from m);
 
+-- Birth dates known to be wrong (db/seed/person_birth_fix.csv, each checked against the person's Wikipedia article): the vote above can keep one,
+-- and a rerun of 177 writes Wikidata's back. A date changes only where the person still holds the wrong one.
+create temp table seed_birth (source text, external_key text, wrong_date date, right_date date, url text) on commit drop;
+\copy seed_birth from 'db/seed/person_birth_fix.csv' with (format csv, header true)
+create temp table birth_fix on commit drop as
+select p.person_id, p.full_name, s.*
+from seed_birth s join meta.source src on src.code = s.source
+join core.external_id x on x.entity_kind = 'person' and x.source_id = src.source_id and x.external_key = s.external_key
+join core.person p on p.person_id = x.entity_id
+where p.birth_date = s.wrong_date;
+update core.person p set birth_date = f.right_date, updated_at = now() from birth_fix f where p.person_id = f.person_id;
+insert into meta.data_issue (source_id, entity_kind, entity_key, issue, resolution)
+select (select source_id from meta.source where code = 'spx_stats_derived'), 'person', 'birth-fix:' || f.source || ':' || f.external_key,
+       format('%s (person %s) had the birth date %s; %s gives %s', f.full_name, f.person_id, f.wrong_date, f.url, f.right_date),
+       format('Birth date set to %s (db/seed/person_birth_fix.csv)', f.right_date)
+from birth_fix f
+where not exists (select 1 from meta.data_issue d where d.entity_kind = 'person' and d.entity_key = 'birth-fix:' || f.source || ':' || f.external_key);
+select count(*) as birth_dates_fixed from birth_fix;
+
 select (select count(*) from m) as merged, (select n from people_before) as people_before, (select count(*) from core.person) as people_after,
        (select count(*) from core.person_redirect) as redirects,
        (select count(*) from meta.data_issue where entity_kind = 'person' and entity_key like 'merge:%') as merges_logged,

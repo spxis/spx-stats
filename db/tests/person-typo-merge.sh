@@ -4,6 +4,7 @@
 # football player (a different league), people whose careers are apart, two digits apart, a nickname, two ids of one source, or a different
 # hand. It must keep the date of the record Wikidata keys, delete only the people it merges (each with a redirect), leave other
 # meta.data_issue rows alone, and a second run must change nothing.
+# It must also set a date listed in db/seed/person_birth_fix.csv only where the person still holds the wrong one, and log it.
 # Seeds fixtures named "Zzqtest ..." into a scratch copy of DS1, runs the real step 185 TWICE (each run commits) and checks. The run also
 # merges real people on the copy: that is the point of a copy. Fixtures are removed at the end.
 # Scratch Postgres on this Mac only (localhost); it refuses DS1's port and any remote host. NEVER point it at DS1 or production.
@@ -41,8 +42,18 @@ cleanup() {
      delete from legacy_nflverse.roster where full_name like 'Zzqtest%';
      delete from core.person where full_name like 'Zzqtest%'" >/dev/null 2>&1 || true
 }
-trap cleanup EXIT
+# The step reads db/seed from the folder it runs in: run it from a copy of the seed with two rows for the fixtures added.
+work="$(mktemp -d)"
+mkdir -p "$work/db/seed"
+cp "$REPO/db/seed/person_birth_fix.csv" "$work/db/seed/"
+cat >>"$work/db/seed/person_birth_fix.csv" <<'CSV'
+wikidata,zzqtest-q10,1955-05-05,1955-05-15,https://example.org/fixed
+wikidata,zzqtest-q11,1956-06-06,1956-06-16,https://example.org/other
+CSV
+case "$S185" in /*) ;; *) S185="$PWD/$S185" ;; esac
+trap 'cleanup; rm -rf "$work"' EXIT
 cleanup
+cd "$work"
 
 # --- fixtures -------------------------------------------------------------------------------------------------------------------
 "${PSQL[@]}" >/dev/null <<'SQL'
@@ -101,6 +112,10 @@ begin
   -- 9. a different batting hand
   a := pg_temp.mk('Zzqtest Handed', '1940-05-05', 'wikidata', 'wikidata', 'zzqtest-q9', 'L');     perform pg_temp.st(a, 'nfl', 1972);
   b := pg_temp.mk('Zzqtest Handed', '1940-05-15', 'nflverse', 'nflverse', 'zzqtest-n9', 'R');     perform pg_temp.st(b, 'nfl', 1973);
+  -- 10. a typo pair whose vote keeps a date the seed calls wrong (merged, then corrected); 11. a person who holds neither of the seed's dates
+  a := pg_temp.mk('Zzqtest Fixed', '1955-05-05', 'wikidata', 'wikidata', 'zzqtest-q10');          perform pg_temp.st(a, 'nfl', 1968); perform pg_temp.st(a, 'nfl', 1972);
+  b := pg_temp.mk('Zzqtest Fixed', '1955-05-15', 'nflverse', 'nflverse', 'zzqtest-n10');          perform pg_temp.st(b, 'nfl', 1973); perform pg_temp.st(b, 'nfl', 1975);
+  a := pg_temp.mk('Zzqtest Unfixed', '1956-06-26', 'wikidata', 'wikidata', 'zzqtest-q11');        perform pg_temp.st(a, 'nfl', 1972);
   -- a data_issue row that is not 185's: it must survive
   insert into meta.data_issue (source_id, entity_kind, entity_key, issue, resolution)
   values ((select source_id from meta.source where code = 'spx_stats_derived'), 'person', 'zzqtest-keep', 'Zzqtest keep me', 'none');
@@ -134,6 +149,10 @@ check "nickname on a typo date stays two"          2 "$(q "select count(*) from 
 check "a record in two pairs: all three stay"      3 "$(n 'Zzqtest Triple')"
 check "two ids of one source stay two"             2 "$(n 'Zzqtest Samesource')"
 check "a different hand stays two"                 2 "$(n 'Zzqtest Handed')"
+check "a seeded wrong date is corrected"          1955-05-15 "$(bd 'Zzqtest Fixed')"
+check "the correction is logged once with both dates" 1 "$(q "select count(*) from meta.data_issue where entity_key = 'birth-fix:wikidata:zzqtest-q10' and issue like '%1955-05-05%' and issue like '%1955-05-15%' and issue like '%https://example.org/fixed%'")"
+check "another date than the seed's wrong one stays" 1956-06-26 "$(bd 'Zzqtest Unfixed')"
+check "and nothing is logged for it"               0 "$(q "select count(*) from meta.data_issue where entity_key = 'birth-fix:wikidata:zzqtest-q11'")"
 check "another step's data_issue row survives"     1 "$(q "select count(*) from meta.data_issue where entity_key = 'zzqtest-keep'")"
 if [ "$cj_before" = 2 ]; then check "the real C.J. Wilsons (pitcher and 1989 footballer) stay two" 2 "$(q "select count(*) from core.person p where exists (select 1 from core.external_id x where x.entity_kind = 'person' and x.entity_id = p.person_id and x.external_key in ('wilsocj01', '00-0030141'))")"; fi
 people_after=$(q "select count(*) from core.person where full_name not like 'Zzqtest%'")
@@ -142,7 +161,7 @@ check "no redirected id is still a person"         0 "$(q "select count(*) from 
 echo "real people before $people_before, after $people_after"
 
 echo "--- run 2 (must change nothing)"
-snap() { q "select (select count(*) from core.person) || ' ' || (select count(*) from core.person_redirect) || ' ' || (select count(*) from meta.data_issue where entity_kind = 'person' and entity_key like 'merge:%') || ' ' || (select count(*) from core.roster_stint) || ' ' || (select count(*) from core.external_id where entity_kind = 'person') || ' ' || (select coalesce(sum(person_id), 0) from core.person) || ' ' || (select coalesce(sum(birth_date - date '1900-01-01'), 0) from core.person)"; }
+snap() { q "select (select count(*) from core.person) || ' ' || (select count(*) from core.person_redirect) || ' ' || (select count(*) from meta.data_issue where entity_kind = 'person' and (entity_key like 'merge:%' or entity_key like 'birth-fix:%')) || ' ' || (select count(*) from core.roster_stint) || ' ' || (select count(*) from core.external_id where entity_kind = 'person') || ' ' || (select coalesce(sum(person_id), 0) from core.person) || ' ' || (select coalesce(sum(birth_date - date '1900-01-01'), 0) from core.person)"; }
 s1=$(snap)
 "${PSQL[@]}" -f "$S185" >/dev/null
 s2=$(snap)

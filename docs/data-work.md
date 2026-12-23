@@ -158,7 +158,7 @@ EXCLUSIVE lock for the whole rebuild. So:
    **People who might be one person.** `db/build/185_person_merge.sql` merges two records only with a confirming fact (same birth date,
    a team season in common, a club Wikidata lists that the other record has within his lifetime, or a birth date typo: dates one digit apart,
    the same name once spaced initials are joined, a league in common and careers that touch; the merged record keeps the date more independent sources agree on (Wikidata, Lahman, nflverse, SPX and Wikipedia rosters; a tie keeps the
-   date of the record Wikidata keys); `bash db/tests/person-typo-merge.sh` on a scratch copy proves it, C.J. Wilson the pitcher and the footballer stay apart); every other fitting pair is
+   date of the record Wikidata keys; a date known to be wrong goes in `db/seed/person_birth_fix.csv`, which the same step applies only where the person still holds it, and a rerun of `177` needs `185` after it); `bash db/tests/person-typo-merge.sh` on a scratch copy proves it, C.J. Wilson the pitcher and the footballer stay apart); every other fitting pair is
    logged as `possible-duplicate:` in `meta.data_issue` and never merged on the name. `db/review/person_review.sql` (read-only,
    `ds1-apply.sh --dry-run`) lists them as `db/seed/person_review.csv`; `python3 -I scripts/people/review_to_ts.py` copies the list
    to the admin page `/admin/people` (admin only, a snapshot in the code, not read from the database). Rerun both after a merge.
