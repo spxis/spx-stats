@@ -744,3 +744,9 @@ a.addresslink::after { content: "\2197"; margin-left: 3px; font-size: .85em; tex
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .errscene img { background: #ece9e1; border-radius: 50%; } }
   :root[data-theme="dark"] .errscene img { background: #ece9e1; border-radius: 50%; }
 }
+
+/* A control's words are a label, not text to select. Fields stay selectable. */
+@layer base {
+  :where(button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  label :is(textarea, input:not([type="range"], [type="checkbox"], [type="radio"]), [contenteditable]) { -webkit-user-select: text; user-select: text; }
+}

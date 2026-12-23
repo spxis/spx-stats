@@ -220,3 +220,6 @@ td a { text-underline-offset: 3px; }
 .cell .mk.W { color: var(--ok); } .cell .mk.L { color: var(--bad); }
 .tag { margin-left: 6px; }
 td.res-W { color: var(--ok); font-weight: 600; } td.res-L { color: var(--bad); font-weight: 600; }
+/* A control's words are a label, not text to select. Fields stay selectable. */
+:where(button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+label :is(textarea, input:not([type="range"], [type="checkbox"], [type="radio"]), [contenteditable]) { -webkit-user-select: text; user-select: text; }
