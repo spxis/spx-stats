@@ -46,10 +46,10 @@ export type BracketPart = "wide" | "phone" | "inwide" | "inphone" | "picwide" | 
  */
 export async function seasonBracketFile(lg: string, year: number, locale: Locale, part: BracketPart): Promise<string | null> {
   const sp = speaker(locale);
-  const [{ series, names, bracket, picture, playIn, seeded }, paths] = await Promise.all([loadPlayoffs(lg, year, roundSay(sp)), getPaths()]);
+  const [{ series, names, bracket, playIn, seeded }, paths] = await Promise.all([loadPlayoffs(lg, year, roundSay(sp)), getPaths()]);
   if (!series.length) return null;
   if (part === "wide" || part === "phone") return drawKnockoutFiles(bracket, seasonBracketOptions({ lg, year, locale, paths, series, names, seeded }))[part];
-  if (part === "picwide" || part === "picphone") return drawKnockoutFiles(picture, seasonBracketOptions({ lg, year, locale, paths, series, names, picture: true, seeded }))[part === "picwide" ? "wide" : "phone"];
+  if (part === "picwide" || part === "picphone") return drawKnockoutFiles(bracket, seasonBracketOptions({ lg, year, locale, paths, series, names, picture: true, seeded }))[part === "picwide" ? "wide" : "phone"];
   const layout = await playIn();
   if (!layout) return null;
   const art = drawKnockoutFiles(layout.layout, playInOptions(locale));

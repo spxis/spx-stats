@@ -55,6 +55,12 @@ export function approvedTable(rows: LogoFit[]): FitTable {
   return table;
 }
 
+/** The picture for a place with no fit of its own to apply (a bracket's round marks): the logo's approved primary mark, else the logo itself. */
+export function primaryMark(table: FitTable, url: string): string {
+  const key = logoKey(url);
+  return (key && table[key]?.[0]) || url;
+}
+
 /** The fits of the given leagues' logos, else all of them. A fit of no known league (league "other", or none) is in every list: it is a few rows. */
 export function fitLeagues(rows: LogoFit[], leagues?: readonly string[]): LogoFit[] {
   return leagues ? rows.filter((r) => !r.league || r.league === "other" || leagues.includes(r.league)) : rows;

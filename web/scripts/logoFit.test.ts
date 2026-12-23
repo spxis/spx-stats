@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { BrandMap } from "../src/lib/brand.ts";
-import { approvedTable, fitOf, fitsTile, isDefaultFit, logoKey, tileColour, type LogoFit } from "../src/lib/logoFit.ts";
+import { approvedTable, fitOf, fitsTile, isDefaultFit, logoKey, primaryMark, tileColour, type LogoFit } from "../src/lib/logoFit.ts";
 import { sheetLogos, wornYears } from "../src/lib/logoSheet.ts";
 
 /** Run in web/: pnpm test:logofit. The logo fit data (db/seed/logo_fit.csv) and the pure code that reads it. */
@@ -47,6 +47,14 @@ test("a logo URL's key is the wiki and the file name, thumbnail or original", ()
 const row = (over: Partial<LogoFit>): LogoFit => ({
   logo_file: "commons:BluesWordmark.gif", league: "nhl", team: "St. Louis Blues", wordmark: false, mark_url: null, mark_licence: null, mark_page: null,
   scale: 1, dx: 0, dy: 0, bg: "auto", status: "proposed", note: null, ...over,
+});
+
+test("a bracket draws a wordmark's approved primary mark, else the logo as it is", () => {
+  const fit = { wordmark: true, mark_url: KINGS, status: "approved" } as const;
+  assert.equal(primaryMark(approvedTable([row(fit)]), BLUES), KINGS);
+  assert.equal(primaryMark(approvedTable([row({ ...fit, status: "proposed" })]), BLUES), BLUES);
+  assert.equal(primaryMark(approvedTable([row({ ...fit, mark_url: null })]), BLUES), BLUES);
+  assert.equal(primaryMark({}, "https://example.com/x.png"), "https://example.com/x.png");
 });
 
 test("only approved fits that change something reach the public table", () => {
