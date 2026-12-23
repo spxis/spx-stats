@@ -4,8 +4,8 @@ import Link from "next/link";
 import { CopyId } from "@/components/auth/CopyId";
 import { LocalTime } from "@/components/LocalTime";
 import { SortTable } from "@/components/SortTable";
-import { BoardError, boardList } from "@/lib/board/client";
-import { BOARD_KINDS, BOARD_PRIORITIES, byQuickWin, holdLabel, isHeldNow, type BoardStatus, type Ticket } from "@/lib/board/rules";
+import { BoardError, TICKET_KINDS, TICKET_PRIORITIES, boardFromEnv, byQuickWin, isHeld, type Ticket, type TicketStatus } from "@johnmorrisdotca/sumilabu-client";
+import { holdLabel } from "@/lib/board/holdLabel";
 import { requireAdmin } from "@/lib/auth/user";
 import { parseSort, type SortColumn, type SortRow } from "@/lib/sort";
 
@@ -19,8 +19,8 @@ export const revalidate = 0;
 export const fetchCache = "force-no-store";
 export const metadata: Metadata = { title: "Tickets", robots: { index: false, follow: false } };
 
-const STATUS_ORDER: BoardStatus[] = ["inProgress", "open", "done", "dropped"];
-const STATUS_LABEL: Record<BoardStatus, string> = { inProgress: "In progress", open: "Waiting", done: "Done", dropped: "Dropped" };
+const STATUS_ORDER: TicketStatus[] = ["inProgress", "open", "done", "dropped"];
+const STATUS_LABEL: Record<TicketStatus, string> = { inProgress: "In progress", open: "Waiting", done: "Done", dropped: "Dropped" };
 const COLUMNS: SortColumn[] = [
   { key: "ticket", label: "Ticket" },
   { key: "status", label: "Status" },
@@ -36,7 +36,7 @@ const KEYS = COLUMNS.map((c) => c.key);
 type Query = { status?: string; kind?: string; priority?: string; q?: string; sort?: string };
 
 function statusTone(t: Ticket): string {
-  if (t.status === "inProgress") return isHeldNow(t) ? "live" : "stale";
+  if (t.status === "inProgress") return isHeld(t) ? "live" : "stale";
   return t.status;
 }
 
@@ -50,7 +50,7 @@ function rowOf(t: Ticket): SortRow {
       ticket: t.title.toLowerCase(),
       status: STATUS_ORDER.indexOf(t.status),
       kind: t.kind,
-      priority: t.priority ? BOARD_PRIORITIES.indexOf(t.priority) : null,
+      priority: t.priority ? TICKET_PRIORITIES.indexOf(t.priority) : null,
       effort: t.effort === "small" ? 0 : t.effort === "medium" ? 1 : t.effort === "large" ? 2 : null,
       filed: t.createdAt,
       claimed: t.claimedAt,
@@ -84,13 +84,15 @@ export default async function AdminTicketsPage({ searchParams }: { searchParams:
   await requireAdmin();
   const query = await searchParams;
   const status = STATUS_ORDER.find((s) => s === query.status);
-  const kind = BOARD_KINDS.find((k) => k === query.kind);
-  const priority = query.priority === "none" ? "none" : BOARD_PRIORITIES.find((p) => p === query.priority);
+  const kind = TICKET_KINDS.find((k) => k === query.kind);
+  const priority = query.priority === "none" ? "none" : TICKET_PRIORITIES.find((p) => p === query.priority);
   const text = (query.q ?? "").trim().slice(0, 100);
 
   let all: Ticket[];
   try {
-    all = (await boardList()).sort(byQuickWin);
+    const board = boardFromEnv("spx-stats");
+    if (!board) throw new Error("no board key");
+    all = (await board.list()).sort(byQuickWin);
   } catch (error) {
     const message = error instanceof BoardError ? error.message : "The board is not available.";
     return (
@@ -108,7 +110,7 @@ export default async function AdminTicketsPage({ searchParams }: { searchParams:
     (!priority || (priority === "none" ? t.priority === null : t.priority === priority)) &&
     words.every((w) => `${t.title} ${t.detail ?? ""} ${t.id} ${t.claimedBy ?? ""} ${t.releasedIn ?? ""}`.toLowerCase().includes(w));
   const shown = all.filter((t) => matches(t, false));
-  const count = (s: BoardStatus) => all.filter((t) => t.status === s && matches(t, true)).length;
+  const count = (s: TicketStatus) => all.filter((t) => t.status === s && matches(t, true)).length;
   const sort = parseSort(query.sort, KEYS, "status.asc");
 
   const href = (next: Partial<Query>) => {
@@ -136,11 +138,11 @@ export default async function AdminTicketsPage({ searchParams }: { searchParams:
           <input type="search" name="q" defaultValue={text} placeholder="Search title, detail, id, who" aria-label="Search tickets" />
           <select name="kind" defaultValue={kind ?? ""} aria-label="Kind">
             <option value="">Any kind</option>
-            {BOARD_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
+            {TICKET_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
           </select>
           <select name="priority" defaultValue={priority ?? ""} aria-label="Priority">
             <option value="">Any priority</option>
-            {BOARD_PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+            {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
             <option value="none">ungraded</option>
           </select>
           <button type="submit" className="signin-btn">Filter</button>

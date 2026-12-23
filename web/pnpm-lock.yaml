@@ -38,6 +38,9 @@ importers:
       '@johnmorrisdotca/senshu-jerseys':
         specifier: 0.5.2
         version: 0.5.2
+      '@johnmorrisdotca/sumilabu-client':
+        specifier: 1.1.2
+        version: 1.1.2
       '@johnmorrisdotca/taisen-brackets':
         specifier: 0.18.0
         version: 0.18.0(@johnmorrisdotca/dougu-sports@0.28.0)(@johnmorrisdotca/hata@1.5.0)
@@ -447,6 +450,11 @@ packages:
   '@johnmorrisdotca/senshu-jerseys@0.5.2':
     resolution: {integrity: sha512-MkrENjkprSDI8nTnAv7F18JUWQTMS9lxzlvvmdfIN5MvFNeZ9EXdYGfrQ5mgAs72aMzIUpwDek11opJbRB+iBw==}
     engines: {node: '>=22'}
+
+  '@johnmorrisdotca/sumilabu-client@1.1.2':
+    resolution: {integrity: sha512-J2sG2i1e0pTzQZ00+gcq2L3gViNEnVSFeKmMwP99352FP3YFrgKRRvXzL0AemvYO5TeMNcoSYjLivRA2Kdrj+Q==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@johnmorrisdotca/taisen-brackets@0.18.0':
     resolution: {integrity: sha512-6ik3d3rOhpVKki1F3wfq7THd7EEdtCt8nhjyanzZpAKvOPcIWpm7je9gm2eERjnhAIKAkf+XW6WlyzTG6FC5ug==}
@@ -2779,6 +2787,8 @@ snapshots:
       '@johnmorrisdotca/koyomi-calendars': 0.1.0
 
   '@johnmorrisdotca/senshu-jerseys@0.5.2': {}
+
+  '@johnmorrisdotca/sumilabu-client@1.1.2': {}
 
   '@johnmorrisdotca/taisen-brackets@0.18.0(@johnmorrisdotca/dougu-sports@0.28.0)(@johnmorrisdotca/hata@1.5.0)':
     optionalDependencies:

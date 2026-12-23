@@ -301,19 +301,19 @@ no database query on Sumilabu; a short id (`SPX-142`) is looked up as one ticket
 
     pnpm task                                                   # list: waiting, in progress, stale holds
     pnpm task add "<title>" --detail "<what and why>" --by "<who>" [--bug|--chore]
-    pnpm task claim <id> "<who>"                                # the whole cuid, never a prefix
+    pnpm task claim <id> "<who>"                                # SPX-142 or the whole cuid, never a prefix
     pnpm task release <id> --by "<who>"
     pnpm task done <id> --by "<who>" --version "<short commit sha>" [--entry "<deployment id or note>"]
     pnpm task drop <id> --by "<who>"     /     pnpm task reopen <id> --by "<who>"
     pnpm task grade <id> --priority high|normal|low|none --effort small|medium|large|none
     pnpm task edit <id> [--title ".."] [--detail ".." | --append ".."] --by "<who>"   # words only; not on a done ticket; --append adds a note
     pnpm task note <id> "<text>" --by "<who>"                   # a note, up to 16,000 characters; fine on a done ticket; never edited
-    pnpm task notes <id>                                        # a ticket's parent, children, related tickets and notes
+    pnpm task show <id>                                         # one ticket: its words, parent, children, related tickets, notes and pictures
     pnpm task link <id> --parent <id|none> --by "<who>"         # one parent in the project; none clears it
     pnpm task link <id> --related <id> [--remove] --by "<who>"  # a two-way link
-    pnpm task history <id>                                      # every title/detail edit (needs the Sumilabu edit-history release)
+    pnpm task history <id>                                      # every title/detail edit
 
-- `<id>` is the whole cuid or, once Sumilabu has short ids, `SPX-142`. An older Sumilabu says so plainly and edit/history report "not supported yet".
+- `<id>` is `SPX-142` or the whole cuid. The command is `sumilabu-task` from `@johnmorrisdotca/sumilabu-client`; `pnpm task --help` lists everything it does.
 - Order: file it, claim it, build it, then the coordinating session deploys it and runs `done` (an agent does either only if its brief directs it; section 7). File **before** starting work.
 - A title is 8 to 120 characters, detail up to 16,000, and every write names an actor (`--by`, or the name after `claim`).
 - A hold lasts six hours and a live hold is not taken over; a lapsed one shows as "stale hold" and `claim` takes it.
@@ -322,8 +322,8 @@ no database query on Sumilabu; a short id (`SPX-142`) is looked up as one ticket
   set in production (the board has no read-only key and tickets may hold internal notes).
 
 **The board works** (checked 2026-10-11: the `spx-stats` key returns 200 from John's Mac and from the cloud
-environment). The first eight tickets are filed; list them with `pnpm task`. A ticket's kind defaults to feature; the
-CLI has no `--kind` option, only `--bug` and `--chore`.
+environment). The first eight tickets are filed; list them with `pnpm task`. A ticket's kind defaults to feature;
+`--bug` and `--chore` file the other two.
 
 If `pnpm task` says "Sumilabu refused the board key" (401), do not retry in a loop. The cause is usually Sumilabu not
 redeployed after `BOARD_TOKENS_JSON` changed: that variable is write-only, saving replaces the whole map, and a

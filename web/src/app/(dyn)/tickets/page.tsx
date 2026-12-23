@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { boardList } from "@/lib/board/client";
-import { byQuickWin, holdLabel } from "@/lib/board/rules";
+import { boardFromEnv, byQuickWin } from "@johnmorrisdotca/sumilabu-client";
+import { holdLabel } from "@/lib/board/holdLabel";
 
 /**
  * The ticket board, read-only. Tickets can hold internal notes and the board
@@ -17,7 +17,9 @@ const STATUS_LABEL = { inProgress: "In progress", open: "Waiting", done: "Done",
 
 export default async function TicketsPage() {
   if (process.env.TICKETS_PAGE !== "1") notFound();
-  const tickets = (await boardList()).sort(byQuickWin);
+  const board = boardFromEnv("spx-stats");
+  if (!board) throw new Error("The board is on Sumilabu: set SUMILABU_BOARD_TOKEN in the environment.");
+  const tickets = (await board.list()).sort(byQuickWin);
   return (
     <>
       <section className="head fade">

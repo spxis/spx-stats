@@ -1,8 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { boardKey } from "./boardKey.ts";
-import { diskReadCache } from "./boardReadCache.ts";
-import { readThrough } from "../src/lib/board/client.ts";
-import { isHeldNow } from "../src/lib/board/rules.ts";
+import { BoardError, createBoard, isHeld } from "@johnmorrisdotca/sumilabu-client";
+import { diskCache, savedBoardKey } from "@johnmorrisdotca/sumilabu-client/node";
 
 /**
  * `pnpm task status`: one summary of every ticket board, for John's phone.
@@ -13,7 +11,7 @@ import { isHeldNow } from "../src/lib/board/rules.ts";
  * Keys: SUMILABU_BOARD_TOKEN for spx-stats (as pnpm task), and
  * SUMILABU_BOARD_TOKEN_<KEY> (upper case, - as _) for the others, else on a Mac
  * the keychain item "sumilabu board <key>", else the file named <key> in the
- * .config/sumilabu-board folder of the home directory (scripts/boardKey.ts). A key is never printed. A board
+ * .config/sumilabu-board folder of the home directory. A key is never printed. A board
  * with no key or no answer says so and the rest still print.
  */
 
@@ -41,7 +39,7 @@ const KNOWN = new Set([...PACKAGES.map((p) => p.name), "wazadb", "meet-prompter"
 const DAY = 24 * 60 * 60 * 1000;
 
 type Row = {
-  seq?: number;
+  seq?: number | null;
   shortId?: string | null;
   title: string;
   status: string;
@@ -98,7 +96,7 @@ export function summarise(board: string, rows: Row[], now: number): BoardSummary
       }
     }
     if (t.status === "inProgress" && t.claimedBy) {
-      const held = isHeldNow({ claimedBy: t.claimedBy, claimedAt: t.claimedAt }, now);
+      const held = isHeld({ claimedBy: t.claimedBy, claimedAt: t.claimedAt ?? null }, now);
       const since = Date.parse(t.claimedAt ?? "");
       holds.push({ id: t.shortId ?? `#${t.seq ?? "?"}`, who: t.claimedBy, stale: !held, days: Number.isFinite(since) ? Math.floor((now - since) / DAY) : 0 });
     }
@@ -195,25 +193,22 @@ export function realVersions(): Waiting[] {
 
 export function realToken(board: string): string | null {
   const env = board === "spx-stats" ? process.env.SUMILABU_BOARD_TOKEN : process.env[`SUMILABU_BOARD_TOKEN_${board.toUpperCase().replace(/-/g, "_")}`];
-  return boardKey(board, { env });
+  return env?.trim() || savedBoardKey(board);
 }
 
 export async function runStatus(args: string[]): Promise<void> {
-  const url = (process.env.SUMILABU_BOARD_URL ?? "https://api.sumilabu.com").replace(/\/+$/, "");
-  const cache = diskReadCache();
+  const cache = diskCache();
   const s = await gatherStatus({
     token: realToken,
     versions: realVersions,
     /* Every board, done tickets too (the 7-day count needs them): each read asks with its last ETag, so an unchanged board is a 304. */
     fetchTickets: async (board, token) => {
-      const r = await readThrough(board, `${url}/api/v1/projects/${board}/tickets`, { authorization: `Bearer ${token}`, accept: "application/json" }, cache);
-      let body: { tickets?: Row[] } = {};
       try {
-        body = JSON.parse(r.text) as { tickets?: Row[] };
-      } catch {
-        /* not JSON: counted by its status */
+        return { status: 200, tickets: await createBoard({ project: board, token, url: process.env.SUMILABU_BOARD_URL, cache }).list() };
+      } catch (error) {
+        if (error instanceof BoardError && error.status > 0) return { status: error.status, tickets: [] };
+        throw error;
       }
-      return { status: r.status, tickets: body.tickets ?? [] };
     },
   });
   console.log(args.includes("--json") ? JSON.stringify(s, null, 2) : render(s));

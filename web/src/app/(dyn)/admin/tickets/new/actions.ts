@@ -1,8 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
-import { boardCreate, boardGrade } from "@/lib/board/client";
-import { BOARD_KINDS, BOARD_PRIORITIES, draftProblems, type BoardKind, type BoardPriority } from "@/lib/board/rules";
+import { TICKET_KINDS, TICKET_PRIORITIES, boardFromEnv, ticketProblems } from "@johnmorrisdotca/sumilabu-client";
 import { sameOrigin } from "@/lib/auth/origin";
 import { NOT_CONFIRMED, isConfirmed } from "@/lib/confirm";
 import { requireAdminWrite } from "@/lib/auth/user";
@@ -24,18 +23,20 @@ export async function fileTicket(_previous: FileState, form: FormData): Promise<
   };
   const title = text("title").trim();
   const detail = text("detail").trim();
-  const kind = BOARD_KINDS.find((k) => k === text("kind"));
-  const priority: BoardPriority | undefined = BOARD_PRIORITIES.find((p) => p === text("priority"));
+  const kind = TICKET_KINDS.find((k) => k === text("kind"));
+  const priority = TICKET_PRIORITIES.find((p) => p === text("priority"));
   const askedBy = (user.name ?? "admin").replace(/[^\x20-\x7e]/g, "").trim().slice(0, 60) || "admin";
 
-  const problems = draftProblems({ title, detail, askedBy });
+  const problems = ticketProblems({ title, detail, askedBy });
   if (!kind) problems.push("Pick a kind.");
   if (problems.length > 0 || !kind) return { ok: false, message: problems.join(" ") };
 
   try {
-    const made = await boardCreate({ title, detail: detail || null, kind: kind as BoardKind, askedBy }, askedBy);
+    const board = boardFromEnv("spx-stats");
+    if (!board) throw new Error("no board key");
+    const made = await board.create({ title, detail: detail || null, kind, askedBy }, askedBy);
     if (!made.ok) return { ok: false, message: made.problems.join(" ") };
-    if (priority) await boardGrade(made.ticket.id, { priority });
+    if (priority) await board.update(made.ticket.id, { priority }, null);
     return { ok: true, message: `Filed: ${made.ticket.title}` };
   } catch {
     return { ok: false, message: "The board did not accept the ticket. Try again in a moment." };

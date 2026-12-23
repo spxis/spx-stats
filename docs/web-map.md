@@ -105,7 +105,7 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 
 - **`lib/auth/`**: `config.ts`, `providers.ts`, `enabled.ts`, `preview.ts` (the "Sign in (this Mac)" preview login), `hint.ts`
   (the `spxn-in` cookie), `user.ts`, `admin.ts`, `account.ts`, `origin.ts`, `redirect.ts`. [§9](../AGENTS.md#9-the-website)
-- **`lib/board/`**: `client.ts` (the tickets read), `rules.ts`. Tests: `pnpm test:board`.
+- **`lib/board/`**: `holdLabel.ts`, who has a ticket in words. The board itself is read with `@johnmorrisdotca/sumilabu-client`.
 - **`lib/releases/`**: `client.ts`, `rules.ts` (`waitingCount` is here). Tests: `pnpm test:releases`.
 - **`lib/ops/`**: the `/admin/ops` snapshot readers. Tests: `pnpm test:ops`.
 
