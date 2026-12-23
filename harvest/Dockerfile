@@ -1,5 +1,5 @@
-# python:3.13-slim, pinned by digest (the multi-platform index, checked 2026-10-14; Debian trixie). Change it on purpose, not by a rebuild.
-FROM python:3.13-slim@sha256:70729b46c69b4f1e97c4822c1af3df53a1476cf5ddc6c087c0c10bc3a5678c2f
+# python:3.15-slim, pinned by digest (the multi-platform index, checked 2026-12-24; Debian trixie). Change it on purpose, not by a rebuild.
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends postgresql-client git ca-certificates tzdata \

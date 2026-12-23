@@ -27,7 +27,7 @@ has "dump is read-only" "$out" "[-v] [$D/latest-all.json.gz:/data/dump.json.gz:r
 has "code is read-only" "$out" "[-v] [$D/code:/app:ro]"
 has "out is writable" "$out" "[-v] [$D/out:/out]"
 has "root fs read-only, no capabilities" "$out" "[--cap-drop] [ALL] [--security-opt] [no-new-privileges] [--read-only] [--tmpfs] [/tmp]"
-has "extract arguments" "$out" "[python:3.13-slim] [python] [-I] [/app/filter.py] [extract] [/data/dump.json.gz] [/out] [--resume] [--dump-md5] [83b2d2e3f578e50209fd7d3ded7364b1] [--dump-path] [spx-wikidata-dump/latest-all.json.gz] [--workers] [2]"
+has "extract arguments" "$out" "[python:3.15-slim] [python] [-I] [/app/filter.py] [extract] [/data/dump.json.gz] [/out] [--resume] [--dump-md5] [83b2d2e3f578e50209fd7d3ded7364b1] [--dump-path] [spx-wikidata-dump/latest-all.json.gz] [--workers] [2]"
 
 out="$(bash "$RUN" refs)"
 has "refs runs in the foreground and is removed" "$out" "[run] [--rm] [--name] [spx-wikidata-refs]"

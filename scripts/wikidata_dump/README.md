@@ -57,7 +57,7 @@ One JSON object per line, gzip members appended (`gzip -dc` and Python's `gzip` 
 
 ## Run on nas1
 
-The dump is `latest-all.json.gz` (156,496,041,475 bytes, md5 `83b2d2e3f578e50209fd7d3ded7364b1`, Wikidata dump 2026-10-12) in the job folder `$NAS1_DOCKER_DIR/spx-wikidata-dump/`, names from `scripts/mac/lib/hosts.sh`. It is mounted read-only into a `python:3.13-slim` container with no network; outputs go to `out/` in that folder. `nas-run.sh` is one command per step (it reads the host mapping; `NAS_RUN_DRY=1` prints what it would run on nas1; `bash scripts/wikidata_dump/test/test_nas_run.sh` checks its quoting and arguments against a fake docker):
+The dump is `latest-all.json.gz` (156,496,041,475 bytes, md5 `83b2d2e3f578e50209fd7d3ded7364b1`, Wikidata dump 2026-10-12) in the job folder `$NAS1_DOCKER_DIR/spx-wikidata-dump/`, names from `scripts/mac/lib/hosts.sh`. It is mounted read-only into a `python:3.15-slim` container with no network; outputs go to `out/` in that folder. `nas-run.sh` is one command per step (it reads the host mapping; `NAS_RUN_DRY=1` prints what it would run on nas1; `bash scripts/wikidata_dump/test/test_nas_run.sh` checks its quoting and arguments against a fake docker):
 
     cd ~/Projects/spx-stats && git pull -q --ff-only        # then note: git rev-parse --short HEAD  (for load.py --note)
 
@@ -75,10 +75,10 @@ The dump is `latest-all.json.gz` (156,496,041,475 bytes, md5 `83b2d2e3f578e50209
          --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp --stop-timeout 120 \
          --log-opt max-size=10m --log-opt max-file=3 \
          -v $D/latest-all.json.gz:/data/dump.json.gz:ro -v $D/code:/app:ro -v $D/out:/out \
-         python:3.13-slim python -I /app/filter.py extract /data/dump.json.gz /out --resume \
+         python:3.15-slim python -I /app/filter.py extract /data/dump.json.gz /out --resume \
          --dump-md5 83b2d2e3f578e50209fd7d3ded7364b1 --dump-path spx-wikidata-dump/latest-all.json.gz
 
-   `python:3.13-slim` is pulled on first use (free). Its `gzip` does the decompression in a second process, so two CPUs are used (`WD_CPUS=1` on a busy NAS, and double the time). `--workers` is for spare cores and a fast disk; parsing is a small part, so it is not needed.
+   `python:3.15-slim` is pulled on first use (free). Its `gzip` does the decompression in a second process, so two CPUs are used (`WD_CPUS=1` on a busy NAS, and double the time). `--workers` is for spare cores and a fast disk; parsing is a small part, so it is not needed.
 
 3. **Watch** (last log lines of both passes, container states, file sizes; one call a minute at most):
 
