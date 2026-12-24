@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.181.0", date: "2026-12-24", needsReview: true,
+    title: "Admins work the ticket board on the site",
+    text: "Administrators can now see every ticket on the site's board in one place, file a new one, add a note, and close or reopen a ticket, each change asked about once before it is sent. The list of site versions has a page of its own beside it.",
+  },
   { version: "0.180.4", date: "2026-12-23",
     title: "Team logos are whole in the playoff brackets",
     text: "Playoff brackets now draw each team's logo whole instead of cutting its corners off with a round frame. Clubs whose logo is only a word show their main emblem.",
