@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.181.1", date: "2026-12-24",
+    title: "Menus and map windows work from the keyboard",
+    text: "The account menu, the compare and head-to-head pickers and the map windows can be opened, moved through and closed with the keyboard, and Escape goes back to the button they came from. A drag that starts inside a map window no longer closes it, and on a phone the account menu stays on the screen.",
+  },
   { version: "0.181.0", date: "2026-12-24", needsReview: true,
     title: "Admins work the ticket board on the site",
     text: "Administrators can now see every ticket on the site's board in one place, file a new one, add a note, and close or reopen a ticket, each change asked about once before it is sent. The list of site versions has a page of its own beside it.",
