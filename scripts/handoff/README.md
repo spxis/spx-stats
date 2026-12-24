@@ -71,15 +71,17 @@ Folder override: `SPX_HANDOFF_DIR`. Tests (no network): `bash scripts/handoff/te
     bash scripts/deploy.sh --dry-run      # changes nothing: lists, runs the read-only checks, shows the ds1-apply dry-run plan
     bash scripts/deploy.sh                # does it; asks y/N before any DS1 write or tag push
     bash scripts/deploy.sh --ticket <id>  # one hand-off          bash scripts/deploy.sh --list   # only list hand-offs and replies
+    bash scripts/deploy.sh --remote-build  # fallback with no Docker: Vercel builds, and the build reads production
 
-Needs a Mac with `vercel login`, `jq`, the keychain item `spx-stats SUPABASE_ACCESS_TOKEN` (or `SUPABASE_ACCESS_TOKEN`), DS1 for data
-steps. Optional keychain items: `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET` (without it the page checks are skipped, `check-live-auth.sh` exits 3 UNVERIFIED on a 429 or the invite gate, and the reply headline says "checks skipped: <what>", never "checks passed"; create the secret in the Vercel project's Deployment Protection settings, "Protection Bypass for Automation"),
+Needs a Mac with `vercel login`, `jq`, Docker and DS1 (to build the site), the keychain item `spx-stats SUPABASE_ACCESS_TOKEN` (or `SUPABASE_ACCESS_TOKEN`). Data
+steps use DS1 too. Optional keychain items: `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET` (without it the page checks are skipped, `check-live-auth.sh` exits 3 UNVERIFIED on a 429 or the invite gate, and the reply headline says "checks skipped: <what>", never "checks passed"; create the secret in the Vercel project's Deployment Protection settings, "Protection Bypass for Automation"),
 `spx-stats TURSO_DATABASE_URL` and `spx-stats TURSO_AUTH_TOKEN` (without them Turso tables are not checked and the reply says so).
 
 What it checks before a site deploy, per hand-off: its commits are on `origin/main`; every `migrations[].objects` exists on production
 (`to_regclass` / `to_regprocedure` / `information_schema.columns` through the Supabase Management API); every `turso_tables` entry exists.
 Anything missing: it refuses with the names, replies `blocked`, and deploys nothing, because a deployment carries all of `main`.
-Then: a clean `git archive` of `origin/main` deployed as in AGENTS.md section 7, `check-live-auth.sh`, each `pages` entry (200, no
+Then: `scripts/mac/deploy-prebuilt.sh` for that commit (built against DS1, uploaded, sign-in checked, old deployments pruned; untested end to end,
+[docs/deploying.md](../../docs/deploying.md)), each `pages` entry (200, no
 "Couldn't load"), `task done`, status `deployed`, reply, file to `done/`. Data: `ds1-apply --dry-run` for every step, one y/N, the
 steps in order, `release.py prepare --tables ... --ticket ...`; John approves at `/admin/data`; the next run sees the release finish
 (`meta.data_release.status`), replies `released`, and deploys when `deploy_after_release` is true. Packages: y/N, then the tag is pushed

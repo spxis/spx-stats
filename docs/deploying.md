@@ -9,15 +9,18 @@ your commit.
 **Normal path: `bash scripts/deploy.sh`** (John or the coordinating session; `--dry-run` changes nothing). It reads the waiting hand-offs
 ([section 1](../AGENTS.md#who-may-change-what-every-agent-every-subagent), [`scripts/handoff/README.md`](../scripts/handoff/README.md)), confirms every
 migration object a hand-off needs exists on production (`to_regclass` through the Management API, keychain item `spx-stats SUPABASE_ACCESS_TOKEN`)
-and every Turso table, and refuses with the names if not. It then deploys a clean `git archive` of `origin/main` exactly as the CLI block below,
-waits for READY, runs `check-live-auth.sh`, checks each listed page with the Vercel protection-bypass header (keychain item
+and every Turso table, and refuses with the names if not. It then deploys `origin/main` by running `scripts/mac/deploy-prebuilt.sh` (below), reads what
+happened from the file that script writes (`--result`), checks each listed page with the Vercel protection-bypass header (keychain item
 `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET`; skipped, and the reply says so, when absent), marks the tickets done, writes `replies/<ticket-id>.json`
-and moves the hand-offs to `done/`. Data steps show the `ds1-apply --dry-run` plan, apply only after a y/N, then `release.py prepare`; John still approves
-at `/admin/data`. Packages get a tag push (after a y/N) instead of a deploy. Tests: `bash scripts/handoff/test/handoff-test.sh`. Untested against real
-Vercel, Supabase and DS1: the stubs cover the logic only. The manual routes below stay as the fallback.
+and moves the hand-offs to `done/`. If the deploy stops, the reply and the summary give the reason, no ticket is closed and nothing is pruned.
+Data steps show the `ds1-apply --dry-run` plan, apply only after a y/N, then `release.py prepare`; John still approves
+at `/admin/data`. Packages get a tag push (after a y/N) instead of a deploy. Tests: `bash scripts/handoff/test/handoff-test.sh`.
 
-**Preferred on a Mac: build against DS1, deploy prebuilt** (**untested** end to end; its PostgREST and data check are tested
-against a stand-in database). Each `next build` used to read production PostgREST hundreds of times (a parallel build stalled
+**`bash scripts/deploy.sh --remote-build` is the fallback** for a Mac that cannot build (no Docker). Vercel builds the site, so **the build reads
+production** hundreds of times and uses up its transfer allowance. It still needs DS1 for the logo files, and ends with the same sign-in check and prune.
+
+**What `deploy.sh` runs: build against DS1, deploy prebuilt** (**untested** end to end: the scripts are tested with stubs, and no real
+build or upload has been made this way). Each `next build` used to read production PostgREST hundreds of times (a parallel build stalled
 production on 2026-10-14). One command from the repo root builds the pages from DS1 instead and uploads the result:
 
     bash scripts/mac/deploy-prebuilt.sh                  # origin/main; --check-only changes nothing; --sha <commit>; --no-deploy; --no-prune; --force
@@ -32,9 +35,11 @@ production on 2026-10-14). One command from the repo root builds the pages from 
   `core.betting_line`, the derived `api` tables) are not on production, so they are compared DS1 against Turso (the release runner's own
   `turso.diff_table`; Turso from `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` or `TURSO_READ_TOKEN`, else the keychain items `spx-stats TURSO_DATABASE_URL`
   and `spx-stats TURSO_READ_TOKEN`), never counted as production differences; with no Turso credentials they are skipped with a printed `SKIPPED` line.
-- It then does what the fallback below does (clean `git archive`, `vercel link`), plus `vercel pull`, `vercel build --prod` with
-  `SPX_REST_URL=http://127.0.0.1:7790/` and `vercel deploy --prebuilt --prod`, stops the container by name, makes one request to spxn.com, and prunes
+- It then takes a clean `git archive` of the commit, runs `vercel link` and `vercel pull`, writes the hosted logo files from DS1, runs `vercel build --prod` with
+  `SPX_REST_URL=http://127.0.0.1:7790/` and `vercel deploy --prebuilt --prod`, stops the container by name, runs the sign-in check, and prunes
   Vercel to the live deployment and one previous (plus the pinned `spx-stats-1p836thn0`, one `vercel remove --safe` per URL).
+- The site's own small logo copies are rendered only with `SPX_LOGO_COPIES=1` (default off, [logos-serving.md](logos-serving.md)).
+- Exit codes: 0 done; 3 deployed but sign-in UNVERIFIED; 1 stopped, with the reason printed.
 - `SPX_REST_URL` is read by `web/src/lib/api/config.ts` and accepted only for `127.0.0.1`/`localhost` (`pnpm test:resturl`). It is never set on
   Vercel: pages revalidated at run time (daily ISR, or on demand after a release) still read production, so the data a page shows after its first revalidation is production's.
 - DS1 holds more than production (`PUBLISH_FILTER`: the game rows of `core.external_id`). **No `api` view or function that is in production reads
@@ -44,7 +49,8 @@ production on 2026-10-14). One command from the repo root builds the pages from 
   root directory `web`, install `pnpm install --frozen-lockfile`), whether the footer's commit sha survives the first revalidation on Vercel (it reads
   `VERCEL_GIT_COMMIT_SHA`, which the script sets for the build only). The table check reuses `scripts/sync/compare.py` (`bash scripts/mac/test/same-data-test.sh`).
 
-**Deploy** with the Vercel MCP `create_deployment` (the fallback; the way earlier production deployments were made, and still right when Docker or DS1 is not available):
+**Manual routes** (only when the scripts cannot be used). Both make Vercel build the site, so they read production, and neither ships the hosted
+logo files (they are not in git), so those clubs show a broken picture. With the Vercel MCP `create_deployment`:
 
     teamId: team_3B0yHsuwmVZw2RDT0ar7k07l      (slug spxis-projects-0d6306b4)
     requestBody:
@@ -63,7 +69,7 @@ working checkout (worktrees and other agents' files would be uploaded). It waits
 Tested 2026-10-11 (about a minute; it prints nothing until the build is done). `vercel link` writes a short-lived
 token to `.env.local` in that temporary copy; Vercel does not upload it and the last step deletes the copy.
 
-An agent deploys only when its brief directs it to (default: the coordinating session deploys): the connector if present, otherwise the CLI block above, run from
+An agent deploys only when its brief directs it to (default: the coordinating session deploys), by the scripts above. If a manual route is needed, run it from
 the temporary copy as shown (or with `--cwd` pointing at it), never from the working checkout. The allow rules are in
 `.claude/settings.json`. If a deploy is still refused, report the exact block to the coordinating session (John runs
 it). Never edit permission settings yourself.
@@ -84,7 +90,8 @@ because the build could not see the sign-in variables, and nothing noticed. Two 
   page (`.vercel/output/functions/en/s.prerender-fallback.html`) must contain the sign-in control (`class="signin-link"`), which is how "sign-in was on at build"
   shows in the output. Either fails: nothing is deployed.
 - **After deploying**, any path: `bash scripts/mac/check-live-auth.sh [--new <deployment url>]`. One request to `https://spxn.com/api/auth/providers` (must answer 200 and list
-  `google`) and one to `https://spxn.com/` (its HTML must carry the sign-in control). `deploy-prebuilt.sh` runs it itself, **before** it prunes. If it fails it prints the exact
+  `google`) and one to `https://spxn.com/` (its HTML must carry the sign-in control). `deploy-prebuilt.sh` runs it itself, once, **before** it prunes; `deploy.sh`
+  takes that result and does not run it again. Exit 3 is UNVERIFIED (not a failure, never "passed"): the deploy goes on and says so. If it fails it prints the exact
   rollback command, `vercel promote https://<previous deployment> --scope spxis-projects-0d6306b4 --yes` (the newest READY production deployment that is not the new one),
   and the deploy stops without pruning, because the previous deployment is the way back. A deploy made with the Vercel connector or the CLI block runs the script by hand
   right after READY and, on a failure, rolls back (the connector's `request_rollback` also works) and tells John. Never mark the ticket done while it fails.

@@ -254,7 +254,7 @@ John reads on his phone with little attention to spare, and the phone cannot cha
    "GitHub Integration" connector gives Claude Code no `mcp__*GitHub*` tools: GitHub is fine when the hook prints
    `gh login: ok`, so do not report GitHub MISSING in that case. For a missing one the
    fix is "claude.ai > Settings > Connectors > <name> > Connect". Without Supabase: no production migrations or loads.
-   Without Vercel: deploy with the CLI block in [section 7](#7-deploying).
+   Without the Vercel connector: deploy with `bash scripts/deploy.sh` ([section 7](#7-deploying)).
 3. Report everything MISSING to John as `NEED FROM YOU:` with the one fix, then carry on with what works.
 
 Turso: the second database, on its free plan (database `spx-stats`; its URL is private). It holds the admin and bulky tables that no longer fit
@@ -397,7 +397,7 @@ your commit. Deploy a clean copy of the commit, never the working checkout (work
 
 Every deploy path ends with the sign-in guard: `bash scripts/mac/check-live-auth.sh`. If it fails, roll back and tell John; never mark the ticket done while it fails. Exit 3 is UNVERIFIED (HTTP 429 or a bot-protection challenge, or the invite gate, with no bypass secret): nothing was checked, so say "checks skipped", never "checks passed"; the fix is the keychain item `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET` on that Mac. If a deploy is refused, stop and report the exact command to the coordinating session; never edit permission settings yourself.
 
-[docs/deploying.md](docs/deploying.md) has the rest: the normal path (`bash scripts/deploy.sh`), building against DS1 and deploying prebuilt, the Vercel connector and CLI routes, confirming READY, the sign-in guard in full, the checks after a deploy and rolling back.
+[docs/deploying.md](docs/deploying.md) has the rest: the normal path (`bash scripts/deploy.sh`, which runs `scripts/mac/deploy-prebuilt.sh`: built on this Mac against DS1; untested end to end), what `--remote-build` and the manual Vercel routes cost (they read production), confirming READY, the sign-in guard in full, the checks after a deploy and rolling back.
 
 ## 8. Data work
 

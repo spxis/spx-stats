@@ -1,6 +1,6 @@
 # Serving team logos: measurement and proposal
 
-Status: built (2026-10-19) and measured on 2026-10-31: the normal deploy can render them (`SPX_LOGO_COPIES=1`, default off) but they stay off until John decides whether `/team-logos/` leaves the invite gate. Ticket cmv99sy290000l606fpdcpjf4 and SPX-819. Measured 2026-10-18 with the dev server (`next dev`, kept pages
+Status: built (2026-10-19) and measured on 2026-10-31: the deploy renders them only with `SPX_LOGO_COPIES=1` (default off) but they stay off until John decides whether `/team-logos/` leaves the invite gate. Ticket cmv99sy290000l606fpdcpjf4 and SPX-819. Measured 2026-10-18 with the dev server (`next dev`, kept pages
 drawn against production's public API; spxn.com itself is behind a bot check) and by fetching every logo URL the pages name.
 Each page was fetched once, images fetched from Wikimedia 1.2 s apart with the project User-Agent.
 
@@ -66,8 +66,8 @@ hand-off. Because original bytes already sit in the library and the archive, no 
 - `scripts/logos/render_site.py` (Pillow with WebP; Mac venv `~/.cache/spx-stats/logo-venv`) reads every logo address from the PostgREST
   (`team_brand`, `logo_fit`), takes the bytes from the local library's `render-src/` cache, the hosted SportsLogos.Net files or Wikimedia (1.5 s apart,
   250 px thumbnail first), and writes `web/public/team-logos/<hash>-<tag>-<24|48|96>.webp` (a tier only where the source can fill it, never enlarged),
-  small safe SVGs (up to 3 KB) as they are, and `manifest.json`. All git-ignored. `deploy-prebuilt.sh` and `ds1-preview.sh` run it
-  (`hosted_logos_render`) after `hosted_logos_export`; a failure only warns and removes the manifest, so every logo keeps its hot link.
+  small safe SVGs (up to 3 KB) as they are, and `manifest.json`. All git-ignored. `ds1-preview.sh` runs it
+  (`hosted_logos_render`) after `hosted_logos_export`, and `deploy-prebuilt.sh` only with `SPX_LOGO_COPIES=1`; a failure only warns and removes the manifest, so every logo keeps its hot link.
 - `<hash>` is FNV-1a of the logo key (`logoKey`, the same for every thumbnail size of a file), `<tag>` the first 6 hex of sha256(source bytes + render
   version), so files are immutable. `next.config.ts` puts the manifest into `SPX_LOGO_FILES` (no database read) and sends the one-year immutable header.
 - `lib/logoFiles.ts` `localLogo()` gives `TeamLogo` and the player chips a 1x/2x `srcSet`; `onError` falls back to the hot link.
