@@ -25,17 +25,24 @@ git -C "$R" update-ref refs/remotes/origin/main HEAD
 SHA="$(git -C "$R" rev-parse --short HEAD)"
 LOG="$TMP/calls.log"; : > "$LOG"
 B="$TMP/bin"; mkdir -p "$B"
-cat > "$B/vercel" <<EOF
+cat > "$B/deploy" <<EOF
 #!/bin/sh
-echo "vercel \$*" >> "$LOG"
-case "\$1" in
-  deploy)
-    case "\${STUB_DEPLOY:-}" in
-      json) printf '{\n  "status": "ok",\n  "deployment": {\n    "id": "dpl_JsonStub2",\n    "url": "spx-stats-json.vercel.app",\n    "inspectorUrl": "https://vercel.com/team/spx-stats/dpl_JsonStub2"\n  }\n}\n' ;;
-      noisy) printf 'Queued\nBuilding\nProduction: https://spx-stats-noisy.vercel.app [41s]\nhttps://spx-stats-noisy.vercel.app\n' ;;
-      *) echo "https://spx-stats-new.vercel.app" ;;
-    esac ;;
-  inspect) echo "id dpl_StubDeploy1" ;;
+# stands in for scripts/mac/deploy-prebuilt.sh: logs its arguments and writes the result file the way that script does
+echo "deploy \$*" >> "$LOG"
+res=""
+while [ \$# -gt 0 ]; do [ "\$1" = --result ] && res="\$2"; shift; done
+put() { jq -nc --argjson exit "\$1" --arg stage "\$2" --arg reason "\$3" --arg url "\$4" --arg dpl "\$5" --arg sign_in "\$6" --arg note "\$7" \\
+  '{exit:\$exit, stage:\$stage, reason:\$reason, url:\$url, dpl:\$dpl, sign_in:\$sign_in, sign_in_note:\$note, logo_copies:"logo copies: off (stub)"}' > "\$res"; exit "\$1"; }
+U=https://spx-stats-new.vercel.app
+case "\${STUB_DEPLOY:-ok}" in
+  ok) put 0 done "" \$U dpl_StubDeploy1 ok "live-auth: ok" ;;
+  differ) put 1 "same-data check" "DS1 is not what production serves (see above)" "" "" "not run" "" ;;
+  buildfail) put 1 build "the build failed" "" "" "not run" "" ;;
+  unverified) put 3 done "" \$U dpl_StubDeploy1 unverified "UNVERIFIED: HTTP 429" ;;
+  long) put 3 done "" \$U dpl_StubDeploy1 unverified "\$(printf 'a challenge with no way through; %.0s' 1 2 3 4 5 6 7 8 9 10 11 12)" ;;
+  broken) put 1 "sign-in guard (the deployment exists)" "sign-in is broken on the live site" \$U dpl_StubDeploy1 failed "vercel promote https://spx-stats-old.vercel.app" ;;
+  cut) put 130 "sign-in guard (the deployment exists)" "" \$U dpl_StubDeploy1 "not run" "" ;;
+  crash) exit 137 ;;
 esac
 EOF
 cat > "$B/task" <<EOF
@@ -53,13 +60,6 @@ cat > "$B/release" <<EOF
 echo "release \$*" >> "$LOG"
 echo "prepared release 2026.10.18-4 (pending)"
 EOF
-cat > "$B/liveauth" <<EOF
-#!/bin/sh
-echo "liveauth \$*" >> "$LOG"
-[ "\${STUB_AUTH_UNVERIFIED:-}" = 1 ] && { echo "live-auth: UNVERIFIED: sign-in was NOT checked (HTTP 429)"; exit 3; }
-[ "\${STUB_AUTH_UNVERIFIED:-}" = long ] && { echo "UNVERIFIED: sign-in was NOT checked on the live site (this is not ok and not a failure):"; echo "  - the live site answered HTTP 429 to the sign-in page, a bot-protection challenge with no way through"; echo "  - the invite gate answered and there is no protection-bypass secret on this machine"; echo "fix: add the keychain item 'spx-stats VERCEL_AUTOMATION_BYPASS_SECRET' on this Mac (or set VERCEL_AUTOMATION_BYPASS_SECRET), then run this script again"; exit 3; }
-[ -z "\${STUB_AUTH_FAIL:-}" ]
-EOF
 cat > "$B/prod" <<'EOF'
 #!/usr/bin/env python3
 import os, re, sys, json
@@ -76,20 +76,10 @@ cat > "$B/turso" <<'EOF'
 #!/bin/sh
 echo '{"results":[{"response":{"result":{"rows":[[{"value":"api_totals"}],[{"value":"api_quality"}]]}}}]}'
 EOF
-cat > "$B/logos" <<EOF
-#!/bin/sh
-echo "logos \$*" >> "$LOG"
-[ "\${STUB_LOGOS:-}" != fail ]
-EOF
-cat > "$B/logocopies" <<EOF
-#!/bin/sh
-echo "logocopies \$*" >> "$LOG"
-[ "\${STUB_LOGOCOPIES:-}" != fail ]
-EOF
 chmod +x "$B"/*
 export LOGFILE="$LOG"
-export SPX_REPO="$R" SPX_NO_FETCH=1 SPX_TASK_CMD="$B/task" SPX_VERCEL_CMD="$B/vercel" SPX_DS1_APPLY_CMD="$B/ds1" SPX_RELEASE_CMD="$B/release" \
-  SPX_CHECK_LIVE_AUTH="$B/liveauth" SPX_HOSTED_LOGOS_CMD="$B/logos" SPX_PROD_QUERY_CMD="$B/prod" SPX_TURSO_QUERY_CMD="$B/turso" SPX_SITE_URL="http://127.0.0.1:$PORT" SPX_ACTOR="test-actor"
+export SPX_REPO="$R" SPX_NO_FETCH=1 SPX_TASK_CMD="$B/task" SPX_DEPLOY_CMD="$B/deploy" SPX_DS1_APPLY_CMD="$B/ds1" SPX_RELEASE_CMD="$B/release" \
+  SPX_PROD_QUERY_CMD="$B/prod" SPX_TURSO_QUERY_CMD="$B/turso" SPX_SITE_URL="http://127.0.0.1:$PORT" SPX_ACTOR="test-actor"
 export PATH="$B:$PATH"
 
 # the fake site: 401 without the bypass header, 200 with it; /broken says Couldn't load
@@ -154,7 +144,7 @@ echo "deploy.sh: waiting hand-offs"
 reset; mk $T1 '.' site-ready; mk $T2 '.' needs-decision
 out="$($D --dry-run 2>&1)"
 expect "needs-decision shows options and the recommendation" "printf '%s' \"\$out\" | grep -q 'recommended'"
-expect "dry run: no vercel, no task, no reply, nothing moved" "! grep -qE '^(vercel|task)' $LOG && [ ! -d $SPX_HANDOFF_DIR/replies ] && [ ! -d $SPX_HANDOFF_DIR/done ]"
+expect "dry run: no deploy, no task, no reply, nothing moved" "! grep -qE '^(deploy|task)' $LOG && [ ! -d $SPX_HANDOFF_DIR/replies ] && [ ! -d $SPX_HANDOFF_DIR/done ]"
 expect "dry run says what it would deploy" "printf '%s' \"\$out\" | grep -q 'would deploy'"
 expect "dry run did read production" "grep -q prod-query $LOG"
 
@@ -163,48 +153,29 @@ reset; mk $T1 '.' site-ready
 export SPX_VERCEL_BYPASS=stubtoken
 out="$($D 2>&1)"; rc=$?
 expect "exit 0" "[ $rc = 0 ]"
-expect "clean archive deploy ran" "grep -q 'vercel link --yes --project spx-stats' $LOG && grep -q 'vercel deploy --prod --yes' $LOG"
-expect "the hosted logos are written into the copy before the deploy" "[ \$(grep -n '^logos .*/web\$' $LOG | cut -d: -f1) -lt \$(grep -n 'vercel deploy --prod' $LOG | cut -d: -f1) ]"
-expect "sign-in check ran with the new url" "grep -q 'liveauth --new https://spx-stats-new.vercel.app' $LOG"
+expect "deploy-prebuilt is called with the exact commit and a result file" "grep -qE \"^deploy --sha $(git -C "$R" rev-parse HEAD) --result [^ ]+\$\" $LOG"
+expect "it is called once" "[ \$(grep -c '^deploy ' $LOG) = 1 ]"
 expect "ticket marked done with the short sha" "grep -q \"task done $T1 --by test-actor --version $SHA\" $LOG"
 expect "hand-off moved to done/" "[ -f $SPX_HANDOFF_DIR/done/$T1.json ] && [ ! -f $SPX_HANDOFF_DIR/$T1.json ]"
 expect "reply says deployed with version and deployment" "[ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = deployed ] && [ \$(jq -r '.history[-1].deployment' $SPX_HANDOFF_DIR/replies/$T1.json) = dpl_StubDeploy1 ]"
 expect "headline says checks passed when everything was checked" "jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'checks passed'"
 expect "pages were checked with the header" "jq -e '.history[-1].checked | index(\"/nhl/2012 200\")' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
 expect "summary printed" "printf '%s' \"\$out\" | grep -q -- '---- summary'"
+expect "the logo note from the deploy reaches the reply" "jq -e '.history[-1].checked | index(\"logo copies: off (stub)\")' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
+reset; mk $T1 '.' site-ready
+out="$($D --remote-build 2>&1)"
+expect "--remote-build is passed on" "grep -qE '^deploy --sha .* --remote-build\$' $LOG"
 
-echo "deploy.sh: the hosted logos cannot be written"
-reset; mk $T1 '.' site-ready
-out="$(STUB_LOGOS=fail $D 2>&1)"; rc=$?
-expect "no deploy, no ticket closed, hand-off kept" "! grep -qE '^vercel deploy|^task done' $LOG && [ -f $SPX_HANDOFF_DIR/$T1.json ]"
-
-echo "deploy.sh: the site's own small logo copies (off by default: they sit behind the invite gate)"
-reset; mk $T1 '.' site-ready
-out="$($D 2>&1)"; rc=$?
-expect "default: the logo render is not run, the deploy goes on" "[ $rc = 0 ] && ! grep -q '^logocopies' $LOG && grep -q 'vercel deploy --prod' $LOG"
-expect "default: the reply says the copies are off" "jq -e '.history[-1].checked | map(select(startswith(\"logo copies: off\"))) | length == 1' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
-reset; mk $T1 '.' site-ready
-out="$(SPX_LOGO_COPIES=1 SPX_LOGO_RENDER_CMD="$B/logocopies" SPX_LOGO_REST=http://127.0.0.1:7750/ $D 2>&1)"; rc=$?
-expect "on: the render runs on the copy's web directory with the PostgREST, after the hosted logos and before the deploy" "[ \$(grep -n '^logos .*/web\$' $LOG | cut -d: -f1) -lt \$(grep -n '^logocopies .*/web http://127.0.0.1:7750/\$' $LOG | cut -d: -f1) ] && [ \$(grep -n '^logocopies' $LOG | cut -d: -f1) -lt \$(grep -n 'vercel deploy --prod' $LOG | cut -d: -f1) ]"
-expect "on: the reply says the copies were rendered" "jq -e '.history[-1].checked | index(\"logo copies: rendered\")' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
-reset; mk $T1 '.' site-ready
-out="$(STUB_LOGOCOPIES=fail SPX_LOGO_COPIES=1 SPX_LOGO_RENDER_CMD="$B/logocopies" $D 2>&1)"; rc=$?
-expect "on, render fails: the deploy still goes ahead and the reply says so" "[ $rc = 0 ] && grep -q 'vercel deploy --prod' $LOG && grep -q 'task done' $LOG && jq -e '.history[-1].checked | map(select(startswith(\"logo copies: NOT rendered\"))) | length == 1' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
-reset; mk $T1 '.' site-ready
-out="$(SPX_LOGO_COPIES=1 SPX_LOGO_RENDER_CMD= SPX_LOGO_REST=http://127.0.0.1:1/ $D 2>&1)"; rc=$?
-expect "on, no PostgREST answers: the deploy goes ahead and the reply says so" "[ $rc = 0 ] && grep -q 'vercel deploy --prod' $LOG && jq -e '.history[-1].checked | map(select(startswith(\"logo copies: NOT rendered (no read-only PostgREST\"))) | length == 1' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
-
-echo "deploy.sh: vercel prints a JSON block (the last line is a closing brace)"
-reset; mk $T1 '.' site-ready
-out="$(STUB_DEPLOY=json $D 2>&1)"; rc=$?
-expect "exit 0" "[ $rc = 0 ]"
-expect "the url comes from the JSON, not the last line" "printf '%s' \"\$out\" | grep -q 'deployed https://spx-stats-json.vercel.app' && ! printf '%s' \"\$out\" | grep -qE 'deployed }|READY: }'"
-expect "sign-in check got the JSON url" "grep -q 'liveauth --new https://spx-stats-json.vercel.app' $LOG"
-expect "reply carries the dpl id from the JSON" "[ \$(jq -r '.history[-1].deployment' $SPX_HANDOFF_DIR/replies/$T1.json) = dpl_JsonStub2 ]"
-expect "no vercel inspect needed when the output names the id" "! grep -q '^vercel inspect' $LOG"
-reset; mk $T1 '.' site-ready
-out="$(STUB_DEPLOY=noisy $D 2>&1)"
-expect "progress lines before the url are ignored" "grep -q 'liveauth --new https://spx-stats-noisy.vercel.app' $LOG && [ \$(jq -r '.history[-1].deployment' $SPX_HANDOFF_DIR/replies/$T1.json) = dpl_StubDeploy1 ]"
+echo "deploy.sh: the deploy stops before the upload"
+for c in "differ|same-data check|DS1 is not what production serves" "buildfail|build|the build failed" "crash|an unknown step|exit 137"; do
+  IFS='|' read -r mode stage why <<< "$c"
+  reset; mk $T1 '.' site-ready
+  out="$(STUB_DEPLOY=$mode $D 2>&1)"; rc=$?
+  expect "$mode: exit 1, no ticket done, hand-off kept" "[ $rc = 1 ] && ! grep -q '^task' $LOG && [ -f $SPX_HANDOFF_DIR/$T1.json ]"
+  expect "$mode: the reply says failed, where and why" "[ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = failed ] && jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q '$stage' && jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q '$why'"
+  expect "$mode: never called deployed, and names no deployment" "jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q '^the deploy of ' && jq -e '.history[-1].deployment == null' $SPX_HANDOFF_DIR/replies/$T1.json >/dev/null"
+  expect "$mode: the summary carries the reason" "printf '%s' \"\$out\" | sed -n '/---- summary/,\$p' | grep -q '$why'"
+done
 
 echo "deploy.sh: no bypass token"
 reset; mk $T1 '.' site-ready; unset SPX_VERCEL_BYPASS
@@ -216,11 +187,11 @@ export SPX_VERCEL_BYPASS=stubtoken
 
 echo "deploy.sh: sign-in check UNVERIFIED (exit 3)"
 reset; mk $T1 '.' site-ready
-out="$(STUB_AUTH_UNVERIFIED=1 $D 2>&1)"; rc=$?
+out="$(STUB_DEPLOY=unverified $D 2>&1)"; rc=$?
 expect "exit 0, deployed, but the headline says sign-in not verified" "[ $rc = 0 ] && [ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = deployed ] && jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'checks skipped: sign-in NOT verified' && ! jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'checks passed'"
 expect "the summary says CHECKS SKIPPED" "printf '%s' \"\$out\" | grep -q 'CHECKS SKIPPED'"
 reset; mk $T1 '.' site-ready
-out="$(STUB_AUTH_UNVERIFIED=long $D 2>&1)"; rc=$?
+out="$(STUB_DEPLOY=long $D 2>&1)"; rc=$?
 expect "long live-auth output: the reply is still written (no 'could not write the reply')" "[ $rc = 0 ] && ! printf '%s' \"\$out\" | grep -q 'could not write the reply' && [ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = deployed ]"
 expect "no checked line is over 300 characters" "[ \$(jq '[.history[-1].checked[] | length] | max' $SPX_HANDOFF_DIR/replies/$T1.json) -le 300 ]"
 expect "the sign-in note stays in the headline" "jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'sign-in NOT verified'"
@@ -230,7 +201,7 @@ reset; mk $T1 '.' site-ready
 out="$(STUB_MISSING=team_season_header $D 2>&1)"; rc=$?
 expect "refused, exit 1" "[ $rc = 1 ]"
 expect "says what is missing" "printf '%s' \"\$out\" | grep -q 'missing on production'"
-expect "nothing deployed" "! grep -q '^vercel' $LOG"
+expect "nothing deployed" "! grep -q '^deploy' $LOG"
 expect "hand-off stays, reply says blocked" "[ -f $SPX_HANDOFF_DIR/$T1.json ] && [ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = blocked ]"
 out="$(STUB_MISSING=team_season_header $D 2>&1)"
 expect "running again does not repeat the reply" "[ \$(jq '.history|length' $SPX_HANDOFF_DIR/replies/$T1.json) = 1 ]"
@@ -238,17 +209,21 @@ expect "running again does not repeat the reply" "[ \$(jq '.history|length' $SPX
 echo "deploy.sh: one refused hand-off stops the deploy of the others"
 reset; mk $T1 '.' site-ready; mk $T2 '.migrations = []' site-ready
 out="$(STUB_MISSING=team_season_header $D 2>&1)"
-expect "no deploy for either" "! grep -q '^vercel' $LOG && [ -f $SPX_HANDOFF_DIR/$T2.json ]"
+expect "no deploy for either" "! grep -q '^deploy' $LOG && [ -f $SPX_HANDOFF_DIR/$T2.json ]"
 
 echo "deploy.sh: commit not on main"
 reset; mk $T1 '.commits = ["abcdef1"]' site-ready
 out="$($D 2>&1)"
-expect "refused" "printf '%s' \"\$out\" | grep -q 'not on origin/main' && ! grep -q '^vercel' $LOG"
+expect "refused" "printf '%s' \"\$out\" | grep -q 'not on origin/main' && ! grep -q '^deploy' $LOG"
 
 echo "deploy.sh: checks fail after the deploy"
 reset; mk $T1 '.' site-ready
-out="$(STUB_AUTH_FAIL=1 $D 2>&1)"; rc=$?
+out="$(STUB_DEPLOY=broken $D 2>&1)"; rc=$?
 expect "exit 1, ticket not closed, reply failed" "[ $rc = 1 ] && ! grep -q '^task' $LOG && [ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T1.json) = failed ] && [ -f $SPX_HANDOFF_DIR/$T1.json ]"
+expect "the reply carries the rollback command and the deployment" "jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'vercel promote https://spx-stats-old.vercel.app' && [ \$(jq -r '.history[-1].deployment' $SPX_HANDOFF_DIR/replies/$T1.json) = dpl_StubDeploy1 ]"
+reset; mk $T1 '.' site-ready
+out="$(STUB_DEPLOY=cut $D 2>&1)"; rc=$?
+expect "uploaded but sign-in never checked: failed, ticket not closed" "[ $rc = 1 ] && ! grep -q '^task' $LOG && jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q 'sign-in was not checked'"
 reset; mk $T1 '.pages = ["/broken"]' site-ready
 out="$($D 2>&1)"
 expect "a Couldn't load page fails the check" "! grep -q '^task' $LOG && jq -r '.history[-1].detail' $SPX_HANDOFF_DIR/replies/$T1.json | grep -q broken"
@@ -256,7 +231,7 @@ expect "a Couldn't load page fails the check" "! grep -q '^task' $LOG && jq -r '
 echo "deploy.sh: Turso table missing"
 reset; mk $T1 '.turso_tables = ["no_such_table"]' site-ready
 out="$($D 2>&1)"
-expect "refused" "printf '%s' \"\$out\" | grep -q 'missing in Turso' && ! grep -q '^vercel' $LOG"
+expect "refused" "printf '%s' \"\$out\" | grep -q 'missing in Turso' && ! grep -q '^deploy' $LOG"
 
 echo "deploy.sh: data hand-off"
 reset; mk $T3 '.ds1_steps[0].file = "db/build/220_x.sql" | .ds1_steps[1].file = "db/build/221_y.sql"' data-ready
@@ -271,12 +246,12 @@ expect "answering y applies both steps in order" "[ \$(grep -E '^ds1-apply' $LOG
 expect "release prepared with tables and ticket" "grep -q \"release prepare --title Jersey numbers and team cities --tables core.person_jersey,core.team_season_city --ticket $T3\" $LOG"
 expect "status data-applied-not-released with the release number" "[ \$(jq -r .status $SPX_HANDOFF_DIR/$T3.json) = data-applied-not-released ] && [ \$(jq -r .release $SPX_HANDOFF_DIR/$T3.json) = 2026.10.18-4 ]"
 expect "reply says data-applied" "[ \$(jq -r '.history[-1].status' $SPX_HANDOFF_DIR/replies/$T3.json) = data-applied ]"
-expect "ticket not closed yet, nothing deployed" "! grep -q '^task' $LOG && ! grep -q '^vercel' $LOG"
+expect "ticket not closed yet, nothing deployed" "! grep -q '^task' $LOG && ! grep -q '^deploy' $LOG"
 : > "$LOG"
 out="$(STUB_REL=approved $D 2>&1)"
-expect "release still waiting: reported, nothing else" "printf '%s' \"\$out\" | grep -q 'is approved' && ! grep -q '^vercel' $LOG"
+expect "release still waiting: reported, nothing else" "printf '%s' \"\$out\" | grep -q 'is approved' && ! grep -q '^deploy' $LOG"
 out="$(STUB_REL=done $D 2>&1)"
-expect "release done + deploy_after_release: deployed and closed" "grep -q '^vercel deploy' $LOG && grep -q \"task done $T3\" $LOG && [ -f $SPX_HANDOFF_DIR/done/$T3.json ]"
+expect "release done + deploy_after_release: deployed and closed" "grep -q '^deploy --sha' $LOG && grep -q \"task done $T3\" $LOG && [ -f $SPX_HANDOFF_DIR/done/$T3.json ]"
 expect "history has data-applied, released, deployed" "[ \$(jq -r '[.history[].status] | join(\",\")' $SPX_HANDOFF_DIR/replies/$T3.json) = data-applied,released,deployed ]"
 
 echo "deploy.sh: data step fails"

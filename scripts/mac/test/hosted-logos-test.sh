@@ -112,7 +112,7 @@ render "$ROOT/failpython"
 check "a failed render warns and returns 0" bash -c "test '$RC' = 0 && grep -q 'the logo render stopped' <<<'$OUT'"
 check "a failed render leaves no manifest" bash -c "! test -e '$W/public/team-logos/manifest.json'"
 check "the render is given the web dir and the API address" grep -q -- "--web $W --rest http://127.0.0.1:9/" <<<"$OUT"
-check "deploy-prebuilt.sh renders the logo copies after exporting and before the build" bash -c "[ '$(lineof "$dp" '^hosted_logos_export')' -lt '$(lineof "$dp" '^hosted_logos_render')' ] && [ '$(lineof "$dp" '^hosted_logos_render')' -lt '$(lineof "$dp" 'vercel build --prod --yes')' ]"
+check "deploy-prebuilt.sh renders the logo copies after exporting and before the build" bash -c "[ '$(lineof "$dp" '^hosted_logos_export')' -lt '$(lineof "$dp" '^ *hosted_logos_render "')' ] && [ '$(lineof "$dp" '^ *hosted_logos_render "')' -lt '$(lineof "$dp" 'vercel build --prod --yes')' ]"
 check "ds1-preview.sh renders the logo copies before compose build" bash -c "[ '$(lineof "$pv" 'hosted_logos_render "\$SRC/web"')' -lt '$(lineof "$pv" 'compose build --quiet site')' ]"
 
 echo "$PASS passed, $FAIL failed"

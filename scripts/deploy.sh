@@ -1,17 +1,19 @@
 #!/bin/bash
 # Run the waiting hand-offs: no agent thinking, no guessing. John (or the coordinating session) runs it from a Mac.
 #
-#   bash scripts/deploy.sh [--dry-run] [--ticket <id>] [--list]
+#   bash scripts/deploy.sh [--dry-run] [--ticket <id>] [--list] [--remote-build]
 #
 #   --dry-run  changes nothing: lists the hand-offs, runs the read-only checks, shows what each step would do
 #              (the ds1-apply dry run is shown; it rolls back). No reply, no move, no deploy, no ticket change.
 #   --ticket   only that hand-off.   --list  only list the hand-offs and replies, then stop.
+#   --remote-build  FALLBACK for a Mac that cannot build here (no Docker): Vercel builds the site and READS PRODUCTION while it does, which uses up the
+#              transfer allowance. It still needs DS1 for the logo files.
 #
 # Hand-offs are Dropbox /Projects/Handoff/<project>/<ticket-id>.json (scripts/handoff/README.md). What it does:
 #   ready, site:   every migration object the hand-off needs exists on production (to_regclass, Supabase Management API, keychain token)
-#                  and every Turso table exists; refuses clearly if not. Then ONE deploy of a clean git archive of origin/main (AGENTS.md
-#                  section 7), READY wait, sign-in check, the listed pages (Vercel protection-bypass header; skipped with a note when no
-#                  token), then `task done`, status deployed, a reply, the file moves to done/. A skipped or UNVERIFIED check
+#                  and every Turso table exists; refuses clearly if not. Then ONE deploy of origin/main by scripts/mac/deploy-prebuilt.sh (built on this
+#                  Mac against DS1, then sign-in check and prune; AGENTS.md section 7), the listed pages (Vercel protection-bypass header; skipped with a
+#                  note when no token), then `task done`, status deployed, a reply, the file moves to done/. A skipped or UNVERIFIED check
 #                  (check-live-auth.sh exit 3, HTTP 429) makes the reply headline "deployed <sha>, checks skipped: <what>", never "checks passed".
 #   ready, data:   shows the ds1-apply --dry-run plan, asks y/N, applies the steps in order, then release.py prepare. John still approves
 #                  at /admin/data. Status becomes data-applied-not-released; a later run sees the release finish (released) and, when the
@@ -22,36 +24,33 @@
 # A deployment carries everything on main, so if any site hand-off is refused nothing is deployed.
 #
 # Settings (all optional; tests stub them): SPX_REPO, SPX_GIT_REF (origin/main), SPX_NO_FETCH=1, SPX_ACTOR (board name, default deploy.sh),
-# SPX_SITE_URL (https://spxn.com), SPX_VERCEL_CMD, SPX_VERCEL_SCOPE, SPX_TASK_CMD, SPX_DS1_APPLY_CMD, SPX_RELEASE_CMD, SPX_CHECK_LIVE_AUTH,
-# SPX_PROD_QUERY_CMD (reads SQL on stdin), SPX_TURSO_QUERY_CMD, SPX_VERCEL_BYPASS, SPX_HANDOFF_DIR, SPX_HOSTED_LOGOS_CMD (given the web directory of the copy),
-# SPX_LOGO_COPIES (1 renders the small logo copies; default 0), SPX_LOGO_REST (read-only PostgREST for it, default the preview on 7750), SPX_LOGO_RENDER_CMD (stub: web directory, rest url).
+# SPX_SITE_URL (https://spxn.com), SPX_DEPLOY_CMD (deploy-prebuilt.sh; takes --sha, --result, --remote-build), SPX_TASK_CMD, SPX_DS1_APPLY_CMD,
+# SPX_RELEASE_CMD, SPX_PROD_QUERY_CMD (reads SQL on stdin), SPX_TURSO_QUERY_CMD, SPX_VERCEL_BYPASS, SPX_HANDOFF_DIR.
+# SPX_LOGO_COPIES, SPX_CHECK_LIVE_AUTH and the other settings of deploy-prebuilt.sh pass through to it.
 # Keychain item names (values are never printed): 'spx-stats SUPABASE_ACCESS_TOKEN', 'spx-stats VERCEL_AUTOMATION_BYPASS_SECRET',
 # 'spx-stats TURSO_DATABASE_URL', 'spx-stats TURSO_AUTH_TOKEN' (Turso: also read from TURSO_DATABASE_URL / TURSO_AUTH_TOKEN).
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${SPX_REPO:-$(cd "$HERE/.." && pwd)}"
 REF="${SPX_GIT_REF:-origin/main}"
-SCOPE="${SPX_VERCEL_SCOPE:-spxis-projects-0d6306b4}"
 SITE="${SPX_SITE_URL:-https://spxn.com}"
 ACTOR="${SPX_ACTOR:-deploy.sh}"
-VERCEL="${SPX_VERCEL_CMD:-vercel}"
 TASK="${SPX_TASK_CMD:-node scripts/task.ts}"
 DS1APPLY="${SPX_DS1_APPLY_CMD:-bash $REPO/scripts/mac/ds1-apply.sh}"
 RELEASE="${SPX_RELEASE_CMD:-python3 -I $REPO/scripts/release/release.py}"
-LIVEAUTH="${SPX_CHECK_LIVE_AUTH:-bash $REPO/scripts/mac/check-live-auth.sh}"
-LOGOCOPIES="${SPX_LOGO_COPIES:-0}"   # 1 renders the site's own small logo copies into the deploy (default off: they sit behind the invite gate)
-LOGOREST="${SPX_LOGO_REST:-http://127.0.0.1:7750/}"   # a read-only PostgREST of the api schema (the always-on preview)
+DEPLOY="${SPX_DEPLOY_CMD:-bash $REPO/scripts/mac/deploy-prebuilt.sh}"
 PROJECT_REF="njpvfrceahkvnrduerkk"
 UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-DRY=0 ONLY="" LISTONLY=0
+DRY=0 ONLY="" LISTONLY=0 REMOTE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1 ;;
     --ticket) ONLY="${2:-}"; shift ;;
     --list) LISTONLY=1 ;;
-    -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --remote-build) REMOTE=1 ;;
+    -h|--help) sed -n '2,31p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -70,22 +69,6 @@ log_deploy() { # outcome summary tickets-json checks-json problems-json dpl url
 say() { printf '%s\n' "$*"; }
 yes_no() { local a; printf '%s [y/N] ' "$1"; read -r a || a=n; [ "$a" = y ] || [ "$a" = Y ]; }
 kc() { command -v security >/dev/null 2>&1 && security find-generic-password -s "$1" -w 2>/dev/null; return 0; }
-# The deployment URL from what `vercel deploy` printed on stdout. Older CLIs print the URL as the last line; newer ones may print a JSON
-# block, whose last line is "}" (the ticket on 2026-10-19 read "deployed }"). So: a JSON document first (first https URL or *.vercel.app
-# host in it that is not a vercel.com page), else the last *.vercel.app URL in the text. Prints nothing when there is none.
-vercel_url() {
-  local out="$1" u=""
-  if printf '%s' "$out" | jq -e . >/dev/null 2>&1; then
-    u="$(printf '%s' "$out" | jq -r '[.. | strings | select(test("(^|//)[A-Za-z0-9-]+\\.vercel\\.app(/|$)"))] | first // empty' 2>/dev/null)"
-  fi
-  [ -n "$u" ] || u="$(printf '%s\n' "$out" | grep -oE '(https://)?[A-Za-z0-9-]+\.vercel\.app' | tail -1)"
-  u="$(printf '%s' "$u" | grep -oE '[A-Za-z0-9-]+\.vercel\.app' | head -1)"
-  [ -z "$u" ] || u="https://$u"
-  printf '%s' "$u"
-}
-# The dpl_ id in the same output, if it names one.
-vercel_dpl() { printf '%s\n' "$1" | grep -oE 'dpl_[A-Za-z0-9]+' | head -1; }
-
 TMPS=()
 # shellcheck disable=SC2329
 cleanup() { for t in "${TMPS[@]+"${TMPS[@]}"}"; do rm -rf "$t"; done; }
@@ -330,59 +313,35 @@ if [ "${#SITE_T[@]}" -gt 0 ]; then
   if [ "$refused" = 1 ]; then
     bad "NO DEPLOY: a deployment carries all of main, and at least one hand-off needs something production lacks"
   elif [ "$DRY" = 1 ]; then
-    say "  would deploy a clean archive of $SHORT to $SITE, check sign-in, check ${#PAGES[@]} page(s), close ${#SITE_T[@]} ticket(s)"
+    say "  would deploy $SHORT with scripts/mac/deploy-prebuilt.sh ($([ "$REMOTE" = 1 ] && echo 'REMOTE BUILD: reads production' || echo 'built on this Mac against DS1')), check sign-in, check ${#PAGES[@]} page(s) on $SITE, close ${#SITE_T[@]} ticket(s)"
     sum "site: would deploy $SHORT for ${#SITE_T[@]} hand-off(s)"
   else
-    D="$(mktemp -d)"; TMPS+=("$D")
-    git -C "$REPO" archive "$SHA" | tar -x -C "$D"
-    # The hosted club logos (/team-logos/sl) are not in git: without this step a deploy ships none of them and those clubs draw a broken picture.
-    logos_ok=1
-    say "  writing the hosted logos from DS1"
-    if [ -n "${SPX_HOSTED_LOGOS_CMD:-}" ]; then $SPX_HOSTED_LOGOS_CMD "$D/web" || logos_ok=0
-    else ( say() { printf '  %s\n' "$*"; }; die() { printf '  %s\n' "$*" >&2; exit 1; }; . "$REPO/scripts/mac/lib/hosted-logos.sh"; hosted_logos_export "$D/web" ) || logos_ok=0
-    fi
-    # The site's own small logo copies (docs/logos-serving.md): OFF unless SPX_LOGO_COPIES=1. Each file under /team-logos/ passes the proxy (the invite gate), one function run per
-    # logo per view, so switching them on before John decides whether they leave the gate would put about 30 runs on a season page. It never stops the deploy: with no
-    # Pillow, no read-only PostgREST or a failed render the logos keep their hot links, and the summary says so.
-    logo_note="logo copies: off (SPX_LOGO_COPIES=1 turns them on; waits for John's decision on the invite gate, docs/logos-serving.md)"
-    if [ "$LOGOCOPIES" = 1 ] && [ "$logos_ok" = 1 ]; then
-      say "  rendering the site's own small logo copies (read-only PostgREST at $LOGOREST)"
-      if [ -n "${SPX_LOGO_RENDER_CMD:-}" ]; then
-        if $SPX_LOGO_RENDER_CMD "$D/web" "$LOGOREST"; then logo_note="logo copies: rendered"; else logo_note="logo copies: NOT rendered (the render failed); the logos keep their hot links"; fi
-      elif ! curl -s -f -m 8 -o /dev/null -H "Accept-Profile: api" "${LOGOREST%/}/team_brand?limit=1" 2>/dev/null; then
-        logo_note="logo copies: NOT rendered (no read-only PostgREST answered at $LOGOREST; bash scripts/mac/ds1-preview.sh --install starts one); the logos keep their hot links"
-      else
-        ( say() { printf '  %s\n' "$*"; }; die() { printf '  %s\n' "$*" >&2; exit 1; }; . "$REPO/scripts/mac/lib/hosted-logos.sh"; hosted_logos_render "$D/web" "$LOGOREST" ) || true
-        if [ -f "$D/web/public/team-logos/manifest.json" ]; then logo_note="logo copies: rendered ($(ls "$D/web/public/team-logos" | wc -l | tr -d ' ') files in web/public/team-logos)"
-        else logo_note="logo copies: NOT rendered (see above); the logos keep their hot links"; fi
-      fi
-      say "  $logo_note"
-    fi
-    say "  deploying $SHORT (about a minute; nothing prints until the build is done)"
-    url="" dpl="" dout=""
-    if [ "$logos_ok" = 1 ] && (cd "$D" && $VERCEL link --yes --project spx-stats --scope "$SCOPE" >/dev/null 2>&1); then
-      dout="$(cd "$D" && $VERCEL deploy --prod --yes --scope "$SCOPE" 2>/dev/null)"
-      url="$(vercel_url "$dout")"; dpl="$(vercel_dpl "$dout")"
-    fi
-    rm -rf "$D"
-    [ -z "$url" ] || [ -n "$dpl" ] || dpl="$($VERCEL inspect "$url" --scope "$SCOPE" 2>&1 | grep -oE 'dpl_[A-Za-z0-9]+' | head -1)"
+    # deploy-prebuilt.sh does the whole deploy of this exact commit (build, upload, sign-in check, prune) and answers in the result file.
+    res="$(umask 077; mktemp)"; TMPS+=("$res")
+    ra=(--sha "$SHA" --result "$res"); [ "$REMOTE" = 0 ] || ra+=(--remote-build)
+    $DEPLOY "${ra[@]}"; drc=$?
+    RJ() { jq -r "$1 // empty" "$res" 2>/dev/null; }
+    url="$(RJ .url)"; dpl="$(RJ .dpl)"; signin="$(RJ .sign_in)"; why="$(RJ .reason)"; stage="$(RJ .stage)"
     dep="${dpl:-$url}"
+    TJ="$(printf '%s\n' "${SITE_T[@]}" | jq -R . | jq -sc .)"
     if [ -z "$url" ]; then
-      log_deploy failed "deploy of $SHORT failed or printed no URL" "$(printf '%s\n' "${SITE_T[@]}" | jq -R . | jq -sc .)"
-      for t in "${SITE_T[@]}"; do reply "$t" failed "the Vercel deploy of $SHORT failed or printed no URL; nothing was marked done"; done
-      bad "site: deploy FAILED (no URL); see AGENTS.md section 7"
+      why="stopped at ${stage:-an unknown step} (exit $drc): ${why:-see the console of the run}"
+      log_deploy failed "deploy of $SHORT $why" "$TJ"
+      for t in "${SITE_T[@]}"; do reply "$t" failed "the deploy of $SHORT $why. Nothing was marked done or pruned"; done
+      bad "site: deploy FAILED, $why"
     else
       say "  deployed $url"
-      problems=() checked=("deployment READY: $dep" "$logo_note")
-      la="$(umask 077; mktemp)"; TMPS+=("$la")
-      skipped=()
-      $LIVEAUTH --new "$url" > "$la" 2>&1; larc=$?
-      if [ "$larc" = 0 ]; then checked+=("sign-in check ok")
-      elif [ "$larc" = 3 ]; then
-        skipped+=("sign-in NOT verified (429, challenge or invite gate; add the bypass keychain item)")
-        checked+=("sign-in UNVERIFIED: $(tail -4 "$la" | tr '\n' ' ' | cut -c1-250)")
-        say "  sign-in check UNVERIFIED (exit 3)"
-      else problems+=("sign-in check failed: $(tail -3 "$la" | tr '\n' ' ')"); fi
+      logo_note="$(RJ .logo_copies)"
+      problems=() checked=("deployment READY: $dep") skipped=()
+      [ -z "$logo_note" ] || checked+=("$logo_note")
+      case "$signin" in
+        ok) checked+=("sign-in check ok") ;;
+        unverified)
+          skipped+=("sign-in NOT verified (429, challenge or invite gate; add the bypass keychain item)")
+          checked+=("sign-in UNVERIFIED: $(RJ .sign_in_note | cut -c1-250)") ;;
+        failed) problems+=("sign-in check failed, nothing pruned: $(RJ .sign_in_note | cut -c1-600)") ;;
+        *) problems+=("sign-in was not checked, stopped at ${stage:-an unknown step} (exit $drc): ${why:-see the console of the run}") ;;
+      esac
       tok="${SPX_VERCEL_BYPASS:-$(kc 'spx-stats VERCEL_AUTOMATION_BYPASS_SECRET')}"
       if [ -z "$tok" ]; then
         checked+=("pages NOT checked (no Vercel protection-bypass token: set SPX_VERCEL_BYPASS or keychain item 'spx-stats VERCEL_AUTOMATION_BYPASS_SECRET')")
@@ -399,7 +358,7 @@ if [ "${#SITE_T[@]}" -gt 0 ]; then
         done
       fi
       CARGS=(); for c in "${checked[@]}"; do CARGS+=(--checked "${c:0:299}"); done
-      TJ="$(printf '%s\n' "${SITE_T[@]}" | jq -R . | jq -sc .)"; CJ="$(printf '%s\n' "${checked[@]}" | jq -R . | jq -sc .)"
+      CJ="$(printf '%s\n' "${checked[@]}" | jq -R . | jq -sc .)"
       PJ="$( [ "${#problems[@]}" -gt 0 ] && printf '%s\n' "${problems[@]}" | jq -R . | jq -sc . || echo '[]')"
       if [ "${#problems[@]}" -gt 0 ]; then log_deploy failed "deployed $SHORT but the checks failed" "$TJ" "$CJ" "$PJ" "$dep" "$url"
       else log_deploy ok "deployed $SHORT (${#SITE_T[@]} hand-off(s))" "$TJ" "$CJ" "$PJ" "$dep" "$url"; fi

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Build the site on this Mac against DS1 and deploy the result prebuilt, so `next build` reads production no more.
 #
-#   bash scripts/mac/deploy-prebuilt.sh [--sha <commit>] [--check-only] [--no-deploy] [--no-prune] [--force] [--keep]
+#   bash scripts/mac/deploy-prebuilt.sh [--sha <commit>] [--check-only] [--no-deploy] [--no-prune] [--force] [--keep] [--result <file>]
+#   bash scripts/mac/deploy-prebuilt.sh --remote-build [--sha <commit>] [--no-prune] [--keep] [--result <file>]
 #
 # Steps (each prints one line):
 #   1. start a PostgREST in Docker (pinned image, 127.0.0.1:7790) on DS1 Postgres, schema api, role anon, read-only session;
@@ -9,19 +10,25 @@
 #      and every published table by row count and bucket hash; a difference stops the deploy unless --force; a side
 #      that cannot be read always stops);
 #   3. git archive of the commit into a temp dir (default: origin/main), vercel link and pull; then the SportsLogos.Net logo files are written from
-#      DS1 into web/public/team-logos/sl (scripts/logos/export_hosted.py, sha256 checked; it stops when a file a brand row names is missing);
+#      DS1 into web/public/team-logos/sl (scripts/logos/export_hosted.py, sha256 checked; it stops when a file a brand row names is missing). The site's own
+#      small logo copies are rendered only with SPX_LOGO_COPIES=1 (default off, docs/logos-serving.md);
 #   4. `vercel build --prod` there with SPX_REST_URL pointing at that PostgREST (web/src/lib/api/config.ts accepts only loopback addresses);
-#   5. stop the PostgREST (by container name), then `vercel deploy --prebuilt --prod`, one request to spxn.com;
+#   5. stop the PostgREST (by container name), then `vercel deploy --prebuilt --prod`;
 #   5b. guards (AGENTS.md section 7): before deploying, the built home page must carry the sign-in control (lib/build-auth.sh); after, one request each to
-#       /api/auth/providers and / (check-live-auth.sh, which prints the rollback command on failure and stops before the prune);
+#       /api/auth/providers and / (check-live-auth.sh, which prints the rollback command on failure and stops before the prune). Exit 3 from that check
+#       is UNVERIFIED, not failed: the run goes on, says so, and ends with exit 3;
 #   6. prune Vercel deployments to the live one and one previous (plus the pinned $PIN).
 # Pages revalidated at run time on Vercel still read production: SPX_REST_URL is never set there.
 #
 #   --check-only  steps 1 and 2 only (a dry run that changes nothing)   --no-deploy  stop after the build, keep the temp dir
 #   --no-prune    skip step 6       --force  go on when step 2 found a data difference (a side that cannot be read still stops)       --keep  keep the temp dir
+#   --result      write one JSON object on exit, for a calling script: exit, stage, reason, url, dpl, sign_in (ok, unverified, failed, not run),
+#                 sign_in_note, logo_copies
+#   --remote-build  the fallback for a Mac that cannot build here (no Docker): skips steps 1, 2 and 4 and lets VERCEL BUILD the site, so the build
+#                 READS PRODUCTION hundreds of times and uses up its transfer allowance. It still needs DS1 for the logo files.
 # Needs: Docker running, vercel (logged in), git, node 22.18+, pnpm, python3, jq, DS1 on the home LAN or Tailscale, and the DS1 password
 # (the keychain item 'spx-stats-db DS1 55440', or SPX_DS1_DB_PASSWORD; it is read here and never printed or put on a command line).
-# Settings for tests: SPX_DS1_HOST, SPX_DS1_PORT, SPX_DS1_DB_NAME, SPX_DS1_DB_USER, SPX_BUILD_PGRST_PORT, SPX_PROD_URL.
+# Settings for tests: SPX_CHECK_LIVE_AUTH, SPX_DS1_HOST, SPX_DS1_PORT, SPX_DS1_DB_NAME, SPX_DS1_DB_USER, SPX_BUILD_PGRST_PORT, SPX_PROD_URL.
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
@@ -30,6 +37,7 @@ REPO="$(cd "$HERE/../.." && pwd)"
 . "$HERE/lib/build-auth.sh"
 . "$HERE/lib/hosted-logos.sh"
 . "$HERE/lib/same-data-gate.sh"
+. "$HERE/lib/vercel-output.sh"
 # shellcheck source=../runlog/log.sh
 . "$REPO/scripts/runlog/log.sh"
 set -u
@@ -41,7 +49,7 @@ PORT="${SPX_BUILD_PGRST_PORT:-7790}"   # John's port block for spx-stats is 7700
 NAME="spx-build-pgrst-$$"
 
 SHA="" CHECK_ONLY=0 NO_DEPLOY=0 NO_PRUNE=0 FORCE=0 KEEP=0 TMP=""
-STAGE="" URL="" PRUNED=0 GUARD="not run" STARTED="" VERSION=""
+STAGE="" URL="" DPL="" PRUNED=0 GUARD="not run" VERSION="" REASON="" REMOTE=0 RESULT="" SIGNIN_NOTE="" LOGO_NOTE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --sha) SHA="${2:-}"; shift ;;
@@ -50,24 +58,27 @@ while [ $# -gt 0 ]; do
     --no-prune) NO_PRUNE=1 ;;
     --force) FORCE=1 ;;
     --keep) KEEP=1 ;;
-    -h|--help) sed -n '2,22p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    --remote-build) REMOTE=1 ;;
+    --result) RESULT="${2:-}"; shift ;;
+    -h|--help) sed -n '2,29p' "${BASH_SOURCE[0]}"; exit 0 ;;
     *) echo "unknown option: $1"; exit 2 ;;
   esac
   shift
 done
+case "$RESULT" in ''|/*) ;; *) RESULT="$PWD/$RESULT" ;; esac   # the script changes directory later
 
 say() { printf '%s deploy-prebuilt: %s\n' "$(date '+%H:%M:%S')" "$*"; }
-die() { say "STOP: $*"; exit 1; }
-stop_pgrst() { ds1_pgrst_stop "$NAME"; }
+die() { REASON="$*"; say "STOP: $*"; exit 1; }
+stop_pgrst() { [ "$REMOTE" = 1 ] || ds1_pgrst_stop "$NAME"; }
 # The run log (scripts/runlog): one entry for a run that built or deployed, whatever way it ended. A failed write never changes the exit code.
 log_run() {
   local rc="$1" outcome=ok detail
   [ "$CHECK_ONLY" = 0 ] && [ -n "$STAGE" ] || return 0
-  [ "$rc" = 0 ] || outcome=failed
+  case "$rc" in 0) ;; 3) outcome=warning ;; *) outcome=failed ;; esac
   [ -z "$VERSION" ] && [ -n "$TMP" ] && [ -f "$TMP/web/package.json" ] && VERSION="$(jq -r .version "$TMP/web/package.json" 2>/dev/null)"
   detail="$(jq -nc --arg sha "$SHA" --arg version "$VERSION" --arg url "$URL" --arg stage "$STAGE" --arg guard "$GUARD" --argjson pruned "$PRUNED" --argjson force "$FORCE" --argjson deployed "$([ -n "$URL" ] && echo true || echo false)" \
     '{sha:$sha, version:$version, deployment_url:$url, last_stage:$stage, deployed:$deployed, sign_in_guard:$guard, pruned:$pruned, forced:($force==1)}' 2>/dev/null || true)"
-  runlog_event deploy-prebuilt deploy "$outcome" "$([ "$outcome" = ok ] && echo deployed || echo "stopped at $STAGE"): $(printf '%s' "$SHA" | cut -c1-10) ${VERSION:+v$VERSION}" "$detail" \
+  runlog_event deploy-prebuilt deploy "$outcome" "$(case "$outcome" in ok) echo deployed ;; warning) echo "deployed, sign-in unverified" ;; *) echo "stopped at $STAGE" ;; esac): $(printf '%s' "$SHA" | cut -c1-10) ${VERSION:+v$VERSION}" "$detail" \
     --actor "$(runlog_actor)" --ref "$(printf '%s' "$SHA" | cut -c1-10)" ${URL:+--scope "$URL"} --alert-key deploy
 }
 cleanup() {
@@ -77,16 +88,26 @@ cleanup() {
     if [ "$KEEP" = 1 ] || [ "$NO_DEPLOY" = 1 ]; then say "kept $TMP"; else rm -rf "$TMP"; fi
   fi
   log_run "$rc"
+  [ -z "$RESULT" ] || jq -nc --argjson exit "$rc" --arg stage "$STAGE" --arg reason "$REASON" --arg url "$URL" --arg dpl "$DPL" --arg sign_in "$GUARD" --arg note "$SIGNIN_NOTE" --arg logos "$LOGO_NOTE" \
+    '{exit:$exit, stage:$stage, reason:$reason, url:$url, dpl:$dpl, sign_in:$sign_in, sign_in_note:$note, logo_copies:$logos}' > "$RESULT"
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
 
 # ---- 0. what we need ---------------------------------------------------------------------------------------------------------------
-for t in docker git python3 jq curl; do command -v "$t" >/dev/null 2>&1 || die "$t is not installed"; done
-docker info >/dev/null 2>&1 || die "Docker is not running"
+for t in git python3 jq curl; do command -v "$t" >/dev/null 2>&1 || die "$t is not installed"; done
+if [ "$REMOTE" = 0 ]; then
+  command -v docker >/dev/null 2>&1 || die "docker is not installed"
+  docker info >/dev/null 2>&1 || die "Docker is not running"
+else
+  [ "$CHECK_ONLY$NO_DEPLOY" = 00 ] || die "--remote-build builds on Vercel: it has no --check-only or --no-deploy"
+fi
 if [ "$CHECK_ONLY" = 0 ]; then
-  for t in vercel pnpm node; do command -v "$t" >/dev/null 2>&1 || die "$t is not installed"; done
-  node_ok || die "Node 22.18 or newer is needed"
+  command -v vercel >/dev/null 2>&1 || die "vercel is not installed"
+  if [ "$REMOTE" = 0 ]; then
+    for t in pnpm node; do command -v "$t" >/dev/null 2>&1 || die "$t is not installed"; done
+    node_ok || die "Node 22.18 or newer is needed"
+  fi
   vercel whoami --scope "$SCOPE" >/dev/null 2>&1 || die "vercel is not logged in (vercel login)"
   git -C "$REPO" fetch -q origin || die "git fetch failed"
   [ -n "$SHA" ] || SHA="origin/main"
@@ -95,6 +116,7 @@ if [ "$CHECK_ONLY" = 0 ]; then
   say "commit $(git -C "$REPO" rev-parse --short "$SHA")"
 fi
 STAGE="start"
+if [ "$REMOTE" = 0 ]; then
 lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1 && die "port $PORT is in use (SPX_BUILD_PGRST_PORT picks another in 7700-7799)"
 
 # ---- 1. PostgREST on DS1 -----------------------------------------------------------------------------------------------------------
@@ -120,6 +142,9 @@ case "$(same_data_gate "$rc" "$FORCE")" in
   *) die "could not compare DS1 with production (see above). Nothing was built" ;;
 esac
 [ "$CHECK_ONLY" = 1 ] && { say "check only: done"; exit 0; }
+else   # --remote-build: no PostgREST, no comparison
+  say "REMOTE BUILD: Vercel builds the site and reads PRODUCTION while it does (transfer allowance)"
+fi   # end of steps 1 and 2
 
 # ---- 3. a clean copy of the commit, linked -----------------------------------------------------------------------------------------
 STAGE="link and pull"
@@ -127,6 +152,7 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/spx-prebuilt.XXXXXX")"
 git -C "$REPO" archive "$SHA" | tar -x -C "$TMP" || die "git archive failed"
 cd "$TMP" || die "no temp dir"
 vercel link --yes --project "$PROJECT" --scope "$SCOPE" >/dev/null 2>&1 || die "vercel link failed"
+if [ "$REMOTE" = 0 ]; then
 vercel pull --yes --environment=production --scope "$SCOPE" >/dev/null 2>&1 || die "vercel pull failed"
 # The footer shows VERCEL_GIT_COMMIT_SHA, and the pulled file holds the last Git deployment's value: put this commit's in its place.
 ENVFILE=".vercel/.env.production.local"
@@ -150,16 +176,24 @@ fi
 # The deploy guard (AGENTS.md section 7): this build must have sign-in on, or every kept page is built signed-out (2026-10-15).
 [ -n "$AUTH_FLAG" ] || die "the project settings pulled from Vercel do not hold all three sign-in variables (AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, AUTH_SECRET), so the build would have no sign-in. Nothing was built or deployed. Check the project's Environment Variables for production, then run this again"
 say "linked and pulled project settings into $TMP"
+fi   # end of the settings a build on this Mac needs
 
 # ---- 3b. the logo files the site serves itself --------------------------------------------------------------------------------------
 # The SportsLogos.Net marks (/team-logos/sl/..., migration 108) are not in git: write them from DS1's archive into web/public before the build, so they ship
 # as static files. Stops (nothing built) when a logo a brand row points at is missing from the archive or its sha256 does not match.
 hosted_logos_export "$TMP/web"
-# The site's own small copies of every logo (docs/logos-serving.md): rendered from what the API names, from a source cache, so a build makes no request once it is warm.
-# It never stops the deploy: without them the logos keep their hot links.
-hosted_logos_render "$TMP/web" "$LOCAL"
+# The site's own small copies of every logo (docs/logos-serving.md): OFF unless SPX_LOGO_COPIES=1, because each file passes the invite gate (one function run per
+# logo per view) and whether they leave the gate is not decided. Rendered from what the API names, from a source cache. It never stops the deploy.
+LOGO_NOTE="logo copies: off (SPX_LOGO_COPIES=1 turns them on; waits for John's decision on the invite gate, docs/logos-serving.md)"
+if [ "${SPX_LOGO_COPIES:-0}" = 1 ]; then
+  hosted_logos_render "$TMP/web" "${LOCAL:-${SPX_LOGO_REST:-http://127.0.0.1:7750/}}"
+  if [ -f "$TMP/web/public/team-logos/manifest.json" ]; then LOGO_NOTE="logo copies: rendered"
+  else LOGO_NOTE="logo copies: NOT rendered (see the console); the logos keep their hot links"; fi
+fi
+say "$LOGO_NOTE"
 
 # ---- 4. build against DS1 ----------------------------------------------------------------------------------------------------------
+if [ "$REMOTE" = 0 ]; then
 STAGE="build"
 say "vercel build --prod (reads only $LOCAL)"
 SPX_REST_URL="$LOCAL" VERCEL_GIT_COMMIT_SHA="$SHA" vercel build --prod --yes --scope "$SCOPE" || die "the build failed"
@@ -173,19 +207,35 @@ n="$(grep -rIl "127\.0\.0\.1:$PORT" .vercel/output/functions 2>/dev/null | wc -l
 stop_pgrst
 say "built; PostgREST stopped"
 [ "$NO_DEPLOY" = 1 ] && { STAGE=""; say "--no-deploy: stopping here"; exit 0; }
+fi   # end of the build on this Mac
 
-# ---- 5. deploy prebuilt ------------------------------------------------------------------------------------------------------------
+# ---- 5. deploy -------------------------------------------------------------------------------------------------------------------------
 STAGE="deploy"
-say "vercel deploy --prebuilt --prod --archive=tgz (one upload, not thousands of files)"
-URL="$(vercel deploy --prebuilt --prod --archive=tgz --yes --scope "$SCOPE")" || die "the deploy failed"
+if [ "$REMOTE" = 0 ]; then
+  say "vercel deploy --prebuilt --prod --archive=tgz (one upload, not thousands of files)"
+  out="$(vercel deploy --prebuilt --prod --archive=tgz --yes --scope "$SCOPE")" || die "the deploy failed"
+else
+  say "vercel deploy --prod (Vercel builds it; nothing prints until the build is done)"
+  out="$(vercel deploy --prod --yes --scope "$SCOPE")" || die "the deploy failed"
+fi
+URL="$(vercel_url "$out")"; DPL="$(vercel_dpl "$out")"
+[ -n "$URL" ] || die "vercel deploy printed no URL, so the deployment may be live with sign-in unchecked: run scripts/mac/check-live-auth.sh and look at vercel list"
+[ -n "$DPL" ] || DPL="$(vercel_dpl "$(vercel inspect "$URL" --scope "$SCOPE" 2>&1)")"
 say "deployed: $URL"
-STAGE="sign-in guard (the deployment exists)"; GUARD="failed"
-say "spxn.com answers HTTP $(curl -s -o /dev/null -m 20 -w '%{http_code}' https://spxn.com/) (one request)"
+STAGE="sign-in guard (the deployment exists)"
 # The deploy guard (AGENTS.md section 7): sign-in must work on the live site. On failure this prints the rollback command and stops BEFORE the prune,
-# because the previous deployment is the way back.
-bash "$HERE/check-live-auth.sh" --new "$URL" || die "sign-in is broken on the live site (see above); the deployment was made, nothing was pruned. Roll back with the command above, fix the cause and deploy again"
+# because the previous deployment is the way back. Exit 3 is UNVERIFIED (check-live-auth.sh): not a failure, never reported as passed. The prune
+# below may run then, because it keeps the previous deployment.
+la="$(${SPX_CHECK_LIVE_AUTH:-bash "$HERE/check-live-auth.sh"} --new "$URL" 2>&1)"; larc=$?
+printf '%s\n' "$la"
+SIGNIN_NOTE="$(printf '%s\n' "$la" | tail -4 | tr '\n' ' ')"
+case "$larc" in
+  0) GUARD="ok" ;;
+  3) GUARD="unverified"; say "sign-in UNVERIFIED: nothing was checked on the live site" ;;
+  *) GUARD="failed"; die "sign-in is broken on the live site; the deployment was made, nothing was pruned. Roll back, fix the cause and deploy again. $SIGNIN_NOTE" ;;
+esac
 
-GUARD="passed"; STAGE="prune"
+STAGE="prune"
 # ---- 6. keep the live deployment and one previous ----------------------------------------------------------------------------------
 prune() {
   # AGENTS/CLAUDE rules: keep the newest two READY deployments (live + one previous), remove older READY ones and failed ones, one URL per call
@@ -206,4 +256,5 @@ prune() {
 }
 if [ "$NO_PRUNE" = 1 ]; then say "prune skipped"; else prune; fi
 STAGE="done"
+[ "$GUARD" = unverified ] && { say "done, SIGN-IN UNVERIFIED: $URL"; exit 3; }
 say "done: $URL"
