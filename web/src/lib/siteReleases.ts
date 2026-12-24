@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.181.2", date: "2026-12-24", href: "/cities",
+    title: "Moving a year slider no longer breaks a page in Safari",
+    text: "In Safari, moving a year slider to and fro could replace the page with an error message, because the page's address was changed too often. It is now changed a few times a second at most, and always ends on the years you chose. The city list keeps your search and your years in its address, and the venue list keeps your search, so a reload or a shared link shows the same list.",
+  },
   { version: "0.181.1", date: "2026-12-24",
     title: "Menus and map windows work from the keyboard",
     text: "The account menu, the compare and head-to-head pickers and the map windows can be opened, moved through and closed with the keyboard, and Escape goes back to the button they came from. A drag that starts inside a map window no longer closes it, and on a phone the account menu stays on the screen.",
