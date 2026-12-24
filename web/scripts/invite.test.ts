@@ -54,18 +54,22 @@ test("signed out: no session, no list read, a browser is drawn the kept invite p
   }
 });
 
-test("the kept invite page is one per language, chosen as the pages are: the cookie, then Accept-Language, then English", async () => {
+test("the kept invite page is one per language: the address's, and for a signed-in page's address the cookie, then Accept-Language", async () => {
   const nav = (h: Record<string, string>) => hdr({ "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", ...h });
   const to = async (h: Record<string, string>, pathname = "/nhl/2012-13") => {
     const { answer } = await decide(req({ pathname, search: "?view=wildcard", headers: nav(h) }), null);
     return answer.action === "kept" ? answer.to : answer.action;
   };
   assert.equal(await to({}), "/en/s/closed");
-  assert.equal(await to({ cookie: "spxn-locale=fr" }), "/fr/s/closed");
-  assert.equal(await to({ cookie: "x=1; spxn-locale=ja", "accept-language": "fr" }), "/ja/s/closed");
-  assert.equal(await to({ "accept-language": "fr-CA,fr;q=0.9,en;q=0.8" }), "/fr/s/closed");
-  assert.equal(await to({ "accept-language": "ja,en-US;q=0.9" }), "/ja/s/closed");
-  assert.equal(await to({ cookie: "spxn-locale=xx", "accept-language": "de,es;q=0.8" }), "/en/s/closed");
+  assert.equal(await to({}, "/fr/nhl/2012-13"), "/fr/s/closed");
+  assert.equal(await to({}, "/ja"), "/ja/s/closed");
+  // A public page's address says its language; nothing about the reader changes it.
+  assert.equal(await to({ cookie: "spxn-locale=fr", "accept-language": "ja" }), "/en/s/closed");
+  assert.equal(await to({ cookie: "spxn-locale=fr" }, "/ja/players"), "/ja/s/closed");
+  assert.equal(await to({ cookie: "spxn-locale=fr" }, "/me"), "/fr/s/closed");
+  assert.equal(await to({ cookie: "x=1; spxn-locale=ja", "accept-language": "fr" }, "/admin/data"), "/ja/s/closed");
+  assert.equal(await to({ "accept-language": "ja,en-US;q=0.9" }, "/me"), "/ja/s/closed");
+  assert.equal(await to({ cookie: "spxn-locale=xx", "accept-language": "de,es;q=0.8" }, "/me"), "/en/s/closed");
   // Every page address gets the same copy: nothing of the address reaches the kept page, so it cannot be drawn per address.
   for (const pathname of ["/", "/players", "/wp-login", "/closed", "/admin/data", "/me"]) assert.equal(await to({}, pathname), "/en/s/closed", pathname);
   assert.equal(closedPage("fr"), "/fr/s/closed");

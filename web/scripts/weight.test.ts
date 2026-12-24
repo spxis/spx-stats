@@ -598,7 +598,7 @@ test("the all-leagues trophies page names its cups by address and carries only t
   assert.ok(!page.includes("<TrophySprite") && page.includes("spriteFile"), "the cups are one file, not markup twice");
   assert.ok(page.includes("<TeamData teams={teams} logos={logos}>") && page.includes("trophyTeams("), "the page carries the addresses and fits of the clubs it names");
   assert.ok(!existsSync(new URL("../src/app/[locale]/s/trophies/layout.tsx", import.meta.url)), "no layout carries every league's team tables");
-  assert.ok(read("lib/routing.ts").includes('"trophy-sprite.svg"'), "the sprite file is a reserved root");
+  assert.ok(read("lib/locale.ts").includes('"trophy-sprite.svg"'), "the sprite file is a reserved root");
   assert.ok(read("components/TeamData.tsx").includes("logos.has(r.logo_file)"));
   // The clubs a trophies page draws are those of its holders, club board and runs; a person winning names no club.
   const info = { code: "nhl_stanley_cup", league: "nhl", kind: "championship", name: "Stanley Cup", description: null } as never;

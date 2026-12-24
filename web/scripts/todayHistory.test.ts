@@ -8,6 +8,7 @@ import { leagueEnded } from "../src/lib/leagueEnded.ts";
 import { newestFirst } from "../src/lib/todayHistory/order.ts";
 import { HISTORY_LEAGUES, HISTORY_SPORTS, hasHistory, historyHost, sportLeagues, sportOfLeague, type HistoryFact, type HistoryFile } from "../src/lib/todayHistory/types.ts";
 import { cupFinalText, isKind, KINDS, plainName, withoutDate } from "../src/lib/todayHistory/words.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:todayhistory (the `react-server` condition lets lib/todayHistory/day.ts import "server-only"). */
 
@@ -264,7 +265,7 @@ test("a kept page: the block is drawn in the browser from the reader's own day",
   assert.match(credits, /"meigen-sports": "Meigen Sports"/);
   assert.match(credits, /"koyomi-calendars": "Koyomi Calendars"/);
   assert.match(credits, /\| "meigen-sports" \| "koyomi-calendars";/);
-  assert.match(read("../src/lib/i18n/phrases.constants.ts"), /"history\.credit": "Facts: \{meigen\}\. Calendar page: \{koyomi\}\."/);
+  assert.equal(PHRASES["history.credit"], "Facts: {meigen}. Calendar page: {koyomi}.");
   assert.doesNotMatch(comp, /setInterval|setTimeout|cookies\(|headers\(|searchParams/);
   const route = read("../src/app/[locale]/s/[league]/rows/today/[day]/route.ts");
   assert.match(route, /export const revalidate = 2592000;/);
@@ -272,8 +273,8 @@ test("a kept page: the block is drawn in the browser from the reader's own day",
   const page = read("../src/app/[locale]/s/[league]/page.tsx");
   assert.match(page, /const showHistory = hasHistory\(lg\) && !!fam;/);
   assert.match(page, /\{showHistory \? <TodayInHistory host=\{historyHost\(lg\)!\} sport=\{say\(`league\.sport\.\$\{fam!\.sport\}`\)\} labelled=\{sportLeagues\(lg\)\.length > 1\} \/> : null\}/);
-  assert.match(read("../src/lib/i18n/phrases.constants.ts"), /"history\.title": "Today in \{sport\} history"/);
-  assert.match(read("../src/lib/i18n/phrases.constants.ts"), /"league\.sport\.football": "football"/);
+  assert.equal(PHRASES["history.title"], "Today in {sport} history");
+  assert.equal(PHRASES["league.sport.football"], "football");
 });
 
 test("the league page runs: heading and buttons, then the champion beside today in history, then the seasons, then the other leagues", () => {
@@ -298,5 +299,5 @@ test("an ended league says Final champion, a league still playing (or between se
   assert.equal(leagueEnded("nhl", null, 2026), false);
   const page = read("../src/app/[locale]/s/[league]/page.tsx");
   assert.match(page, /const champLabel = ended \? "trophy\.final" : "trophy\.latest";/);
-  assert.match(read("../src/lib/i18n/phrases.constants.ts"), /"trophy\.final": "Final champion"/);
+  assert.equal(PHRASES["trophy.final"], "Final champion");
 });

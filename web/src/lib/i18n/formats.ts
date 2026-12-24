@@ -1,4 +1,4 @@
-import { LOCALE_TAG, type Locale } from "@/lib/locale";
+import { LOCALE_TAG, type Locale } from "../locale.ts";
 
 /** Dates are calendar days kept as UTC midnight, so every format reads them in UTC. */
 const UTC = "UTC";

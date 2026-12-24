@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { createTranslator } from "next-intl";
+import { DEFAULT_LOCALE, LOCALES } from "../src/lib/locale.ts";
+import { nest, plainCatalogue, readFlat } from "./i18n-messages.ts";
 import { READBACK, TODO_KEYS } from "./i18n-review.constants.ts";
 import { SAME_AS_ENGLISH, SHEET_FILE, placeholders, scopedKeys, sheet } from "./i18n-sheet.ts";
 import { PHRASES, FR, JA } from "./catalogue.ts";
@@ -35,15 +38,32 @@ for (const [name, dictionary] of Object.entries(dictionaries)) {
   });
 }
 
-// The whole catalogue, not only the scoped files: a batch fix (scripts/i18n/batch.py apply) must not add a key or change a {placeholder}.
-for (const [name, dictionary] of Object.entries(dictionaries)) {
-  test(`${name}: no key English lacks, and every {placeholder} English has (whole catalogue)`, () => {
-    const own = Object.keys(dictionary);
-    assert.deepEqual(own.filter((k) => !(k in english)), []);
-    const bad = own.filter((k) => placeholders(dictionary[k] as string).join() !== placeholders(english[k] as string).join());
-    assert.deepEqual(bad, []);
+// Every message of every language the site lists. A message with no translation fails here unless messages/untranslated.json names it, and
+// a name that has been translated since has to come off that list.
+const untranslated = JSON.parse(readFileSync(new URL("../messages/untranslated.json", import.meta.url), "utf8")) as Record<string, string[]>;
+/** Messages whose translation words the sentence with other {placeholders} than the English does, as it always has. */
+const OTHER_PLACEHOLDERS = new Set(["ja country.countryLede"]);
+const source = readFlat("en"), plainSource = plainCatalogue("en");
+
+for (const lang of LOCALES.filter((l) => l !== DEFAULT_LOCALE)) {
+  const own = readFlat(lang);
+  test(`${lang}: every message is translated or listed as not yet, and the list is current`, () => {
+    assert.deepEqual(Object.keys(source).filter((k) => !(k in own)).sort(), untranslated[lang] ?? []);
+  });
+
+  test(`${lang}: no message English lacks, and every {placeholder} English has`, () => {
+    assert.deepEqual(Object.keys(own).filter((k) => !(k in source)), []);
+    const bad = Object.entries(plainCatalogue(lang)).filter(([k, text]) => !OTHER_PLACEHOLDERS.has(`${lang} ${k}`) && placeholders(text).join() !== placeholders(plainSource[k] as string).join());
+    assert.deepEqual(bad.map(([k]) => k), []);
   });
 }
+
+test("every message of every language is one ICU can read", () => {
+  for (const lang of LOCALES) {
+    const t = createTranslator({ locale: lang, messages: nest(readFlat(lang)) as never, onError: (e) => { throw e; } }) as unknown as (key: string, values: Record<string, string | number>) => string;
+    for (const [key, message] of Object.entries(readFlat(lang))) t(key, Object.fromEntries([...message.matchAll(/\{(\w+)[,}]/g)].map((m) => [m[1], 2])));
+  }
+});
 
 test("every Japanese line on the sheet has a reading, and no reading is left over", () => {
   const listed = new Set([...keys, ...TODO_KEYS]);

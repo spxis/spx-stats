@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { localePath } from "../src/lib/locale.ts";
 /**
  * The header at every width: the open sport's links (Scores, All-time, More hockey) share one line, no two items overlap or run off the page, the page
  * does not scroll sideways, and the header is as tall signed in as signed out. Opens real pages in Chromium, in English, French and Japanese (the words
@@ -46,10 +47,10 @@ for (const locale of LOCALES) {
           for (const signedIn of [false, true]) {
             const where = `${locale} ${path} ${width}px ${signedIn ? "signed in" : "signed out"}`;
             const ctx = await browser.newContext({ viewport: { width, height: 500 } });
-            await ctx.addCookies([{ name: "spxn-locale", value: locale, url: BASE! }, ...(signedIn ? [{ name: "spxn-in", value: "1", url: BASE! }] : [])]);
+            if (signedIn) await ctx.addCookies([{ name: "spxn-in", value: "1", url: BASE! }]);
             const page = await ctx.newPage();
             if (signedIn) await page.route("**/api/me", (r) => r.fulfill({ json: { user: { name: "John Morris", email: "j@example.com", image: null, admin: false }, bar: null } }));
-            await page.goto(`${BASE}${path}`, { waitUntil: "load" });
+            await page.goto(`${BASE}${localePath(locale, path)}`, { waitUntil: "load" });
             await page.waitForLoadState("networkidle").catch(() => {});
             if (signedIn) await page.waitForSelector("header .usermenu-btn");
             await page.waitForTimeout(300);

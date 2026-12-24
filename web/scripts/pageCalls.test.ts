@@ -144,9 +144,8 @@ test("closed site: a signed-out view of any address is the kept invite page (a c
   }
   try {
     const origin = new URL(CLOSED).origin;
-    for (const [path, cookie, lang] of [["/nhl/2012-13?view=wildcard", "", "en"], ["/players", "fr", "fr"], ["/no-such-page", "ja", "ja"]] as const) {
+    for (const [path, lang] of [["/nhl/2012-13?view=wildcard", "en"], ["/fr/players", "fr"], ["/ja/no-such-page", "ja"]] as const) {
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-      if (cookie) await ctx.addCookies([{ name: "spxn-locale", value: cookie, url: CLOSED }]);
       const page = await ctx.newPage();
       const through: string[] = [];
       page.on("request", (req) => {

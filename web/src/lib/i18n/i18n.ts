@@ -1,6 +1,6 @@
-import type { Locale } from "@/lib/locale";
-import { formatsFor, type DateFormats } from "./formats";
-import type { PhraseKey, PluralBase } from "./phrases.constants";
+import type { Locale } from "../locale.ts";
+import { formatsFor, type DateFormats } from "./formats.ts";
+import type { PhraseKey, PluralBase } from "./phrases.constants.ts";
 
 export type { PluralBase };
 

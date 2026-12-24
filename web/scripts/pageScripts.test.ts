@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FR, JA } from "./catalogue.ts";
 
+import { localePath } from "../src/lib/locale.ts";
 /**
  * JavaScript one page view downloads. The HTML is budgeted (pnpm test:weight) and the server calls are budgeted (pnpm test:pagecalls); this is what a phone also
  * has to download, parse and run before the page answers a touch. It opens one page of each main kind in a real browser at phone width, scrolls to the bottom,
@@ -68,7 +69,7 @@ async function browserOrReason() {
 async function scriptsOf(browser: import("playwright-core").Browser, path: string, locale?: "fr" | "ja"): Promise<Script[]> {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   try {
-    await ctx.addCookies([{ name: "spxn-in", value: "1", url: BASE! }, ...(locale ? [{ name: "spxn-locale", value: locale, url: BASE! }] : [])]);
+    await ctx.addCookies([{ name: "spxn-in", value: "1", url: BASE! }]);
     await ctx.addInitScript(() => { try { localStorage.setItem("spxn-probed", "1"); } catch { /* storage may be blocked */ } });
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
@@ -78,7 +79,7 @@ async function scriptsOf(browser: import("playwright-core").Browser, path: strin
     cdp.on("Network.responseReceived", (e) => { if (e.type === "Script") found.set(e.requestId, { url: new URL(e.response.url).pathname, raw: 0, gz: 0 }); });
     cdp.on("Network.dataReceived", (e) => { const s = found.get(e.requestId); if (s) s.raw += e.dataLength; });
     cdp.on("Network.loadingFinished", (e) => { const s = found.get(e.requestId); if (s) s.gz = e.encodedDataLength; });
-    await page.goto(`${BASE}${path}`, { waitUntil: "load" });
+    await page.goto(`${BASE}${localePath(locale ?? "en", path)}`, { waitUntil: "load" });
     await page.waitForLoadState("networkidle").catch(() => {});
     await page.waitForTimeout(1500);
     for (let i = 0; i < 80; i++) {

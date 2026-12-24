@@ -185,7 +185,7 @@ export const READBACK: Readonly<Record<string, string>> = {
   "fig.share": "Winning rate (the usual Japanese baseball term for win percentage).",
   "donut.share": "Winning rate.",
   "result.tie": "Draws.",
-  "stat.otl.name": "Extra-time defeats.",
+  "statName.otl": "Extra-time defeats.",
   "col.venue": "Venue.",
   "col.location": "Location / address.",
   "team.venues": "Home grounds (where the team is based).",
@@ -219,7 +219,7 @@ export const READBACK: Readonly<Record<string, string>> = {
 export const TODO_KEYS: readonly string[] = [
   "result.otl",
   "result.lostOt",
-  "stat.otl.name",
+  "statName.otl",
   "result.tie",
   "split.road",
   "season.defending",

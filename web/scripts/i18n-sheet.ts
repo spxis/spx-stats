@@ -87,7 +87,7 @@ function rows(items: { key: string; place: string }[]): string {
 
 const HEAD = "| Where a reader meets it | English on the site | French | Japanese | What the Japanese says back | Correction |\n| --- | --- | --- | --- | --- | --- |";
 
-/** The review sheet, built from the dictionaries the site renders from. */
+/** The review sheet, built from the messages the site renders from. */
 export function sheet(): string {
   const { found } = scopedKeys();
   const scoped = new Set(found.map((f) => f.key));
@@ -95,11 +95,11 @@ export function sheet(): string {
   const todo = TODO_KEYS.filter((k) => !scoped.has(k)).map((key) => ({ key, place: "Elsewhere on the site" }));
   return `# French and Japanese review sheet
 
-**Generated from the code. Do not edit by hand. Edit \`src/lib/i18n/dictionaries/\` (and the readings in**
+**Generated from the code. Do not edit by hand. Edit \`messages/<language>/\` (and the readings in**
 **\`scripts/i18n-review.constants.ts\`), then run \`pnpm i18n:review\`. \`pnpm test:i18n\` fails when this file is stale.**
 
 The French (Canada) and Japanese here were written by a machine. English is the source
-(\`src/lib/i18n/phrases.constants.ts\`). Rows are in the order a reader meets them: the header and footer are on
+(\`messages/en/\`). Rows are in the order a reader meets them: the header and footer are on
 every page, so they come first, then the About, Terms and Privacy pages in the order the text appears on the page.
 
 **What the Japanese says back** is a literal reading of the Japanese returned to English, so the site's owner, who
