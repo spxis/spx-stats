@@ -138,7 +138,7 @@ unset PGPASSWORD
 case "$(same_data_gate "$rc" "$FORCE")" in
   ok) say "DS1 and production serve the same data" ;;
   warn) say "DIFFERENT, going on because of --force" ;;
-  differ) die "DS1 is not what production serves (see above). Approve or finish the open releases and let the drift check run, or use --force" ;;
+  differ) die "DS1 is not what production serves (see above). Approve or finish the open releases and let the drift check run, or run scripts/mac/deploy-prebuilt.sh --force yourself" ;;
   *) die "could not compare DS1 with production (see above). Nothing was built" ;;
 esac
 [ "$CHECK_ONLY" = 1 ] && { say "check only: done"; exit 0; }
