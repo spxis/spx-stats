@@ -105,6 +105,7 @@ expect "the build reads the local PostgREST" "logged '^build SPX_REST_URL=http:/
 expect "it uploads the prebuilt output" "logged '^vercel deploy --prebuilt --prod'"
 expect "the result file names the url, the dpl id and a good sign-in" "[ \$(res url) = https://spx-stats-new.vercel.app ] && [ \$(res dpl) = dpl_StubDeploy1 ] && [ \$(res sign_in) = ok ] && [ \$(res exit) = 0 ]"
 expect "only the third deployment is removed" "[ \$(grep -c '^vercel remove' $LOG) = 1 ] && logged '^vercel remove spx-stats-older\.'"
+expect "each removal names its deployment: without that the CLI refuses" "logged '^vercel remove (spx-stats-older\.[^ ]+) --safe --confirm-name \1 '"
 expect "logo copies are off by default: no render" "! logged '^logo-render' && res logo_copies | grep -q '^logo copies: off'"
 run SPX_LOGO_COPIES=1 --
 expect "SPX_LOGO_COPIES=1 renders them from the local PostgREST, before the build" "logged '^logo-render .*--rest http://127.0.0.1:7790/' && [ \$(line '^logo-render') -lt \$(line '^vercel build') ] && [ \"\$(res logo_copies)\" = 'logo copies: rendered' ]"

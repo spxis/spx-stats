@@ -37,7 +37,7 @@ production on 2026-10-14). One command from the repo root builds the pages from 
   and `spx-stats TURSO_READ_TOKEN`), never counted as production differences; with no Turso credentials they are skipped with a printed `SKIPPED` line.
 - It then takes a clean `git archive` of the commit, runs `vercel link` and `vercel pull`, writes the hosted logo files from DS1, runs `vercel build --prod` with
   `SPX_REST_URL=http://127.0.0.1:7790/` and `vercel deploy --prebuilt --prod`, stops the container by name, runs the sign-in check, and prunes
-  Vercel to the live deployment and one previous (plus the pinned `spx-stats-1p836thn0`, one `vercel remove --safe` per URL).
+  Vercel to the live deployment and one previous (plus the pinned `spx-stats-1p836thn0`, one `vercel remove "<url>" --safe --confirm-name "<url>"` per URL).
 - The site's own small logo copies are rendered only with `SPX_LOGO_COPIES=1` (default off, [logos-serving.md](logos-serving.md)).
 - Exit codes: 0 done; 3 deployed but sign-in UNVERIFIED; 1 stopped, with the reason printed.
 - `SPX_REST_URL` is read by `web/src/lib/api/config.ts` and accepted only for `127.0.0.1`/`localhost` (`pnpm test:resturl`). It is never set on

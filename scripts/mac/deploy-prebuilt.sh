@@ -250,7 +250,7 @@ prune() {
     [ "$list" != "$prev" ] || { say "prune: the rest could not be removed (aliased); leaving them"; return 0; }
     prev="$list"
     for u in $list; do
-      perl -e 'alarm 90; exec @ARGV' vercel remove "$u" --safe --yes --scope "$SCOPE" >/dev/null 2>&1 && { PRUNED=$((PRUNED + 1)); say "prune: removed $u"; } || say "prune: kept $u"
+      perl -e 'alarm 90; exec @ARGV' vercel remove "$u" --safe --confirm-name "$u" --scope "$SCOPE" >/dev/null 2>&1 && { PRUNED=$((PRUNED + 1)); say "prune: removed $u"; } || say "prune: kept $u"
     done
   done
 }
