@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { LOCS, parseLoc, type Loc } from "@/lib/loc";
-import { replaceQuery } from "@/lib/urlQuery";
+import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import "./team.css";
 
@@ -18,7 +18,7 @@ const subscribe = (notify: () => void) => {
  * written back without a navigation. Every switch on the page follows the same value.
  */
 export function useLocParam(): [Loc, (loc: Loc) => void] {
-  const text = useSyncExternalStore(subscribe, () => new URLSearchParams(location.search).get("loc") ?? "", () => "");
+  const text = useSyncExternalStore(subscribe, () => new URLSearchParams(currentSearch()).get("loc") ?? "", () => "");
   const loc = parseLoc(text);
   const set = (next: Loc) => { replaceQuery({ loc: next === "all" ? null : next }); listeners.forEach((l) => l()); };
   return [loc, set];

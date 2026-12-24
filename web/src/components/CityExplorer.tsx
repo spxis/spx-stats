@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useDeferredValue, useId, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
 import { fmt3 } from "@/lib/format";
 import { fold } from "@/lib/fold";
 import { winShare } from "@/lib/cityModel";
 import { tableOf } from "@/lib/sort";
+import { currentSearch, replaceQuery } from "@/lib/urlQuery";
+import { rangeFromQuery } from "@/lib/yearRange";
 import { FlagIcon } from "./FlagIcon";
 import { Credits } from "./Credits";
 import { MapViewer } from "./MapViewer";
@@ -45,7 +47,8 @@ function count(c: CityListRow, from: number, to: number): Counted {
 /**
  * The cities list: search, a year-range slider, a sortable table and a map of the cities. Everything is filtered in the browser from the
  * one list the page was drawn with, so the page stays a kept, static copy. The range narrows the cities to those with a club season in it
- * and adds their clubs, seasons, titles and win share up for those years only.
+ * and adds their clubs, seasons, titles and win share up for those years only. The search and the range are kept in the address
+ * (?q=&from=&to=) and read once the page is on screen.
  */
 export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[]; min: number; max: number; flags: Record<string, true> }) {
   const { say, fmt, plural, locale } = useSpeaker();
@@ -53,6 +56,23 @@ export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[
   const [q, setQ] = useState("");
   const [range, setRange] = useState({ from: min, to: max });
   const wanted = useDeferredValue({ q, ...range });
+
+  useEffect(() => {
+    const read = () => {
+      const a = new URLSearchParams(currentSearch());
+      setQ((a.get("q") ?? "").slice(0, 60));
+      setRange(rangeFromQuery(a.get("from") ?? "", a.get("to") ?? "", min, max) ?? { from: min, to: max });
+    };
+    read();
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
+  }, [min, max]);
+  const search = (text: string) => { setQ(text); replaceQuery({ q: text.trim() ? text : null }); };
+  const choose = (from: number, to: number, final: boolean) => {
+    setRange({ from, to });
+    const full = from <= min && to >= max;
+    if (final) replaceQuery({ from: full ? null : String(from), to: full ? null : String(to) });
+  };
 
   const searchText = useMemo(() => new Map(cities.map((c) => [c.slug, fold([c.name, c.nameFr, c.region, c.metroName, ...c.clubs].filter(Boolean).join(" "))])), [cities]);
   const shown = useMemo(() => {
@@ -95,10 +115,10 @@ export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[
     <>
       <div className="controls cityfind">
         <label htmlFor={`${uid}-q`} className="sr-only">{say("cities.search")}</label>
-        <input id={`${uid}-q`} type="search" value={q} placeholder={say("cities.search")} maxLength={60} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+        <input id={`${uid}-q`} type="search" value={q} placeholder={say("cities.search")} maxLength={60} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search" onChange={(e) => search(e.target.value)} />
         <p className="note" role="status" aria-live="polite">{plural("count.cities", shown.length)}</p>
       </div>
-      <YearRange min={min} max={max} from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })} />
+      <YearRange min={min} max={max} from={range.from} to={range.to} onChange={choose} />
       {shown.length ? (
         <>
           <div className="scroll citytable"><SortTable {...table} def="titles.desc" label={say("cities.title")} /></div>

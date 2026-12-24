@@ -5,7 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTr
 import Link from "./Link";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { formatSort, parseSort, sortRows, type SortColumn, type SortKey, type SortRow } from "@/lib/sort";
-import { hrefWith, replaceQuery } from "@/lib/urlQuery";
+import { currentSearch, hrefWith, replaceQuery } from "@/lib/urlQuery";
 import { idleLink, type RowLink } from "./rowLink";
 
 const subscribe = (notify: () => void) => {
@@ -86,7 +86,7 @@ export function SortTable({ columns, rows, param = "sort", def = null, initial, 
   const defSpec = useMemo(() => parseSort(def, known), [def, known]);
 
   // A static page cannot know the address, so the table reads it once it is on screen (the server render uses the default).
-  const urlValue = useSyncExternalStore(subscribe, () => new URLSearchParams(location.search).get(param) ?? "", () => "");
+  const urlValue = useSyncExternalStore(subscribe, () => new URLSearchParams(currentSearch()).get(param) ?? "", () => "");
   const fromUrl = useMemo(() => parseSort(urlValue, known), [urlValue, known]);
 
   // What the reader pressed since the page was drawn. A page the server renders per request hands over the sort it read

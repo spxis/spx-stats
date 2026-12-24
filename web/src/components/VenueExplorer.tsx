@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { Fragment, useDeferredValue, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { fold } from "@/lib/fold";
 import { tableOf } from "@/lib/sort";
-import { replaceQuery } from "@/lib/urlQuery";
+import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { venueCountryName } from "@/lib/venueCountry";
 import { isSoccerLeague } from "@/lib/venueSoccerRows";
 import { roofWord, stateWord, surfaceWord } from "@/lib/venueSurface";
@@ -29,7 +29,7 @@ const FUTURE_KEY = { proposed: "venuesPage.futureProposed", approved: "venuesPag
 /**
  * The venues page: filters (league, current or former, country, conference and division, years used), a map of the venues that pass and
  * a sortable table of them. Everything is filtered in the browser from the one list the page was drawn with, so the page stays a kept,
- * static copy (the rows arrive once, packed: venueWire.ts); the choices are kept in the address (?league=&status=&visited=&nat=&conf=&div=&from=&to=) and read once the page is on screen.
+ * static copy (the rows arrive once, packed: venueWire.ts); the choices are kept in the address (?q=&league=&status=&visited=&nat=&conf=&div=&from=&to=) and read once the page is on screen.
  * The reader's own "visited" list (VenueVisits.tsx) lives in the browser only: the server never draws any of it, and the page reads it once it is on screen.
  *
  * Dots are coloured by league (grey for a venue several leagues used) and a venue no club plays at now is a hollow ring, so the
@@ -56,7 +56,11 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
 
   // A kept page is drawn once for everyone: the choices in the address are read here, once it is on screen, and again on back and forward.
   useEffect(() => {
-    const read = () => setF(readFilter(location.search, bounds, leagues));
+    const read = () => {
+      const now = currentSearch();
+      setF(readFilter(now, bounds, leagues));
+      setQ((new URLSearchParams(now).get("q") ?? "").slice(0, 60));
+    };
     read();
     ready.current = true;
     window.addEventListener("popstate", read);
@@ -68,6 +72,7 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
     setPicked(null);
     if (ready.current) replaceQuery(filterQuery(merged, bounds));
   };
+  const find = (text: string) => { setQ(text); replaceQuery({ q: text.trim() ? text : null }); };
 
   const search = useMemo(() => new Map(venues.map((v) => [v.id, fold([v.name, v.former, v.place, ...v.clubs.map((c) => c.name)].filter(Boolean).join(" "))])), [venues]);
   // The list is a dependency only while the visited filter is on, so marking a venue does not redraw the map (and lose its zoom) otherwise.
@@ -194,7 +199,7 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
     <>
       <div className="controls cityfind venuefind">
         <label htmlFor={`${uid}-q`} className="sr-only">{say("venuesPage.search")}</label>
-        <input id={`${uid}-q`} type="search" value={q} placeholder={say("venuesPage.search")} maxLength={60} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+        <input id={`${uid}-q`} type="search" value={q} placeholder={say("venuesPage.search")} maxLength={60} autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search" onChange={(e) => find(e.target.value)} />
         <p className="note" role="status" aria-live="polite">{plural("count.venues", shown.length)}</p>
       </div>
       <div className="visitslot">

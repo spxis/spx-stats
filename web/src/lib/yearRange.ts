@@ -4,6 +4,7 @@
     sight meanwhile (RANGE_HOLD_SCRIPT), so the full range is never painted when another one is wanted. */
 
 import { LEAGUE_CODES } from "./leagues.ts";
+import { currentSearch, putSearch } from "./urlQuery.ts";
 
 const KEY = "spxn-range";
 
@@ -46,7 +47,7 @@ function whole(v: string | null): string {
 /** The range as text, "from-to" ("-to", "from-" when one end is missing), or "" for none. The address wins over storage. */
 function readRaw(): string {
   try {
-    const q = new URLSearchParams(window.location.search);
+    const q = new URLSearchParams(currentSearch());
     const f = whole(q.get("from")), t = whole(q.get("to"));
     if (f || t) return `${f}-${t}`;
   } catch { /* no address to read */ }
@@ -136,11 +137,10 @@ export function rangeFromQuery(from: string, to: string, min: number, max: numbe
 /** Puts the range in the address without a navigation; the full range leaves the address plain. */
 export function writeAddress(r: YearSpan, min: number, max: number): void {
   try {
-    const url = new URL(window.location.href);
-    if (r.from <= min && r.to >= max) { url.searchParams.delete("from"); url.searchParams.delete("to"); }
-    else { url.searchParams.set("from", String(r.from)); url.searchParams.set("to", String(r.to)); }
-    const next = url.pathname + url.search + url.hash;
-    if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, "", next);
+    const q = new URLSearchParams(currentSearch());
+    if (r.from <= min && r.to >= max) { q.delete("from"); q.delete("to"); }
+    else { q.set("from", String(r.from)); q.set("to", String(r.to)); }
+    putSearch(`?${q}`, () => window.history.state);
   } catch { /* the address stays as it is */ }
 }
 
@@ -164,7 +164,7 @@ export function savedRange(key: string = KEY): string {
     saved for the home chart never reaches them. */
 export function addressRange(): string {
   try {
-    const q = new URLSearchParams(window.location.search);
+    const q = new URLSearchParams(currentSearch());
     const f = whole(q.get("from")), t = whole(q.get("to"));
     return f || t ? `${f}-${t}` : "";
   } catch { return ""; }

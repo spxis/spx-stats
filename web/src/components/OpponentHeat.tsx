@@ -9,7 +9,7 @@ import {
   MIN_GAMES, buildGrid, choiceQuery, defaultDir, readChoice, sortRows, winShare,
   type HeatChoice, type HeatDir, type HeatOpp, type HeatPhase, type HeatRow, type HeatSort, type OpponentHeatView, type Rec,
 } from "@/lib/opponentHeat";
-import { replaceQuery } from "@/lib/urlQuery";
+import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { useHeatCard } from "./HeatCard";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { TipLines } from "./Tooltip";
@@ -17,7 +17,7 @@ import "./opheat.css";
 
 // The toggles live in the address (?hphase=&hsort=&hdir=&hlg=&hmin=) and are read here, in the browser: the team page stays one kept copy and a choice costs the server nothing.
 const listeners = new Set<() => void>();
-const snapshot = () => window.location.search;
+const snapshot = currentSearch;
 function subscribe(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("popstate", cb);

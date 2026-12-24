@@ -11,7 +11,7 @@ import {
 } from "@/lib/teamBoard";
 import { unpackTeams, type TeamsWire } from "@/lib/teamWire";
 import { currentGroups, placeText, type Conf, type Div } from "@/lib/teamGroups";
-import { replaceQuery } from "@/lib/urlQuery";
+import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { RANGE_PAGES, releaseRangeHold, saveRange, savedRange } from "@/lib/yearRange";
 import { PageFlag } from "./PageFlag";
 import { Pager } from "./Pager";
@@ -34,7 +34,7 @@ const SPLIT = "\u0000";
 // The address is the board's one source of truth: the filters, the sort and the page are read from it, and a change writes it (no request) and tells the board.
 const listeners = new Set<() => void>();
 const snapshot = () => {
-  try { return window.location.search + SPLIT + savedRange(RANGE_KEY); } catch { return SPLIT; }
+  try { return currentSearch() + SPLIT + savedRange(RANGE_KEY); } catch { return SPLIT; }
 };
 function subscribe(cb: () => void) {
   listeners.add(cb);

@@ -6,6 +6,7 @@ import { clubKey, groupViews, indexRefs, unpackRef, playerPresets, peakRun, type
 import { readBoard, type BoardWire } from "@/lib/playerBoardWire";
 import { parsePlayerState, playerRangeKey, playerStateText, type PlayerState } from "@/lib/playerRange";
 import { releaseRangeHold, saveRange, savedRange } from "@/lib/yearRange";
+import { currentSearch, putSearch } from "@/lib/urlQuery";
 import { seasonLabel } from "@/lib/leagues";
 import { SPRAY_FROM } from "@/lib/playerSpray";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -36,7 +37,7 @@ function ownQuery(search: string): string {
 function readQuery(): string {
   if (chosen !== undefined) return chosen;
   try {
-    const own = ownQuery(window.location.search);
+    const own = ownQuery(currentSearch());
     const q = new URLSearchParams(own);
     if (q.has("from") || q.has("to") || q.has("season")) return own;
     const saved = /^(\d{1,4})-(\d{1,4})$/.exec(savedRange(playerRangeKey(window.location.pathname)));
@@ -54,11 +55,10 @@ const subscribe = (cb: () => void) => {
 /** Puts the board's keys in the address (other keys, like a table's sort, stay) without adding history. */
 function writeQuery(text: string) {
   try {
-    const url = new URL(window.location.href);
-    for (const k of KEYS) url.searchParams.delete(k);
-    new URLSearchParams(text).forEach((v, k) => url.searchParams.set(k, v));
-    const next = url.pathname + url.search + url.hash;
-    if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, "", next);
+    const q = new URLSearchParams(currentSearch());
+    for (const k of KEYS) q.delete(k);
+    new URLSearchParams(text).forEach((v, k) => q.set(k, v));
+    putSearch(`?${q}`, () => window.history.state);
   } catch { /* the address stays as it is */ }
 }
 

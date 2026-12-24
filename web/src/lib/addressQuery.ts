@@ -7,10 +7,12 @@
  * of it, and `writeParams` changes some values in the address without a navigation and tells the subscribers.
  */
 
+import { currentSearch, putSearch } from "./urlQuery.ts";
+
 const listeners = new Set<() => void>();
 
 export const addressSearch = (): string => {
-  try { return window.location.search; } catch { return ""; }
+  try { return currentSearch(); } catch { return ""; }
 };
 export const serverSearch = (): string => "";
 
@@ -28,12 +30,11 @@ export function readParam(search: string, key: string): string {
 /** Sets (or, for "", removes) parameters in the address, keeping the rest, and tells the subscribers. */
 export function writeParams(changes: Record<string, string>): void {
   try {
-    const url = new URL(window.location.href);
+    const q = new URLSearchParams(currentSearch());
     for (const [k, v] of Object.entries(changes)) {
-      if (v) url.searchParams.set(k, v); else url.searchParams.delete(k);
+      if (v) q.set(k, v); else q.delete(k);
     }
-    const next = url.pathname + url.search + url.hash;
-    if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(window.history.state, "", next);
+    putSearch(`?${q}`, () => window.history.state);
   } catch { /* the address stays as it is */ }
   listeners.forEach((cb) => cb());
 }
