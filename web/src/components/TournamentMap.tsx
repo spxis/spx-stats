@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChizuMount } from "@johnmorrisdotca/chizu/mount";
 import { joinList } from "@/lib/people-format";

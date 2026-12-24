@@ -1,7 +1,8 @@
 "use client";
 
 import IntentLink from "@/components/IntentLink";
-import { useRouter, useSelectedLayoutSegments } from "next/navigation";
+import { useSelectedLayoutSegments } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import type { MouseEvent } from "react";
 import { codeLabel, familyOf, FOOTBALL_LEAGUES, menuEntries, menuFamilyOf, MORE_HOCKEY_PATH } from "@/lib/leagueFamilies";
 import { isLeague, isMoreHockey } from "@/lib/leagues";

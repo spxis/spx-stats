@@ -122,7 +122,7 @@ const SKATER: GroupDef = {
     { ref: "pts_pg", label: "radar.pts_pg", get: (s) => div(num(s, "pts"), gp(s)) }, { ref: "sog_pg", label: "radar.sog_pg", get: (s) => div(num(s, "sog"), gp(s)) },
     { ref: "pm_pg", label: "radar.pm_pg", get: (s) => div(num(s, "pm"), gp(s)) },
   ],
-  split: { id: "ga", label: "split.ga", parts: [{ key: "g", label: "stat.g.name", get: (s) => num(s, "g") }, { key: "a", label: "stat.a.name", get: (s) => num(s, "a") }] },
+  split: { id: "ga", label: "split.ga", parts: [{ key: "g", label: "statName.g", get: (s) => num(s, "g") }, { key: "a", label: "statName.a", get: (s) => num(s, "a") }] },
 };
 
 const GOALIE: GroupDef = {
@@ -141,8 +141,8 @@ const GOALIE: GroupDef = {
     { ref: "gaa", label: "radar.gaa", low: true, get: (s) => { const q = div(num(s, "ga"), num(s, "toi")); return q == null ? null : q * 3600; } },
     { ref: "w_pg", label: "radar.w_pg", get: (s) => div(num(s, "w"), gp(s)) }, { ref: "so_pg", label: "radar.so_pg", get: (s) => div(num(s, "so"), gp(s)) },
   ],
-  split: { id: "wl", label: "split.wl", parts: [{ key: "w", label: "stat.w.name", get: (s) => num(s, "w") }, { key: "l", label: "stat.l.name", get: (s) => num(s, "l") },
-    { key: "t", label: "stat.t.name", get: (s) => num(s, "t") }, { key: "otl", label: "stat.otl.name", get: (s) => num(s, "otl") }] },
+  split: { id: "wl", label: "split.wl", parts: [{ key: "w", label: "statName.w", get: (s) => num(s, "w") }, { key: "l", label: "statName.l", get: (s) => num(s, "l") },
+    { key: "t", label: "statName.t", get: (s) => num(s, "t") }, { key: "otl", label: "statName.otl", get: (s) => num(s, "otl") }] },
 };
 
 const BATTING: GroupDef = {
@@ -166,7 +166,7 @@ const BATTING: GroupDef = {
   ],
   split: { id: "hits", label: "split.hits", parts: [
     { key: "1b", label: "split.single", get: (s) => { const h = num(s, "h"); return h == null ? null : h - (num(s, "2b") ?? 0) - (num(s, "3b") ?? 0) - (num(s, "hr") ?? 0); } },
-    { key: "2b", label: "stat.dbl.name", get: (s) => num(s, "2b") }, { key: "3b", label: "stat.tpl.name", get: (s) => num(s, "3b") }, { key: "hr", label: "stat.hr.name", get: (s) => num(s, "hr") }] },
+    { key: "2b", label: "statName.dbl", get: (s) => num(s, "2b") }, { key: "3b", label: "statName.tpl", get: (s) => num(s, "3b") }, { key: "hr", label: "statName.hr", get: (s) => num(s, "hr") }] },
 };
 
 const per9 = (top: string): Per => ({ unit: "nine", get: (s) => { const q = div(num(s, top), num(s, "ipouts")); return q == null ? null : q * 27; } });
@@ -187,7 +187,7 @@ const PITCHING: GroupDef = {
     { ref: "bb9", label: "radar.bb9", low: true, get: (s) => { const q = div(num(s, "bb"), num(s, "ipouts")); return q == null ? null : q * 27; } },
     { ref: "hr9", label: "radar.hr9", low: true, get: (s) => { const q = div(num(s, "hr"), num(s, "ipouts")); return q == null ? null : q * 27; } },
   ],
-  split: { id: "wl", label: "split.wl", parts: [{ key: "w", label: "stat.w.name", get: (s) => num(s, "w") }, { key: "l", label: "stat.l.name", get: (s) => num(s, "l") }] },
+  split: { id: "wl", label: "split.wl", parts: [{ key: "w", label: "statName.w", get: (s) => num(s, "w") }, { key: "l", label: "statName.l", get: (s) => num(s, "l") }] },
 };
 
 // ---- basketball and football (migration 101 and db/build/181_stats_*.sql): one group per kind of line; a quarterback has passing and rushing --------
@@ -231,8 +231,8 @@ const PASSING: GroupDef = {
     { ref: "td_pg", label: "radar.td_pg", get: ratio("td", "gp") }, { ref: "yds_pg", label: "radar.yds_pg", get: ratio("yds", "gp") },
     { ref: "int_pg", label: "radar.int_pg", low: true, get: ratio("int", "gp") },
   ],
-  split: { id: "pass", label: "split.pass", parts: [{ key: "cmp", label: "stat.cmp.name", get: (s) => num(s, "cmp") },
-    { key: "inc", label: "stat.inc.name", get: (s) => { const a = num(s, "att"), c = num(s, "cmp"); return a == null || c == null ? null : Math.max(0, a - c); } }] },
+  split: { id: "pass", label: "split.pass", parts: [{ key: "cmp", label: "statName.cmp", get: (s) => num(s, "cmp") },
+    { key: "inc", label: "statName.inc", get: (s) => { const a = num(s, "att"), c = num(s, "cmp"); return a == null || c == null ? null : Math.max(0, a - c); } }] },
 };
 
 const RUSHING: GroupDef = {
@@ -282,7 +282,7 @@ const DEFENSE: GroupDef = {
     { ref: "cmb_pg", label: "radar.cmb_pg", get: (s) => div(tkls(s), gp(s)) }, { ref: "sck_pg", label: "radar.sck_pg", get: ratio("sck", "gp") },
     { ref: "int_pg", label: "radar.int_pg", get: ratio("int", "gp") }, { ref: "pd_pg", label: "radar.pd_pg", get: ratio("pd", "gp") },
   ],
-  split: { id: "tackles", label: "split.tackles", parts: [{ key: "tkl", label: "stat.tkl.name", get: (s) => num(s, "tkl") }, { key: "ast", label: "stat.tka.name", get: (s) => num(s, "ast") }] },
+  split: { id: "tackles", label: "split.tackles", parts: [{ key: "tkl", label: "statName.tkl", get: (s) => num(s, "tkl") }, { key: "ast", label: "statName.tka", get: (s) => num(s, "ast") }] },
 };
 
 const KICKING: GroupDef = {

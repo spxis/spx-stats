@@ -8,8 +8,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev -p 7701",
-    "build": "node scripts/buildGuard.ts && next build",
+    "i18n": "node scripts/i18n-generate.ts",
+    "postinstall": "node scripts/i18n-generate.ts",
+    "dev": "node scripts/i18n-generate.ts && next dev -p 7701",
+    "build": "node scripts/buildGuard.ts && node scripts/i18n-generate.ts && next build",
     "start": "next start -p 7701",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -149,6 +151,7 @@
     "d3-sankey": "0.12.3",
     "next": "^16.4.6",
     "next-auth": "4.24.15",
+    "next-intl": "4.17.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1",

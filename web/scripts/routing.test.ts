@@ -5,7 +5,8 @@ import { test } from "node:test";
 import { createRequire } from "node:module";
 import { TEAMS_CLIENT_KEYS } from "../src/lib/teamBoard.ts";
 import { isQueryVariant, QUERY_ROBOTS, queryFollowRel } from "../src/lib/queryLink.ts";
-import { acceptsFirst, ALWAYS_STATIC, CITY_CLIENT_KEYS, hideInternalPaths, MAX_CONDITIONS, pageRewrites, PAGE_ROOTS, PLAYER_CLIENT_KEYS, QUERY_KEYS, requestLocale, RESERVED_ROOTS, resolvePageDestination } from "../src/lib/routing.ts";
+import { addressRedirects, ALWAYS_STATIC, CITY_CLIENT_KEYS, MAX_CONDITIONS, pageRewrites, PAGE_ROOTS, PLAYER_CLIENT_KEYS, QUERY_KEYS, RESERVED_ROOTS, resolvePageDestination } from "../src/lib/routing.ts";
+import { LOCALES, localePath, splitLocale } from "../src/lib/locale.ts";
 
 /** Run in web/: pnpm test:routing */
 
@@ -14,17 +15,18 @@ const need = createRequire(import.meta.url);
 const { match } = need("next/dist/compiled/path-to-regexp") as { match: (source: string, options: { decode: (s: string) => string }) => (path: string) => false | { params: Record<string, unknown> } };
 const { matchHas } = need("next/dist/shared/lib/router/utils/prepare-destination") as { matchHas: (req: unknown, query: Record<string, string>, has: unknown, missing: unknown) => false | Record<string, string> };
 
-type Req = { path: string; query?: Record<string, string>; cookie?: string; acceptLanguage?: string };
+type Req = { path: string; query?: Record<string, string>; lang?: string };
+
+/** The public address of `path` in a language. */
+const at = (path: string, lang?: string) => (!lang ? path : path === "/" ? `/${lang}` : `/${lang}${path}`);
 
 /** Where next.config.ts's rewrites send a request: the first rule whose source, has and missing all match (Next evaluates them in this order). */
-function route({ path, query = {}, cookie, acceptLanguage }: Req): string {
-  const headers: Record<string, string> = {};
-  if (cookie) headers.cookie = cookie;
-  if (acceptLanguage) headers["accept-language"] = acceptLanguage;
+function route({ path, query = {}, lang }: Req): string {
+  const address = at(path, lang);
   for (const rule of pageRewrites()) {
-    const hit = match(rule.source, { decode: decodeURIComponent })(path);
+    const hit = match(rule.source, { decode: decodeURIComponent })(address);
     if (!hit) continue;
-    const params = matchHas({ headers }, query, rule.has, rule.missing);
+    const params = matchHas({ headers: {} }, query, rule.has, undefined);
     if (params === false) continue;
     let dest = rule.destination;
     for (const [k, v] of Object.entries(hit.params as Record<string, string | string[] | undefined>)) {
@@ -33,7 +35,19 @@ function route({ path, query = {}, cookie, acceptLanguage }: Req): string {
     dest = dest.replace(/\/:[a-z]+\*/g, "");
     return dest.replace(/\/+$/, "").replace(/\/\//g, "/") || "/";
   }
-  return `(none) ${path}`;
+  return `(none) ${address}`;
+}
+
+/** Where the address redirects send a reader, or null when the address is served as it is. */
+function redirected(path: string): string | null {
+  for (const rule of addressRedirects) {
+    const hit = match(rule.source, { decode: (v) => v })(path);
+    if (!hit) continue;
+    const params = hit.params as Record<string, string | string[] | undefined>;
+    const dest = rule.destination.replace(/:([a-z]+)\*?/g, (_, k: string) => [params[k] ?? ""].flat().join("/"));
+    return dest.replace(/(.)\/+$/, "$1");
+  }
+  return null;
 }
 
 test("a bare address is the static copy, in the reader's language", () => {
@@ -54,28 +68,25 @@ test("a bare address is the static copy, in the reader's language", () => {
   assert.equal(route({ path: "/nhl/2025-26/world" }), "/en/s/nhl/2025-26/world");
 });
 
-test("the language cookie decides first, then Accept-Language, then English", () => {
-  assert.equal(route({ path: "/about", cookie: "spxn-locale=fr" }), "/fr/s/about");
-  assert.equal(route({ path: "/about", cookie: "x=1; spxn-locale=ja; y=2" }), "/ja/s/about");
-  assert.equal(route({ path: "/about", cookie: "spxn-locale=en", acceptLanguage: "fr-CA,fr;q=0.9" }), "/en/s/about");
-  assert.equal(route({ path: "/about", cookie: "spxn-locale=fr", acceptLanguage: "ja" }), "/fr/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "fr-CA,fr;q=0.9,en;q=0.8" }), "/fr/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "ja,en-US;q=0.9" }), "/ja/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "JA-JP" }), "/ja/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "de,ja;q=0.8,en;q=0.5" }), "/ja/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "de-CH, fr;q=0.9" }), "/fr/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "en-US,en;q=0.9,fr;q=0.8" }), "/en/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "de,es;q=0.8" }), "/en/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "*" }), "/en/s/about");
-  assert.equal(route({ path: "/about", acceptLanguage: "fil,fra;q=0.8" }), "/en/s/about");
-  // A cookie that is no language is ignored, as lib/locale.ts effectiveLocale() does.
-  assert.equal(route({ path: "/about", cookie: "spxn-locale=xx", acceptLanguage: "fr" }), "/fr/s/about");
-  assert.equal(route({ path: "/about", cookie: "spxn-locale=", acceptLanguage: "ja" }), "/ja/s/about");
+test("the address alone decides the language: English has no prefix, every other language has its own", () => {
+  assert.equal(route({ path: "/fr" }), "/fr/s");
+  assert.equal(route({ path: "/ja" }), "/ja/s");
+  assert.equal(route({ path: "/fr/about" }), "/fr/s/about");
+  assert.equal(route({ path: "/ja/nhl/2012-13" }), "/ja/s/nhl/2012-13");
+  assert.equal(route({ path: "/about" }), "/en/s/about");
+  // No rule asks about a cookie or a header, so nothing about the reader can change which copy is served.
+  for (const rule of pageRewrites()) for (const c of rule.has ?? []) assert.equal(c.type, "query", rule.source);
+  for (const lang of LOCALES) {
+    assert.equal(splitLocale(localePath(lang, "/nhl")).locale, lang);
+    assert.equal(splitLocale(localePath(lang, "/nhl")).path, "/nhl");
+    assert.equal(splitLocale(localePath(lang, "/")).path, "/");
+    for (const href of ["//other-site", "/\\other-site", "https://other-site", "#top", "?page=2", "/api/me", "/admin"]) assert.equal(localePath(lang, href), href, href);
+  }
 });
 
 test("an address with a query the pages read is drawn for the request; one with only other keys is the static copy", () => {
   assert.equal(route({ path: "/nhl/2012-13", query: { view: "wildcard" } }), "/en/q/nhl/2012-13");
-  assert.equal(route({ path: "/nhl/2012-13", query: { sort_games: "date.desc" }, cookie: "spxn-locale=ja" }), "/ja/q/nhl/2012-13");
+  assert.equal(route({ path: "/nhl/2012-13", query: { sort_games: "date.desc" }, lang: "ja" }), "/ja/q/nhl/2012-13");
   assert.equal(route({ path: "/players", query: { q: "gretzky" } }), "/en/q/players");
   assert.equal(route({ path: "/city/vancouver", query: { sort: "years.asc" } }), "/en/q/city/vancouver");
   assert.equal(route({ path: "/country/CA", query: { sort_leagues: "players.desc" } }), "/en/q/country/CA");
@@ -83,18 +94,18 @@ test("an address with a query the pages read is drawn for the request; one with 
   assert.equal(route({ path: "/countries", query: { sort_countries: "n.desc" } }), "/en/s/countries");
   assert.equal(route({ path: "/cities", query: { from: "1990", sort: "x" } }), "/en/s/cities");
   assert.equal(route({ path: "/worldcup/2022" }), "/en/s/worldcup/2022");
-  assert.equal(route({ path: "/worldcup/2022", query: { sort_games: "date.desc" }, cookie: "spxn-locale=fr" }), "/fr/q/worldcup/2022");
+  assert.equal(route({ path: "/worldcup/2022", query: { sort_games: "date.desc" }, lang: "fr" }), "/fr/q/worldcup/2022");
   assert.equal(route({ path: "/worldcup", query: { sort_men: "year.asc" } }), "/en/s/worldcup");
   assert.equal(route({ path: "/soccer" }), "/en/s/soccer");
   assert.equal(route({ path: "/mls" }), "/en/s/mls");
-  assert.equal(route({ path: "/mls", query: { sort_seasons: "year.asc" }, cookie: "spxn-locale=ja" }), "/ja/s/mls");
+  assert.equal(route({ path: "/mls", query: { sort_seasons: "year.asc" }, lang: "ja" }), "/ja/s/mls");
   assert.equal(route({ path: "/mls/2019" }), "/en/s/mls/2019");
   assert.equal(route({ path: "/mls/2019", query: { sort_games: "date.desc" } }), "/en/q/mls/2019");
   assert.equal(route({ path: "/mls/team/la-galaxy", query: { sort_past: "year.asc" } }), "/en/q/mls/team/la-galaxy");
   assert.equal(route({ path: "/soccer/premier-league" }), "/en/s/soccer/premier-league");
   assert.equal(route({ path: "/soccer/premier-league/2005-06" }), "/en/s/soccer/premier-league/2005-06");
   assert.equal(route({ path: "/soccer/premier-league/2005-06", query: { sort_teams: "pos.desc" } }), "/en/q/soccer/premier-league/2005-06");
-  assert.equal(route({ path: "/soccer/club/arsenal", query: { sort_past: "year.asc" }, cookie: "spxn-locale=fr" }), "/fr/q/soccer/club/arsenal");
+  assert.equal(route({ path: "/soccer/club/arsenal", query: { sort_past: "year.asc" }, lang: "fr" }), "/fr/q/soccer/club/arsenal");
   assert.equal(route({ path: "/nhl/2012-13", query: { utm_source: "x", fbclid: "y" } }), "/en/s/nhl/2012-13");
   assert.equal(route({ path: "/nhl/2012-13", query: { _rsc: "abc" } }), "/en/s/nhl/2012-13");
   for (const key of QUERY_KEYS) assert.match(route({ path: "/nhl/2012-13/leaders", query: { [key]: "1" } }), /^\/en\/q\//, key);
@@ -108,7 +119,7 @@ test("a player page reads its seasons, phase and clubs in the browser, so those 
     assert.match(route({ path: "/players", query: { [key]: "1" } }), /^\/en\/q\//, `${key} on the players list`);
     assert.match(route({ path: "/mlb/team/yankees", query: { [key]: "1" } }), /^\/en\/q\//, `${key} on a team`);
   }
-  assert.equal(route({ path: player, query: { from: "1985", to: "1990", phase: "p", teams: "nhl:1" }, cookie: "spxn-locale=ja" }), `/ja/s${player}`);
+  assert.equal(route({ path: player, query: { from: "1985", to: "1990", phase: "p", teams: "nhl:1" }, lang: "ja" }), `/ja/s${player}`);
   assert.equal(route({ path: player, query: { from: "1985", sort_awards: "season.asc" } }), `/en/q${player}`);
   assert.equal(route({ path: player, query: { q: "x" } }), `/en/q${player}`);
   assert.equal(route({ path: "/nhl/player", query: { from: "1985" } }), "/en/s/nhl/player");
@@ -118,7 +129,7 @@ test("a player page reads its seasons, phase and clubs in the browser, so those 
 test("a city page reads its years in the browser, so from and to leave it the static copy; its other keys and the other player keys still ask the server", () => {
   const city = "/city/vancouver";
   for (const key of CITY_CLIENT_KEYS) assert.equal(route({ path: city, query: { [key]: "1990" } }), `/en/s${city}`, key);
-  assert.equal(route({ path: city, query: { from: "1990", to: "2000" }, cookie: "spxn-locale=fr" }), `/fr/s${city}`);
+  assert.equal(route({ path: city, query: { from: "1990", to: "2000" }, lang: "fr" }), `/fr/s${city}`);
   assert.equal(route({ path: city, query: { from: "1990", sort: "years.asc" } }), `/en/q${city}`);
   assert.match(route({ path: city, query: { phase: "p" } }), /^\/en\/q\//);
   assert.match(route({ path: "/players", query: { from: "1990" } }), /^\/en\/q\//);
@@ -128,7 +139,7 @@ test("a city page reads its years in the browser, so from and to leave it the st
 test("the teams list reads every choice in the browser, so none of them asks the server for a copy; its sub-pages still can", () => {
   for (const key of TEAMS_CLIENT_KEYS) {
     assert.equal(route({ path: "/teams", query: { [key]: "1" } }), "/en/s/teams", key);
-    assert.equal(route({ path: "/teams", query: { [key]: "1" }, cookie: "spxn-locale=fr" }), "/fr/s/teams", key);
+    assert.equal(route({ path: "/teams", query: { [key]: "1" }, lang: "fr" }), "/fr/s/teams", key);
   }
   assert.equal(route({ path: "/teams", query: { league: "nhl", conf: "East", div: "Atlantic", titles: "3", from: "1990", to: "2005", sort: "titles.desc", page: "2", q: "bruins", status: "active" } }), "/en/s/teams");
   assert.match(route({ path: "/teams/lineage", query: { league: "nhl" } }), /^\/en\/q\/teams\/lineage/);
@@ -138,12 +149,12 @@ test("the teams list reads every choice in the browser, so none of them asks the
 test("the home page and the pages that read no query stay static whatever the query is", () => {
   assert.equal(route({ path: "/", query: { from: "1990", to: "2000" } }), "/en/s");
   assert.equal(route({ path: "/nhl", query: { from: "1990", sort: "x" } }), "/en/s/nhl");
-  for (const page of ALWAYS_STATIC) assert.equal(route({ path: `/${page}`, query: { sort: "x", view: "y" }, cookie: "spxn-locale=fr" }), `/fr/s/${page}`);
+  for (const page of ALWAYS_STATIC) assert.equal(route({ path: `/${page}`, query: { sort: "x", view: "y" }, lang: "fr" }), `/fr/s/${page}`);
 });
 
 test("what is no page is answered, unkept, with the 404", () => {
   assert.equal(route({ path: "/wp-login.php" }), "/en/q/wp-login.php");
-  assert.equal(route({ path: "/xx/yy/zz", cookie: "spxn-locale=fr" }), "/fr/q/xx/yy/zz");
+  assert.equal(route({ path: "/xx/yy/zz", lang: "fr" }), "/fr/q/xx/yy/zz");
   assert.equal(route({ path: "/about/more" }), "/en/q/about/more");
   assert.deepEqual([...PAGE_ROOTS], ["nhl", "pwhl", "nba", "wnba", "mlb", "nfl", "ncaaf", "cfl", "nwsl", "afl", "aafc", "nha", "pcha", "wchl", "wha", "ahl", "echl", "ihl", "ihl2", "ohl", "whl", "qmjhl", "ushl", "sphl", "nahl", "fphl", "bchl", "ajhl", "sjhl", "mjhl", "ojhl", "cchl", "mhl", "na", "aa", "ua", "pl", "fl", "players", "teams", "city", "venue", "worldcup", "mls", "soccer", "country", "releases", "countries"]);
   assert.equal(route({ path: "/countries/versus" }), "/en/s/countries/versus");
@@ -185,8 +196,8 @@ test("no rewrite touches the API, the build's files, the drawings or the signed-
     "/admin", "/admin/data", "/admin/ops", "/admin/people", "/admin/people/review", "/admin/logos", "/admin/board", "/admin/releases", "/admin/invites", "/invite-only", "/me", "/me/profile", "/me/settings", "/login", "/tickets", "/tickets/abc",
     ...found.map(([, address]) => address),
   ]);
-  const cases: Omit<Req, "path">[] = [{}, { cookie: "spxn-locale=fr" }, { acceptLanguage: "ja" }, { query: { q: "x", view: "y" } }];
-  for (const path of addresses) for (const c of cases) assert.equal(route({ path, ...c }), `(none) ${path}`, path);
+  const cases: Omit<Req, "path">[] = [{}, { lang: "fr" }, { lang: "ja" }, { query: { q: "x", view: "y" } }];
+  for (const path of addresses) for (const c of cases) assert.equal(route({ path, ...c }), `(none) ${at(path, c.lang)}`, path);
 });
 
 test("every first segment app/ serves outside app/[locale] is in RESERVED_ROOTS, so the 404 rule cannot shadow it", () => {
@@ -204,20 +215,25 @@ test("every first segment app/ serves outside app/[locale] is in RESERVED_ROOTS,
 
 test("a rewrite's own result is never rewritten again, and the language tree is closed to readers", () => {
   for (const path of ["/en/s/about", "/fr/q/nhl", "/ja/s", "/en"]) assert.equal(route({ path }), `(none) ${path}`);
-  const hit = match(hideInternalPaths.source, { decode: decodeURIComponent });
-  assert.ok(hit("/fr/s/nhl/2012-13"));
-  assert.ok(hit("/en/q/players"));
-  assert.ok(!hit("/nhl/2012-13"));
-  assert.ok(!hit("/en/nhl"));
+  assert.equal(redirected("/fr/s/nhl/2012-13"), "/fr/nhl/2012-13");
+  assert.equal(redirected("/en/q/players"), "/players");
+  assert.equal(redirected("/en/s/closed"), "/closed");
+  assert.equal(redirected("/en/nhl"), "/nhl");
+  assert.equal(redirected("/en"), "/");
+  assert.equal(redirected("/ja/admin/data"), "/admin/data");
+  assert.equal(redirected("/fr/me"), "/me");
+  for (const path of ["/nhl/2012-13", "/about", "/fr/about", "/ja", "/admin"]) assert.equal(redirected(path), null, path);
 });
 
-test("acceptsFirst() reads the header the way pickLocale() does, for the usual headers", async () => {
-  const { pickLocale } = await import("../src/lib/locale.ts");
-  const headers = ["fr-CA,fr;q=0.9,en;q=0.8", "en-CA,en;q=0.9", "ja", "ja-JP,ja;q=0.9,en-US;q=0.8", "de,fr;q=0.8", "es-419,es;q=0.9", "zh-TW,zh;q=0.9,ja;q=0.5", "en-US,fr;q=0.9"];
-  for (const h of headers) {
-    const picked = (["fr", "ja"] as const).find((l) => new RegExp(`^${acceptsFirst(l)}$`).test(h)) ?? "en";
-    assert.equal(picked, pickLocale(h), h);
+test("no address redirect can leave the site", () => {
+  // Next folds repeated slashes and backslashes before any redirect (the running-server test checks that), so these are the folded forms.
+  const paths = ["/ja/other-site", "/en/other-site", "/en/s/other-site", "/fr/admin/other-site", "/en/%2F%2Fother-site", "/en/%5Cother-site"];
+  for (const path of paths) {
+    const to = redirected(path);
+    if (to !== null) assert.match(to, /^\/(?![/\\])/, path);
   }
+  for (const r of addressRedirects) assert.match(r.destination, /^\/:(rest\*|locale\/|root\/)/, r.source);
+  for (const r of addressRedirects) assert.ok(!r.destination.startsWith("/:rest") || r.source.startsWith("/en/"), r.source);
 });
 
 /** Every .ts and .tsx file under a directory. */
@@ -259,12 +275,11 @@ test("the kept pages (app/[locale]/s) read no query: a query is read in q/", () 
   assert.deepEqual(offenders, [], "a page that needs the query belongs in app/[locale]/q, with a twin in s (see lib/routing.ts)");
 });
 
-test(`no rewrite has more than ${MAX_CONDITIONS} has or missing conditions (Vercel refuses the build otherwise)`, () => {
+test(`no rewrite has more than ${MAX_CONDITIONS} has conditions (Vercel refuses the build otherwise)`, () => {
   const rules = pageRewrites();
   assert.ok(rules.length > 0);
   for (const r of rules) {
     assert.ok((r.has?.length ?? 0) <= MAX_CONDITIONS, `has: ${r.source} -> ${r.destination}`);
-    assert.ok((r.missing?.length ?? 0) <= MAX_CONDITIONS, `missing: ${r.source} -> ${r.destination}`);
   }
 });
 
@@ -340,7 +355,7 @@ test("q/ copies are noindex,nofollow; public Link goes through the wrapper that 
 });
 
 test("resolvePageDestination matches the rewrite table (src/proxy.ts uses it for client navigations)", () => {
-  const dest = (c: Req) => resolvePageDestination(c.path, c.query ?? {}, c.cookie, c.acceptLanguage) ?? `(none) ${c.path}`;
+  const dest = (c: Req) => resolvePageDestination(at(c.path, c.lang), c.query ?? {}) ?? `(none) ${at(c.path, c.lang)}`;
   const cases: Req[] = [
     { path: "/" }, { path: "/about" }, { path: "/nhl" }, { path: "/players" }, { path: "/teams" },
     { path: "/players", query: { from: "1996", to: "2026" } },
@@ -351,22 +366,20 @@ test("resolvePageDestination matches the rewrite table (src/proxy.ts uses it for
     { path: "/city/vancouver", query: { from: "1990", to: "2000" } },
     { path: "/city/vancouver", query: { sort: "years.asc" } },
     { path: "/nhl/2012-13", query: { view: "wildcard" } },
-    { path: "/about", cookie: "spxn-locale=fr" },
-    { path: "/players", cookie: "spxn-locale=ja", query: { from: "1990" } },
-    { path: "/about", acceptLanguage: "fr-CA,fr;q=0.9" },
+    { path: "/about", lang: "fr" },
+    { path: "/players", lang: "ja", query: { from: "1990" } },
+    { path: "/", lang: "ja" },
     { path: "/wp-login.php" }, { path: "/api/me" }, { path: "/en/s/players" },
     { path: "/teams/lineage", query: { league: "nhl" } },
   ];
   for (const c of cases) assert.equal(dest(c), route(c), JSON.stringify(c));
 });
 
-test("the kept invite page (app/[locale]/s/closed) has no address of its own, and its language is chosen as the rewrites choose", () => {
+test("the kept invite page (app/[locale]/s/closed) has no address of its own", () => {
   assert.ok(statSync(join(SRC, "app", "[locale]", "s", "closed", "page.tsx")).isFile());
   assert.ok(!(ALWAYS_STATIC as readonly string[]).includes("closed") && !(PAGE_ROOTS as readonly string[]).includes("closed"));
   assert.equal(route({ path: "/closed" }), "/en/q/closed", "the 404, like any address that is no page");
-  assert.ok(match(hideInternalPaths.source, { decode: decodeURIComponent })("/en/s/closed"), "and its place in the language tree is closed to readers");
-  const cases: Omit<Req, "path">[] = [{}, { cookie: "spxn-locale=fr" }, { cookie: "x=1; spxn-locale=ja; y=2", acceptLanguage: "fr" }, { cookie: "spxn-locale=xx", acceptLanguage: "fr" }, { acceptLanguage: "fr-CA,fr;q=0.9,en;q=0.8" }, { acceptLanguage: "de,ja;q=0.8,en;q=0.5" }, { acceptLanguage: "de,es;q=0.8" }, { acceptLanguage: "*" }];
-  for (const c of cases) assert.equal(`/${requestLocale(c.cookie, c.acceptLanguage)}/s/about`, route({ path: "/about", ...c }), JSON.stringify(c));
+  assert.equal(redirected("/en/s/closed"), "/closed", "and its place in the language tree is closed to readers");
 });
 
 test("the proxy rewrites public pages and leaves reserved first segments alone", () => {
@@ -379,7 +392,7 @@ test("the proxy rewrites public pages and leaves reserved first segments alone",
   assert.match(text, /decideGate/);
   assert.match(text, /siteClosed\(process\.env\)/);
   assert.match(text, /_next\/static\//);
-  for (const root of RESERVED_ROOTS) assert.equal(resolvePageDestination(`/${root}/x`, new URLSearchParams(), null, null), null, root);
+  for (const root of RESERVED_ROOTS) assert.equal(resolvePageDestination(`/${root}/x`, new URLSearchParams()), null, root);
 });
 
 test("Link prefetch is off by default; the header menu fetches on intent (hover, focus, touch), never on load", () => {

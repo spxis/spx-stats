@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
 import {
   countsLine, dayOf, durationSeconds, EXPECTED, expectedLines, filterQuery, FIXED_SHOW_DAYS, fixedBy, openCount, parseFilters, resolveAlerts, shown, staleAlert, staleCutoff, tone, withStale,
   type AlertRow, type RunFull, type RunLite,
 } from "../src/lib/runlog/rules.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:runlog */
 

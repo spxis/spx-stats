@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
+import { FR, JA } from "./catalogue.ts";
 
 /**
  * JavaScript one page view downloads. The HTML is budgeted (pnpm test:weight) and the server calls are budgeted (pnpm test:pagecalls); this is what a phone also

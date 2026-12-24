@@ -2,7 +2,7 @@
 
 import { max, min, range } from "d3";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import {
   categoriesWithData, categoryLabel, codeLabel, expandedLeagues, familyYearCell, heatCellColor,
@@ -17,6 +17,7 @@ import { chooseRange, parseRange, releaseRangeHold, saveRange, serverRange, snap
 import { YearRange } from "./YearRange";
 import { useSeen } from "./useSeen";
 import { unpackHeat, type HeatSeason, type HeatWire } from "@/lib/heatWire";
+import { localePath } from "@/lib/locale";
 
 export type { HeatSeason };
 
@@ -269,8 +270,9 @@ export function HeatRows({ seasons, leagues, years, labels = false, linkFor, gro
 /** A league's name at the head of its row, linking to its page; the clear box behind the text makes a bigger target. */
 function LeagueLabel({ name, href, h, w }: { name: string; href: string; h: number; w: number }) {
   const router = useRouter();
+  const { locale } = useSpeaker();
   return (
-    <a href={href} className="leaguelink" onClick={(ev) => {
+    <a href={localePath(locale, href)} className="leaguelink" onClick={(ev) => {
       if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
       ev.preventDefault();
       router.push(href);

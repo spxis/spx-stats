@@ -35,7 +35,7 @@ const displayNames = (locale: Locale): Intl.DisplayNames | null => {
 export function teamName(team: { name: string; slug: string; flag: string | null | undefined }, locale: Locale): string {
   if (locale === "en") return team.name;
   const special = SPECIAL[team.slug];
-  if (special) return special[locale];
+  if (special) return special[locale as keyof typeof special] ?? team.name;
   if (team.flag && /^[A-Z]{2}$/.test(team.flag)) {
     try {
       const n = displayNames(locale)?.of(team.flag);
@@ -51,5 +51,5 @@ const NATION_EN: Record<string, string> = { england: "England", scotland: "Scotl
 export function subdivisionName(code: string, locale: Locale): string | null {
   const slug = NATIONS[code.toUpperCase()];
   if (!slug) return null;
-  return locale === "en" ? NATION_EN[slug] : SPECIAL[slug][locale];
+  return SPECIAL[slug][locale as keyof (typeof SPECIAL)[string]] ?? NATION_EN[slug];
 }

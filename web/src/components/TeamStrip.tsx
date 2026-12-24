@@ -1,6 +1,7 @@
 "use client";
 
 import { SoccerFlag } from "@/components/SoccerFlag";
+import { localePath } from "@/lib/locale";
 import { soccerTeamPath } from "@/lib/soccerPath";
 import type { StripLine } from "@/lib/wcStrip";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -14,7 +15,7 @@ import "./tournamentmap.css";
  * (lib/wcStrip.ts): drawn on the server each chip was 500 bytes of the page's payload as well as its markup.
  */
 export function TeamStrip({ teams, title }: { teams: readonly StripLine[]; title: string }) {
-  const { say } = useSpeaker();
+  const { say, locale } = useSpeaker();
   if (!teams.length) return null;
   return (
     <nav className="wcstrip" aria-label={say("wc.strip.aria", { title })}>
@@ -23,7 +24,7 @@ export function TeamStrip({ teams, title }: { teams: readonly StripLine[]; title
           const label = say("wc.strip.team", { team: name, stage });
           return (
             <li key={id}>
-              <a className={`wcchip t${tier}`} href={squad ? `#${anchor}` : soccerTeamPath(slug)} aria-label={label} title={label}>
+              <a className={`wcchip t${tier}`} href={squad ? `#${anchor}` : localePath(locale, soccerTeamPath(slug))} aria-label={label} title={label}>
                 <SoccerFlag code={flag} />
                 <span>{code}</span>
               </a>

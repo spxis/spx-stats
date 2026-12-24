@@ -1,7 +1,7 @@
 "use client";
 
 import { line, max, scaleBand, scaleLinear } from "d3";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useMemo } from "react";
 import { leagueAvg, perOf, rankIn, refKey, type GroupView, type Metric, type SeasonTotal } from "@/lib/playerBoard";
 import type { PhraseKey } from "@/lib/i18n/phrases.constants";

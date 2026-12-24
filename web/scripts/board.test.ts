@@ -24,11 +24,13 @@ const STUBS: Record<string, string> = {
   "next/navigation": `export const notFound = () => { throw new Error("NOT_FOUND"); };
     export const redirect = (to) => { throw new Error("REDIRECT " + to); };
     export const useRouter = () => ({ refresh() {}, push() {} });`,
+  "@/i18n/navigation": `export { default as Link } from "next/link"; export const useRouter = () => ({ refresh() {}, push() {} });`,
   "next/cache": "export const revalidatePath = () => {};",
   "next/link": `import { createElement } from "react"; export default ({ prefetch, ...p }) => createElement("a", p);`,
   "next/dynamic": "export default () => () => null;",
   "next-auth": "export const getServerSession = async () => globalThis.__board.session;",
   "@/lib/auth/config": "export const authEnabled = () => true; export const authOptions = {};",
+  "@/components/i18n/LocaleProvider": `import { speaker } from "@/lib/i18n/speaker"; export const useSpeaker = () => speaker("en");`,
   "@/lib/i18n/currentLocale": `import { speaker } from "@/lib/i18n/speaker"; export const currentSpeaker = async () => speaker("en");`,
 };
 const src = new URL("../src/", import.meta.url);
@@ -36,6 +38,7 @@ const stubbed = (name: string) => ({ url: `stub:${name}`, shortCircuit: true });
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier in STUBS) return stubbed(specifier);
+    if (specifier.endsWith("i18n/LocaleProvider")) return stubbed("@/components/i18n/LocaleProvider");
     if (specifier === "./config" && context.parentURL?.endsWith("/lib/auth/user.ts")) return stubbed("@/lib/auth/config");
     if (specifier.endsWith(".css")) return stubbed("css");
     const local = specifier.startsWith("@/") ? new URL(specifier.slice(2), src) : specifier.startsWith(".") && context.parentURL?.startsWith(src.href) ? new URL(specifier, context.parentURL) : null;

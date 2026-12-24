@@ -19,6 +19,7 @@ import { PlayerSeasonsTable, PlayerStatTables } from "./PlayerTables";
 import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import { YearRange } from "./YearRange";
 import "./playerboard.css";
+import { splitLocale } from "@/lib/locale";
 
 /** What the board holds of the page's state in the address, as a query text (only its own keys). The page itself is one static copy: the
     server never sees this. Until the browser has read it the board draws the whole career, like the server did. */
@@ -40,7 +41,7 @@ function readQuery(): string {
     const own = ownQuery(currentSearch());
     const q = new URLSearchParams(own);
     if (q.has("from") || q.has("to") || q.has("season")) return own;
-    const saved = /^(\d{1,4})-(\d{1,4})$/.exec(savedRange(playerRangeKey(window.location.pathname)));
+    const saved = /^(\d{1,4})-(\d{1,4})$/.exec(savedRange(playerRangeKey(splitLocale(window.location.pathname).path)));
     if (saved) { q.set("from", saved[1]); q.set("to", saved[2]); return `?${q.toString()}`; }
     return own;
   } catch { return ""; }
@@ -89,7 +90,7 @@ export function PlayerBoard({ wire, id }: { wire: BoardWire; id: number }) {
   const change = useCallback((next: PlayerState, final: boolean) => {
     chosen = playerStateText(next, min, max);
     writeQuery(chosen);
-    if (final) saveRange(next.span, min, max, playerRangeKey(window.location.pathname));
+    if (final) saveRange(next.span, min, max, playerRangeKey(splitLocale(window.location.pathname).path));
     listeners.forEach((cb) => cb());
   }, [min, max]);
   const setSpan = useCallback((from: number, to: number) => change({ ...state, span: { from, to } }, true), [change, state]);

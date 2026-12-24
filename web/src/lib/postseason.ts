@@ -3,7 +3,7 @@
  * championship games, each game with the label the archive holds (core.game.round_label, api.game_round). Pure: the page hands over the games.
  */
 
-import { PHRASES } from "./i18n/phrases.constants.ts";
+import { speaker } from "./i18n/speaker.ts";
 
 export type PostGroupId = "title" | "playoff" | "bowl" | "conference";
 /** The order the groups are drawn in. */
@@ -74,6 +74,7 @@ export function titleGame(games: readonly PostGame[], titleLabel: string | null)
 export function ncaafChampNote(note: string | null | undefined): string {
   const game = titleGameOf(note);
   if (!game) return note ?? "";
-  const text = (/National Championship/i.test(game) ? PHRASES["ncaaf.champWon"] : PHRASES["ncaaf.champWonTitle"]).replace("{game}", game);
-  return isVacated(note) ? `${text} ${PHRASES["post.vacated"]}` : text;
+  const { say } = speaker("en");
+  const text = say(/National Championship/i.test(game) ? "ncaaf.champWon" : "ncaaf.champWonTitle", { game });
+  return isVacated(note) ? `${text} ${say("post.vacated")}` : text;
 }

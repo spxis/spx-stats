@@ -1,7 +1,7 @@
-// Prints the site's phrase catalogues as JSON: { en: {...}, fr: {...}, ja: {...} }.
-// Read-only. Run by batch.py (node runs .ts directly, 22.18 or newer).
-import { PHRASES } from "../../web/src/lib/i18n/phrases.constants.ts";
-import { FR } from "../../web/src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../../web/src/lib/i18n/dictionaries/ja.constants.ts";
+// Prints the site's message catalogues as plain text JSON: { en: {...}, fr: {...}, ... }, one per folder of web/messages,
+// a plural as its `.one` and `.other`. Read-only. Run by batch.py (node runs .ts directly, 22.18 or newer).
+import { readdirSync } from "node:fs";
+import { MESSAGES_DIR, plainCatalogue } from "../../web/scripts/i18n-messages.ts";
 
-process.stdout.write(JSON.stringify({ en: PHRASES, fr: FR, ja: JA }));
+const languages = readdirSync(MESSAGES_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+process.stdout.write(JSON.stringify(Object.fromEntries(languages.map((l) => [l, plainCatalogue(l)]))));

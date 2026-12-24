@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { ADMIN_SECTIONS, adminPlace } from "../src/lib/adminNav.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:adminnav */
 

@@ -10,8 +10,9 @@ import { CATEGORIES, categoryLabel, codeLabel, heatCellColor, memberHref, member
 import { playerTotal } from "@/lib/playerIndex";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { LEAGUES, leagueInfo } from "@/lib/leagues";
-import { LOCALE_OG } from "@/lib/locale";
+import { LOCALE_OG, localePath } from "@/lib/locale";
 import { guard } from "@/lib/loadGuard";
+import { pageAlternates } from "@/lib/meta";
 import { getMlsSeasons } from "@/lib/mls";
 import { getTournaments } from "@/lib/soccer";
 import { SOCCER_PATH } from "@/lib/soccerPath";
@@ -21,9 +22,9 @@ export const revalidate = 86400;
 export async function generateMetadata() {
   const { say, locale } = await currentSpeaker();
   return {
-    alternates: { canonical: "/" },
+    alternates: pageAlternates(locale, "/"),
     openGraph: {
-      title: "SPXN · SPX Network", url: "/", siteName: "SPXN", type: "website", locale: LOCALE_OG[locale],
+      title: "SPXN · SPX Network", url: localePath(locale, "/"), siteName: "SPXN", type: "website", locale: LOCALE_OG[locale],
       description: say("site.description"), images: [...SOCIAL_IMAGES.openGraph],
     },
   };

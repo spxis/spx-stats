@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONFIRM_FIELD, CONFIRM_KINDS, CONFIRM_VALUE, approveKind, confirmKeys, confirmStep, isConfirmed, type Move, type Step } from "../src/lib/confirm.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
 import { placeholders as placeholdersIn } from "./i18n-sheet.ts";
+import { FR, JA, PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:confirm */
 

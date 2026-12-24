@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
 import { placeholders as placeholdersIn } from "./i18n-sheet.ts";
 import { age, asOf, clock, exportVerdict, harvesterTone, issues, lastScoreRequest, leagueTone, minutesBetween, openScoreRequest, pauseControl, queuedOf, requestBlock, scoreBlock, series, sparkline, syncRows } from "../src/lib/ops/rules.ts";
 import { dashboard, isFailed, SCORE_LEAGUES, snapshot, type Dashboard } from "../src/lib/ops/schema.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:ops */
 

@@ -15,6 +15,7 @@ import { soccerMatchPath, soccerTeamPath, tournamentPath, WORLDCUP_PATH } from "
 import { groupLabel, scoreLines, stageName } from "@/lib/soccerView";
 import { tableOf } from "@/lib/sort";
 import "@/components/soccer.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const revalidate = 2592000;
 
@@ -55,7 +56,7 @@ export default guard(async function HeadToHeadPage({ params }: Params) {
   if (!found) notFound();
   const { a, b, meetings } = found;
   const canonical = h2hPath(a.slug, b.slug);
-  if (`${H2H_PATH}/${pair}` !== canonical) permanentRedirect(canonical);
+  if (`${H2H_PATH}/${pair}` !== canonical) permanentRedirect(await readerPath(canonical));
   const { say, fmt, dt, locale, plural } = await currentSpeaker();
   const nameA = teamName({ name: a.name, slug: a.slug, flag: a.flag_code }, locale);
   const nameB = teamName({ name: b.name, slug: b.slug, flag: b.flag_code }, locale);

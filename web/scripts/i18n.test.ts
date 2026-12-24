@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
 import { READBACK, TODO_KEYS } from "./i18n-review.constants.ts";
 import { SAME_AS_ENGLISH, SHEET_FILE, placeholders, scopedKeys, sheet } from "./i18n-sheet.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:i18n */
 const english = PHRASES as Readonly<Record<string, string>>;

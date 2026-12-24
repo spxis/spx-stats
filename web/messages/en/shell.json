@@ -1,0 +1,157 @@
+{
+  "site": {
+    "description": "Scores, standings, champions and awards of the NHL, PWHL, NBA, WNBA, MLB, NFL, CFL and NWSL, from the SPX archive and open sources."
+  },
+  "sentence": {
+    "sep": ". ",
+    "end": ".",
+    "gap": " "
+  },
+  "nav": {
+    "leagues": "Leagues",
+    "crumbs": "You are here",
+    "football": "Football",
+    "about": "About the data",
+    "sources": "Sources",
+    "quality": "Data quality",
+    "logos": "Logos",
+    "players": "Players",
+    "teams": "Teams",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "allTime": "All-time",
+    "aboutPage": "About",
+    "scores": "Scores",
+    "venues": "Venues",
+    "soccer": "Soccer",
+    "international": "International",
+    "countries": "Countries"
+  },
+  "pager": {
+    "first": "First page",
+    "last": "Last page",
+    "prev": "Previous page",
+    "next": "Next page",
+    "page": "Page {n}",
+    "goto": "Go to page",
+    "of": "of {pages}",
+    "go": "Go"
+  },
+  "search": {
+    "present": "present",
+    "results": "{n} suggestions"
+  },
+  "theme": {
+    "switch": "Switch light or dark mode",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "footer": {
+    "language": "Language",
+    "archive": "Games and lines from 2002 to 2013 are SPX's own (SportsInteractive.com, 1997–2013). Other seasons come from open sources, each named beside its data.",
+    "retro": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at {link}.",
+    "sources": "NFL data from {nflverse} (CC BY 4.0). NHL results and standings outside SPX's seasons from the NHL. Award names and winners from {wikidata} (CC0).",
+    "logos": "Team logos are trademarks of their owners, shown only to identify each team; SPXN is not affiliated with any team or league. {link}.",
+    "aboutLogos": "About the logos",
+    "unofficial": "SPXN is an unofficial fan project. It is not affiliated with, or endorsed by, the NHL, NBA, MLB, NFL, CFL or any team or league.",
+    "unofficialLink": "Logo notice",
+    "colLeagues": "Leagues",
+    "colData": "About SPXN",
+    "colLegal": "Legal",
+    "version": "Version {version}",
+    "brand": "SportsInteractive, established 1997. The SPXIS marks are © SportsInteractive. {link}",
+    "brandLink": "About the marks",
+    "credits": "Data credits, licences and the logo notice are on {link}."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lede": "There is nothing at this address. It may be a season or team the archive does not hold.",
+    "back": "Back to the start"
+  },
+  "range": {
+    "aria": "Years shown",
+    "start": "Start year",
+    "end": "End year",
+    "move": "Move range",
+    "reset": "Reset",
+    "presets": "Quick ranges",
+    "all": "All",
+    "last10": "Last 10 years",
+    "since": "Since {year}",
+    "spx": "SPX years",
+    "peak": "Peak 5"
+  },
+  "table": {
+    "sortAsc": "{label}, sort ascending",
+    "sortDesc": "{label}, sort descending",
+    "showAll": "Show all {count}"
+  },
+  "picker": {
+    "gamesPlayed": "games played",
+    "clear": "Clear",
+    "today": "Today"
+  },
+  "load": {
+    "failed": "Couldn’t load this right now — try again",
+    "retry": "Try again",
+    "hint": "The archive may be busy. Give it a moment, then try again.",
+    "loading": "Loading…"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "lede": "The page hit a problem on our side. Try again, or head back to the start."
+  },
+  "menu": {
+    "admin": "Admin",
+    "adminWaiting": "Admin ({count})",
+    "dataReleases": "Data releases",
+    "dataReleasesWaiting": "Data releases ({count})",
+    "people": "People",
+    "runs": "Run log and alerts",
+    "runsAlerts": "Run log and alerts ({count})",
+    "invites": "Invite list"
+  },
+  "invite": {
+    "title": "Invite only",
+    "lede": "SPXN is closed to the public for now. Sign in with the Google account that was invited.",
+    "denied": "That Google account is not on the invite list. Sign in with another one, or ask for an invite.",
+    "deniedSignedIn": "{email} is not on the invite list. Sign out and use another Google account, or ask for an invite.",
+    "noSignIn": "Sign-in is not set up on this server, so nobody can come in yet.",
+    "admin": {
+      "title": "Invite list",
+      "lede": "While the site is closed (SITE_ACCESS), only the admins and the addresses below can open it. An address is read as typed, in lower case, and must sign in with that Google account.",
+      "state": {
+        "closed": "The site is closed: everything needs a signed-in, invited account.",
+        "open": "The site is open: the gate is off (SITE_ACCESS=open on this server)."
+      },
+      "noTurso": "The invite list is kept in Turso and this server has no TURSO_DATABASE_URL.",
+      "readOnly": "This server has no token that can write to Turso (TURSO_RUNLOG_TOKEN), so the list can be read but not changed here.",
+      "unavailable": "The invite list could not be read: {reason}",
+      "add": "Invite an address",
+      "email": "Email address",
+      "note": "Note (who this is)",
+      "addGo": "Invite",
+      "remove": "Remove",
+      "added": "Invited {email}.",
+      "removed": "Removed {email}. They are locked out within a minute.",
+      "badEmail": "That is not an email address.",
+      "invited": "Invited",
+      "admins": "Admins",
+      "adminsNote": "Always let in. They come from ADMIN_EMAILS and are changed there, not here.",
+      "col": {
+        "email": "Address",
+        "by": "Invited by",
+        "at": "Invited",
+        "last": "Last sign-in",
+        "count": "Sign-ins"
+      },
+      "never": "never",
+      "empty": "Nobody has been invited yet.",
+      "others": "Signed in, not listed",
+      "othersNote": "Addresses that signed in while open or after being removed."
+    }
+  },
+  "language": {
+    "offer": "Read this page in English"
+  }
+}

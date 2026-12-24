@@ -118,7 +118,7 @@ export function PlayerDonuts({ view, g, metric: picked }: { view: BoardView; g: 
       key: s.key, label: say(split.parts.find((p) => p.key === s.key)!.label as PhraseKey), value: s.value, color: PALETTE[i % PALETTE.length] }));
   }, [g.rows, split, say]);
 
-  const name = say(byGames ? "stat.gp.name" : (metric.title as PhraseKey));
+  const name = say(byGames ? "statName.gp" : (metric.title as PhraseKey));
   const sum = (ps: Part[]) => ps.reduce((a, p) => a + p.value, 0);
   return (
     <div className="pchart pdonuts">

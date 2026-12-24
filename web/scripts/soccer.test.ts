@@ -1,9 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
-import { SOCCER_EN, SOCCER_FR, SOCCER_JA } from "../src/lib/i18n/soccer.constants.ts";
 import { subdivisionName, teamName } from "../src/lib/soccerNames.ts";
 import { soccerMatchIdOf, soccerMatchPath, soccerPlayerPath, soccerTeamPath, tournamentPath } from "../src/lib/soccerPath.ts";
 import type { Match, Squad, TeamMatch } from "../src/lib/soccer.ts";
@@ -14,6 +10,11 @@ import { contrast, lum, PAPER } from "../src/lib/brand.ts";
 import { APART, deltaE, TEXT_CONTRAST, TOO_LIGHT } from "../src/lib/seriesLooks.ts";
 import { clubAbbr, neutralLooks, SOCCER_LOOK, soccerAbbr, soccerLooks } from "../src/lib/soccerLook.ts";
 import { soccerFlagAddress } from "../src/lib/soccerFlagSprite.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
+
+/** The soccer words of each language. */
+const SOCCER_EN = Object.fromEntries(Object.entries(PHRASES).filter(([k]) => /^(soccer|wc)\./.test(k))) as Record<keyof typeof PHRASES, string>;
+const SOCCER_FR = FR, SOCCER_JA = JA;
 
 /** Run in web/: pnpm test:soccer */
 const placeholdersIn = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

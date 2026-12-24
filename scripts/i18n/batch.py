@@ -11,7 +11,7 @@ plain urllib (the `anthropic` SDK is not required, and is not installed on the M
     python3 scripts/i18n/batch.py status
     python3 scripts/i18n/batch.py fetch
     python3 scripts/i18n/batch.py report
-    python3 scripts/i18n/batch.py apply  [--write] [-v]   # fix verdicts of phrases into the FR and JA dictionaries
+    python3 scripts/i18n/batch.py apply  [--write] [-v]   # fix verdicts of phrases into web/messages
     python3 scripts/i18n/batch.py run          # build, submit, wait, fetch, report
 
 The API key is read from ANTHROPIC_API_KEY. Only with --keychain (or SPX_I18N_KEYCHAIN=1) is
@@ -200,11 +200,11 @@ def collect(langs: list[str], only: set[str]) -> tuple[list[dict], dict]:
         en = cat["en"]
         info["phrases_en"] = len(en)
         for lang in langs:
-            have = cat.get(lang)
+            have = cat.get(lang, {})
             for key, src in en.items():
                 cur = have.get(key) if have is not None else None
                 if cur is None or cur == "":
-                    if have is None:  # DE or ES: nothing exists, draft everything
+                    if lang not in SITE_LANGS:  # DE or ES: draft whatever it lacks
                         items.append({"src": "ph", "lang": lang, "key": key, "en": src, "cur": None})
                     else:
                         info["untranslated"][lang] += 1  # falls back to English on the site
@@ -616,9 +616,7 @@ def cmd_report(args) -> None:
 
 # ---------------------------------------------------------------- applying the fixes
 
-I18N_DIR = Path("web/src/lib/i18n")
-BLOCK = re.compile(r"^export const (\w+)\b[^=]*=\s*\{\s*$")
-ENTRY = re.compile(r'^(\s*)("(?:[^"\\]|\\.)+"): ("(?:[^"\\]|\\.)*"),\s*$')
+MESSAGES_DIR = Path("web/messages")
 NBSP = "\u00a0"
 
 
@@ -631,62 +629,136 @@ def keep_nbsp(cur: str, fix: str) -> str:
     return fix
 
 
-def lang_blocks(root: Path):
-    """Yield (file, lines, [(index, lang, key, value)]) for every FR or JA dictionary entry under web/src/lib/i18n.
-    A block is an `export const NAME = {` whose NAME is FR, JA or ends in _FR or _JA; English is never read."""
-    for f in sorted((root / I18N_DIR).rglob("*.ts")):
-        lines = f.read_text(encoding="utf-8").split("\n")
-        entries, lang = [], None
-        for i, line in enumerate(lines):
-            m = BLOCK.match(line)
-            if m:
-                name = m.group(1)
-                lang = name[-2:].lower() if name[-2:] in ("FR", "JA") and (name == name[-2:] or name[-3] == "_") else None
-                continue
-            if lang and line.startswith("}"):
-                lang = None
-                continue
-            e = ENTRY.match(line) if lang else None
-            if e:
-                try:
-                    entries.append((i, lang, json.loads(e.group(2)), json.loads(e.group(3))))
-                except json.JSONDecodeError:
-                    pass
-        yield f, lines, entries
+# The message files are ICU; the batch works on the plain text. These three mirror web/scripts/i18n-messages.ts.
+def escape_icu(text: str, in_plural: bool = False) -> str:
+    quoted = re.sub(r"'(?=[{}<>|'#])", "''", text)
+    quoted = re.sub(r"<(?=[a-zA-Z/])", "'<'", quoted)
+    return quoted.replace("#", "'#'") if in_plural else quoted
+
+
+def unescape_icu(message: str) -> str:
+    return re.sub(r"''|'([<#{}|])'", lambda m: m.group(1) or "'", message)
+
+
+def plural_message(one: str, other: str) -> str:
+    return f"{{n, plural, one {{{escape_icu(one, True)}}} other {{{escape_icu(other, True)}}}}}"
+
+
+def plural_forms(message: str) -> tuple[str, str] | None:
+    head = "{n, plural, one {"
+    if not message.startswith(head):
+        return None
+    at = len(head)
+    forms = []
+    for _ in range(2):
+        start, depth = at, 1
+        while at < len(message):
+            if message[at] == "{" and message[at - 1] != "'":
+                depth += 1
+            elif message[at] == "}" and message[at + 1 : at + 2] != "'":
+                depth -= 1
+                if depth == 0:
+                    break
+            at += 1
+        forms.append(unescape_icu(message[start:at]))
+        at += len("} other {")
+    return forms[0], forms[1]
+
+
+def message_text(tree: dict) -> str:
+    return json.dumps(tree, ensure_ascii=False, indent=2) + "\n"
+
+
+def read_messages(root: Path, lang: str) -> tuple[dict, dict]:
+    """A language's message files: ({file: tree}, {dotted key: (file, group, name)}). A language with no folder yet is empty."""
+    trees, where = {}, {}
+
+    def walk(f, group, prefix):
+        for name, value in group.items():
+            if isinstance(value, str):
+                where[prefix + name] = (f, group, name)
+            else:
+                walk(f, value, f"{prefix}{name}.")
+
+    for f in sorted((root / MESSAGES_DIR / lang).glob("*.json")):
+        trees[f] = json.loads(f.read_text(encoding="utf-8"))
+        walk(f, trees[f], "")
+    return trees, where
 
 
 def plan_apply(rows: list[dict], root: Path, langs=SITE_LANGS) -> tuple[dict, list[dict]]:
-    """Which phrase fixes can be applied. Returns ({file: lines}, decisions); a decision is
+    """Which phrase fixes can be applied. Returns ({file: text}, decisions); a decision is
     {lang, key, status, old, new} with status applied, same, placeholders, stale (the file no longer holds the text
-    the batch reviewed) or missing (no such key in that language's dictionary). Nothing is written here."""
+    the batch reviewed) or missing (no such key, or one form of a new plural without the other). A draft (no current
+    text) is added to the language's file of the same name as the English one. Nothing is written here."""
     fixes = {(r["lang"], r["key"]): r for r in rows if r["verdict"] == "fix" and r["src"] == "ph" and r["lang"] in langs}
+    _, english = read_messages(root, "en")
     decisions: dict = {}
     files: dict = {}
-    for f, lines, entries in lang_blocks(root):
-        for i, lang, key, value in entries:
-            r = fixes.get((lang, key))
-            if r is None:
+    for lang in langs:
+        trees, have = read_messages(root, lang)
+        drafted: set = set()
+        for (l, key), r in sorted(fixes.items()):
+            if l != lang:
                 continue
-            d = decisions.setdefault((lang, key), {"lang": lang, "key": key, "status": "stale", "old": r["cur"], "new": None})
-            if value != r["cur"]:
+            d = decisions[(l, key)] = {"lang": l, "key": key, "status": "missing", "old": r["cur"], "new": None}
+            base, _dot, form = key.rpartition(".")
+            entry = english.get(base) if form in ("one", "other") else None
+            plural = plural_forms(entry[1][entry[2]]) if entry else None
+            name = base if plural else key
+            if name not in english:
                 continue
-            new = keep_nbsp(r["cur"], r["fix"]) if lang == "fr" else r["fix"]
-            d["new"] = new
-            if new == r["cur"]:
-                d["status"] = "same"
-            elif Counter(PH.findall(new)) != Counter(PH.findall(r["en"])):
-                d["status"] = "placeholders"
+            if name in drafted:  # the other form of a plural added a moment ago
+                d["status"], d["new"] = "applied", r["fix"]
+                continue
+            at = have.get(name)
+            if at is None:
+                if r["cur"] is not None:
+                    continue
+                if plural:
+                    pair = [fixes.get((l, f"{base}.{x}")) for x in ("one", "other")]
+                    if None in pair or any(Counter(PH.findall(p["fix"])) != Counter(PH.findall(p["en"])) for p in pair):
+                        continue
+                    message = plural_message(pair[0]["fix"], pair[1]["fix"])
+                else:
+                    message = escape_icu(r["fix"])
+                value = None
             else:
-                d["status"] = "applied"
-                lines[i] = ENTRY.match(lines[i]).expand(r"\1\2: ") + json.dumps(new, ensure_ascii=False) + ","
-                files[f] = lines
-    for (lang, key), r in fixes.items():
-        decisions.setdefault((lang, key), {"lang": lang, "key": key, "status": "missing", "old": r["cur"], "new": None})
-    return files, sorted(decisions.values(), key=lambda d: (d["lang"], d["key"]))
+                f, group, leaf = at
+                forms = plural_forms(group[leaf]) if plural else None
+                value = forms[0 if form == "one" else 1] if forms else unescape_icu(group[leaf])
+                if value != r["cur"]:
+                    d["status"] = "stale"
+                    continue
+            new = keep_nbsp(value, r["fix"]) if lang == "fr" and value is not None else r["fix"]
+            d["new"] = new
+            if new == value:
+                d["status"] = "same"
+                continue
+            if Counter(PH.findall(new)) != Counter(PH.findall(r["en"])):
+                d["status"] = "placeholders"
+                continue
+            d["status"] = "applied"
+            if at is None:
+                f = root / MESSAGES_DIR / lang / english[name][0].name
+                group = trees.setdefault(f, {})
+                *path, leaf = name.split(".")
+                for part in path:
+                    group = group.setdefault(part, {})
+                group[leaf] = message
+                drafted.add(name)
+            elif forms:
+                pair = list(plural_forms(group[leaf]))
+                pair[0 if form == "one" else 1] = new
+                group[leaf] = plural_message(*pair)
+            else:
+                group[leaf] = escape_icu(new)
+            files[f] = trees[f]
+    return {f: message_text(tree) for f, tree in files.items()}, sorted(decisions.values(), key=lambda d: (d["lang"], d["key"]))
 
 
 def cmd_apply(args) -> None:
-    """Apply the phrase fixes of a fetched batch to the FR and JA dictionaries (dry run unless --write)."""
+    """Apply the phrase fixes and drafts of a fetched batch to web/messages (dry run unless --write)."""
     d = pick_dir(args, "results.jsonl")
     rows, _problems, _usage = load_rows(d)
     langs = tuple(x for x in args.lang.split(",") if x)
@@ -700,10 +772,11 @@ def cmd_apply(args) -> None:
         elif args.verbose:
             print(f"  {x['lang']} {x['key']}\n    - {x['old']}\n    + {x['new']}")
     if not args.write:
-        print("dry run: nothing written (add --write to change the dictionaries).")
+        print("dry run: nothing written (add --write to change the message files).")
         return
-    for f, lines in files.items():
-        f.write_text("\n".join(lines), encoding="utf-8")
+    for f, text in files.items():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text, encoding="utf-8")
     print(f"written: {', '.join(str(f.relative_to(REPO)) for f in files)}")
 
 
@@ -749,8 +822,8 @@ def main() -> None:
         if name == "submit":
             p.add_argument("--again", action="store_true")
         if name == "apply":
-            p.add_argument("--lang", default="fr,ja", help="languages to apply (fr, ja)")
-            p.add_argument("--write", action="store_true", help="change the dictionaries (default: a dry run)")
+            p.add_argument("--lang", default="fr,ja", help="languages to apply (fr, ja, de, es)")
+            p.add_argument("--write", action="store_true", help="change web/messages (default: a dry run)")
             p.add_argument("--verbose", "-v", action="store_true", help="print every old and new text")
         p.set_defaults(fn=fn)
     args = ap.parse_args()

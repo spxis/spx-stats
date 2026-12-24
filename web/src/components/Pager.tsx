@@ -36,7 +36,7 @@ export function Pager({ page, pages, href, label, say, fmt, onPage, param = "pag
     const cls = `pg ${extra.className ?? ""}`.trim();
     const props = { "aria-label": name, title: name, rel: extra.rel, className: cls };
     if (n < 1 || n > pages || n === at) return <span key={name} className={`${cls} off`} aria-disabled="true" title={name}>{text}</span>;
-    return onPage ? <a key={name} href={href(n)} {...props} onClick={(e) => press(e, n)}>{text}</a> : <Link key={name} href={href(n)} prefetch={false} {...props}>{text}</Link>;
+    return onPage ? <Link key={name} href={href(n)} prefetch={false} {...props} onClick={(e) => press(e, n)}>{text}</Link> : <Link key={name} href={href(n)} prefetch={false} {...props}>{text}</Link>;
   };
   const press = (e: MouseEvent<HTMLAnchorElement>, n: number) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -50,7 +50,7 @@ export function Pager({ page, pages, href, label, say, fmt, onPage, param = "pag
         const name = say("pager.page", { n: fmt(n) });
         if (n === at) return <span key={n} className="pg on" aria-current="page" aria-label={name}>{fmt(n)}</span>;
         return onPage
-          ? <a key={n} className="pg" href={href(n)} aria-label={name} onClick={(e) => press(e, n)}>{fmt(n)}</a>
+          ? <Link key={n} className="pg" href={href(n)} prefetch={false} aria-label={name} onClick={(e) => press(e, n)}>{fmt(n)}</Link>
           : <Link key={n} className="pg" href={href(n)} prefetch={false} aria-label={name}>{fmt(n)}</Link>;
       })}
     </span>

@@ -6,6 +6,7 @@ import { scoresPath } from "@/lib/scores";
 import { defaultDay, scoresMeta, seasonDay } from "@/lib/scoresData";
 import { parseSeasonSeg } from "@/lib/slug";
 import { guard } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/q/[league]/scores">): Promise<Metadata> {
   const { league } = await params;
@@ -21,7 +22,7 @@ export default guard(async function ScoresPage({ params, searchParams }: PagePro
   const { season } = await searchParams;
   const ys = typeof season === "string" ? parseSeasonSeg(lg, season) : null;
   const day = ys ? await seasonDay(lg, ys.y) : await defaultDay(lg);
-  if (ys && day) redirect(scoresPath(lg, day));
+  if (ys && day) redirect(await readerPath(scoresPath(lg, day)));
   if (!day) notFound();
   return <Scoreboard lg={lg} day={day} />;
 });

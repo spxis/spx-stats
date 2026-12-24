@@ -1,0 +1,400 @@
+{
+  "confirm": {
+    "cancel": "Annuler",
+    "changes": "Ce qui change",
+    "col": {
+      "table": "Table",
+      "add": "Ajouts",
+      "change": "Modifications",
+      "remove": "Suppressions",
+      "before": "Lignes avant",
+      "after": "Lignes après"
+    },
+    "size": "Variation de taille : {size}",
+    "runs": "Exécute {file} sur DS1.",
+    "approve": {
+      "title": "Approuver et publier la version {number} « {title} » en production?",
+      "body": "L’exécuteur l’applique dans la minute qui suit.",
+      "action": "Approuver et publier"
+    },
+    "approveStep": {
+      "title": "Approuver la version {number} « {title} » et l’exécuter sur DS1?",
+      "body": "L’exécuteur la lance sur DS1 dans la minute qui suit, en une seule transaction. La production n’est pas touchée.",
+      "action": "Approuver et exécuter"
+    },
+    "approveRollback": {
+      "title": "Approuver le retour en arrière {number} « {title} »?",
+      "body": "L’exécuteur remet les données précédentes en production dans la minute qui suit.",
+      "action": "Approuver le retour en arrière"
+    },
+    "reject": {
+      "title": "Rejeter la version {number} « {title} »?",
+      "body": "Une version rejetée ne pourra plus être approuvée; préparez-en une nouvelle pour publier ces données.",
+      "action": "Rejeter la version"
+    },
+    "hold": {
+      "title": "Mettre la version {number} « {title} » en attente?",
+      "body": "Elle ne sera pas approuvée automatiquement. Elle reste en attente jusqu’à ce que vous l’approuviez ou la rejetiez vous-même.",
+      "action": "Mettre en attente"
+    },
+    "pause": {
+      "title": "Suspendre toutes les approbations automatiques?",
+      "body": "Motif : « {echo} ». Les versions continuent d’être préparées, mais aucune n’est approuvée automatiquement avant la reprise. Vos propres approbations ne sont pas touchées.",
+      "action": "Tout suspendre"
+    },
+    "resume": {
+      "title": "Reprendre les approbations automatiques?",
+      "body": "L’exécuteur revérifie les versions en attente et approuve chaque version de pointages quotidiens conforme à la politique, une par passage, en commençant dans la minute qui suit. Ces versions vont ensuite en production.",
+      "action": "Reprendre"
+    },
+    "scores": {
+      "title": "Demander une mise à jour des pointages?",
+      "body": "L’exécuteur récupère les derniers pointages et prépare une version de pointages quotidiens. Votre demande vaut approbation : si la version réussit les vérifications automatiques et que rien ne la retient, elle va en production sans autre confirmation.",
+      "action": "Demander la mise à jour"
+    },
+    "drift": {
+      "title": "Comparer DS1 et la production maintenant?",
+      "body": "L’exécuteur compare de nouveau chaque table des deux côtés. Aucune donnée n’est modifiée; en cas d’écart, il propose seulement une version de correction, à vous de décider.",
+      "action": "Vérifier maintenant"
+    },
+    "ticket": {
+      "title": "Créer ce billet sur le tableau?",
+      "body": "« {echo} » sera ajouté au tableau spx-stats.",
+      "action": "Créer le billet"
+    },
+    "ticketNote": {
+      "title": "Add this note to {number}?",
+      "body": "It is added under your name. A note cannot be changed later.",
+      "action": "Add note"
+    },
+    "ticketDone": {
+      "title": "Mark {number} done?",
+      "body": "{number} will be marked done, shipped in “{echo}”.",
+      "action": "Mark done"
+    },
+    "ticketDrop": {
+      "title": "Drop {number}?",
+      "body": "It stays on the board, marked dropped. It can be reopened.",
+      "action": "Drop it"
+    },
+    "ticketPutBack": {
+      "title": "Put {number} back in Waiting?",
+      "body": "The hold on it ends.",
+      "action": "Put back"
+    },
+    "ticketReopen": {
+      "title": "Reopen {number}?",
+      "body": "It goes back to Waiting.",
+      "action": "Reopen"
+    },
+    "tick": "Cochez pour confirmer : {what}",
+    "opsSnapshot": {
+      "title": "Prendre un instantané maintenant?",
+      "body": "L’exécuteur lit DS1 et envoie un nouvel instantané d’état à la production dans la minute. Aucune donnée n’est modifiée.",
+      "action": "Prendre un instantané"
+    },
+    "opsPause": {
+      "title": "Mettre le moissonneur en pause?",
+      "body": "L’exécuteur active un interrupteur sur DS1 dans la minute. Le moissonneur termine la requête en cours, puis s’arrête jusqu’à ce que vous le relanciez. Rien n’est perdu : la file reste telle quelle.",
+      "action": "Mettre en pause"
+    },
+    "opsResume": {
+      "title": "Relancer le moissonneur?",
+      "body": "L’exécuteur désactive l’interrupteur sur DS1 dans la minute et le moissonneur reprend la file.",
+      "action": "Relancer"
+    },
+    "opsLeague": {
+      "title": "Update {title} scores now?",
+      "body": "The runner fetches the latest {title} scores within a minute and saves them if the checks pass, then prepares a daily scores release. Your request counts as the approval: if the release passes the automatic checks and nothing holds it, it goes to production without asking again.",
+      "action": "Update now"
+    }
+  },
+  "board": {
+    "summary": "{from} à {to} · {seasons}",
+    "seasonsIn": "{n, plural, one {{count} saison} other {{count} saisons}}",
+    "gamesIn": "{n, plural, one {{count} match} other {{count} matchs}}",
+    "groupAria": "Groupe de statistiques",
+    "statAria": "Statistique à illustrer",
+    "chartsLoading": "Chargement des graphiques…",
+    "noneInRange": "Aucune statistique pour ces saisons.",
+    "rangeTotals": "Totaux pour ces saisons"
+  },
+  "ops": {
+    "title": "Exploitation : le côté DS1",
+    "lede": "Un coup d’œil très interne sur les machines derrière le site : le moissonneur, la sauvegarde Dropbox, la concordance entre DS1 et la production, la tâche quotidienne des pointages, le chien de garde et les versions. L’exécuteur à côté de DS1 envoie un instantané environ aux 15 minutes; cette page ne parle jamais à DS1.",
+    "asOf": "En date de {time} (il y a {ago})",
+    "noSnapshot": "Aucun instantané pour l’instant. L’exécuteur écrit le premier dans la minute qui suit son démarrage, une fois la migration 104 en production et si OPS_SNAPSHOT n’est pas à 0.",
+    "unavailable": "Les données d’exploitation ne sont pas disponibles : {reason}",
+    "refreshNote": "Cette page se rafraîchit d’elle-même une fois par minute tant qu’elle est ouverte et que vous êtes actif. Elle s’arrête quand l’onglet est masqué ou après 10 minutes d’inactivité, et se remet à jour à votre retour.",
+    "snapshotNow": "Créer un instantané maintenant",
+    "links": {
+      "releases": "Versions de données"
+    },
+    "ago": {
+      "minute": "{n, plural, one {{count} minute} other {{count} minutes}}",
+      "hour": "{n, plural, one {{count} heure} other {{count} heures}}",
+      "day": "{n, plural, one {{count} jour} other {{count} jours}}"
+    },
+    "none": "aucun",
+    "yes": "oui",
+    "no": "non",
+    "notYet": "pas encore",
+    "issues": {
+      "title": "À surveiller",
+      "none": "Rien à surveiller."
+    },
+    "issue": {
+      "snapshotStale": "Le dernier instantané date de {minutes} minutes. L’exécuteur est peut-être arrêté, OPS_SNAPSHOT est peut-être à 0, ou la production n’a pas répondu.",
+      "sectionFailed": "L’exécuteur n’a pas pu lire : {sections}.",
+      "harvesterPaused": "Le moissonneur est en pause (par {who}).",
+      "harvesterStale": "Le moissonneur se dit en marche, mais n’a envoyé aucun signal de vie depuis {minutes} minutes.",
+      "harvesterStopped": "Le moissonneur ne tourne pas : son dernier signal de vie précède l’instantané de {minutes} minutes.",
+      "harvesterNever": "Le moissonneur ne s’est jamais exécuté.",
+      "backupNever": "L’exportation vers Dropbox n’a jamais signalé d’exécution.",
+      "backupProblems": "La dernière exportation vers Dropbox a connu {failed} problèmes (fichiers différents ou impossibles à copier).",
+      "backupStale": "Aucune exportation réussie vers Dropbox au cours des {hours} dernières heures.",
+      "backupMissingTable": "La table d’état de l’exportation Dropbox est absente de DS1 (migration 105).",
+      "backupBehind": "Les archives brutes contiennent {rows} fichiers de plus que la dernière exportation n’en a traité.",
+      "syncDiffers": "DS1 et la production diffèrent dans {tables} tables.",
+      "syncStale": "La dernière comparaison d’écart précède l’instantané de {hours} heures.",
+      "syncNever": "Aucune comparaison d’écart n’a encore été faite.",
+      "dailyFailed": "La dernière exécution quotidienne des pointages a échoué.",
+      "dailyStale": "La tâche quotidienne des pointages a démarré pour la dernière fois {hours} heures avant l’instantané.",
+      "dailyNever": "La tâche quotidienne des pointages n’a enregistré aucune exécution.",
+      "watchdogOpen": "L’API de production est en panne : {probes} sondes en échec dans cet incident.",
+      "watchdogSilent": "Le chien de garde n’a pas sondé l’API depuis {minutes} minutes.",
+      "watchdogOff": "Le chien de garde est désactivé.",
+      "releasesWaiting": "Versions en attente d’approbation : {count}."
+    },
+    "state": {
+      "running": "En cours",
+      "paused": "En pause",
+      "idle": "Entre deux cycles",
+      "stale": "Signal de vie périmé",
+      "stopped": "Arrêté",
+      "never": "Jamais exécuté"
+    },
+    "verdict": {
+      "ok": "OK",
+      "never": "Jamais exécuté",
+      "problems": "Problèmes",
+      "stale": "En retard",
+      "unknown": "Inconnu"
+    },
+    "outcome": {
+      "ok": "réussi",
+      "failed": "échec",
+      "running": "en cours"
+    },
+    "sectionError": "L’exécuteur n’a pas pu lire cette section : {error}",
+    "harvester": {
+      "title": "Moissonneur",
+      "intro": "Lit Wikipédia en anglais et Wikidata pour l’historique que DS1 n’a pas encore, une requête à la fois, en comblant d’abord les lacunes.",
+      "pausedBy": "Mis en pause depuis cette page par {who} à {time}. Il reste immobile entre deux requêtes jusqu’à ce que quelqu’un le relance.",
+      "heartbeat": "Dernier signal de vie à {time}, {ago} avant l’instantané.",
+      "run": "Exécution {id}, démarrée à {time}, code {sha}.",
+      "hour": "Dernière heure : {requests} requêtes, {pages} pages archivées, {size} reçus.",
+      "today": "Aujourd’hui (UTC) : {requests} requêtes, {pages} archivées, {size} reçus.",
+      "archive": "{n} révisions de page et éléments archivés au total.",
+      "queueTitle": "Profondeur de la file",
+      "queueNone": "La file est vide.",
+      "gapTitle": "Lacunes restantes",
+      "gapTotal": "{n} restantes au total.",
+      "gapNone": "La file des lacunes est vidée.",
+      "sparkPages": "Pages archivées dans l’heure précédant chaque instantané, dernier jour",
+      "sparkGaps": "Lacunes restantes, dernier jour",
+      "lastError": "Dernière erreur : {kind} {target} à {time} : {error}",
+      "noError": "Aucune erreur enregistrée."
+    },
+    "pause": "Mettre le moissonneur en pause",
+    "resume": "Reprendre le moissonneur",
+    "pauseWaiting": "Une demande attend l’exécuteur. Il agit dans la minute.",
+    "col": {
+      "kind": "Type",
+      "league": "Ligue",
+      "left": "Restantes",
+      "queued": "En file",
+      "running": "En cours",
+      "done": "Terminées",
+      "failed": "Échouées",
+      "gone": "Disparues",
+      "table": "Table",
+      "ds1": "Lignes DS1",
+      "prod": "Lignes en production",
+      "diff": "Écart",
+      "state": "État",
+      "id": "N°",
+      "what": "Action",
+      "who": "Demandée par",
+      "asked": "Demandée",
+      "result": "Résultat"
+    },
+    "backup": {
+      "title": "Sauvegardes (Dropbox)",
+      "intro": "Le script d’exportation sur machine1 copie chaque fichier des archives brutes de DS1 vers Dropbox et signale chaque exécution à DS1.",
+      "archive": "Archives brutes sur DS1 : {rows} fichiers, {size}.",
+      "never": "Dernière exportation : jamais. Aucune exécution n’a été signalée à DS1 : la planification horaire n’est pas installée sur le Mac, le Mac ne joint pas DS1, ou la migration 105 n’est pas appliquée sur DS1.",
+      "last": "Dernière exportation : {time} ({ago} avant l’instantané) : {checked} vérifiés, {copied} copiés, {present} déjà présents, {failed} en échec, {size} copiés, {seconds} s.",
+      "lastOk": "Dernière exportation sans problème : {time}.",
+      "missing": "La table d’état de l’exportation est absente de DS1 (migration 105).",
+      "schedule": "Il devrait s’exécuter toutes les heures. Installez la planification sur le Mac avec spx-raw-export.sh --install-schedule."
+    },
+    "sync": {
+      "title": "DS1 contre production",
+      "intro": "Nombres de lignes de la dernière comparaison d’écart pour chaque table publiée. Une table qui diffère est une table qu’une version n’a pas encore rendue identique.",
+      "checked": "Comparaison effectuée à {time} ({ago} avant l’instantané) : {differs} tables sur {count} diffèrent.",
+      "allSame": "Toutes les tables concordent.",
+      "never": "Aucune comparaison n’a encore été faite.",
+      "trimmed": "La liste est réduite aux tables qui diffèrent.",
+      "same": "identique",
+      "differs": "diffère",
+      "checkNote": "Appuyez sur « Vérifier maintenant » pour comparer de nouveau chaque table (l’exécuteur s’en charge d’ici une minute ou deux)."
+    },
+    "daily": {
+      "title": "Tâche quotidienne des pointages",
+      "last": "Dernière exécution à {time} ({ago} avant l’instantané) : {outcome}.",
+      "week": "7 derniers jours : {ok} réussies, {failed} échouées.",
+      "counts": "Compteurs : {counts}",
+      "release": "Dernière version des pointages quotidiens : {number} ({status}), préparée à {time}.",
+      "noRelease": "Aucune version de pointages quotidiens pour l’instant.",
+      "never": "La tâche n’a enregistré aucune exécution."
+    },
+    "watchdog": {
+      "title": "Chien de garde",
+      "intro": "Sonde l’API REST de la production une fois par minute. Après des échecs répétés, il recharge le cache du schéma, puis redémarre le projet.",
+      "probe": "Dernière sonde à {time} ({ago} avant l’instantané) : {result}.",
+      "up": "l’API a répondu",
+      "down": "l’API n’a pas répondu",
+      "okAt": "Dernière bonne sonde à {time}.",
+      "open": "Incident ouvert depuis {since} : {probes} sondes en échec, rechargement du schéma {reload}, redémarrage du projet {restart}.",
+      "last": "Dernier incident : à partir de {since}, rétabli {recovered}.",
+      "noIncident": "Aucun incident enregistré.",
+      "off": "Le chien de garde est désactivé (WATCHDOG=0).",
+      "unknown": "Le chien de garde n’a pas encore écrit son état."
+    },
+    "releases": {
+      "title": "Versions",
+      "counts": "{pending} en attente d’approbation, {approved} approuvées, {running} en cours.",
+      "lastDone": "Dernière version terminée : {number} « {title} » à {time}.",
+      "noneDone": "Aucune version n’est encore terminée.",
+      "lastFailed": "Dernière version en échec : {number} « {title} » à {time}.",
+      "runner": "Code de l’exécuteur {sha}, qui suit {ref}.",
+      "drift": "Dernière comparaison de dérive à {time}. Dernière exécution de la vérification nocturne : {day}."
+    },
+    "requests": {
+      "title": "Demandes récentes",
+      "none": "Aucune demande n’a encore été faite."
+    },
+    "kind": {
+      "snapshot": "Instantané maintenant",
+      "harvest_pause": "Pause du moissonneur",
+      "harvest_resume": "Reprise du moissonneur"
+    },
+    "status": {
+      "queued": "en attente",
+      "done": "terminée",
+      "failed": "échouée"
+    },
+    "msg": {
+      "requested": "Demande envoyée. L’exécuteur agit dans la minute et écrit un nouvel instantané; cette page se met à jour d’elle-même.",
+      "waiting": "Une demande de ce type attend déjà l’exécuteur.",
+      "recent": "Cette demande vient d’être faite. Attendez une minute ou deux.",
+      "refused": "La base de données a refusé la demande (au plus 20 par heure). Réessayez plus tard.",
+      "unanswered": "La base de données n’a pas répondu; impossible de savoir si cela a fonctionné. Rechargez la page.",
+      "origin": "Demande refusée : elle ne vient pas de ce site.",
+      "notConfirmed": "Rien n’a été fait : l’action n’a pas été confirmée. Appuyez de nouveau sur le bouton et confirmez.",
+      "invalid": "Cette demande n’était pas valide."
+    }
+  },
+  "adminNav": {
+    "ticketBoard": "Ticket board"
+  },
+  "peopleAdmin": {
+    "title": "Personnes",
+    "lede": "Toutes les personnes de l’archive, y compris les athlètes sans saison de club. Un nom qui a une page joueur y mène. Les doublons possibles restent dans l’autre onglet.",
+    "tabsAria": "Pages des personnes",
+    "tabSearch": "Recherche",
+    "tabReview": "Doublons",
+    "q": {
+      "placeholder": "Nom",
+      "aria": "Recherche par nom"
+    },
+    "sport": {
+      "placeholder": "Sport (athlétisme, hockey…)",
+      "aria": "Sport / activité",
+      "other": "Autre / inconnu"
+    },
+    "country": {
+      "placeholder": "Pays (JM)",
+      "aria": "Code de pays"
+    },
+    "bornFrom": {
+      "placeholder": "Né à partir de",
+      "aria": "Année de naissance, début"
+    },
+    "bornTo": {
+      "placeholder": "Né jusqu’en",
+      "aria": "Année de naissance, fin"
+    },
+    "sportsAria": "Sport / activité",
+    "sportsMore": "Plus de sports et d’activités ({n})",
+    "sports": {
+      "group": "Sports"
+    },
+    "activities": {
+      "group": "Autres activités"
+    },
+    "roleAria": "Rôle",
+    "role": {
+      "player": "Joueur",
+      "coach": "Entraîneur",
+      "referee": "Arbitre",
+      "executive": "Dirigeant"
+    },
+    "born": {
+      "col": "Naissance – décès"
+    },
+    "seasons": {
+      "aria": "Saisons de club",
+      "any": "Saisons de club : toutes",
+      "yes": "Avec saisons de club",
+      "no": "Sans saison de club",
+      "yesChip": "Club",
+      "noChip": "Sans club"
+    },
+    "dated": {
+      "aria": "Années : saisons de club, sinon année de naissance",
+      "all": "Toutes les personnes",
+      "only": "Avec années (actif ou né)"
+    },
+    "sourcesAria": "Sources",
+    "source": {
+      "placeholder": "Source (wikidata…)",
+      "aria": "Code de source",
+      "col": "Source"
+    },
+    "sourceToggle": "Filtrer par source",
+    "sourceKey": {
+      "title": "Sources de cette page",
+      "note": "Les étiquettes courtes de la colonne Source, avec le nom complet, la licence et le lien de chaque source."
+    },
+    "submit": "Chercher",
+    "clear": "Effacer",
+    "idle": "Tapez un nom ou définissez un filtre, puis lancez la recherche. Une seule requête.",
+    "error": "Chargement impossible ({reason})",
+    "fallback": "La vue de recherche n’est pas encore installée; cette liste est un repli réduit (pas de sport, de QID ni de source).",
+    "showing": "Affichage de {shown} sur {total} (page {page} sur {pages})",
+    "none": "Personne ne correspond.",
+    "table": "Personnes",
+    "pager": "Pages",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "reviewTitle": "Personnes à vérifier",
+    "reviewLede": "Paires de dossiers dont les noms correspondent et que rien ne contredit, sans confirmation non plus : pas de saison, de date de naissance ou d’autre identifiant en commun. Elles ne sont pas fusionnées. Dites à un agent quelles paires sont une seule personne et il les fusionne. La même liste est db/seed/person_review.csv.",
+    "reviewFilter": "Filtrer selon l’apparence",
+    "reviewSearch": "Chercher un nom, un identifiant ou une source",
+    "reviewShowing": "Affichage de {shown} sur {total}",
+    "reviewNone": "Aucune paire ne correspond.",
+    "reviewTable": "Personnes à vérifier"
+  }
+}

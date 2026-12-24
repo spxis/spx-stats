@@ -11,6 +11,7 @@ import { soccerMatchPath } from "./soccerPath";
 import { knockoutOf, matchSides, soccerPlay } from "./soccerBracket";
 import { stageName } from "./soccerView";
 import { cupSvg } from "./cups";
+import { localePath } from "./locale.ts";
 
 /**
  * A tournament's knockout as the bracket layout and the options Taisen draws it with, in one place for the tournament page (components/SoccerKnockout.tsx, which needs
@@ -44,7 +45,7 @@ export function soccerKnockoutDrawing(matches: readonly Match[], sp: Pick<Speake
   const options: KnockoutOptions = {
     locale, roundNames: ko.stages.map((s) => stageName(say, s)),
     flagHref: soccerFlagAddress,
-    href: (t) => { const m = matchOf(t.index); return soccerMatchPath(m.year, m.match_id, m.home, m.away); },
+    href: (t) => { const m = matchOf(t.index); return localePath(locale, soccerMatchPath(m.year, m.match_id, m.home, m.away)); },
     trophy: cupSvg(["worldcup", "wwc", "mls"].includes(league) ? league : "soccer"),
   };
   return { layout, options, ties: ties.length };

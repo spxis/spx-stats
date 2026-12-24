@@ -168,9 +168,9 @@ export function SortTable({ columns, rows, param = "sort", def = null, initial, 
       <>
         {table}
         <p className="showall">
-          <a href={partial.href} aria-busy={busy || undefined} onClick={(e) => { if (partial.state !== "failed") { e.preventDefault(); if (!busy) partial.load(); } }}>
+          <Link prefetch={false} href={partial.href} aria-busy={busy || undefined} onClick={(e) => { if (partial.state !== "failed") { e.preventDefault(); if (!busy) partial.load(); } }}>
             {busy ? say("load.loading") : say("table.showAll", { count: String(partial.total) })}
-          </a>
+          </Link>
         </p>
       </>
     );
@@ -181,7 +181,7 @@ export function SortTable({ columns, rows, param = "sort", def = null, initial, 
       {table}
       <p className="showall">
         {allHref ? (
-          <a href={allHref} onClick={(e) => { e.preventDefault(); setAll(true); }}>{say("table.showAll", { count: String(sorted.length) })}</a>
+          <Link prefetch={false} href={allHref} onClick={(e) => { e.preventDefault(); setAll(true); }}>{say("table.showAll", { count: String(sorted.length) })}</Link>
         ) : (
           <button type="button" onClick={() => setAll(true)}>{say("table.showAll", { count: String(sorted.length) })}</button>
         )}

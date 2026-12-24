@@ -22,6 +22,7 @@ import { teamName } from "@/lib/soccerNames";
 import { isYearSeg, soccerMatchIdOf, soccerMatchPath, soccerPlayerPath, soccerTeamPath, tournamentPath } from "@/lib/soccerPath";
 import { groupLabel, scoreLines, stageName } from "@/lib/soccerView";
 import "@/components/soccer.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const revalidate = 2592000;
 
@@ -60,7 +61,7 @@ export default guard(async function MatchPage({ params }: Params) {
   const m = await find(year, match);
   if (!m) notFound();
   const canonical = soccerMatchPath(m.year, m.match_id, m.home, m.away);
-  if (`/worldcup/${year}/match/${match}` !== canonical) permanentRedirect(canonical);
+  if (`/worldcup/${year}/match/${match}` !== canonical) permanentRedirect(await readerPath(canonical));
   const { say, dt, locale } = await currentSpeaker();
   const book = await positionBook();
   const [t, d, entries] = await Promise.all([tournamentOfYear(m.year), getMatchDetail(m.match_id), getTournamentTeams(m.tournament_id)]);

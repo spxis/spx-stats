@@ -41,7 +41,7 @@ function Cards({ view, g }: { view: BoardView; g: GroupView }) {
           if (w == null && l == null) return null;
           const share = w != null && l != null && w + l > 0 ? w / (w + l) : null;
           return (
-            <div key={h.id} className="hcard" title={`${say("stat.w.name")} – ${say("stat.l.name")}`}>
+            <div key={h.id} className="hcard" title={`${say("statName.w")} – ${say("statName.l")}`}>
               <span className="hl">{say("stat.w")}–{say("stat.l")}</span>
               <b className="hv">{fmt(w ?? 0)}–{fmt(l ?? 0)}</b>
               {share != null ? <span className="hs">{say("hero.winPct", { n: showStat("rate3", share, fmt) })}</span> : null}

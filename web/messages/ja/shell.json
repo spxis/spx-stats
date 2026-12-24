@@ -1,0 +1,114 @@
+{
+  "site": {
+    "description": "NHL・PWHL・NBA・WNBA・MLB・NFL・CFL・NWSLの試合結果、順位表、優勝チーム、表彰。SPXのアーカイブとオープンなデータソースをもとにしています。"
+  },
+  "sentence": {
+    "sep": "。",
+    "end": "。",
+    "gap": ""
+  },
+  "nav": {
+    "leagues": "リーグ",
+    "crumbs": "現在位置",
+    "football": "アメリカンフットボール",
+    "about": "データについて",
+    "sources": "情報源",
+    "quality": "データの品質",
+    "logos": "ロゴ",
+    "players": "選手",
+    "teams": "チーム",
+    "privacy": "プライバシー",
+    "terms": "利用規約",
+    "allTime": "通算",
+    "aboutPage": "このサイトについて",
+    "scores": "スコア",
+    "venues": "本拠地",
+    "soccer": "サッカー",
+    "international": "国際大会",
+    "countries": "国別"
+  },
+  "pager": {
+    "first": "最初のページ",
+    "last": "最後のページ",
+    "prev": "前のページ",
+    "next": "次のページ",
+    "page": "{n}ページ",
+    "goto": "ページへ移動",
+    "of": "/ {pages}",
+    "go": "移動"
+  },
+  "theme": {
+    "switch": "ライトモードとダークモードを切り替える",
+    "light": "ライト",
+    "dark": "ダーク"
+  },
+  "footer": {
+    "language": "言語",
+    "archive": "2002年から2013年までの試合とオッズはSPX独自のデータです（SportsInteractive.com、1997～2013年）。その他のシーズンはオープンなデータソースによるもので、各データの横に出典を記しています。",
+    "retro": "ここで使用している情報は、Retrosheetから無償で提供されたもので、著作権はRetrosheetにあります。ご関心のある方は{link}からRetrosheetにご連絡ください。",
+    "sources": "NFLのデータは{nflverse}（CC BY 4.0）から。SPXの対象シーズン以外のNHLの試合結果と順位はNHLから。賞の名称と受賞者は{wikidata}（CC0）から。",
+    "logos": "チームのロゴはそれぞれの所有者の商標であり、各チームを識別する目的でのみ表示しています。SPXNはいかなるチームやリーグとも提携していません。{link}。",
+    "aboutLogos": "ロゴについて",
+    "unofficial": "SPXNは非公式のファンプロジェクトです。NHL、NBA、MLB、NFL、CFL、およびいかなるチームやリーグとも提携しておらず、承認も受けていません。",
+    "unofficialLink": "ロゴに関するお知らせ",
+    "colLeagues": "リーグ",
+    "colData": "SPXNについて",
+    "colLegal": "規約・プライバシー",
+    "version": "バージョン {version}",
+    "brand": "SportsInteractive、1997年設立。SPXISのマークは© SportsInteractiveです。{link}",
+    "brandLink": "マークについて",
+    "credits": "データの出典、ライセンス、ロゴに関するお知らせは{link}に載せています。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "lede": "このアドレスには何もありません。アーカイブにないシーズンやチームかもしれません。",
+    "back": "トップに戻る"
+  },
+  "range": {
+    "aria": "表示する年",
+    "start": "開始年",
+    "end": "終了年",
+    "move": "期間を移動",
+    "reset": "リセット",
+    "presets": "期間のショートカット",
+    "all": "すべて",
+    "last10": "直近10年",
+    "since": "{year}年以降",
+    "spx": "SPXの期間",
+    "peak": "ピーク5年"
+  },
+  "table": {
+    "sortAsc": "{label}、昇順に並べ替え",
+    "sortDesc": "{label}、降順に並べ替え",
+    "showAll": "すべて表示（{count}件）"
+  },
+  "picker": {
+    "gamesPlayed": "試合のあった日",
+    "clear": "クリア",
+    "today": "今日"
+  },
+  "load": {
+    "failed": "今は読み込めませんでした。もう一度お試しください",
+    "retry": "もう一度試す",
+    "hint": "アーカイブが混み合っているかもしれません。少し待ってから、もう一度お試しください。"
+  },
+  "error": {
+    "title": "問題が起きました",
+    "lede": "ページでこちら側の問題が起きました。もう一度お試しいただくか、トップに戻ってください。"
+  },
+  "menu": {
+    "dataReleases": "データリリース",
+    "dataReleasesWaiting": "データリリース（{count}）",
+    "people": "人物"
+  },
+  "invite": {
+    "title": "招待制",
+    "lede": "SPXNは今のところ一般公開していません。招待を受けたGoogleアカウントでログインしてください。",
+    "denied": "そのGoogleアカウントは招待リストに載っていません。別のアカウントでログインするか、招待を依頼してください。",
+    "deniedSignedIn": "{email}は招待リストに載っていません。ログアウトして別のGoogleアカウントでログインするか、招待を依頼してください。",
+    "noSignIn": "このサーバーではログインが設定されていないため、まだ誰も入れません。"
+  },
+  "language": {
+    "offer": "このページを日本語で読む"
+  }
+}

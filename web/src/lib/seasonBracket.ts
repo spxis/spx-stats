@@ -8,6 +8,7 @@ import { seriesPath, type Series } from "./series";
 import type { TeamPaths } from "./slug";
 import { getPaths } from "./teamSlugs";
 import { cupSvg } from "./cups";
+import { localePath } from "./locale.ts";
 
 /**
  * What a season's playoff bracket is drawn with, in one place so the page (which draws a conference or a division of it inline, and needs the shape of the
@@ -26,7 +27,7 @@ export function seasonBracketOptions(p: {
   const tieAt = (k: number) => series[keep ? keep[k] : k];
   const options = {
     locale: p.locale, roundNames: keep ? p.names.slice(0, p.lastRound ?? 0) : [...p.names],
-    href: (t: { index: number }) => seriesPath(p.paths, lg, year, tieAt(t.index)),
+    href: (t: { index: number }) => localePath(p.locale, seriesPath(p.paths, lg, year, tieAt(t.index))),
     tieClass: (t: { index: number }) => (p.dims?.(tieAt(t.index)) && tieAt(t.index) !== p.finalSeries ? "ko-dim" : null),
     ...(keep ? { champion: false } : { trophy: cupSvg(lg) }),
     ...(p.seeded ? { seeds: true } : {}),

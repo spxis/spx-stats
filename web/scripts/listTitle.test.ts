@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { listLabel, listTitle, playersFilters, teamsFilters } from "../src/lib/listTitle.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:listtitle. /players and /teams keep their page word as the heading and name the filters after it, in every language. */
 

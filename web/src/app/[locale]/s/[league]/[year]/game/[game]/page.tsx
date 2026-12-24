@@ -46,6 +46,7 @@ import { getFigureRanks } from "@/lib/teamFigures";
 import { getPaths } from "@/lib/teamSlugs";
 import "@/components/series.css";
 import "@/components/game.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Historical: a finished game changes only through a release (tag revalidate). Crawlers are blocked (robots.txt).
 export const revalidate = 2592000;
@@ -90,7 +91,7 @@ export default guard(async function GamePage({ params }: Params) {
   if (!found) notFound();
   const { lg, game: g, path } = found;
   // One address per game: the season as the site writes it, the id, and the two clubs by that season's names.
-  if (`/${league}/${year}/game/${seg}` !== path) permanentRedirect(path);
+  if (`/${league}/${year}/game/${seg}` !== path) permanentRedirect(await readerPath(path));
   const y = g.year;
   const sp = await currentSpeaker();
   const { say, dt, fmt } = sp;

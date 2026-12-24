@@ -1,7 +1,7 @@
 "use client";
 
 import { max, scaleLinear } from "d3";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { fmt3 } from "@/lib/format";
 import { seasonLabel } from "@/lib/leagues";
 import { useSpeaker } from "./i18n/LocaleProvider";

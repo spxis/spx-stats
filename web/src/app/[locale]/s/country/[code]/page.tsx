@@ -17,6 +17,7 @@ import { getPlayerPaths } from "@/lib/playerLinks";
 import { playerOrder, readPlayers } from "@/lib/playerIndex";
 import { tableOf } from "@/lib/sort";
 import "@/components/country.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Nothing is drawn at build time: each country is drawn on its first visit, then kept and revalidated like the rest.
 export const revalidate = 2592000;
@@ -37,7 +38,7 @@ export default guard(async function CountryPage({ params }: PageProps<"/[locale]
   const { code: raw } = await params;
   if (!CODE.test(raw)) notFound();
   const code = raw.toUpperCase();
-  if (raw !== code) permanentRedirect(`/country/${code}`);
+  if (raw !== code) permanentRedirect(await readerPath(`/country/${code}`));
   const { say, plural, fmt, locale } = await currentSpeaker();
   const [leagueRows, seasonRows] = await Promise.all([getLeagueCounts(undefined, code), getSeasonCounts(undefined, code)]);
   const name = countryName(code, locale);

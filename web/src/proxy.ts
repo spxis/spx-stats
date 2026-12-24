@@ -28,12 +28,7 @@ import { resolvePageDestination } from "@/lib/routing";
  *    resolvePageDestination answers nothing for the reserved first segments (api, admin, login, brand, ...), so running it on every path is safe.
  */
 function pageDestination(request: NextRequest): NextResponse {
-  const dest = resolvePageDestination(
-    request.nextUrl.pathname,
-    request.nextUrl.searchParams,
-    request.headers.get("cookie"),
-    request.headers.get("accept-language"),
-  );
+  const dest = resolvePageDestination(request.nextUrl.pathname, request.nextUrl.searchParams);
   if (!dest || dest === request.nextUrl.pathname) return NextResponse.next();
   const url = request.nextUrl.clone();
   url.pathname = dest;

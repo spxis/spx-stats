@@ -112,7 +112,7 @@ const perGame = (key: string, label: PhraseKey, title: PhraseKey): RankCol => ({
 /** The columns of each kind's ranker, and the one the countries are ranked by. A country is ranked only with at least `players` players and `volume` of the counting stat. */
 export const RANKER: Record<RankKind, { cols: RankCol[]; main: string; volumeKey: string; volume: number }> = {
   skater: {
-    cols: [col("skater", "gp"), perGame("g", "cstat.gpg", "cstat.gpg.name"), perGame("a", "cstat.apg", "cstat.apg.name"), perGame("pts", "cstat.ppg", "cstat.ppg.name")],
+    cols: [col("skater", "gp"), perGame("g", "cstat.gpg", "cstatName.gpg"), perGame("a", "cstat.apg", "cstatName.apg"), perGame("pts", "cstat.ppg", "cstatName.ppg")],
     main: "ptspg", volumeKey: "gp", volume: 100,
   },
   goalie: {
@@ -122,14 +122,14 @@ export const RANKER: Record<RankKind, { cols: RankCol[]; main: string; volumeKey
   batting: {
     cols: [
       col("batting", "ab"), col("batting", "avg"), col("batting", "obp"), col("batting", "slg"),
-      { key: "ops", label: "stat.ops", title: "stat.ops.name", kind: "rate3", get: (s) => { const o = col("batting", "obp").get(s), g = col("batting", "slg").get(s); return o == null || g == null ? null : o + g; } },
+      { key: "ops", label: "stat.ops", title: "statName.ops", kind: "rate3", get: (s) => { const o = col("batting", "obp").get(s), g = col("batting", "slg").get(s); return o == null || g == null ? null : o + g; } },
     ],
     main: "ops", volumeKey: "ab", volume: 300,
   },
   pitching: {
     cols: [
       col("pitching", "ip"), col("pitching", "era"), col("pitching", "whip"),
-      { key: "k9", label: "cstat.k9", title: "cstat.k9.name", kind: "rate2", get: (s) => { const q = div(n(s, "so"), n(s, "ipouts")); return q == null ? null : q * 27; } },
+      { key: "k9", label: "cstat.k9", title: "cstatName.k9", kind: "rate2", get: (s) => { const q = div(n(s, "so"), n(s, "ipouts")); return q == null ? null : q * 27; } },
     ],
     main: "era", volumeKey: "ipouts", volume: 150,
   },

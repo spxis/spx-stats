@@ -56,7 +56,7 @@ test("a season of the AHL is 1985-86 in the address and for the reader, and a fi
 });
 
 test("/more-hockey is a kept page that reads no query; the AHL's addresses are league pages", () => {
-  const route = (path: string, query: Record<string, string> = {}) => resolvePageDestination(path, query, null, null);
+  const route = (path: string, query: Record<string, string> = {}) => resolvePageDestination(path, query);
   assert.equal(route("/more-hockey"), "/en/s/more-hockey");
   assert.equal(route("/more-hockey", { sort: "x" }), "/en/s/more-hockey");
   assert.equal(route("/ahl"), "/en/s/ahl");
@@ -72,7 +72,7 @@ test("a season of the ECHL is 1996-97 in the address, a final is the Kelly Cup F
   assert.equal(finalName("echl", 2001, say), "Kelly Cup Final");
   assert.equal(finalName("echl", 1996, say), "Kelly Cup Final", "the 1996-97 champion was the first to lift the Kelly Cup");
   assert.equal(finalName("echl", 1995, say), "Riley Cup Final");
-  const route = (path: string, query: Record<string, string> = {}) => resolvePageDestination(path, query, null, null);
+  const route = (path: string, query: Record<string, string> = {}) => resolvePageDestination(path, query);
   assert.equal(route("/echl"), "/en/s/echl");
   assert.equal(route("/echl/1996-97"), "/en/s/echl/1996-97");
   assert.equal(route("/echl/1996-97", { phase: "p" }), "/en/q/echl/1996-97");

@@ -1,8 +1,9 @@
 "use client";
 
 import { useId } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useSpeaker } from "./i18n/LocaleProvider";
+import { localePath } from "@/lib/locale";
 import { clampPage, JUMP_SELECT_MAX } from "@/lib/pager";
 
 /**
@@ -19,7 +20,7 @@ export function PagerJump({ page, pages, action, hidden, param = "page", onJump 
   param?: string;
   onJump?: (page: number) => void;
 }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt, locale } = useSpeaker();
   const id = useId();
   const router = useRouter();
   const go = (raw: unknown) => {
@@ -33,7 +34,7 @@ export function PagerJump({ page, pages, action, hidden, param = "page", onJump 
   };
   const asSelect = pages <= JUMP_SELECT_MAX;
   return (
-    <form className="pagejump" action={action} method="get" noValidate onSubmit={(e) => { e.preventDefault(); go(new FormData(e.currentTarget).get(param)); }}>
+    <form className="pagejump" action={localePath(locale, action)} method="get" noValidate onSubmit={(e) => { e.preventDefault(); go(new FormData(e.currentTarget).get(param)); }}>
       <label htmlFor={id}>{say("pager.goto")}</label>
       {asSelect ? (
         <select key={page} id={id} name={param} defaultValue={String(page)} onChange={(e) => go(e.currentTarget.value)}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { comparePath } from "@/lib/compare";
 import { pairPath } from "@/lib/h2h";
 import { parseLoc } from "@/lib/loc";

@@ -1,0 +1,508 @@
+{
+  "tip": {
+    "champion": "優勝：{team}"
+  },
+  "source": {
+    "derived": "試合結果から算出",
+    "editorial": "編集部"
+  },
+  "league": {
+    "otherLeagues": "ほかのリーグ",
+    "otherNote": "{league}と並行して、またはその前に行われたリーグです。記録は別に保管し、{league}自身の記録には加算しません。",
+    "familyNav": "関連リーグ",
+    "familyNote": "{family}系列のほかのリーグです。",
+    "sport": {
+      "hockey": "ホッケー",
+      "basketball": "バスケットボール",
+      "baseball": "野球",
+      "football": "アメリカンフットボール",
+      "soccer": "サッカー"
+    },
+    "metaDesc": "{league}のシーズン、順位表、優勝チーム、各賞：開催{seasons}、記録上の{champions}。",
+    "lede": "開催{seasons}、うち試合データのあるシーズンは{withGames}。記録上の{champions}。",
+    "seasons": "シーズン",
+    "seasonTip": "{games}試合のうち{finals}試合に結果あり",
+    "awardsOnly": "各賞のみ",
+    "barsTitle": "シーズン別の試合数と結果",
+    "withResult": "結果あり",
+    "heldNoResult": "開催済み・結果なし",
+    "champions": "優勝チーム",
+    "noChampions": "優勝チームの記録はまだありません。",
+    "alignmentLink": "カンファレンスと地区の変遷"
+  },
+  "list": {
+    "filtered": "{title}、絞り込み：{filters}"
+  },
+  "titles": {
+    "col": "優勝",
+    "career": "チームで勝ち取った優勝の数（キャリア全体）。選手ページと同じ数です。",
+    "decade": "{decade}年代",
+    "none": "優勝なし",
+    "aria": "10年ごとの優勝（リーグ別に積み上げ）"
+  },
+  "count": {
+    "players": "{n, plural, one {{count}人} other {{count}人}}",
+    "seasons": "{n, plural, one {{count}シーズン} other {{count}シーズン}}",
+    "champions": "{n, plural, one {優勝チーム{count}件} other {優勝チーム{count}件}}",
+    "championships": "{n, plural, one {優勝{count}回} other {優勝{count}回}}",
+    "games": "{n, plural, one {{count}試合} other {{count}試合}}",
+    "regularGames": "{n, plural, one {レギュラーシーズン{count}試合} other {レギュラーシーズン{count}試合}}",
+    "regularSeasons": "{n, plural, one {{count}年分のレギュラーシーズン} other {{count}年分のレギュラーシーズン}}",
+    "franchises": "{n, plural, one {{count}球団} other {{count}球団}}",
+    "awards": "{n, plural, one {{count}件の表彰} other {{count}件の表彰}}",
+    "awardWinners": "{n, plural, one {受賞者{count}名} other {受賞者{count}名}}",
+    "winners": "{n, plural, one {{count}名} other {{count}名}}",
+    "clubs": "{n, plural, one {{count}球団} other {{count}球団}}",
+    "teams": "{n, plural, one {{count}チーム} other {{count}チーム}}",
+    "cities": "{n, plural, one {{count}都市} other {{count}都市}}",
+    "venues": "{n, plural, one {{count}か所} other {{count}か所}}",
+    "tournaments": "{n, plural, one {{count}大会} other {{count}大会}}",
+    "matches": "{n, plural, one {{count}試合} other {{count}試合}}",
+    "countries": "{n, plural, one {{count}か国} other {{count}か国}}",
+    "playerSeasons": "{n, plural, one {選手シーズン{count}件} other {選手シーズン{count}件}}"
+  },
+  "home": {
+    "title": "すべての試合、すべての優勝チーム",
+    "lede": "ホッケー、バスケットボール、野球、フットボール、サッカーの試合結果、順位表、優勝チーム、各賞の受賞者を、1997～2013年のSPXアーカイブをもとに、オープンなデータソースで補ってまとめています。すべての結果に出典を示しています。",
+    "games": "試合",
+    "results": "結果",
+    "confirmed": "第2の情報源で確認済み",
+    "lines": "ベッティングライン",
+    "winners": "受賞者",
+    "franchises": "球団",
+    "players": "選手",
+    "archiveTitle": "アーカイブの内容",
+    "archiveNote": "各マスは1シーズンを表し、結果のある試合の割合で色の濃さが変わります。クリックするとそのシーズンが開きます。",
+    "archiveChips": "年の下の小さなマスは、同じ系列の別リーグがその年に行われたことを示します。",
+    "span": "{from}～{to}年 · {seasons}",
+    "noGames": "まだ試合がありません",
+    "champion": "{season}の優勝：{team}",
+    "familyMore": "この系列のほかのリーグ"
+  },
+  "archive": {
+    "grow": "広げる",
+    "collapse": "たたむ",
+    "growAria": "各リーグを1行ずつ表示する",
+    "collapseAria": "関連リーグを1行にまとめる"
+  },
+  "heatmap": {
+    "aria": "リーグ別・シーズン別の、結果のある試合の割合",
+    "share": "レギュラーシーズン{games}試合のうち{finals}試合に結果あり",
+    "none": "まだ試合は開催されていません"
+  },
+  "season": {
+    "metaLead": "{league} {label}年シーズン：順位表、試合結果、各賞",
+    "metaGames": "{games}、うち{finals}試合に結果あり",
+    "metaTitle": "{league} {label}年シーズン",
+    "title": "{label}年シーズン",
+    "lede": "{games}、うち{finals}試合に結果あり。",
+    "otherSeasons": "ほかのシーズン",
+    "standings": "順位表",
+    "standingsNote": "{basis}。列を押すと並べ替えます。試合数を押すと、そのチームのシーズン全体が開きます。",
+    "basisSpx": "SPXが公表したとおり",
+    "basisSource": "{source}が公表したとおり",
+    "basisDerived": "最終スコアから算出",
+    "basisMixed": "{teams}: 公表された順位表が試合結果と合わないか試合を欠いているため、最終スコアから算出",
+    "notAwarded": "優勝チームなし",
+    "defending": "前年王者",
+    "defendingMany": "前年王者（{n}連覇）",
+    "wonTitle": "{season}の優勝",
+    "teamGames": "{label}の{team}の全試合",
+    "awards": "表彰",
+    "games": "試合",
+    "asOf": "{date}時点",
+    "backFinal": "最終順位表に戻る",
+    "basisAsOf": "その日までの最終スコアから算出",
+    "dateLate": "その日付は最終試合日以降のため、最終順位表を表示しています。",
+    "dateMissing": "日付別の順位表はまだ利用できないため、最終順位表を表示しています。",
+    "starts": "シーズンは{date}に開幕します。",
+    "noSchedule": "日程はまだ発表されていません。",
+    "standingsNone": "まだ試合が行われていないため、全チームが0勝0敗です。列を押すと並べ替えます。",
+    "wildCardNote": "ワイルドカード：各地区上位3チーム以外の上位2クラブ。ポイント、勝利数、得失点差の順で決めます。",
+    "bestHome": "ホーム最強チーム",
+    "bestRoad": "ビジター最強チーム",
+    "mapNote": "{total}チーム中{n}チームを、{season}に使った本拠地に表示しています。点を押すとそのチームのシーズンを開きます。",
+    "weekLive": "今週の試合",
+    "weekPast": "プレーオフの週",
+    "weekFull": "この日のスコアをすべて見る",
+    "weekFirst": "開幕週",
+    "weekLast": "最終週",
+    "weekCalendar": "今週の試合"
+  },
+  "winline": {
+    "none": "結果のそろったシーズンはまだありません。",
+    "aria": "シーズン別の勝率",
+    "share": "勝率 {share}",
+    "won": "優勝"
+  },
+  "margin": {
+    "none": "このチームの得点データはまだありません。",
+    "aria": "シーズン別の1試合あたり得点マイナス失点",
+    "perGame": "1試合あたり{value}",
+    "detail": "{gp}試合で得点{pf}、失点{pa}"
+  },
+  "rank": {
+    "one": "{n}位",
+    "two": "{n}位",
+    "few": "{n}位",
+    "other": "{n}位"
+  },
+  "glance": {
+    "title": "シーズンの概要",
+    "record": "{season}の成績",
+    "homeRoad": "ホームとビジター",
+    "homeRoadNote": "「試合」で選んだシーズン区分の、結果のあるすべての試合を、ホームとビジターに分けて並べています。",
+    "running": "勝ち数マイナス負け数（試合ごと）",
+    "recordHome": "{season}のホームでの成績",
+    "recordRoad": "{season}のビジターでの成績"
+  },
+  "teamgames": {
+    "title": "試合",
+    "note": "{games}、うち{finals}試合に結果あり。列を押すと並べ替えます。"
+  },
+  "teamcal": {
+    "title": "カレンダー",
+    "note": "緑の日は勝ち、赤の日は負けです。日を選ぶとその試合が見られます。"
+  },
+  "running": {
+    "none": "線を描くには結果が足りません。",
+    "aria": "シーズンの各試合後の勝ち数マイナス負け数",
+    "game": "第{n}戦、{date}",
+    "vs": "{res} {mine}–{theirs} 対 {opp}",
+    "at": "{res} {mine}–{theirs} @ {opp}",
+    "record": "成績 {rec}",
+    "over": "勝ち越し{diff} · 勝率 {share}"
+  },
+  "split": {
+    "home": "ホーム",
+    "road": "ビジター",
+    "aria": "ホームとビジターでの勝敗",
+    "ga": "ゴールとアシスト",
+    "wl": "勝敗",
+    "hits": "安打の内訳",
+    "single": "単打",
+    "pass": "パス成功と失敗",
+    "tackles": "ソロタックルとアシストタックル"
+  },
+  "phase": {
+    "regular": "レギュラーシーズン",
+    "playoffs": "プレーオフ",
+    "all": "すべて",
+    "aria": "シーズンの区分",
+    "preseason": "プレシーズン",
+    "allStar": "オールスター"
+  },
+  "games": {
+    "team": "チーム",
+    "titleTeam": "試合 – {team}",
+    "allTeams": "すべてのチーム",
+    "none": "この条件に合う試合はありません。",
+    "allGroups": "カンファレンスとディビジョンの選択は、プレーオフ表と順位表のためのものです。この一覧はすべての試合を表示します。"
+  },
+  "col": {
+    "season": "シーズン",
+    "champion": "優勝",
+    "final": "決勝",
+    "source": "出典",
+    "team": "チーム",
+    "confDiv": "カンファレンス / ディビジョン",
+    "leagueDiv": "リーグ / 地区",
+    "gp": "試合",
+    "gpTeamTitle": "試合数。押すとそのチームのシーズン全体が開きます",
+    "gpSeasonTitle": "試合数。押すとそのシーズンの全試合が開きます",
+    "w": "勝",
+    "l": "敗",
+    "t": "分",
+    "otl": "延敗",
+    "pts": "勝点",
+    "for": "得点",
+    "against": "失点",
+    "pf": "得点",
+    "pa": "失点",
+    "home": "ホーム",
+    "road": "ビジター",
+    "pct": "勝率",
+    "name": "名称",
+    "from": "開始",
+    "until": "終了",
+    "venue": "会場",
+    "location": "所在地",
+    "gameNo": "#",
+    "gameNoTitle": "試合番号（勝ち数マイナス負け数のグラフと同じ）",
+    "date": "日付",
+    "ha": "H/A",
+    "haTitle": "ホームかビジターか",
+    "opponent": "対戦相手",
+    "score": "スコア",
+    "scoreTitle": "このチームの得点が先。得失点差で並べ替え。",
+    "wlt": "勝/敗/分",
+    "result": "結果",
+    "ot": "延長",
+    "extras": "延長",
+    "otTitle": "延長戦になった",
+    "extrasTitle": "延長戦になった",
+    "record": "成績",
+    "recordTitle": "試合後の成績（そのシーズン区分内）",
+    "years": "期間",
+    "diff": "得失差",
+    "share": "勝率",
+    "titles": "優勝",
+    "playoffs": "プレーオフ",
+    "best": "ベストシーズン",
+    "worst": "ワーストシーズン",
+    "trend": "推移",
+    "award": "表彰",
+    "note": "備考",
+    "to": "終了",
+    "league": "リーグ",
+    "wonBy": "受賞者",
+    "seasons": "シーズン",
+    "conference": "カンファレンス",
+    "division": "地区",
+    "country": "国"
+  },
+  "loc": {
+    "home": "ホーム",
+    "away": "ビジター",
+    "aria": "ホームかビジターか",
+    "all": "全試合",
+    "road": "ビジター"
+  },
+  "result": {
+    "w": "勝",
+    "l": "敗",
+    "t": "分",
+    "otl": "延敗",
+    "aria": "結果",
+    "all": "すべての結果",
+    "win": "勝ち",
+    "loss": "負け",
+    "tie": "引き分け",
+    "lostOt": "延長負け"
+  },
+  "record": {
+    "wins": "勝ち",
+    "losses": "負け",
+    "ties": "引き分け",
+    "otLosses": "延長負け"
+  },
+  "unit": {
+    "goals": "ゴール",
+    "points": "得点",
+    "runs": "得点"
+  },
+  "chart": {
+    "noResults": "まだ結果がありません。"
+  },
+  "donut": {
+    "share": "勝率",
+    "tip": "{total}試合中{n}試合（{pct}）",
+    "centreOf": "{total}中 · {pct}"
+  },
+  "verdict": {
+    "sub": "勝率はホームで{home}、ビジターで{road}です。",
+    "same": "ホームとビジターで同じ",
+    "betterHome": "ホームのほうが{by}高い",
+    "betterRoad": "ビジターのほうが{by}高い"
+  },
+  "filter": {
+    "month": "月",
+    "all": "すべて",
+    "jumpDate": "日付を指定",
+    "pickDate": "日付を選ぶ"
+  },
+  "flag": {
+    "of": "国旗：{name}"
+  },
+  "address": {
+    "credit": "住所の整形には{link}を使用しています。",
+    "openMap": "{address}をGoogleマップで開く（新しいタブで開きます）"
+  },
+  "venues": {
+    "tabs": "本拠地の地図",
+    "tabLeague": "リーグの本拠地",
+    "tabHistory": "過去の本拠地",
+    "team": "チーム",
+    "mapTitle": "{league}の本拠地",
+    "leagueNote": "{season}の{league}の本拠地{n}か所。点を押すとそのチームと本拠地が表示されます。",
+    "historyNote": "このチームの本拠地{n}か所と使用年。",
+    "wikipedia": "Wikipedia",
+    "seats": "{n}席",
+    "opened": "{year}年開場",
+    "roofRetractable": "開閉式屋根",
+    "roofDome": "ドーム",
+    "demolished": "取り壊し済み",
+    "owner": "所有者：{owner}",
+    "now": "現在の名称：{name}"
+  },
+  "poskey": {
+    "title": "ポジション凡例",
+    "note": "このページに出てくる略称とその意味です。コードにポインターを合わせるかフォーカスすると名前が表示されます。"
+  },
+  "noseason": {
+    "league": "シーズンなし",
+    "team": "不参加",
+    "awards": "表彰のみ"
+  },
+  "awards": {
+    "title": "表彰",
+    "badgePlayer": "選手",
+    "badgeTeam": "チーム",
+    "teamNote": "チームと在籍中の選手が獲得した{awards}（新しい順）。列を押すと並べ替えます。",
+    "bySeason": "シーズン別の表彰",
+    "bySeasonNote": "{seasons}にわたる{winners}。各列が一つの表彰で、列を押すと受賞者で並べ替えます。名前を押すと選手のページが開きます。",
+    "openSeason": "シーズンを開いて全受賞者を見る"
+  },
+  "view": {
+    "league": "リーグ",
+    "conference": "カンファレンス",
+    "division": "地区",
+    "wildcard": "ワイルドカード",
+    "aria": "順位表の表示",
+    "subAria": "順位表を1つのグループに絞る",
+    "subAll": "すべて"
+  },
+  "bracket": {
+    "today": "本日",
+    "todayTitle": "本日の試合"
+  },
+  "group": {
+    "notPlaced": "所属なし",
+    "topThree": "{conference}、上位3チーム",
+    "wildCard": "ワイルドカード",
+    "outside": "圏外"
+  },
+  "align": {
+    "joined": "{to}に加入",
+    "noDivisions": "地区なし",
+    "noConference": "カンファレンスなし",
+    "timelineAria": "{league}のカンファレンスと地区が存在した期間、{from}〜{to}",
+    "span": "{from}〜{to}",
+    "seasonClubs": "{season}：{clubs}",
+    "movedIn": "加入：{clubs}",
+    "barTitle": "{label}、{from}〜{to}",
+    "title": "カンファレンスと地区",
+    "metaTitle": "{league}のカンファレンスと地区",
+    "metaDesc": "{league}の編成をシーズンごとに紹介します。カンファレンスと地区、所属チーム、チームの移動や地区の新設・名称変更・統合の時期。",
+    "lede": "{league}の編成をシーズンごとにたどります。どのチームがどのカンファレンス・地区でプレーしたか、地区がいつ新設・名称変更・統合され、チームがいつ移ったかを紹介します。",
+    "ledeNone": "{league}のカンファレンスや地区の記録はまだありません。",
+    "throughYears": "年ごとの変遷",
+    "timelineNote": "カンファレンスと地区ごとに、存在したシーズンを棒で示します。丸印はチームが加入したシーズンです。棒を押すと、下にそのシーズンが表示されます。画面が狭いときは横にスクロールしてください。",
+    "asTable": "表で見る",
+    "standingsThat": "そのシーズンの順位表",
+    "whatChanged": "{label}での変更",
+    "noChanges": "すべての球団が前シーズンと同じ所属でした。",
+    "lastPlaced": "（最後の所属は{season}）",
+    "teamTitle": "カンファレンスと地区",
+    "teamAlways": "ずっと同じ所属です。",
+    "changes": "{n, plural, one {所属の変更{count}回（新しい順）。} other {所属の変更{count}回（新しい順）。}}",
+    "teamNote": "{changes}{link}。",
+    "wholeLeague": "リーグ全体の編成"
+  },
+  "ncaaf": {
+    "note": "このアーカイブには、{first}年シーズン以降の大学フットボール最上位レベルの記録を収めています。最上位レベル以外のチームとの試合も成績に含みます。これらの対戦相手は試合には登場しますが、リーグの順位表には載りません。大学フットボールの記録はNFLの記録とは別に保管しています。"
+  },
+  "bar": {
+    "dateLabel": "順位表の日付",
+    "datePlaceholder": "順位表の日付…"
+  },
+  "streaks": {
+    "hot": "現在の最長連勝",
+    "cold": "現在の最長連敗",
+    "current": "現在の連勝・連敗",
+    "longestWin": "最長連勝",
+    "longestLoss": "最長連敗",
+    "withDates": "{label}（{dates}）",
+    "note": "レギュラーシーズンの試合のみ。",
+    "noteBreak": "レギュラーシーズンの試合のみ。引き分けや延長戦・シュートアウトの負けは勝ちでも負けでもないものとして扱うため、連勝も連敗もそこで途切れます。",
+    "noteMin": "2試合以上の連続のみ表示します。"
+  },
+  "sankey": {
+    "open": "{title}を開く",
+    "loading": "図を読み込み中…"
+  },
+  "prov": {
+    "title": "データの出どころ",
+    "lede": "サイトの各記録は、1つの情報源から取り込まれています。その後、第2の情報源が一致する（確認済み）、食い違う（不一致。違いは記録します）、まだ確認していない（単一情報源）のいずれかになります。ブロックや帯を選ぶと流れをたどれます。押すと該当のページが開きます。",
+    "colSource": "情報源",
+    "colCheck": "第2の確認",
+    "colKind": "公開データ",
+    "confirmed": "確認済み",
+    "disputed": "不一致",
+    "notFound": "見つからない",
+    "single": "単一情報源",
+    "confirmedLine": "第2の情報源がこれらの記録と一致しています。",
+    "disputedLine": "第2の情報源と食い違っています。違いはすべて、データの品質のページに記録されています。",
+    "notFoundLine": "第2の情報源で調べましたが、見つかりませんでした。",
+    "singleLine": "第2の情報源による確認は、まだありません。",
+    "kind": {
+      "game": "試合",
+      "team_season": "チームのシーズン",
+      "season": "シーズン",
+      "person": "人物"
+    },
+    "records": "{n, plural, one {{count}件} other {{count}件}}",
+    "line": "{label}：{count}",
+    "checkedBy": "確認元：{names}",
+    "band": "{from} → {to}",
+    "hint": "ブロックや帯にカーソルを合わせる、タップする、またはTabキーで移動すると、件数が表示されます。押すとそのページが開き、つながっているものすべてが強調されたままになります。",
+    "aria": "公開された記録が、情報源から第2の確認を経て公開に至るまでの流れ",
+    "noteWeights": "小さな流れも見えるよう、帯の太さは件数の立方根で描いています。表示している数はすべて正確です。",
+    "noteSelf": "同じ情報源の別々の記録どうしを比べた場合、その情報源が自分自身の第2の確認として現れることがあります（Wikipediaの日次スコアでは、2つのクラブのページ）。",
+    "notePeople": "人物は特定のリーグに属さないため、すべてのリーグを表示しているときにだけ現れます。第2の情報源で確認された人物は、まだいません。"
+  },
+  "cup": {
+    "name": "スタンレー・カップ",
+    "before": "NHL以前",
+    "wins": "勝ったシリーズ",
+    "note": "スタンレー・カップは、NHLが誕生する前の{first}年から{last}年まで、他のリーグ（AHAC、CAHL、NHA、PCHAなど）の球団が獲得しました。カップのシリーズに勝った年、またはカップを保持したままリーグ優勝を果たした年ごとに、その球団の優勝として数えています。NHLの球団はそのページにリンクしています。"
+  },
+  "timeline": {
+    "record": "成績 {record}",
+    "noRecord": "アーカイブに成績なし",
+    "aria": "この都市の球団の年表（1シーズンが四角1つ）",
+    "legend": "{n}球団（古い順）。"
+  },
+  "charts": {
+    "bars": "シーズンごと",
+    "barsNote": "{stat}：シーズンごとの棒グラフ（球団色）。棒を押すとそのチームのシーズンを開きます。",
+    "progress": "通算の推移：{stat}",
+    "progressNote": "初出場からの通算を、選んだ期間の分だけ表示します。節目は到達したシーズンに、点線の輪は最高のシーズンに表示されます。",
+    "progressRate": "{stat}は率なので、通算の推移は表示できません。代わりに主な数値の推移を表示しています。",
+    "progressAria": "折れ線グラフ：{stat}の通算、シーズンごと",
+    "carried": "それ以前に{n} {stat}",
+    "total": "合計",
+    "totalTip": "合計{n} {stat}",
+    "added": "そのシーズンに+{n} {stat}",
+    "peak": "この期間で最高のシーズン",
+    "milestoneAria": "{season}に{mark} {stat}の節目に到達",
+    "reached": "{season}に到達（通算{n}）",
+    "noMilestone": "この期間に到達した節目はありません。",
+    "eventsNote": "タイトル：{titles}。表彰：{awards}。",
+    "sliceTip": "{total}のうち{n}（{pct}）",
+    "shares": "内訳",
+    "sharesAria": "内訳にする成績",
+    "byTeam": "チーム別の{stat}",
+    "byPhase": "{stat}：レギュラーシーズンとプレーオフ",
+    "radar": "リーグの{who}との比較",
+    "radarNote": "同じシーズンの{who}の中で、この選手の1試合あたりの数字がどこに位置するかを示します。外側の輪がリーグ最高、点線の輪が中央です。出場したシーズンのみが対象です。",
+    "radarAria": "レーダーチャート：{who}の中での位置"
+  },
+  "ppath": {
+    "title": "キャリアの歩み",
+    "note": "球団をシーズンごとに表示します。★は優勝、丸いバッジは表彰、矢印は別の球団への移籍です。シーズンを押すとそのチームのシーズンを開きます。",
+    "joined": "{team}に加入"
+  },
+  "gs": {
+    "aria": "{away} {awayScore}、{home} {homeScore}、{status}",
+    "headDeciding": "決着の一戦",
+    "headLatest": "最新の試合",
+    "headGame": "この試合",
+    "park": "会場：{venue}。外野フェンスは縮尺どおりに描いています。",
+    "venue": "会場：{venue}。競技面は{season}シーズンの{league}の規則に沿って描いたもので、この会場独自の線の引き方ではありません。",
+    "std": "{season}シーズンの{league}の標準的な競技面を、縮尺どおりに描いています。",
+    "neutral": "中立地での試合のため、{season}シーズンの{league}の標準的な競技面を、縮尺どおりに描いています。",
+    "stdSoccer": "標準的なピッチ（105m×68m）を、縮尺どおりに描いています。",
+    "ground": "{venue}。ピッチは公表されている大きさで、縮尺どおりに描いています。"
+  }
+}

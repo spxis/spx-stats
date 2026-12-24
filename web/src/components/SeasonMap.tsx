@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Pin } from "./mapDraw";
 import { useSpeaker } from "./i18n/LocaleProvider";

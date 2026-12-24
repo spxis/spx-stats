@@ -2,13 +2,14 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { fold } from "@/lib/fold";
 import { positionsText } from "@/lib/people-format";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { TeamLogo } from "./TeamLogo";
 import { useDebouncedValue } from "./useDebouncedValue";
 import "./search.css";
+import { localePath } from "@/lib/locale";
 
 interface Suggestion {
   id: number;
@@ -43,7 +44,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
   placeholder: string;
   buttonLabel: string;
 }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt, locale } = useSpeaker();
   const router = useRouter();
   const uid = useId();
   const root = useRef<HTMLFormElement>(null);
@@ -113,7 +114,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
     [s.league, kind === "players" ? positionsText(s.positions, s.position) : "", years(s), s.matched ? say("h2h.pick.formerly", { name: s.matched }) : ""].filter(Boolean).join(" · ");
 
   return (
-    <form action={action} method="get" role="search" className="controls sbox" ref={root}>
+    <form action={localePath(locale, action)} method="get" role="search" className="controls sbox" ref={root}>
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <div className="sinput">
         <input

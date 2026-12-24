@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { SOURCE_REGISTRY } from "../src/data/sourceRegistry.ts";
 import { byTier, greyOnlyBySource, greySourcesIn, isGrey } from "../src/lib/adminSources.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:sources. The registry snapshot must be what scripts/daily/sources.py says (regenerate with scripts/daily/sources_export.py). */
 

@@ -40,6 +40,7 @@ import { getPaths, pairOf } from "@/lib/teamSlugs";
 import "@/components/series.css";
 import "@/components/game.css";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Kept and revalidated every day, once per language (lib/routing.ts); its data comes from the day-long cache.
 
@@ -150,7 +151,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   const s = d.series;
   // One address per decided series: the winner first, the teams by that season's names. A series in progress has no winner yet, so it answers at either order
   // (redirecting for good while the lead changes hands would leave a visitor's browser with the wrong address).
-  if (!s.live && seriesPath(paths, lg, y, s) !== `/${lg}/${year}/series/${pair}`) permanentRedirect(seriesPath(paths, lg, y, s));
+  if (!s.live && seriesPath(paths, lg, y, s) !== `/${lg}/${year}/series/${pair}`) permanentRedirect(await readerPath(seriesPath(paths, lg, y, s)));
 
   const say = roundSay(sp), { fmt, dt } = sp;
   const { title: roundTitle, dated: roundDated, number, rounds } = roundOf(lg, y, d.all, s, say, sp.say("playoffs.robin"));

@@ -36,6 +36,7 @@ import { heatGamesFromTeam } from "@/lib/resultHeat";
 import { deriveTeamGames, seasonRecord } from "@/lib/teamSeason";
 import { getLeagueClubs, getPaths, compareOf } from "@/lib/teamSlugs";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Drawn for the request when the address has a query (lib/routing.ts); without one, s/[league]/compare/[pair] keeps this page and revalidates it every day. The data behind it keeps its one-day cache (lib/api/client.ts).
 
@@ -72,7 +73,7 @@ export default guard(async function ComparePage({ params, searchParams }: PagePr
   const sp = await searchParams;
   const q = parseCompareQuery(sp, lg);
   if (at.path !== `/${lg}/compare/${pair}` || !q.canonicalSeason) {
-    permanentRedirect(withQuery(at.path, q.year != null && !q.canonicalSeason ? { ...sp, season: seasonSeg(lg, q.year) } : sp));
+    permanentRedirect(await readerPath(withQuery(at.path, q.year != null && !q.canonicalSeason ? { ...sp, season: seasonSeg(lg, q.year) } : sp)));
   }
   const { a, b } = at;
   const path = at.path;

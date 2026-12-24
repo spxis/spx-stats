@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import "./teamchips.css";
+import { localePath } from "@/lib/locale";
 
 /**
  * The team choice of the players list: a league's clubs (the ones still playing first, then the former ones) in a select. It is an ordinary form
@@ -17,12 +18,12 @@ export function TeamPicker({ action, value, clubs, hidden }: {
   clubs: { slug: string; name: string; active: boolean }[];
   hidden: Record<string, string>;
 }) {
-  const { say } = useSpeaker();
+  const { say, locale } = useSpeaker();
   const id = useId();
   const now = clubs.filter((c) => c.active), former = clubs.filter((c) => !c.active);
   const option = (c: { slug: string; name: string }) => <option key={c.slug} value={c.slug}>{c.name}</option>;
   return (
-    <form className="teampick" action={action} method="get">
+    <form className="teampick" action={localePath(locale, action)} method="get">
       <label htmlFor={id}>{say("players.teamPick")}</label>
       <select id={id} name="team" defaultValue={value} onChange={(e) => e.currentTarget.form?.requestSubmit()}>
         <option value="">{say("players.teamAll")}</option>

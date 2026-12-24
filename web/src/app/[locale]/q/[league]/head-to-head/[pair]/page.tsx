@@ -42,6 +42,7 @@ import { parseSort, tableOf } from "@/lib/sort";
 import { getLeagueClubs, getPaths, groupOf, h2hOf } from "@/lib/teamSlugs";
 import { GroupPage, groupMeta } from "./group";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Drawn for the request when the address has a query (lib/routing.ts); without one, s/[league]/head-to-head/[pair] keeps this page and revalidates it every day. The data behind it keeps its one-day cache (lib/api/client.ts).
 
@@ -88,7 +89,7 @@ export default guard(async function HeadToHeadPage({ params, searchParams }: Pag
   const grp = await groupOf(lg, pair);
   if (grp) {
     const gsp = await searchParams;
-    if (grp.path !== `/${lg}/head-to-head/${pair}`) permanentRedirect(withQuery(grp.path, gsp));
+    if (grp.path !== `/${lg}/head-to-head/${pair}`) permanentRedirect(await readerPath(withQuery(grp.path, gsp)));
     return <GroupPage lg={lg} f={grp.f} group={grp.group} path={grp.path} sp={gsp} />;
   }
   const at = await h2hOf(lg, pair);
@@ -97,7 +98,7 @@ export default guard(async function HeadToHeadPage({ params, searchParams }: Pag
   const q = parseH2hQuery(sp, lg);
   // One address per pair (alphabetical) and one spelling of a season.
   if (at.path !== `/${lg}/head-to-head/${pair}` || !q.canonicalSeason) {
-    permanentRedirect(withQuery(at.path, q.year != null && !q.canonicalSeason ? { ...sp, season: seasonSeg(lg, q.year) } : sp));
+    permanentRedirect(await readerPath(withQuery(at.path, q.year != null && !q.canonicalSeason ? { ...sp, season: seasonSeg(lg, q.year) } : sp)));
   }
   const { a, b } = at;
   const { say, plural, fmt, dt } = await currentSpeaker();
@@ -281,7 +282,7 @@ export default guard(async function HeadToHeadPage({ params, searchParams }: Pag
     <div className="h2hfact" style={{ "--tc": st.side == null ? "var(--rule)" : st.side === 0 ? "var(--ca)" : "var(--cb)" } as React.CSSProperties}>
       <span className="k">{say("h2h.fact.streak")}</span>
       <b>{st.side == null ? say("h2h.tie") : <TeamLabel lg={lg} f={st.side === 0 ? a : b} name={st.side === 0 ? na : nb} logo={logoFor(d.brands, st.side === 0 ? a : b, logoYear)} />}</b>
-      <span className="sub">{st.side == null ? say("h2h.streak.tie") : plural("h2h.streak", st.n)}</span>
+      <span className="sub">{st.side == null ? say("h2h.streakTie") : plural("h2h.streak", st.n)}</span>
     </div>
   ) : null;
   const winA = biggestWin(picked, 0), winB = biggestWin(picked, 1);

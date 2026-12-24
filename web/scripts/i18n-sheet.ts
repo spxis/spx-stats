@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
 import { READBACK, TODO_KEYS } from "./i18n-review.constants.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /**
  * The files whose phrases must be translated, in the order a reader meets them: the footer is on every page, so it

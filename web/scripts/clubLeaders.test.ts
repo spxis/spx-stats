@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
 import { articleOf, articleUrl, figureValue, LEADER_COLUMNS, leaderRowSchema, leaderTables } from "../src/lib/clubLeaderRows.ts";
+import { PHRASES } from "./catalogue.ts";
 
 const row = (category: string, ord: number, name: string, person_id: number | null, stats: Record<string, string | null>) =>
   ({ team_season_id: 7, category, ord, name, person_id, stats, source_key: "enwiki:2010 Calgary Stampeders season@1355620283" });

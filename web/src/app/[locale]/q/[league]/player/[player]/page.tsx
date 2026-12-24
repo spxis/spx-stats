@@ -48,6 +48,7 @@ import { playersNamed } from "@/lib/playerIndex";
 import { playerIdOf, playerPath } from "@/lib/playerPath";
 import { seasonPath, withQuery } from "@/lib/slug";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Drawn for the request when the address has a query (lib/routing.ts); without one, s/[league]/player/[player] keeps this page and revalidates it every day. The data behind it keeps its one-day cache (lib/api/client.ts).
 
@@ -91,12 +92,12 @@ export default guard(async function PlayerPage({ params, searchParams }: PagePro
       const kept = await getRedirect(oldId);
       const to = kept != null ? await locate(league, String(kept)) : null;
       if (!to) notFound();
-      permanentRedirect(withQuery(to.path, sp));
+      permanentRedirect(await readerPath(withQuery(to.path, sp)));
     }
     const found = await playersNamed(player);
     if (!found.length) notFound();
     const url = await getPlayerPaths();
-    if (found.length === 1) permanentRedirect(withQuery(url(found[0].person_id, found[0].name, found[0].leagues?.[0] ?? league), sp));
+    if (found.length === 1) permanentRedirect(await readerPath(withQuery(url(found[0].person_id, found[0].name, found[0].leagues?.[0] ?? league), sp)));
     const { say } = await currentSpeaker();
     const pickBook = await positionBook();
     return (
@@ -119,7 +120,7 @@ export default guard(async function PlayerPage({ params, searchParams }: PagePro
       </>
     );
   }
-  if (at.path !== at.here) permanentRedirect(withQuery(at.path, sp));
+  if (at.path !== at.here) permanentRedirect(await readerPath(withQuery(at.path, sp)));
   const { d, home } = at;
   const { say, locale, dt, fmt } = await currentSpeaker();
   const [brands, summary, record, retired, coaching, staff, allStar] = await Promise.all([getBrands(), getSummary(), getPlayerRecord(d.person.person_id), getPersonRetired(d.person.person_id), getPersonCoaching(d.person.person_id), getPersonStaff(d.person.person_id), orElse(getPersonAllStar(d.person.person_id), [] as PersonAllStar[])]);

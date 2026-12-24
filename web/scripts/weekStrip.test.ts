@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { around, calendarWeek, calendarWeekStart, stripDates, todayHint, usHolidayDates, weekDirection, weekOf } from "../src/lib/weekStrip.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:week */
 const g = (date: string, phase = "r") => ({ date, phase });

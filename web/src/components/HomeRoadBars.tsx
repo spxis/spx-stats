@@ -1,7 +1,7 @@
 "use client";
 
 import { scaleBand, scaleLinear } from "d3";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { usePaths } from "./SlugProvider";
 import { fmt3 } from "@/lib/format";
 import type { Speaker } from "@/lib/i18n/i18n";

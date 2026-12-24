@@ -1,0 +1,400 @@
+{
+  "confirm": {
+    "cancel": "キャンセル",
+    "changes": "変更内容",
+    "col": {
+      "table": "テーブル",
+      "add": "追加",
+      "change": "変更",
+      "remove": "削除",
+      "before": "変更前の行数",
+      "after": "変更後の行数"
+    },
+    "size": "サイズの増減：{size}",
+    "runs": "DS1で{file}を実行します。",
+    "approve": {
+      "title": "リリース{number}「{title}」を承認して本番環境に公開しますか？",
+      "body": "ランナーが1分以内に適用します。",
+      "action": "承認して公開"
+    },
+    "approveStep": {
+      "title": "リリース{number}「{title}」を承認してDS1で実行しますか？",
+      "body": "ランナーが1分以内にDS1で、1回のトランザクションとして実行します。本番環境は変更されません。",
+      "action": "承認して実行"
+    },
+    "approveRollback": {
+      "title": "ロールバック{number}「{title}」を承認しますか？",
+      "body": "ランナーが1分以内に、以前のデータを本番環境に戻します。",
+      "action": "ロールバックを承認"
+    },
+    "reject": {
+      "title": "リリース{number}「{title}」を却下しますか？",
+      "body": "却下したリリースは後から承認できません。このデータを公開するには、新しいリリースを準備してください。",
+      "action": "リリースを却下"
+    },
+    "hold": {
+      "title": "リリース{number}「{title}」を保留にしますか？",
+      "body": "自動では承認されなくなります。ご自身で承認または却下するまで、保留のままです。",
+      "action": "保留にする"
+    },
+    "pause": {
+      "title": "すべての自動承認を止めますか？",
+      "body": "理由：「{echo}」。リリースは引き続き準備されますが、再開するまで自動では承認されません。ご自身の承認には影響しません。",
+      "action": "すべて止める"
+    },
+    "resume": {
+      "title": "自動承認を再開しますか？",
+      "body": "ランナーが待機中のリリースを再確認し、方針に合う日次スコアのリリースを、1分以内に、1回の実行につき1件ずつ承認していきます。承認されたリリースはその後、本番環境に反映されます。",
+      "action": "再開"
+    },
+    "scores": {
+      "title": "スコアの更新を依頼しますか？",
+      "body": "ランナーが最新のスコアを取得し、日次スコアのリリースを準備します。この依頼が承認を兼ねます。リリースが自動チェックを通り、保留もされていなければ、改めて確認せずに本番環境に反映されます。",
+      "action": "更新を依頼"
+    },
+    "drift": {
+      "title": "今すぐDS1と本番環境を比較しますか？",
+      "body": "ランナーが双方のすべてのテーブルをもう一度比較します。データは変更されません。差異があっても、修正リリースが提案されるだけで、実行するかどうかはご自身で決められます。",
+      "action": "今すぐ確認"
+    },
+    "ticket": {
+      "title": "このチケットをボードに登録しますか？",
+      "body": "「{echo}」をspx-statsのボードに追加します。",
+      "action": "チケットを登録"
+    },
+    "ticketNote": {
+      "title": "Add this note to {number}?",
+      "body": "It is added under your name. A note cannot be changed later.",
+      "action": "Add note"
+    },
+    "ticketDone": {
+      "title": "Mark {number} done?",
+      "body": "{number} will be marked done, shipped in “{echo}”.",
+      "action": "Mark done"
+    },
+    "ticketDrop": {
+      "title": "Drop {number}?",
+      "body": "It stays on the board, marked dropped. It can be reopened.",
+      "action": "Drop it"
+    },
+    "ticketPutBack": {
+      "title": "Put {number} back in Waiting?",
+      "body": "The hold on it ends.",
+      "action": "Put back"
+    },
+    "ticketReopen": {
+      "title": "Reopen {number}?",
+      "body": "It goes back to Waiting.",
+      "action": "Reopen"
+    },
+    "tick": "チェックして確認：{what}",
+    "opsSnapshot": {
+      "title": "今すぐスナップショットを取りますか？",
+      "body": "ランナーが1分以内にDS1を読み取り、新しい状態のスナップショットを本番環境へ送ります。データは変更されません。",
+      "action": "今すぐ取得"
+    },
+    "opsPause": {
+      "title": "ハーベスターを一時停止しますか？",
+      "body": "ランナーが1分以内にDS1のスイッチを入れます。ハーベスターは処理中のリクエストを終えたあと、再開するまで止まります。何も失われず、キューはそのまま残ります。",
+      "action": "一時停止"
+    },
+    "opsResume": {
+      "title": "ハーベスターを再開しますか？",
+      "body": "ランナーが1分以内にDS1のスイッチを切り、ハーベスターはキューの処理を再開します。",
+      "action": "再開"
+    },
+    "opsLeague": {
+      "title": "Update {title} scores now?",
+      "body": "The runner fetches the latest {title} scores within a minute and saves them if the checks pass, then prepares a daily scores release. Your request counts as the approval: if the release passes the automatic checks and nothing holds it, it goes to production without asking again.",
+      "action": "Update now"
+    }
+  },
+  "board": {
+    "summary": "{from}〜{to} · {seasons}",
+    "seasonsIn": "{n, plural, one {{count}シーズン} other {{count}シーズン}}",
+    "gamesIn": "{n, plural, one {{count}試合} other {{count}試合}}",
+    "groupAria": "成績の区分",
+    "statAria": "グラフにする成績",
+    "chartsLoading": "グラフを読み込み中…",
+    "noneInRange": "この期間の成績はありません。",
+    "rangeTotals": "この期間の通算"
+  },
+  "ops": {
+    "title": "運用：DS1側の状況",
+    "lede": "サイトの裏側にある機械の状況を見る、ごく内部向けのページです。ハーベスター、Dropboxのバックアップ、DS1と本番環境が一致しているか、毎日のスコア更新、ウォッチドッグ、リリースを扱います。DS1の隣のランナーが約15分ごとにスナップショットを送ります。このページがDS1に直接つながることはありません。",
+    "asOf": "{time}時点（{ago}前）",
+    "noSnapshot": "スナップショットはまだありません。マイグレーション104が本番環境に入り、OPS_SNAPSHOTが0でなければ、ランナーは起動から1分以内に最初の1件を書き込みます。",
+    "unavailable": "運用データを取得できません：{reason}",
+    "refreshNote": "このページは、開いていて操作している間、1分に1回自動で更新されます。タブが隠れている間や、10分間操作がないときは止まり、戻ると更新されます。",
+    "snapshotNow": "今すぐスナップショット",
+    "links": {
+      "releases": "データリリース"
+    },
+    "ago": {
+      "minute": "{n, plural, one {{count}分} other {{count}分}}",
+      "hour": "{n, plural, one {{count}時間} other {{count}時間}}",
+      "day": "{n, plural, one {{count}日} other {{count}日}}"
+    },
+    "none": "なし",
+    "yes": "はい",
+    "no": "いいえ",
+    "notYet": "まだ",
+    "issues": {
+      "title": "要確認",
+      "none": "確認が必要な項目はありません。"
+    },
+    "issue": {
+      "snapshotStale": "最後のスナップショットは{minutes}分前のものです。ランナーが止まっているか、OPS_SNAPSHOTが0か、本番環境が応答しなかった可能性があります。",
+      "sectionFailed": "ランナーが読み取れなかった項目：{sections}。",
+      "harvesterPaused": "ハーベスターは一時停止中です（{who}による）。",
+      "harvesterStale": "ハーベスターは稼働中と表示されていますが、{minutes}分間ハートビートがありません。",
+      "harvesterStopped": "ハーベスターは動いていません。最後のハートビートはスナップショットの{minutes}分前です。",
+      "harvesterNever": "ハーベスターは一度も動いていません。",
+      "backupNever": "Dropboxへのエクスポートは、一度も実行が報告されていません。",
+      "backupProblems": "前回のDropboxエクスポートで{failed}件の問題がありました（内容が異なる、またはコピーできなかったファイル）。",
+      "backupStale": "この{hours}時間、正常なDropboxエクスポートがありません。",
+      "backupMissingTable": "DS1にDropboxエクスポートの状態テーブルがありません（マイグレーション105）。",
+      "backupBehind": "生データのアーカイブには、前回のエクスポートが扱った分より{rows}ファイル多くあります。",
+      "syncDiffers": "DS1と本番環境で{tables}個のテーブルが異なります。",
+      "syncStale": "最後の差異の比較は、スナップショットの{hours}時間前です。",
+      "syncNever": "差異の比較はまだ一度も行われていません。",
+      "dailyFailed": "前回の毎日のスコア更新は失敗しました。",
+      "dailyStale": "毎日のスコア更新が最後に始まったのは、スナップショットの{hours}時間前です。",
+      "dailyNever": "毎日のスコア更新の実行記録がありません。",
+      "watchdogOpen": "本番環境のAPIが停止しています。この障害で{probes}回の確認が失敗しました。",
+      "watchdogSilent": "ウォッチドッグが{minutes}分間、確認を行っていません。",
+      "watchdogOff": "ウォッチドッグは無効になっています。",
+      "releasesWaiting": "承認待ちのリリース：{count}件。"
+    },
+    "state": {
+      "running": "稼働中",
+      "paused": "一時停止中",
+      "idle": "サイクルの合間",
+      "stale": "ハートビート途絶",
+      "stopped": "停止",
+      "never": "未実行"
+    },
+    "verdict": {
+      "ok": "正常",
+      "never": "未実行",
+      "problems": "問題あり",
+      "stale": "遅れ",
+      "unknown": "不明"
+    },
+    "outcome": {
+      "ok": "成功",
+      "failed": "失敗",
+      "running": "実行中"
+    },
+    "sectionError": "ランナーはこの項目を読み取れませんでした：{error}",
+    "harvester": {
+      "title": "ハーベスター",
+      "intro": "DS1にまだない過去データを、英語版ウィキペディアとウィキデータから1リクエストずつ、欠けている部分から順に読み込みます。",
+      "pausedBy": "{who}がこのページから{time}に一時停止しました。再開されるまで、リクエストの合間で停止したままです。",
+      "heartbeat": "最後のハートビート：{time}（スナップショットの{ago}前）。",
+      "run": "実行{id}、{time}開始、コード{sha}。",
+      "hour": "直近1時間：{requests}リクエスト、{pages}ページを保存、受信{size}。",
+      "today": "本日（UTC）：{requests}リクエスト、{pages}件を保存、受信{size}。",
+      "archive": "保存したページ版と項目は合計{n}件です。",
+      "queueTitle": "キューの深さ",
+      "queueNone": "キューは空です。",
+      "gapTitle": "残りの欠落対象",
+      "gapTotal": "残りは合計{n}件です。",
+      "gapNone": "欠落分のキューは空になりました。",
+      "sparkPages": "各スナップショット前の1時間に保存したページ数（直近1日）",
+      "sparkGaps": "残りの欠落対象（直近1日）",
+      "lastError": "最後のエラー：{kind} {target}（{time}）：{error}",
+      "noError": "エラーの記録はありません。"
+    },
+    "pause": "ハーベスターを一時停止",
+    "resume": "ハーベスターを再開",
+    "pauseWaiting": "リクエストがランナーの処理待ちです。1分以内に実行されます。",
+    "col": {
+      "kind": "種類",
+      "league": "リーグ",
+      "left": "残り",
+      "queued": "待機",
+      "running": "実行中",
+      "done": "完了",
+      "failed": "失敗",
+      "gone": "消失",
+      "table": "テーブル",
+      "ds1": "DS1の行数",
+      "prod": "本番の行数",
+      "diff": "差",
+      "state": "状態",
+      "id": "番号",
+      "what": "内容",
+      "who": "依頼者",
+      "asked": "依頼時刻",
+      "result": "結果"
+    },
+    "backup": {
+      "title": "バックアップ（Dropbox）",
+      "intro": "machine1のエクスポートスクリプトが、DS1の生データのアーカイブをすべてDropboxへコピーし、実行のたびにDS1へ報告します。",
+      "archive": "DS1の生データのアーカイブ：{rows}ファイル、{size}。",
+      "never": "最後のエクスポート：なし。DS1への実行報告がありません。Macに毎時のスケジュールが入っていないか、MacからDS1に届かないか、DS1にマイグレーション105が適用されていません。",
+      "last": "最後のエクスポート：{time}（スナップショットの{ago}前）。確認{checked}、コピー{copied}、既存{present}、失敗{failed}、コピー量{size}、{seconds}秒。",
+      "lastOk": "問題なく終わった最後のエクスポート：{time}。",
+      "missing": "DS1にエクスポートの状態テーブルがありません（マイグレーション105）。",
+      "schedule": "1時間ごとに動くはずです。Macでは spx-raw-export.sh --install-schedule でスケジュールを入れてください。"
+    },
+    "sync": {
+      "title": "DS1と本番環境の比較",
+      "intro": "公開している全テーブルの、最新の差異比較による行数です。異なっているテーブルは、まだリリースで揃えていないものです。",
+      "checked": "{time}に比較（スナップショットの{ago}前）：{count}テーブル中{differs}個が異なります。",
+      "allSame": "すべてのテーブルが一致しています。",
+      "never": "比較はまだ行われていません。",
+      "trimmed": "一覧は、異なっているテーブルだけに絞っています。",
+      "same": "一致",
+      "differs": "相違",
+      "checkNote": "「今すぐ確認」を押すと、全テーブルをもう一度比較します（ランナーが1〜2分以内に実行します）。"
+    },
+    "daily": {
+      "title": "毎日のスコア更新",
+      "last": "最後の実行：{time}（スナップショットの{ago}前）：{outcome}。",
+      "week": "直近7日間：成功{ok}、失敗{failed}。",
+      "counts": "件数：{counts}",
+      "release": "最新の毎日のスコアのリリース：{number}（{status}）、{time}に準備されました。",
+      "noRelease": "毎日のスコアのリリースはまだありません。",
+      "never": "実行の記録がありません。"
+    },
+    "watchdog": {
+      "title": "ウォッチドッグ",
+      "intro": "本番環境のREST APIを1分に1回確認します。失敗が続くと、スキーマのキャッシュを再読み込みし、それでも戻らなければプロジェクトを再起動します。",
+      "probe": "最後の確認：{time}（スナップショットの{ago}前）：{result}。",
+      "up": "APIは応答しました",
+      "down": "APIは応答しませんでした",
+      "okAt": "最後に成功した確認：{time}。",
+      "open": "{since}から障害中：確認の失敗{probes}回、スキーマ再読み込み：{reload}、プロジェクト再起動：{restart}。",
+      "last": "最後の障害：{since}から、復旧：{recovered}。",
+      "noIncident": "障害の記録はありません。",
+      "off": "ウォッチドッグは無効です（WATCHDOG=0）。",
+      "unknown": "ウォッチドッグはまだ状態を書き込んでいません。"
+    },
+    "releases": {
+      "title": "リリース",
+      "counts": "承認待ち{pending}件、承認済み{approved}件、実行中{running}件。",
+      "lastDone": "最後に完了したリリース：{number}「{title}」（{time}）。",
+      "noneDone": "完了したリリースはまだありません。",
+      "lastFailed": "最後に失敗したリリース：{number}「{title}」（{time}）。",
+      "runner": "ランナーのコード：{sha}（{ref}を追従）。",
+      "drift": "最後の差異比較：{time}。夜間チェックの最終実行日：{day}。"
+    },
+    "requests": {
+      "title": "最近のリクエスト",
+      "none": "リクエストはまだありません。"
+    },
+    "kind": {
+      "snapshot": "今すぐスナップショット",
+      "harvest_pause": "ハーベスターを一時停止",
+      "harvest_resume": "ハーベスターを再開"
+    },
+    "status": {
+      "queued": "待機中",
+      "done": "完了",
+      "failed": "失敗"
+    },
+    "msg": {
+      "requested": "リクエストしました。ランナーが1分以内に処理して新しいスナップショットを書き込みます。このページは自動で更新されます。",
+      "waiting": "同じ種類のリクエストがすでにランナーの処理待ちです。",
+      "recent": "つい先ほどリクエストされました。1〜2分待ってください。",
+      "refused": "データベースがリクエストを拒否しました（1時間に20件まで）。しばらくしてからやり直してください。",
+      "unanswered": "データベースが応答せず、成功したかどうか分かりません。ページを再読み込みしてください。",
+      "origin": "リクエストを拒否しました：このサイトからのものではありません。",
+      "notConfirmed": "何も実行されていません：確認されませんでした。もう一度ボタンを押して確認してください。",
+      "invalid": "そのリクエストは無効でした。"
+    }
+  },
+  "adminNav": {
+    "ticketBoard": "Ticket board"
+  },
+  "peopleAdmin": {
+    "title": "人物",
+    "lede": "クラブシーズンのない選手も含め、アーカイブのすべての人物を一覧します。選手ページがある名前はそのページへリンクします。重複の疑いがある記録はもう一方のタブにあります。",
+    "tabsAria": "人物のページ",
+    "tabSearch": "検索",
+    "tabReview": "重複",
+    "q": {
+      "placeholder": "名前",
+      "aria": "名前で検索"
+    },
+    "sport": {
+      "placeholder": "競技（athletics、hockey…）",
+      "aria": "競技・活動",
+      "other": "その他・不明"
+    },
+    "country": {
+      "placeholder": "国（JM）",
+      "aria": "国コード"
+    },
+    "bornFrom": {
+      "placeholder": "生年（から）",
+      "aria": "生年の開始"
+    },
+    "bornTo": {
+      "placeholder": "生年（まで）",
+      "aria": "生年の終了"
+    },
+    "sportsAria": "競技・活動",
+    "sportsMore": "ほかの競技・活動（{n}）",
+    "sports": {
+      "group": "競技"
+    },
+    "activities": {
+      "group": "そのほかの活動"
+    },
+    "roleAria": "役割",
+    "role": {
+      "player": "選手",
+      "coach": "コーチ",
+      "referee": "審判",
+      "executive": "経営陣"
+    },
+    "born": {
+      "col": "生年月日・没年月日"
+    },
+    "seasons": {
+      "aria": "クラブシーズン",
+      "any": "クラブシーズン：すべて",
+      "yes": "クラブシーズンあり",
+      "no": "クラブシーズンなし",
+      "yesChip": "クラブあり",
+      "noChip": "クラブなし"
+    },
+    "dated": {
+      "aria": "年：クラブシーズン、なければ生年",
+      "all": "全員",
+      "only": "年あり（活躍または生年）"
+    },
+    "sourcesAria": "出典",
+    "source": {
+      "placeholder": "出典（wikidata…）",
+      "aria": "出典コード",
+      "col": "出典"
+    },
+    "sourceToggle": "出典で絞り込む",
+    "sourceKey": {
+      "title": "このページの出典",
+      "note": "「出典」列の短い表記と、各出典の正式名称・ライセンス・リンクです。"
+    },
+    "submit": "検索",
+    "clear": "クリア",
+    "idle": "名前か条件を入れて検索してください。リクエストは1回です。",
+    "error": "読み込めませんでした（{reason}）",
+    "fallback": "専用の検索ビューはまだ入っていないため、この一覧は縮小した代替です（競技、QID、出典なし）。",
+    "showing": "{total}件中{shown}件（{pages}ページ中{page}ページ目）",
+    "none": "一致する人物はありません。",
+    "table": "人物",
+    "pager": "ページ",
+    "prev": "前へ",
+    "next": "次へ",
+    "reviewTitle": "確認する人物",
+    "reviewLede": "名前は合い、矛盾もないものの、共通のシーズン・生年月日・IDといった確証もない記録の対です。統合はしていません。同一人物の対をエージェントに伝えれば統合します。同じ一覧が db/seed/person_review.csv です。",
+    "reviewFilter": "見た目で絞り込む",
+    "reviewSearch": "名前、ID、出典で検索",
+    "reviewShowing": "{total}件中{shown}件",
+    "reviewNone": "一致する対はありません。",
+    "reviewTable": "確認する人物"
+  }
+}

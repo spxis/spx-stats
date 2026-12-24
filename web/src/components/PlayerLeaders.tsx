@@ -138,7 +138,7 @@ export async function PlayerLeaders({ lg, year, teams, sp, brands, abbrs }: {
           <span className="lval"><span className="lbar" aria-hidden="true"><i style={{ width: `${Math.round(barShare(chosen, r.value, best, last) * 100)}%` }} /></span><b>{show(chosen, r.value)}</b></span>
         ),
       },
-      { key: "gp", label: say("stat.gp"), num: true, title: say("stat.gp.name"), get: (r) => workload(r.player) },
+      { key: "gp", label: say("stat.gp"), num: true, title: say("statName.gp"), get: (r) => workload(r.player) },
     ];
     const table = tableOf(top, cols, (r) => r.player.id, (r) => (r.rank === 1 ? "leadrow" : undefined));
     const sort = parseSort(sp.sort, cols.map((c) => c.key), "rk.asc");

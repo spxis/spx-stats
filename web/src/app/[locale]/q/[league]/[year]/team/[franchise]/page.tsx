@@ -55,6 +55,7 @@ import { getVenuePlaces } from "@/lib/venuePlace";
 import { getVenueFacts, getVenueNames } from "@/lib/venueName";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { queryHref } from "@/components/ViewTabs";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 /** A team's games table draws this many games before "Show all"; all of them are in the page, and ?full=1 draws the table in full for a reader without script. */
 const GAMES_HEAD = 40;
@@ -97,7 +98,7 @@ export default guard(async function TeamSeasonPage({ params, searchParams }: Pag
   const at = await teamSeasonOf(lg, y, franchise);
   if (!at) notFound();
   const sp = await searchParams;
-  if (at.path !== `/${lg}/${year}/team/${franchise}`) permanentRedirect(withQuery(at.path, sp));
+  if (at.path !== `/${lg}/${year}/team/${franchise}`) permanentRedirect(await readerPath(withQuery(at.path, sp)));
   const f = at.f;
   const paths = await getPaths();
   const { say, plural, fmt, dt, locale } = await currentSpeaker();

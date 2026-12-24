@@ -31,6 +31,7 @@ import { isSoccerLeague, matchCount, SOCCER_NAME_KEY, yearsOf } from "@/lib/venu
 import { periodRaw, periodsOf, periodYears, roofWord, stateWord, surfaceWord, type VenuePeriod } from "@/lib/venueSurface";
 import "@/components/city.css";
 import "@/components/venue.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Nothing is drawn at build time: each venue is drawn on its first visit, then kept and revalidated like the rest.
 export const revalidate = 2592000;
@@ -58,7 +59,7 @@ export default guard(async function VenuePage({ params }: PageProps<"/[locale]/s
   const { venue, redirect } = findVenue(await getVenueIndex(), slug);
   if (!venue) notFound();
   // A Wikidata id is an address too (so another page can link a venue it knows only by that): it goes to the venue's own.
-  if (redirect) permanentRedirect(`/venue/${redirect}`);
+  if (redirect) permanentRedirect(await readerPath(`/venue/${redirect}`));
   const { row: v, detail, soccer } = venue;
   const today = say("team.today");
   const span = (a: number | null, b: number | null) => `${a ?? "…"}–${b ?? today}`;

@@ -1,5 +1,5 @@
 import { speaker } from "@/lib/i18n/speaker";
-import { isLocale } from "@/lib/locale";
+import { isLocale, LOCALES } from "@/lib/locale";
 import { getTournamentMatches, tournamentOfYear } from "@/lib/soccer";
 import { roadChartFor } from "@/lib/soccerRoadChart";
 
@@ -11,7 +11,7 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 export const generateStaticParams = () => [];
 
-const FILE = /^(\d{4})\.(en|fr|ja)\.svg$/;
+const FILE = new RegExp(`^(\\d{4})\\.(${LOCALES.join("|")})\\.svg$`);
 const missing = () => new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {

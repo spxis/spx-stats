@@ -22,6 +22,7 @@ import { parseSeasonSeg, seasonPath, withQuery } from "@/lib/slug";
 import "@/components/alignment.css";
 import "@/components/leaders.css";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale]/q/[league]/[year]/leaders">): Promise<Metadata> => {
   const { league, year } = await params;
@@ -45,7 +46,7 @@ export default guard(async function LeadersPage({ params, searchParams }: PagePr
   if (!isLeague(lg) || !ys) notFound();
   const y = ys.y;
   const sp = await searchParams;
-  if (!ys.canonical) permanentRedirect(withQuery(leadersPath(lg, y), sp));
+  if (!ys.canonical) permanentRedirect(await readerPath(withQuery(leadersPath(lg, y), sp)));
   const { say } = await currentSpeaker();
   const summary = await getSummary();
   const mine = summary.seasons.filter((s) => s.league === lg);

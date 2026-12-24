@@ -1,50 +1,53 @@
-import { LOCALE_TAG, type Locale } from "@/lib/locale";
-import type { Dictionary } from "./dictionaries";
+import type { Locale } from "@/lib/locale";
 import { formatsFor, type DateFormats } from "./formats";
-import { PHRASES, type PhraseKey } from "./phrases.constants";
+import type { PhraseKey, PluralBase } from "./phrases.constants";
+
+export type { PluralBase };
 
 export type Vars = Readonly<Record<string, string | number>>;
-
-/** The base of every `<base>.one` / `<base>.other` pair in the catalogue. */
-export type PluralBase = PhraseKey extends infer K ? (K extends `${infer B}.one` ? B : never) : never;
-
-/**
- * Fills `{placeholders}`. A name nobody supplied is left standing rather than blanked: an empty gap in a
- * sentence reads as prose, `{game}` on the page reads as the bug it is. (It is also how a phrase hands a
- * place for a link to `Rich`.)
- */
-export function fill(template: string, vars?: Vars): string {
-  if (vars === undefined) return template;
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
-}
-
-/** The `{placeholders}` a phrase expects, in the order they appear. */
-export function placeholdersIn(template: string): string[] {
-  return [...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as string);
-}
 
 /** The site talking to one reader: their words, their numbers, their dates. */
 export interface Speaker {
   locale: Locale;
   say(key: PhraseKey, vars?: Vars): string;
-  /** `<base>.one` or `<base>.other`, by the language's own plural rule; `{count}` is filled with `n` formatted. */
+  /** A counted message, by the language's own plural rule; `{count}` is filled with `n` formatted. */
   plural(base: PluralBase, n: number, vars?: Vars): string;
   fmt(n: number): string;
   dt: DateFormats;
 }
 
 /**
- * The site talking in one language, given that language's dictionary. A Client Component gets the dictionary from `LocaleProvider`, which
- * loads only the reader's language: this file must not import the other languages (`speaker()` in ./speaker.ts does, for the server).
+ * Fills `{placeholders}` in a plain text that is not a message (lib/seriesCopy.ts keeps the series page's words itself). A name nobody
+ * supplied is left standing rather than blanked.
  */
-export function speakerWith(locale: Locale, dictionary: Dictionary): Speaker {
-  const say = (key: PhraseKey, vars?: Vars) => fill(dictionary[key] ?? PHRASES[key], vars);
+export function fill(template: string, vars?: Vars): string {
+  if (vars === undefined) return template;
+  return template.replace(/\{(\w+)\}/g, (whole, name: string) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
+}
+
+/** next-intl's translator, as this file uses it: the keys are checked here, by PhraseKey. */
+export interface Translator {
+  (key: never, values?: never): string;
+  raw(key: never): unknown;
+}
+
+/**
+ * next-intl's translator for one language as the site's speaker. A `{name}` nobody supplied is left standing rather than refused: it is how
+ * a message hands a place for a link to `Rich`, and on the page it reads as the bug it is otherwise.
+ */
+export function speakerWith(locale: Locale, translator: Translator): Speaker {
+  const t = translator as unknown as { (key: string, values: Vars): string; raw(key: string): unknown };
+  const say = (key: PhraseKey, vars?: Vars) => {
+    const raw = t.raw(key);
+    const values: Record<string, string | number> = {};
+    if (typeof raw === "string") for (const m of raw.matchAll(/\{(\w+)[,}]/g)) values[m[1] as string] = `{${m[1]}}`;
+    return t(key, Object.assign(values, vars));
+  };
   const { fmt, dt } = formatsFor(locale);
-  const rules = new Intl.PluralRules(LOCALE_TAG[locale]);
   return {
     locale,
     say,
-    plural: (base, n, vars) => say(`${base}.${rules.select(n) === "one" ? "one" : "other"}` as PhraseKey, { count: fmt(n), ...vars }),
+    plural: (base, n, vars) => say(base as string as PhraseKey, { count: fmt(n), ...vars, n }),
     fmt,
     dt,
   };

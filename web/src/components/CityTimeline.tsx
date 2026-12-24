@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { LG, seasonLabel } from "@/lib/leagues";
 import { useHeatCard } from "./HeatCard";
@@ -9,6 +9,7 @@ import { usePaths } from "./SlugProvider";
 import { TipLines } from "./Tooltip";
 import { useChartWidth } from "./useChartWidth";
 import "./city.css";
+import { localePath } from "@/lib/locale";
 
 /** One club's seasons in the city: [year, champion (0 or 1), wins, losses, ties, overtime losses], oldest first (a missing record is -1). */
 export interface TimelineClub { key: string; league: string; f: number; name: string; seasons: [number, number, number, number, number, number][] }
@@ -24,7 +25,7 @@ const STEPS = [1, 2, 5, 10, 20, 25, 50];
 export function CityTimeline({ clubs }: { clubs: TimelineClub[] }) {
   const router = useRouter();
   const paths = usePaths();
-  const { say } = useSpeaker();
+  const { say, locale } = useSpeaker();
   const [ref, W] = useChartWidth(900, 280);
   const card = useHeatCard();
   const touched = useRef(false);
@@ -85,7 +86,7 @@ export function CityTimeline({ clubs }: { clubs: TimelineClub[] }) {
         <g>{ticks.map((y) => <line key={y} x1={x(y)} x2={x(y)} y1={TOP - 3} y2={TOP + ROW * clubs.length} stroke="var(--rule)" />)}</g>
         {clubs.map((c, ri) => (
           <g key={c.key} transform={`translate(0,${TOP + ri * ROW})`} style={{ "--accent-cell": `var(--${c.league})` } as React.CSSProperties}>
-            <a href={paths.team(c.league, c.f)} className="leaguelink" onClick={(ev) => {
+            <a href={localePath(locale, paths.team(c.league, c.f))} className="leaguelink" onClick={(ev) => {
               if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
               ev.preventDefault();
               router.push(paths.team(c.league, c.f));

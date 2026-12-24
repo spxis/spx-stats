@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { MapBox } from "@johnmorrisdotca/chizu";
 import { regionPoint, type RegionCountry, type RegionView } from "@/lib/regionProject";

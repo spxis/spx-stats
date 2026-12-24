@@ -73,10 +73,10 @@ export function SquadPicker({ year, teams, labels, texts }: {
         <ul>
           {teams.map((t) => (
             <li key={t[0]}>
-              <a href={squadPath(year, t[1])} aria-current={chosen === t ? "true" : undefined} onClick={(e) => choose(e, t[0])}>
+              <Link prefetch={false} href={squadPath(year, t[1])} aria-current={chosen === t ? "true" : undefined} onClick={(e) => choose(e, t[0])}>
                 <SoccerFlag code={t[3]} />
                 <span>{label(t)}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

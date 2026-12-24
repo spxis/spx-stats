@@ -66,6 +66,7 @@ import { clubPins } from "@/lib/venueMap";
 import { getVenuePlaces } from "@/lib/venuePlace";
 import { getVenueFacts, getVenueNames } from "@/lib/venueName";
 import { TeamsMapCorner } from "@/components/TeamsMap";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 
 export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale]/q/[league]/[year]">): Promise<Metadata> => {
@@ -96,7 +97,7 @@ export default guard(async function SeasonPage({ params, searchParams }: PagePro
   if (!isLeague(lg) || !ys) notFound();
   const y = ys.y;
   const sp = await searchParams;
-  if (!ys.canonical) permanentRedirect(withQuery(seasonPath(lg, y), sp));
+  if (!ys.canonical) permanentRedirect(await readerPath(withQuery(seasonPath(lg, y), sp)));
   const { say, plural, fmt, dt, locale } = await currentSpeaker();
   const [d, brands, abbrs, summary, notes, paths, player, outageYears, notAwarded, allStar, clubs, rounds] = await Promise.all([getSeason(lg, y), getBrands(), getAbbrs(lg), getSummary(), getSeasonNotes(lg, y), getPaths(), getPlayerPaths(), getOutageYears(lg), getTitleNotAwarded(lg, y), orElse(getAllStar(lg), { events: [], games: [], mvps: [] }), getClubs(lg), hasSeries(lg) ? Promise.resolve(new Map<number, string>()) : getRounds(lg, y)]);
   const leagueYears = summary.seasons.filter((x) => x.league === lg).map((x) => x.year);

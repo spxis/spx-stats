@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
-import { hideInternalPaths, pageRewrites } from "./src/lib/routing.ts";
+import createNextIntlPlugin from "next-intl/plugin";
+import { DEFAULT_LOCALE, LOCALES } from "./src/lib/locale.ts";
+import { addressRedirects, pageRewrites } from "./src/lib/routing.ts";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -46,7 +48,7 @@ const nextConfig: NextConfig = {
   // /api, /sitemap.xml, /robots.txt, /_next and the signed-in pages (app/(dyn)) are never touched. src/proxy.ts applies the same
   // destinations for client navigations (Vercel minimal mode skips afterFiles inside the Next server).
   async redirects() {
-    return [hideInternalPaths];
+    return addressRedirects;
   },
   async rewrites() {
     return { beforeFiles: [], afterFiles: pageRewrites(), fallback: [] };
@@ -65,19 +67,22 @@ const nextConfig: NextConfig = {
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
     ];
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+    const prefixes = LOCALES.map((l) => (l === DEFAULT_LOCALE ? "" : `/${l}`));
     return [
       { source: "/(.*)", headers: security },
       // The pre-rendered logo copies carry their content tag in the name, so they never change under it.
       { source: "/team-logos/:file([0-9a-f]{8}-[0-9a-f]{6}(?:-[0-9]+)?\\.(?:webp|svg))", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
-      { source: "/:league/:year/game/:game", headers: [noindex] },
-      { source: "/worldcup/:year/match/:match", headers: [noindex] },
-      { source: "/mls/:year/match/:match", headers: [noindex] },
-      { source: "/:league/rows/:name", headers: [noindex] },
-      { source: "/:league/team/:franchise/rows/:name", headers: [noindex] },
-      { source: "/:league/:year/rows/:name", headers: [noindex] },
-      { source: "/worldcup/:year/squad/:team/rows/:name", headers: [noindex] },
+      ...[
+        "/:league/:year/game/:game",
+        "/worldcup/:year/match/:match",
+        "/mls/:year/match/:match",
+        "/:league/rows/:name",
+        "/:league/team/:franchise/rows/:name",
+        "/:league/:year/rows/:name",
+        "/worldcup/:year/squad/:team/rows/:name",
+      ].flatMap((source) => prefixes.map((p) => ({ source: `${p}${source}`, headers: [noindex] }))),
     ];
   },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./src/i18n/request.ts")(nextConfig);

@@ -40,7 +40,7 @@ test("no league code is another league's, a page's, a reserved root's or a langu
   const taken = new Set<string>([...RESERVED_ROOTS, ...ALWAYS_STATIC.filter(notLeague), ...PAGE_ROOTS.filter(notLeague), "en", "fr", "ja"]);
   for (const lg of LEAGUE_CODES) {
     assert.ok(!taken.has(lg) && !existsSync(new URL(`../public/${lg}`, import.meta.url)), lg);
-    assert.equal(resolvePageDestination(`/${lg}`, {}, null, null), `/en/s/${lg}`, lg);
+    assert.equal(resolvePageDestination(`/${lg}`), `/en/s/${lg}`, lg);
   }
 });
 

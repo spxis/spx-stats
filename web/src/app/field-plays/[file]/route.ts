@@ -4,7 +4,7 @@ import { getGame } from "@/lib/gameData";
 import { getGameField } from "@/lib/gameField";
 import { drawMlbBalls, drawNflDrives, drawStdField, playWire } from "@/lib/fieldPlaysFile";
 import { speaker } from "@/lib/i18n/speaker";
-import { isLocale } from "@/lib/locale";
+import { isLocale, LOCALES } from "@/lib/locale";
 
 // What a game's page draws on its field, as a file the page loads when the drawing comes into view (components/FieldPlays.tsx), so the page's HTML does not hold it:
 //   /field-plays/mlb-<game id>.<kyogijo park key, or std>.<language>.svg   an MLB game's batted balls on its park
@@ -19,8 +19,8 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 export const generateStaticParams = () => [];
 
-const FILE = /^(mlb|nfl)-(\d{1,9})\.([a-z0-9-]{1,60})\.(en|fr|ja)\.svg$/;
-const STD = /^std\.(en|fr|ja)\.svg$/;
+const FILE = new RegExp(`^(mlb|nfl)-(\\d{1,9})\\.([a-z0-9-]{1,60})\\.(${LOCALES.join("|")})\\.svg$`);
+const STD = new RegExp(`^std\\.(${LOCALES.join("|")})\\.svg$`);
 const PLAYS = /^(mlb-(\d{1,9})\.([a-z0-9-]{1,60})|nfl-(\d{1,9}))\.json$/;
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=3600, s-maxage=3600" };
 const SVG_HEADERS = { "Content-Type": "image/svg+xml; charset=utf-8", "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=3600, s-maxage=3600" };

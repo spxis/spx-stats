@@ -18,6 +18,7 @@ import { gameOrder, placeOf } from "@/lib/sides";
 import { clubAbbr, neutralLooks } from "@/lib/soccerLook";
 import { soccerMatchIdOf } from "@/lib/soccerPath";
 import "@/components/soccer.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const revalidate = 2592000;
 
@@ -54,7 +55,7 @@ export default guard(async function MlsMatchPage({ params }: Params) {
   const m = await find(year, match);
   if (!m) notFound();
   const canonical = mlsMatchPath(m.year, m.match_id, m.home, m.away);
-  if (`/mls/${year}/match/${match}` !== canonical) permanentRedirect(canonical);
+  if (`/mls/${year}/match/${match}` !== canonical) permanentRedirect(await readerPath(canonical));
   const { say, fmt, dt } = await currentSpeaker();
   const sc = mlsScoreLines(say, m);
   const entries = await getMlsSeasonTeams(m.tournament_id);

@@ -1,0 +1,643 @@
+{
+  "live": {
+    "unofficial": "Unofficial",
+    "unofficialTitle": "A result the sources have given. The archive has not settled this game yet.",
+    "inProgress": "In progress",
+    "single": "1 source",
+    "all": "{n} of {m} sources agree",
+    "partial": "{n} of {m} sources agree, {d} differ",
+    "disputed": "Sources disagree",
+    "outsideAgree": "Outside checks that agree: {n}",
+    "outsideDiffer": "Outside checks that differ: {n}",
+    "sourcesAria": "Where this result comes from",
+    "fetched": "fetched"
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "changes": "What changes",
+    "col": {
+      "table": "Table",
+      "add": "Add",
+      "change": "Change",
+      "remove": "Remove",
+      "before": "Rows before",
+      "after": "Rows after"
+    },
+    "size": "Size change: {size}",
+    "runs": "Runs {file} on DS1.",
+    "approve": {
+      "title": "Approve and publish release {number} “{title}” to production?",
+      "body": "The runner applies it within a minute.",
+      "action": "Approve and publish"
+    },
+    "approveStep": {
+      "title": "Approve release {number} “{title}” and run it on DS1?",
+      "body": "The runner runs it on DS1 within a minute, in one transaction. Production is not touched.",
+      "action": "Approve and run"
+    },
+    "approveRollback": {
+      "title": "Approve rollback {number} “{title}”?",
+      "body": "The runner puts the earlier data back in production within a minute.",
+      "action": "Approve rollback"
+    },
+    "reject": {
+      "title": "Reject release {number} “{title}”?",
+      "body": "A rejected release can’t be approved later; prepare a new one to publish this data.",
+      "action": "Reject release"
+    },
+    "hold": {
+      "title": "Hold release {number} “{title}”?",
+      "body": "It will not be approved automatically. It stays pending until you approve or reject it yourself.",
+      "action": "Hold release"
+    },
+    "pause": {
+      "title": "Hold all automatic approvals?",
+      "body": "Reason: “{echo}”. Releases are still prepared, but none is approved automatically until you resume. Your own approvals are not affected.",
+      "action": "Hold all"
+    },
+    "resume": {
+      "title": "Resume automatic approvals?",
+      "body": "The runner re-checks the waiting releases and approves each daily scores release that meets the policy, one per run, starting within a minute. Those releases then go to production.",
+      "action": "Resume"
+    },
+    "scores": {
+      "title": "Request a scores update?",
+      "body": "The runner fetches the latest scores and prepares a daily scores release. Your request counts as the approval: if the release passes the automatic checks and nothing holds it, it goes to production without asking again.",
+      "action": "Request update"
+    },
+    "drift": {
+      "title": "Compare DS1 and production now?",
+      "body": "The runner compares every table on both sides again. It changes no data; if they differ, it only proposes a fix release for you to decide.",
+      "action": "Check now"
+    },
+    "ticket": {
+      "title": "File this ticket on the board?",
+      "body": "“{echo}” will be added to the spx-stats board.",
+      "action": "File ticket"
+    },
+    "ticketNote": {
+      "title": "Add this note to {number}?",
+      "body": "It is added under your name. A note cannot be changed later.",
+      "action": "Add note"
+    },
+    "ticketDone": {
+      "title": "Mark {number} done?",
+      "body": "{number} will be marked done, shipped in “{echo}”.",
+      "action": "Mark done"
+    },
+    "ticketDrop": {
+      "title": "Drop {number}?",
+      "body": "It stays on the board, marked dropped. It can be reopened.",
+      "action": "Drop it"
+    },
+    "ticketPutBack": {
+      "title": "Put {number} back in Waiting?",
+      "body": "The hold on it ends.",
+      "action": "Put back"
+    },
+    "ticketReopen": {
+      "title": "Reopen {number}?",
+      "body": "It goes back to Waiting.",
+      "action": "Reopen"
+    },
+    "tick": "Tick to confirm: {what}",
+    "opsSnapshot": {
+      "title": "Take a snapshot now?",
+      "body": "The runner reads DS1 and sends a fresh status snapshot to production within a minute. It changes no data.",
+      "action": "Snapshot now"
+    },
+    "opsPause": {
+      "title": "Pause the harvester?",
+      "body": "The runner sets a switch on DS1 within a minute. The harvester finishes the request it is on, then stands still until you resume it. Nothing is lost: the queue stays as it is.",
+      "action": "Pause harvester"
+    },
+    "opsResume": {
+      "title": "Resume the harvester?",
+      "body": "The runner clears the switch on DS1 within a minute and the harvester carries on with the queue.",
+      "action": "Resume harvester"
+    },
+    "opsLeague": {
+      "title": "Update {title} scores now?",
+      "body": "The runner fetches the latest {title} scores within a minute and saves them if the checks pass, then prepares a daily scores release. Your request counts as the approval: if the release passes the automatic checks and nothing holds it, it goes to production without asking again.",
+      "action": "Update now"
+    }
+  },
+  "board": {
+    "summary": "{from} to {to} · {seasons}",
+    "seasonsIn": "{n, plural, one {{count} season} other {{count} seasons}}",
+    "gamesIn": "{n, plural, one {{count} game} other {{count} games}}",
+    "groupAria": "Statistics group",
+    "statAria": "Statistic to chart",
+    "chartsLoading": "Loading charts…",
+    "noneInRange": "No statistics in these seasons.",
+    "rangeTotals": "Totals for these seasons"
+  },
+  "asrc": {
+    "title": "Data sources and their tiers",
+    "lede": "Every source the project may read, with its tier, the terms note and the evidence link. Green: the terms allow storing the data. Grey: no terms found, a backup or cross-check only, fetched once a day and on a manual request. Confirm-only: read to check a result, never stored. Red: never fetched.",
+    "tier": {
+      "green": "Green",
+      "grey": "Grey",
+      "red-confirm": "Confirm-only",
+      "red": "Red"
+    },
+    "greyArea": "Grey area",
+    "greyAreaHint": "No terms found for this source. Backup or cross-check only; to be replaced by legal data over time.",
+    "col": {
+      "source": "Source",
+      "tier": "Tier",
+      "terms": "Terms note",
+      "limits": "Limits",
+      "leagues": "Leagues"
+    },
+    "evidence": "Evidence",
+    "noEvidence": "No evidence link yet",
+    "checked": "Checked {on} by {by}",
+    "keyNeeded": "Needs a key",
+    "limits": "One request every {seconds} s, at most {cap} a day",
+    "limitsSpacing": "One request every {seconds} s",
+    "report": {
+      "title": "Held only by a grey source",
+      "lede": "Rows whose only source is a grey one, with no confirmation from a green source. They are to be replaced or confirmed by legal data over time; the list shrinks as that happens. The rows themselves: db/review/grey_only_rows.sql.",
+      "none": "Nothing is held only by a grey source.",
+      "missing": "The report is not on this database yet (migration 153).",
+      "col": {
+        "source": "Grey source",
+        "kinds": "Rows by kind",
+        "total": "Rows"
+      }
+    }
+  },
+  "runs": {
+    "greyArea": "Grey-area source in this run: {names}",
+    "title": "Run log",
+    "lede": "Everything automated that happens each day, and the human decisions around it: the scores job, the harvester, the Dropbox export, releases and their approvals, deployments and DS1 steps. The log is kept in Turso; the jobs write to it themselves.",
+    "notConfigured": "The run log is not set up for this site (TURSO_DATABASE_URL is missing).",
+    "unavailable": "The run log could not be read: {reason}",
+    "empty": "Nothing is in the log yet. The jobs write to it when they next run.",
+    "noMatch": "No entries match these filters.",
+    "daily": {
+      "title": "Did it run?",
+      "lede": "Each job that should run by itself, and whether it did on this day (UTC). A job that did not show up is MISSED.",
+      "day": "Day: {day}",
+      "prev": "Day before",
+      "next": "Day after",
+      "today": "Today",
+      "col": {
+        "job": "Job",
+        "state": "State",
+        "runs": "Runs",
+        "last": "Last run"
+      }
+    },
+    "state": {
+      "ran": "ran",
+      "failed": "FAILED",
+      "warning": "ran, with warnings",
+      "missed": "MISSED",
+      "due-later": "not due yet",
+      "running": "running"
+    },
+    "expect": {
+      "daily": "once a day, by {time} UTC",
+      "every": "every {hours} hours or less"
+    },
+    "timeline": {
+      "title": "Timeline"
+    },
+    "filter": {
+      "kind": "Kind",
+      "job": "Job",
+      "outcome": "Outcome",
+      "from": "From",
+      "to": "To",
+      "any": "Any",
+      "apply": "Filter",
+      "reset": "Reset"
+    },
+    "kind": {
+      "job": "Automated job",
+      "data": "Data load",
+      "release": "Release",
+      "approval": "Approval",
+      "deploy": "Deployment",
+      "ops": "Ops"
+    },
+    "outcome": {
+      "ok": "ok",
+      "warning": "warning",
+      "failed": "failed",
+      "skipped": "skipped",
+      "running": "running"
+    },
+    "col": {
+      "started": "Started",
+      "kind": "Kind",
+      "job": "Job",
+      "outcome": "Outcome",
+      "summary": "What happened",
+      "duration": "Took",
+      "counts": "Counts"
+    },
+    "page": {
+      "newer": "Newer",
+      "older": "Older",
+      "n": "Page {page}"
+    },
+    "seconds": "{n} s",
+    "detail": {
+      "title": "Run: {job}",
+      "back": "All runs",
+      "notFound": "That entry is not in the log (it may have been removed after a year).",
+      "facts": "Facts",
+      "started": "Started",
+      "finished": "Finished",
+      "running": "No end recorded (still running, or it died)",
+      "actor": "Who or what",
+      "host": "Where",
+      "ref": "Commit",
+      "scope": "Scope",
+      "summary": "Summary",
+      "counts": "Counts",
+      "links": "Produced",
+      "items": "Per league, table or step",
+      "itemsNone": "This entry has no steps.",
+      "detail": "Detail",
+      "detailGone": "The detail of an entry is kept for 90 days; the line above stays for a year.",
+      "release": "Release {number} on /admin/data"
+    },
+    "item": {
+      "col": {
+        "name": "Step",
+        "outcome": "Outcome",
+        "summary": "What happened"
+      }
+    },
+    "alert": {
+      "title": "Alerts for the admins",
+      "open": "Open",
+      "resolved": "Fixed since; drops off after 3 days",
+      "when": "First {first}, last {last}, reported {repeats}×.",
+      "resolvedAt": "Fixed {time}.",
+      "dismiss": "Dismiss",
+      "dismissAll": "Dismiss all",
+      "cannotDismiss": "Dismissing needs TURSO_RUNLOG_TOKEN (a Turso token that can write) on the site. It is not set, so these alerts stay until it is.",
+      "unreadable": "The alerts could not be read, so none may be shown.",
+      "link": "Open the run log"
+    }
+  },
+  "db": {
+    "chip": {
+      "production": "Production (Supabase)",
+      "turso": "Turso",
+      "ds1": "DS1",
+      "ds1Snapshot": "DS1 snapshot",
+      "snapshot": "Snapshot in code",
+      "board": "Sumilabu board"
+    }
+  },
+  "ops": {
+    "title": "Ops: the DS1 side",
+    "lede": "A very internal view of the machines behind the site: the harvester, the Dropbox backup, whether DS1 and production agree, the daily scores job, the watchdog and the releases. The runner next to DS1 sends one snapshot about every 15 minutes; this page never talks to DS1.",
+    "asOf": "As of {time} ({ago} ago)",
+    "noSnapshot": "No snapshot yet. The runner writes the first one within a minute of starting, once migration 104 is on production and OPS_SNAPSHOT is not 0.",
+    "unavailable": "The ops data is not available: {reason}",
+    "refreshNote": "This page refreshes by itself once a minute while it is open and you are active. It stops when the tab is hidden or after 10 idle minutes, and catches up when you come back.",
+    "snapshotNow": "Snapshot now",
+    "links": {
+      "releases": "Data releases"
+    },
+    "ago": {
+      "minute": "{n, plural, one {{count} minute} other {{count} minutes}}",
+      "hour": "{n, plural, one {{count} hour} other {{count} hours}}",
+      "day": "{n, plural, one {{count} day} other {{count} days}}"
+    },
+    "none": "none",
+    "yes": "yes",
+    "no": "no",
+    "notYet": "not yet",
+    "issues": {
+      "title": "Needs a look",
+      "none": "Nothing needs a look."
+    },
+    "issue": {
+      "snapshotStale": "The last snapshot is {minutes} minutes old. The runner may be stopped, OPS_SNAPSHOT may be 0, or production did not answer it.",
+      "sectionFailed": "The runner could not read: {sections}.",
+      "harvesterPaused": "The harvester is paused (by {who}).",
+      "harvesterStale": "The harvester says it is running but has sent no heartbeat for {minutes} minutes.",
+      "harvesterStopped": "The harvester is not running: its last heartbeat was {minutes} minutes before the snapshot.",
+      "harvesterNever": "The harvester has never run.",
+      "backupNever": "The Dropbox export has never reported a run.",
+      "backupProblems": "The last Dropbox export had {failed} problems (files that differ or could not be copied).",
+      "backupStale": "No good Dropbox export in the last {hours} hours.",
+      "backupMissingTable": "The Dropbox export status table is missing on DS1 (migration 105).",
+      "backupBehind": "The raw archive holds {rows} more files than the last export handled.",
+      "syncDiffers": "DS1 and production differ in {tables} tables.",
+      "syncStale": "The last drift comparison was {hours} hours before the snapshot.",
+      "syncNever": "No drift comparison has run yet.",
+      "dailyFailed": "The last daily scores run failed.",
+      "dailyStale": "The daily scores job last started {hours} hours before the snapshot.",
+      "dailyNever": "The daily scores job has not recorded a run.",
+      "scoresStale": "{league} scores have failed and had no good load for {hours} hours.",
+      "scoresStaleNever": "{league} scores have failed and have had no good load in the last 30 days.",
+      "scoresOverdue": "{league}: {count} games started more than {hours} hours ago and still have no score.",
+      "scoresNoRun": "The daily scores job has not started a run for {hours} hours. It should run twice a day.",
+      "watchdogOpen": "The production API is down: {probes} failed probes in this incident.",
+      "watchdogSilent": "The watchdog has not probed for {minutes} minutes.",
+      "watchdogOff": "The watchdog is switched off.",
+      "releasesWaiting": "Releases waiting for approval: {count}."
+    },
+    "state": {
+      "running": "Running",
+      "paused": "Paused",
+      "idle": "Between cycles",
+      "stale": "Heartbeat stale",
+      "stopped": "Stopped",
+      "never": "Never ran"
+    },
+    "verdict": {
+      "ok": "OK",
+      "never": "Never ran",
+      "problems": "Problems",
+      "stale": "Overdue",
+      "unknown": "Unknown"
+    },
+    "outcome": {
+      "ok": "ok",
+      "failed": "failed",
+      "running": "running"
+    },
+    "sectionError": "The runner could not read this section: {error}",
+    "harvester": {
+      "title": "Harvester",
+      "intro": "Reads English Wikipedia and Wikidata for the history DS1 does not have yet, one request at a time, gaps first.",
+      "pausedBy": "Paused from this page by {who} at {time}. It stands still between requests until someone resumes it.",
+      "heartbeat": "Last heartbeat {time}, {ago} before the snapshot.",
+      "run": "Run {id}, started {time}, code {sha}.",
+      "hour": "Last hour: {requests} requests, {pages} pages archived, {size} received.",
+      "today": "Today (UTC): {requests} requests, {pages} archived, {size} received.",
+      "archive": "{n} page revisions and items archived in all.",
+      "queueTitle": "Queue depth",
+      "queueNone": "The queue is empty.",
+      "gapTitle": "Gap targets left",
+      "gapTotal": "{n} left in all.",
+      "gapNone": "The gap queue is drained.",
+      "sparkPages": "Pages archived in the hour before each snapshot, last day",
+      "sparkGaps": "Gap targets left, last day",
+      "lastError": "Last error: {kind} {target} at {time}: {error}",
+      "noError": "No error recorded."
+    },
+    "pause": "Pause harvester",
+    "resume": "Resume harvester",
+    "pauseWaiting": "A request is waiting for the runner. It acts within a minute.",
+    "col": {
+      "kind": "Kind",
+      "league": "League",
+      "left": "Left",
+      "queued": "Queued",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "gone": "Gone",
+      "table": "Table",
+      "ds1": "DS1 rows",
+      "prod": "Production rows",
+      "diff": "Difference",
+      "state": "State",
+      "id": "#",
+      "what": "What",
+      "who": "Asked by",
+      "asked": "Asked",
+      "result": "What happened"
+    },
+    "backup": {
+      "title": "Backups (Dropbox)",
+      "intro": "The export script on machine1 copies every file of the raw archive on DS1 into Dropbox and reports each run to DS1.",
+      "archive": "Raw archive on DS1: {rows} files, {size}.",
+      "never": "Last export: never. No run has reported to DS1: the hourly schedule is not installed on the Mac, the Mac cannot reach DS1, or migration 105 is not applied on DS1.",
+      "last": "Last export {time} ({ago} before the snapshot): {checked} checked, {copied} copied, {present} already there, {failed} failed, {size} copied, {seconds} s.",
+      "lastOk": "Last export without a problem: {time}.",
+      "missing": "The export status table is missing on DS1 (migration 105).",
+      "schedule": "It should run every hour. Install the schedule on the Mac with spx-raw-export.sh --install-schedule."
+    },
+    "sync": {
+      "title": "DS1 versus production",
+      "intro": "Row counts from the latest drift comparison of every published table. A table that differs is one a release has not made equal yet.",
+      "checked": "Compared at {time} ({ago} before the snapshot): {differs} of {count} tables differ.",
+      "allSame": "Every table matched.",
+      "never": "No comparison has run yet.",
+      "trimmed": "The list is shortened to the tables that differ.",
+      "same": "same",
+      "differs": "differs",
+      "checkNote": "Press Check now to compare every table again (the runner does it within a minute or two)."
+    },
+    "daily": {
+      "title": "Daily scores job",
+      "last": "Last run {time} ({ago} before the snapshot): {outcome}.",
+      "week": "Last 7 days: {ok} ok, {failed} failed.",
+      "counts": "Counts: {counts}",
+      "release": "Latest daily scores release: {number} ({status}) prepared {time}.",
+      "noRelease": "No daily scores release yet.",
+      "never": "The job has not recorded a run."
+    },
+    "scores": {
+      "title": "Scores by league",
+      "intro": "The daily scores job reads Wikipedia's club-season articles for each league and saves every league that passes its checks; one league failing does not stop the others. \"Update now\" runs the job for that league alone. Like \"Request scores update\" on the Data releases page, it counts as your approval of the release it prepares, but only if the automatic checks pass and the Hold switch is off. WNBA, NWSL, PWHL and MLS are not loaded by this job.",
+      "limits": "A loud alert appears on every admin page when a league has failed and had no good load for {stale} hours, when a game that started more than {overdue} hours ago still has no score, or when no run has started for {noRun} hours.",
+      "noSection": "This snapshot has no scores section yet: the runner has not been rebuilt with the version that writes it.",
+      "noRun": "No run of the daily scores job has started for {hours} hours. It should run twice a day: check the job on the NAS.",
+      "running": "A scores run is in progress.",
+      "open": "A scores request is open: {league}, asked by {who} at {time}. The runner picks it up within a minute; the buttons wait until it ends.",
+      "allLeagues": "every league",
+      "col": {
+        "league": "League",
+        "status": "Status",
+        "lastGood": "Last good load",
+        "waiting": "Played, no score",
+        "lastRun": "Last run",
+        "update": "Update"
+      },
+      "outcome": {
+        "ok": "ok",
+        "warning": "saved, something left out",
+        "failed": "failed",
+        "skipped": "skipped",
+        "unknown": "no run yet"
+      },
+      "flag": {
+        "stale": "No good load for {hours} hours.",
+        "staleNever": "No good load in the last 30 days.",
+        "overdue": "{games} without a score for over {hours} hours."
+      },
+      "noGood": "none in the last 30 days",
+      "goodAt": "{time} ({ago} before the snapshot)",
+      "changedAt": "New scores last saved {time}.",
+      "oldest": "Oldest started {time}.",
+      "game": "{date}: {away} at {home}",
+      "noRunYet": "The job has not recorded this league yet.",
+      "lastRun": "{time} ({ago} before the snapshot)",
+      "leftOut": "Left out: {clubs}.",
+      "request": "Last request: {who}, {time}, {status}.",
+      "update": "Update {league} now"
+    },
+    "msg": {
+      "league": {
+        "requested": "Requested: {league} scores. The runner picks it up within a minute; reload to see how it went.",
+        "open": "A scores request is already open. Wait for it to end.",
+        "recent": "This league was updated a moment ago. Wait about ten minutes.",
+        "noMigration": "Production does not have the per-league update yet (migration 150)."
+      },
+      "requested": "Requested. The runner acts within a minute and writes a new snapshot; this page updates by itself.",
+      "waiting": "A request of this kind is already waiting for the runner.",
+      "recent": "That was requested a moment ago. Wait a minute or two.",
+      "refused": "The database refused the request (at most 20 an hour). Try again later.",
+      "unanswered": "The database did not answer, so I cannot tell if it worked. Reload the page.",
+      "origin": "Request refused: it did not come from this site.",
+      "notConfirmed": "Nothing was done: the action was not confirmed. Press the button again and confirm.",
+      "invalid": "That request was not valid."
+    },
+    "watchdog": {
+      "title": "Watchdog",
+      "intro": "Probes production's REST API once a minute. After repeated failures it reloads the schema cache and then restarts the project.",
+      "probe": "Last probe {time} ({ago} before the snapshot): {result}.",
+      "up": "the API answered",
+      "down": "the API did not answer",
+      "okAt": "Last good probe {time}.",
+      "open": "Incident open since {since}: {probes} failed probes, schema reload {reload}, project restart {restart}.",
+      "last": "Last incident: from {since}, recovered {recovered}.",
+      "noIncident": "No incident recorded.",
+      "off": "The watchdog is switched off (WATCHDOG=0).",
+      "unknown": "The watchdog has not written its state yet."
+    },
+    "releases": {
+      "title": "Releases",
+      "counts": "{pending} waiting for approval, {approved} approved, {running} running.",
+      "lastDone": "Last release done: {number} “{title}” at {time}.",
+      "noneDone": "No release has finished yet.",
+      "lastFailed": "Last failed release: {number} “{title}” at {time}.",
+      "runner": "Runner code {sha}, following {ref}.",
+      "drift": "Last drift comparison {time}. The nightly check last ran {day}."
+    },
+    "requests": {
+      "title": "Recent requests",
+      "none": "No request has been made yet."
+    },
+    "kind": {
+      "snapshot": "Snapshot now",
+      "harvest_pause": "Pause harvester",
+      "harvest_resume": "Resume harvester"
+    },
+    "status": {
+      "queued": "queued",
+      "done": "done",
+      "failed": "failed"
+    }
+  },
+  "adminNav": {
+    "aria": "Admin sections",
+    "data": "Data",
+    "pending": "Pending",
+    "history": "History",
+    "drift": "Drift",
+    "settings": "Settings",
+    "runs": "Runs and alerts",
+    "people": "People and logos",
+    "peopleSearch": "People",
+    "duplicates": "Duplicates",
+    "logos": "Logos",
+    "invites": "Invites",
+    "tickets": "Tickets",
+    "ticketBoard": "Ticket board",
+    "ops": "Ops",
+    "opsMachines": "Machines",
+    "sources": "Sources"
+  },
+  "peopleAdmin": {
+    "title": "People",
+    "lede": "Every person the archive holds, including athletes with no club season. A name with a player page links there. Possible duplicates stay on the other tab.",
+    "tabsAria": "People pages",
+    "tabSearch": "Search",
+    "tabReview": "Duplicates",
+    "q": {
+      "placeholder": "Name",
+      "aria": "Search by name"
+    },
+    "sport": {
+      "placeholder": "Sport (athletics, hockey…)",
+      "aria": "Sport / activity",
+      "other": "Other / unknown"
+    },
+    "country": {
+      "placeholder": "Country (JM)",
+      "aria": "Country code"
+    },
+    "bornFrom": {
+      "placeholder": "Born from",
+      "aria": "Birth year from"
+    },
+    "bornTo": {
+      "placeholder": "Born to",
+      "aria": "Birth year to"
+    },
+    "sportsAria": "Sport / activity",
+    "sportsMore": "More sports and activities ({n})",
+    "sports": {
+      "group": "Sports"
+    },
+    "activities": {
+      "group": "Other activities"
+    },
+    "roleAria": "Role",
+    "role": {
+      "player": "Player",
+      "coach": "Coach",
+      "referee": "Referee",
+      "executive": "Executive"
+    },
+    "born": {
+      "col": "Born – died"
+    },
+    "seasons": {
+      "aria": "Club seasons",
+      "any": "Club seasons: any",
+      "yes": "Has club seasons",
+      "no": "No club seasons",
+      "yesChip": "Club",
+      "noChip": "No club"
+    },
+    "dated": {
+      "aria": "Years: club seasons, else birth year",
+      "all": "All people",
+      "only": "With years (active or born)"
+    },
+    "sourcesAria": "Sources",
+    "source": {
+      "placeholder": "Source (wikidata…)",
+      "aria": "Source code",
+      "col": "Source"
+    },
+    "sourceToggle": "Filter by source",
+    "sourceKey": {
+      "title": "Sources on this page",
+      "note": "The short labels in the Source column, with each source's full name, licence and link."
+    },
+    "submit": "Search",
+    "clear": "Clear",
+    "idle": "Type a name or set a filter, then search. One request.",
+    "error": "Couldn't load ({reason})",
+    "fallback": "The dedicated search view is not installed yet, so this list is a reduced fallback (no sport, QID or source).",
+    "showing": "Showing {shown} of {total} (page {page} of {pages})",
+    "none": "No people match.",
+    "table": "People",
+    "pager": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "reviewTitle": "People to check",
+    "reviewLede": "Pairs of records whose names fit and nothing contradicts, but nothing confirms either: no shared season, birth date or other id. They are not merged. Tell an agent which pairs are one person and it merges them. The same list is db/seed/person_review.csv.",
+    "reviewFilter": "Filter by how it looks",
+    "reviewSearch": "Search a name, id or source",
+    "reviewShowing": "Showing {shown} of {total}",
+    "reviewNone": "No pairs match.",
+    "reviewTable": "People to check"
+  }
+}

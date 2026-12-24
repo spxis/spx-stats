@@ -3,3 +3,5 @@ minimumReleaseAgeExclude: ['@johnmorrisdotca/*']
 strictDepBuilds: true
 ignoredBuiltDependencies:
   - unrs-resolver
+  - '@parcel/watcher'
+  - '@swc/core'

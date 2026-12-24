@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
 import { periodRaw, periodsOf, periodYears, ROOF_KEY, roofWord, stateWord, SURFACE_KEY, STATE_KEY, surfaceWord, type VenuePeriod } from "../src/lib/venueSurface.ts";
 import { factsText, packVenues, unpackVenues } from "../src/lib/venueWire.ts";
 import type { VenueRow } from "../src/lib/venueModel.ts";
 import { venueKey } from "../src/lib/venueVisits.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:venues */
 

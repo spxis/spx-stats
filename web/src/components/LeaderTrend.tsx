@@ -1,7 +1,7 @@
 "use client";
 
 import { area, bisector, extent, line, scaleLinear } from "d3";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useRef, useState } from "react";
 import { leadersPath, showTeam, type TeamKind } from "@/lib/leaderStats";
 import { seasonLabel } from "@/lib/leagues";

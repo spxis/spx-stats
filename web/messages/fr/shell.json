@@ -1,0 +1,114 @@
+{
+  "site": {
+    "description": "Pointages, classements, champions et récompenses de la NHL, de la PWHL, de la NBA, de la WNBA, de la MLB, de la NFL, de la CFL et de la NWSL, tirés des archives de SPX et de sources ouvertes."
+  },
+  "sentence": {
+    "sep": ". ",
+    "end": ".",
+    "gap": " "
+  },
+  "nav": {
+    "leagues": "Ligues",
+    "crumbs": "Vous êtes ici",
+    "football": "Football",
+    "about": "À propos des données",
+    "sources": "Sources",
+    "quality": "Qualité des données",
+    "logos": "Logos",
+    "players": "Joueurs",
+    "teams": "Équipes",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "allTime": "Historique",
+    "aboutPage": "À propos",
+    "scores": "Pointages",
+    "venues": "Installations",
+    "soccer": "Soccer",
+    "international": "International",
+    "countries": "Pays"
+  },
+  "pager": {
+    "first": "Première page",
+    "last": "Dernière page",
+    "prev": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {n}",
+    "goto": "Aller à la page",
+    "of": "sur {pages}",
+    "go": "Aller"
+  },
+  "theme": {
+    "switch": "Passer au mode clair ou sombre",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "footer": {
+    "language": "Langue",
+    "archive": "Les matchs et les cotes de 2002 à 2013 appartiennent à SPX (SportsInteractive.com, 1997–2013). Les autres saisons proviennent de sources ouvertes, chacune nommée à côté de ses données.",
+    "retro": "Les renseignements utilisés ici ont été obtenus gratuitement auprès de Retrosheet, qui en détient les droits d’auteur. Les personnes intéressées peuvent communiquer avec Retrosheet à {link}.",
+    "sources": "Données de la NFL tirées de {nflverse} (CC BY 4.0). Résultats et classements de la NHL en dehors des saisons de SPX tirés de la NHL. Noms et lauréats des récompenses tirés de {wikidata} (CC0).",
+    "logos": "Les logos d’équipes sont des marques de commerce de leurs propriétaires et ne servent qu’à identifier chaque équipe ; SPXN n’est affilié à aucune équipe ni ligue. {link}.",
+    "aboutLogos": "À propos des logos",
+    "unofficial": "SPXN est un projet de partisans non officiel. Il n’est ni affilié ni approuvé par la NHL, la NBA, la MLB, la NFL, la CFL ou toute équipe ou ligue.",
+    "unofficialLink": "Avis sur les logos",
+    "colLeagues": "Ligues",
+    "colData": "À propos de SPXN",
+    "colLegal": "Mentions légales",
+    "version": "Version {version}",
+    "brand": "SportsInteractive, fondé en 1997. Les marques SPXIS sont © SportsInteractive. {link}",
+    "brandLink": "À propos des marques",
+    "credits": "Les crédits des données, les licences et l’avis sur les logos figurent à la page {link}."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "lede": "Il n’y a rien à cette adresse. Il s’agit peut-être d’une saison ou d’une équipe que l’archive ne contient pas.",
+    "back": "Retour à l’accueil"
+  },
+  "range": {
+    "aria": "Années affichées",
+    "start": "Année de début",
+    "end": "Année de fin",
+    "move": "Déplacer la période",
+    "reset": "Réinitialiser",
+    "presets": "Périodes rapides",
+    "all": "Tout",
+    "last10": "10 dernières années",
+    "since": "Depuis {year}",
+    "spx": "Années SPX",
+    "peak": "5 meilleures"
+  },
+  "table": {
+    "sortAsc": "{label}, trier en ordre croissant",
+    "sortDesc": "{label}, trier en ordre décroissant",
+    "showAll": "Tout afficher ({count})"
+  },
+  "picker": {
+    "gamesPlayed": "matchs disputés",
+    "clear": "Effacer",
+    "today": "Aujourd’hui"
+  },
+  "load": {
+    "failed": "Impossible de charger ceci pour le moment — réessayez",
+    "retry": "Réessayer",
+    "hint": "L’archive est peut-être occupée. Patientez un instant, puis réessayez."
+  },
+  "error": {
+    "title": "Une erreur s’est produite",
+    "lede": "La page a rencontré un problème de notre côté. Réessayez ou retournez à l’accueil."
+  },
+  "menu": {
+    "dataReleases": "Versions de données",
+    "dataReleasesWaiting": "Versions de données ({count})",
+    "people": "Personnes"
+  },
+  "invite": {
+    "title": "Sur invitation seulement",
+    "lede": "Pour le moment, SPXN est fermé au public. Connectez-vous avec le compte Google qui a reçu l’invitation.",
+    "denied": "Ce compte Google ne figure pas sur la liste des invités. Connectez-vous avec un autre compte ou demandez une invitation.",
+    "deniedSignedIn": "{email} ne figure pas sur la liste des invités. Déconnectez-vous et utilisez un autre compte Google, ou demandez une invitation.",
+    "noSignIn": "La connexion n’est pas configurée sur ce serveur. Personne ne peut donc encore accéder au site."
+  },
+  "language": {
+    "offer": "Lire cette page en français"
+  }
+}

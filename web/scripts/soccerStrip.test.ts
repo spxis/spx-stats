@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
 import type { TournamentTeam } from "../src/lib/soccer.ts";
 import { regionOf, stripTeams, tierOf } from "../src/lib/soccerStrip.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:soccer (the strip of a tournament's teams and the map in its corner; AGENTS.md section 9). */
 

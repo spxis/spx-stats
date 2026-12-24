@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useMemo, useSyncExternalStore } from "react";
 import { localToday } from "@/lib/format";
 import { scoresPath } from "@/lib/scores";

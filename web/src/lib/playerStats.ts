@@ -20,10 +20,10 @@ export interface StatCol {
 
 const n = (s: StatNumbers, k: string): number | null => (typeof s[k] === "number" ? s[k] : null);
 const div = (a: number | null, b: number | null): number | null => (a == null || b == null || b === 0 ? null : a / b);
-const raw = (key: string, label: string, title: string = label): StatCol => ({ key, label: `stat.${label}`, title: `stat.${title}.name`, kind: "int", get: (s) => n(s, key) });
+const raw = (key: string, label: string, title: string = label): StatCol => ({ key, label: `stat.${label}`, title: `statName.${title}`, kind: "int", get: (s) => n(s, key) });
 
 /** A column worked out from counting numbers. */
-const calc = (key: string, label: string, kind: StatKind, get: (s: StatNumbers) => number | null): StatCol => ({ key, label: `stat.${label}`, title: `stat.${label}.name`, kind, get });
+const calc = (key: string, label: string, kind: StatKind, get: (s: StatNumbers) => number | null): StatCol => ({ key, label: `stat.${label}`, title: `statName.${label}`, kind, get });
 const per = (top: string, games: string = "gp") => (s: StatNumbers) => div(n(s, top), n(s, games));
 /** The NFL passer rating (0 to 158.3) from completions, attempts, yards, touchdowns and interceptions. */
 const passerRating = (s: StatNumbers): number | null => {
@@ -62,8 +62,8 @@ export const STAT_GROUPS: Record<string, StatGroup> = {
     id: "goalie", title: "statgroup.goalie",
     cols: [
       raw("gp", "gp"), raw("gs", "gs"), WINS, raw("l", "l"), raw("t", "t"), raw("otl", "otl"),
-      { key: "gaa", label: "stat.gaa", title: "stat.gaa.name", kind: "rate2", get: (s) => { const q = div(n(s, "ga"), n(s, "toi")); return q == null ? null : q * 3600; } },
-      { key: "svp", label: "stat.svp", title: "stat.svp.name", kind: "rate3", get: (s) => div(n(s, "sv"), n(s, "sa")) },
+      { key: "gaa", label: "stat.gaa", title: "statName.gaa", kind: "rate2", get: (s) => { const q = div(n(s, "ga"), n(s, "toi")); return q == null ? null : q * 3600; } },
+      { key: "svp", label: "stat.svp", title: "statName.svp", kind: "rate3", get: (s) => div(n(s, "sv"), n(s, "sa")) },
       raw("so", "so"),
     ],
     main: WINS,
@@ -73,9 +73,9 @@ export const STAT_GROUPS: Record<string, StatGroup> = {
     cols: [
       raw("g", "gp", "gp"), raw("ab", "ab"), raw("r", "r"), raw("h", "h"), raw("2b", "dbl", "dbl"), raw("3b", "tpl", "tpl"), HR, raw("rbi", "rbi"),
       raw("sb", "sb"), raw("bb", "bb"), raw("so", "k", "k"),
-      { key: "avg", label: "stat.avg", title: "stat.avg.name", kind: "rate3", get: (s) => div(n(s, "h"), n(s, "ab")) },
-      { key: "obp", label: "stat.obp", title: "stat.obp.name", kind: "rate3", get: (s) => div((n(s, "h") ?? 0) + (n(s, "bb") ?? 0) + (n(s, "hbp") ?? 0), (n(s, "ab") ?? 0) + (n(s, "bb") ?? 0) + (n(s, "hbp") ?? 0) + (n(s, "sf") ?? 0)) },
-      { key: "slg", label: "stat.slg", title: "stat.slg.name", kind: "rate3", get: (s) => {
+      { key: "avg", label: "stat.avg", title: "statName.avg", kind: "rate3", get: (s) => div(n(s, "h"), n(s, "ab")) },
+      { key: "obp", label: "stat.obp", title: "statName.obp", kind: "rate3", get: (s) => div((n(s, "h") ?? 0) + (n(s, "bb") ?? 0) + (n(s, "hbp") ?? 0), (n(s, "ab") ?? 0) + (n(s, "bb") ?? 0) + (n(s, "hbp") ?? 0) + (n(s, "sf") ?? 0)) },
+      { key: "slg", label: "stat.slg", title: "statName.slg", kind: "rate3", get: (s) => {
         const h = n(s, "h"), ab = n(s, "ab");
         if (h == null || ab == null || ab === 0) return null;
         const d = n(s, "2b") ?? 0, t = n(s, "3b") ?? 0, r = n(s, "hr") ?? 0;
@@ -88,10 +88,10 @@ export const STAT_GROUPS: Record<string, StatGroup> = {
     id: "pitching", title: "statgroup.pitching",
     cols: [
       WINS, raw("l", "l"), raw("g", "gp", "gp"), raw("gs", "gs"), raw("sv", "sv"),
-      { key: "ip", label: "stat.ip", title: "stat.ip.name", kind: "ip", get: (s) => n(s, "ipouts") },
-      { key: "era", label: "stat.era", title: "stat.era.name", kind: "rate2", get: (s) => { const q = div(n(s, "er"), n(s, "ipouts")); return q == null ? null : q * 27; } },
+      { key: "ip", label: "stat.ip", title: "statName.ip", kind: "ip", get: (s) => n(s, "ipouts") },
+      { key: "era", label: "stat.era", title: "statName.era", kind: "rate2", get: (s) => { const q = div(n(s, "er"), n(s, "ipouts")); return q == null ? null : q * 27; } },
       raw("so", "k", "k"), raw("bb", "bb"),
-      { key: "whip", label: "stat.whip", title: "stat.whip.name", kind: "rate2", get: (s) => { const q = div((n(s, "bb") ?? 0) + (n(s, "h") ?? 0), n(s, "ipouts")); return q == null ? null : q * 3; } },
+      { key: "whip", label: "stat.whip", title: "statName.whip", kind: "rate2", get: (s) => { const q = div((n(s, "bb") ?? 0) + (n(s, "h") ?? 0), n(s, "ipouts")); return q == null ? null : q * 3; } },
     ],
     main: WINS,
   },

@@ -13,6 +13,7 @@ import { getPaths } from "@/lib/teamSlugs";
 import { roundSay } from "@/lib/roundWords";
 import "@/components/series.css";
 import { guard, guardMeta } from "@/lib/loadGuard";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Kept and revalidated every day, once per language (lib/routing.ts); its data comes from the day-long cache.
 
@@ -48,7 +49,7 @@ export default guard(async function PlayoffRoundPage({ params }: PageProps<"/[lo
   const r = roundOfParam(n);
   if (!isLeague(lg) || !ys || r == null) notFound();
   const y = ys.y;
-  if (!ys.canonical) permanentRedirect(roundPath(lg, y, r));
+  if (!ys.canonical) permanentRedirect(await readerPath(roundPath(lg, y, r)));
   const paths = await getPaths();
   const sp = await currentSpeaker();
   const say = roundSay(sp);

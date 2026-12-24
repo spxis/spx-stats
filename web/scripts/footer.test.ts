@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /**
  * The unofficial-project sentence is in the footer of every page, in three languages, as static text.

@@ -20,3 +20,6 @@ harvest/data/
 backup/backup.env
 backup/.env
 backup/data/
+
+# Written from web/messages by scripts/i18n-generate.ts
+web/src/i18n/generated/

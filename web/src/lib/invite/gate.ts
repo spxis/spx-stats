@@ -4,7 +4,7 @@
  * the gate answers from the address alone (robots.txt, an exempt path, the bypass header) reads nothing, and a signed-out one reads no list.
  */
 import { loopbackRequest, previewSignInEnabled } from "../auth/preview.ts";
-import { requestLocale } from "../routing.ts";
+import { effectiveLocale, isPagePath, LOCALE_COOKIE_NAME, splitLocale } from "../locale.ts";
 import { bypassOk, closedPage, gateExempt, isBrowserNavigation, isDataPath, refusalHtml, refusalJson, robotsClosed, verdict, type GateSession } from "./rules.ts";
 
 export type GateAnswer =
@@ -43,8 +43,15 @@ export async function decideGate(
   if (isBrowserNavigation(req.headers, req.method)) {
     // The kept page cannot offer "Sign in (this Mac)", which the server shows only for a loopback request to the DS1 preview: that one keeps the page drawn per request.
     const thisMac = previewSignInEnabled(req.env) && loopbackRequest(req.headers);
-    if (decided === "signed-out" && !thisMac) return { action: "kept", to: closedPage(requestLocale(req.headers.get("cookie"), req.headers.get("accept-language"))) };
+    if (decided === "signed-out" && !thisMac) return { action: "kept", to: closedPage(closedLocale(req)) };
     return { action: "rewrite", to: `/invite-only?next=${encodeURIComponent(next)}` };
   }
   return { action: "refuse", status, contentType: "text/html; charset=utf-8", body: refusalHtml(next) };
+}
+
+/** The invite page speaks the language of the address; a signed-in page's address has none, so the reader's saved or browser language. */
+function closedLocale(req: GateRequest): string {
+  if (isPagePath(req.pathname)) return splitLocale(req.pathname).locale;
+  const saved = new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE_NAME}=([^;]*)`).exec(req.headers.get("cookie") ?? "")?.[1];
+  return effectiveLocale(saved, req.headers.get("accept-language"));
 }

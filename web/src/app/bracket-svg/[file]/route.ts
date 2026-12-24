@@ -1,5 +1,5 @@
 import { speaker } from "@/lib/i18n/speaker";
-import { isLocale } from "@/lib/locale";
+import { isLocale, LOCALES } from "@/lib/locale";
 import { type BracketPart, seasonBracketFile } from "@/lib/seasonBracket";
 import { getTournamentMatches, tournamentOfYear } from "@/lib/soccer";
 import { soccerBracketFile } from "@/lib/soccerKnockoutDraw";
@@ -18,7 +18,7 @@ export const revalidate = 86400;
 export const dynamicParams = true;
 export const generateStaticParams = () => [];
 
-const FILE = /^(nhl|nba|mlb|nfl|cfl|soccer|allstar-nhl|allstar-nba)-(\d{4})\.(wide|phone|inwide|inphone|picwide|picphone)\.(en|fr|ja)\.svg$/;
+const FILE = new RegExp(`^(nhl|nba|mlb|nfl|cfl|soccer|allstar-nhl|allstar-nba)-(\\d{4})\\.(wide|phone|inwide|inphone|picwide|picphone)\\.(${LOCALES.join("|")})\\.svg$`);
 const missing = () => new Response("Not found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ file: string }> }) {

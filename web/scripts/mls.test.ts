@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
-import { FR } from "../src/lib/i18n/dictionaries/fr.constants.ts";
-import { JA } from "../src/lib/i18n/dictionaries/ja.constants.ts";
-import { MLS_EN, MLS_FR, MLS_JA } from "../src/lib/i18n/mls.constants.ts";
 import { mlsClubPath, mlsMatchPath, mlsSeasonPath } from "../src/lib/mlsPath.ts";
 import { MLS_STAGE_PHRASE, mlsReachRank, mlsReached, mlsScoreLines, playoffTies, type TieMatch } from "../src/lib/mlsView.ts";
+import { PHRASES, FR, JA } from "./catalogue.ts";
+
+/** The mls words of each language. */
+const MLS_EN = Object.fromEntries(Object.entries(PHRASES).filter(([k]) => /^mls\./.test(k))) as Record<keyof typeof PHRASES, string>;
+const MLS_FR = FR, MLS_JA = JA;
 
 /** Run in web/: pnpm test:mls */
 const placeholdersIn = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();

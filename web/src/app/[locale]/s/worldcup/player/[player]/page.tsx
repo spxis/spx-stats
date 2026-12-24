@@ -14,6 +14,7 @@ import { getPlayerTournaments, getSoccerTeams, soccerPerson } from "@/lib/soccer
 import { soccerPlayerPath, tournamentPath, WORLDCUP_PATH } from "@/lib/soccerPath";
 import { tableOf } from "@/lib/sort";
 import "@/components/soccer.css";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const revalidate = 2592000;
 
@@ -38,7 +39,7 @@ export default guard(async function SoccerPlayerPage({ params }: Params) {
   const p = id == null ? null : await soccerPerson(id);
   if (!p) notFound();
   const canonical = soccerPlayerPath(p.person_id, p.name);
-  if (`/worldcup/player/${player}` !== canonical) permanentRedirect(canonical);
+  if (`/worldcup/player/${player}` !== canonical) permanentRedirect(await readerPath(canonical));
   const { say, dt, plural } = await currentSpeaker();
   const book = await positionBook();
   const [rows, teams] = await Promise.all([getPlayerTournaments(p.person_id), getSoccerTeams()]);

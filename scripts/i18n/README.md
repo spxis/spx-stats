@@ -5,7 +5,7 @@ Anthropic's Message Batches API, with `scripts/i18n/batch.py`. Not by interactiv
 `french-reviewer` or `japanese-reviewer` agents (John, 2026-10-18).
 
 - **Tradeoff.** A batch ends within 24 hours, usually under one. A UI string added in English ships a batch later; until its
-  translation lands, the site shows the English (a key a dictionary lacks falls back to English).
+  translation lands, the site shows the English (a key a language lacks falls back to English).
 - **Price.** Batches cost 50% less than normal use (Sonnet 5.5: $1 in / $5 out per million tokens). The prompt's rules and glossary
   are one system block with a 1-hour cache, identical in every request.
 - **Cap.** `submit` refuses unless the **worst-case** estimate (every request fills `max_tokens`, every request writes the cache at
@@ -18,12 +18,12 @@ Anthropic's Message Batches API, with `scripts/i18n/batch.py`. Not by interactiv
   cannot be a `custom_id`, so a request holds up to 20 phrases and `manifest.json` maps each phrase's number in the request to its key.
 - **Never a source of facts.** A translation only carries the English across. Names (teams, players, venues, cities in club names),
   league codes and award names stay untranslated (AGENTS.md section 9); `{placeholders}` and markup are kept exactly.
-- **Languages.** The site ships EN, FR (Canadian French) and JA. DE and ES are supported by the tool (drafting, since nothing exists
-  yet) but are not site languages. Every Japanese item carries a literal English back-translation, because John does not read Japanese.
+- **Languages.** The site ships EN, FR (Canadian French) and JA (`LANGUAGES` in `web/src/lib/locale.ts`). The words are ICU messages in
+  `web/messages/<language>/<topic>.json`. DE and ES are not site languages; the tool drafts whatever `web/messages/<language>/` lacks. Every Japanese item carries a literal English back-translation, because John does not read Japanese.
 
 ## Commands
 
-Run from anywhere (`python3 /path/to/scripts/i18n/batch.py ...`). Needs Node 22.18+ (`dump.ts` reads the phrase tables) and no pip package:
+Run from anywhere (`python3 /path/to/scripts/i18n/batch.py ...`). Needs Node 22.18+ (`dump.ts` reads the message files) and no pip package:
 plain `urllib`, no `anthropic` SDK. Work files go to `~/Projects/backups/spx-stats/i18n-batch/<date>/`, outside the repository.
 
     batch.py build  [--lang fr,ja] [--only phrases,seeds] [--keys a,b] [--exact]   # requests.jsonl, estimate; submits nothing; --keys for one phrase
@@ -32,21 +32,23 @@ plain `urllib`, no `anthropic` SDK. Work files go to `~/Projects/backups/spx-sta
     batch.py status
     batch.py fetch                                                    # results.jsonl, matched on custom_id
     batch.py report                                                   # report.md and report.json
-    batch.py apply  [--lang fr,ja] [--write] [-v]                     # fix verdicts of phrases into the dictionaries (dry run unless --write)
+    batch.py apply  [--lang fr,ja] [--write] [-v]                     # fix verdicts and drafts of phrases into web/messages (dry run unless --write)
     batch.py run --keychain                                           # check, build, submit, wait, fetch, report
 
-`build --lang fr,ja` reviews what exists: every phrase of `phrases.constants.ts` against `dictionaries/fr.constants.ts` and
-`ja.constants.ts`, the French and Japanese columns of `db/seed/season_note.csv`, `season_outage.csv` and `title_not_awarded.csv`, the
+`build --lang fr,ja` reviews what exists: every message of `web/messages/en/` against `fr/` and `ja/` (a plural as its `.one` and
+`.other`), the French and Japanese columns of `db/seed/season_note.csv`, `season_outage.csv` and `title_not_awarded.csv`, the
 French city and metro names, and the national-team names in `web/src/lib/soccerNames.ts`. `--lang de,es` drafts from the English.
 Each item comes back as JSON: `verdict` (`ok`, `fix` or `doubt`), a literal English back-translation, a proposed fix and a one-line
 reason. `report` also checks placeholders itself. The report is a local file: it is not committed (public repository, no internal reviews).
 
-`apply` takes only verdict `fix` items of the phrase tables (never `doubt`, never a seed CSV, city or soccer-name item) and rewrites those lines of
-`web/src/lib/i18n/dictionaries/fr.constants.ts`, `ja.constants.ts` and the `*_FR` / `*_JA` blocks of the other `*.constants.ts` files in place, in the same
-format; English is never read or written. It skips an item whose proposed text equals the current one (`same`), whose placeholders differ from the English
-(`placeholders`), whose key is gone (`missing`), or whose line no longer holds the text the batch reviewed (`stale`: the text changed after the batch was built),
-and it keeps a no-break space before `:` `;` `?` `!` `»` wherever the current French text had one (the model returns a plain space). Run it as a dry run first,
-read the list, then `--write`; `python3 -m unittest scripts/i18n/test/test_apply.py` covers it, `pnpm test:i18n` checks keys and placeholders afterwards.
+`apply` takes only verdict `fix` items of the phrases (never `doubt`, never a seed CSV, city or soccer-name item) and rewrites those messages
+in `web/messages/<language>/` in place, escaping them for ICU; a draft for a message the language lacks is added to the file of the same
+name as the English one (`--lang de --write` makes `web/messages/de/`). English is never written. It skips an item whose proposed text equals
+the current one (`same`), whose placeholders differ from the English (`placeholders`), whose key is gone (`missing`), or whose text is no
+longer what the batch reviewed (`stale`), and it keeps a no-break space before `:` `;` `?` `!` `»` wherever the current French text had one
+(the model returns a plain space). Run it as a dry run first, read the list, then `--write`;
+`python3 -m unittest scripts/i18n/test/test_apply.py` covers it, `pnpm test:i18n` checks keys and placeholders afterwards. A translated
+message also comes off `web/messages/untranslated.json`.
 Items added after a batch was built are not in it: build a new batch for them.
 
-Applying a fix is a separate, small commit to the dictionaries after John agrees; run the AGENTS.md section 6 checks first. Use `check` before the first batch of a new prompt: it is the only real-request validation of the shape.
+Applying a fix is a separate, small commit to the message files after John agrees; run the AGENTS.md section 6 checks first. Use `check` before the first batch of a new prompt: it is the only real-request validation of the shape.

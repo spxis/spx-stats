@@ -61,6 +61,7 @@ import { tableOf } from "@/lib/sort";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { franchiseSeasonRows, standLines } from "@/lib/franchiseRows";
 import { STAND_HEAD } from "@/lib/standLines";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Drawn for the request when the address has a query (lib/routing.ts); without one, s/[league]/team/[franchise] keeps this page and revalidates it every day. The data behind it keeps its one-day cache (lib/api/client.ts).
 
@@ -114,7 +115,7 @@ export default guard(async function TeamPage({ params, searchParams }: PageProps
   if (!isLeague(lg)) notFound();
   const at = await teamOf(lg, franchise);
   if (!at) notFound();
-  if (at.path !== `/${lg}/team/${franchise}`) permanentRedirect(at.path);
+  if (at.path !== `/${lg}/team/${franchise}`) permanentRedirect(await readerPath(at.path));
   const f = at.f;
   const paths = await getPaths();
   const { say, plural, fmt, locale } = await currentSpeaker();

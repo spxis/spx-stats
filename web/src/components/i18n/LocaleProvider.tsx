@@ -1,35 +1,26 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { DictionaryContext } from "@/lib/i18n/dictionaryContext";
-import { speakerWith, type Speaker } from "@/lib/i18n/i18n";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/locale";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, type ReactNode } from "react";
+import { CLIENT_MESSAGES } from "@/i18n/generated/client";
+import { speakerWith, type Speaker, type Translator } from "@/lib/i18n/i18n";
+import type { Locale } from "@/lib/locale";
 
 /**
- * The reader's language, carried to the parts of the site drawn in the browser. Set once, in the root layout,
- * from the same `currentLocale()` the server rendered the page with, so the markup the server sends and the
- * markup React hydrates agree by construction.
+ * The reader's language, carried to the parts of the site drawn in the browser. Set once, in the root layout, from the same language the server
+ * rendered the page with, so the markup the server sends and the markup React hydrates agree by construction.
  *
- * The browser gets the words of one language only: the English catalogue is always there (it is the fallback for a
- * missing key), and French or Japanese is a chunk of its own, fetched only when the page is in that language (Next
- * preloads it with the page, so it arrives beside the other scripts). Without this every page carried all three.
+ * The browser never gets the whole catalogue: it gets one language, and of that only the messages Client Components use (the public pages'
+ * set, or with `signedIn` the signed-in pages' too), as a script of its own that is kept between pages. scripts/i18n-generate.ts finds them.
  */
-const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
-
-const FrDictionary = dynamic(() => import("./FrDictionary"));
-const JaDictionary = dynamic(() => import("./JaDictionary"));
-
-export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const inner = <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
-  if (locale === "fr") return <FrDictionary>{inner}</FrDictionary>;
-  if (locale === "ja") return <JaDictionary>{inner}</JaDictionary>;
-  return inner;
+export function LocaleProvider({ locale, signedIn = false, children }: { locale: Locale; signedIn?: boolean; children: ReactNode }) {
+  const Messages = CLIENT_MESSAGES[signedIn ? "signedIn" : "public"][locale];
+  return <Messages>{children}</Messages>;
 }
 
-/** The twin of `currentSpeaker()` for a Client Component. Outside a provider it answers in English. */
+/** The twin of `currentSpeaker()` for a Client Component. */
 export function useSpeaker(): Speaker {
-  const locale = useContext(LocaleContext);
-  const dictionary = useContext(DictionaryContext);
-  return useMemo(() => speakerWith(locale, dictionary), [locale, dictionary]);
+  const locale = useLocale() as Locale;
+  const t = useTranslations();
+  return useMemo(() => speakerWith(locale, t as unknown as Translator), [locale, t]);
 }

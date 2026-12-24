@@ -62,14 +62,15 @@ export function positionsShort(positions: readonly string[] | null | undefined, 
   return positionCodes(positions, position).join(POSITION_SEP);
 }
 
-const NAME = { en: "name_en", fr: "name_fr", ja: "name_ja" } as const;
+/** A language the positions table has no column for reads the English names. */
+const NAME: Partial<Record<Locale, "name_en" | "name_fr" | "name_ja">> = { en: "name_en", fr: "name_fr", ja: "name_ja" };
 
 /**
  * The names of a person's positions in the reader's language, "Pitcher / Designated hitter". The league of the page picks the list
  * (C is a centre in the NHL and a catcher in MLB); a code that list lacks is looked up in the others, and one nobody holds is shown as it is.
  */
 export function positionNames(codes: readonly string[], league: string | null, list: readonly PositionRow[], locale: Locale): string {
-  const key = NAME[locale];
+  const key = NAME[locale] ?? "name_en";
   return codes.map((c) => {
     const hit = list.find((r) => r.code === c && r.league === league) ?? list.find((r) => r.code === c);
     return hit ? hit[key] : c;
@@ -127,7 +128,7 @@ export function resolveLeague(code: string, leagues: readonly string[], list: re
 /** The name of a code in a league's list in the reader's language; null when that list lacks it. */
 export function positionName(code: string, league: string | null, list: readonly PositionRow[], locale: Locale): string | null {
   const hit = everything(list).find((r) => r.code === code && r.league === league);
-  return hit ? hit[NAME[locale]] : null;
+  return hit ? hit[NAME[locale] ?? "name_en"] : null;
 }
 
 /** One league's part of a key: the codes that appear on the page and what they mean, in the league's own order. */
@@ -156,6 +157,6 @@ export function keyGroups(uses: readonly PositionUse[], list: readonly PositionR
     .sort(([a], [b]) => leagueRank(a) - leagueRank(b) || a.localeCompare(b))
     .map(([league, rows]) => ({
       league,
-      items: rows.sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code)).map((r) => ({ code: r.code, name: r[NAME[locale]] })),
+      items: rows.sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code)).map((r) => ({ code: r.code, name: r[NAME[locale] ?? "name_en"] })),
     }));
 }

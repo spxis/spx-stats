@@ -468,6 +468,7 @@
   .langpick button { font: inherit; color: var(--accent-text); background: none; border: 0; padding: 4px 2px; text-decoration: underline; cursor: pointer; }
   .langpick button:disabled { opacity: .6; cursor: default; }
   .langpick .here { color: var(--ink); font-weight: 600; }
+.langoffer { margin: 0; padding: 4px 12px; text-align: center; font-size: 14px; }
 
   .trophies { display: flex; align-items: center; gap: 14px; color: var(--accent); }
   .trophies b { font: 700 clamp(88px, 14vw, 140px)/0.85 var(--display); font-variant-numeric: tabular-nums; }

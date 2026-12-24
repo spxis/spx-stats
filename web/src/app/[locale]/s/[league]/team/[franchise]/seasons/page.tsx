@@ -15,6 +15,7 @@ import { guard, guardMeta } from "@/lib/loadGuard";
 import { pageMeta } from "@/lib/meta";
 import { standPagePath } from "@/lib/standLines";
 import { teamOf } from "@/lib/teamSlugs";
+import { readerPath } from "@/lib/i18n/currentLocale";
 
 export const revalidate = 2592000;
 
@@ -44,7 +45,7 @@ export default guard(async function SeasonsPage({ params }: Props) {
   if (!isLeague(lg)) notFound();
   const at = await teamOf(lg, franchise);
   if (!at) notFound();
-  if (at.path !== `/${lg}/team/${franchise}`) permanentRedirect(standPagePath(at.path));
+  if (at.path !== `/${lg}/team/${franchise}`) permanentRedirect(await readerPath(standPagePath(at.path)));
   const f = at.f;
   const { say, plural } = await currentSpeaker();
   const [t, rows, brands, abbrs, summary] = await Promise.all([getTeam(lg, f), getTeamStandings(lg, f), getBrands(), getAbbrs(lg), getSummary()]);

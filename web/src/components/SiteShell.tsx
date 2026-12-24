@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { AppQueryProvider } from "@/components/AppQueryProvider";
 import { AccountProvider, AdminBar, type Account } from "@/components/auth/Account";
 import { LeagueCrumbs } from "@/components/LeagueCrumbs";
+import { LanguageOffer } from "@/components/i18n/LanguageOffer";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { authEnabled } from "@/lib/auth/config";
@@ -55,7 +56,8 @@ export function SiteShell({ locale, account, children }: { locale: Locale; accou
       </head>
       <body>
         <AppQueryProvider>
-          <LocaleProvider locale={locale}>
+          <LocaleProvider locale={locale} signedIn={account !== undefined}>
+            <LanguageOffer />
             <AccountProvider enabled={authEnabled()} initial={account}>
               <AdminBar />
               <SiteHeader />

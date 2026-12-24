@@ -19,6 +19,7 @@ import { YearRange } from "./YearRange";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import "./alltime.css";
 import "./city.css";
+import { splitLocale } from "@/lib/locale";
 
 /** A club's stay in the city as the page sends it to the browser: the stay itself and the logo it wears here (none where we hold none). */
 export type BoardStay = Stay & { logo: string | null };
@@ -34,7 +35,7 @@ const listeners = new Set<() => void>();
 function readRaw(): string {
   if (chosen !== undefined) return chosen;
   try {
-    return addressRange() || savedRange(cityRangeKey(window.location.pathname));
+    return addressRange() || savedRange(cityRangeKey(splitLocale(window.location.pathname).path));
   } catch { return ""; }
 }
 
@@ -69,7 +70,7 @@ export function CityBoard({ stays, rank, children }: { stays: BoardStay[]; rank:
     const r = { from, to };
     chosen = from <= min && to >= max ? "" : `${from}-${to}`;
     writeAddress(r, min, max);
-    if (final) saveRange(r, min, max, cityRangeKey(window.location.pathname));
+    if (final) saveRange(r, min, max, cityRangeKey(splitLocale(window.location.pathname).path));
     listeners.forEach((cb) => cb());
   }, [min, max]);
 

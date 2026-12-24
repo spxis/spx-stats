@@ -1,7 +1,8 @@
 """Tests for `batch.py apply`: python3 -m unittest scripts/i18n/test/test_apply.py (from the repo root).
-Everything runs on a throw-away copy of a tiny dictionary tree; the real dictionaries are never touched."""
+Everything runs on a throw-away copy of a tiny message tree; the real messages are never touched."""
 
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,34 +12,13 @@ batch = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(batch)
 
 NB = "\u00a0"
-FR_FILE = f'''import type {{ Dictionary }} from "../dictionaries";
-
-export const FR: Dictionary = {{
-  // a comment
-  "a.title": "Plus de titres{NB}: {{team}}, {{count}}",
-  "b.same": "Texte",
-  "c.ph": "Bonjour {{name}}",
-  "d.stale": "Autre texte",
-  "e.keep": "Intact",
-}};
-'''
-JA_FILE = '''export const JA: Dictionary = {
-  "a.title": "旧",
-  "b.same": "同じ",
-};
-'''
-SUB_FILE = '''export const GAME_EN = {
-  "a.title": "English stays",
-};
-
-export const GAME_FR: Record<keyof typeof GAME_EN, string> = {
-  "g.one": "Ancien",
-};
-
-export const GAME_JA: Record<keyof typeof GAME_EN, string> = {
-  "g.one": "古い",
-};
-'''
+EN = {"a": {"title": "Most titles: {team}, {count}"}, "b": {"same": "Text"}, "c": {"ph": "Hello {name}"}, "d": {"stale": "Other"},
+      "e": {"keep": "Keep"}, "g": {"one": "Old"}, "h": {"quote": "Don''{t} stop"},
+      "count": {"games": "{n, plural, one {{count} game} other {{count} games}}"}}
+FR = {"a": {"title": f"Plus de titres{NB}: {{team}}, {{count}}"}, "b": {"same": "Texte"}, "c": {"ph": "Bonjour {name}"},
+      "d": {"stale": "Autre texte"}, "e": {"keep": "Intact"}, "g": {"one": "Ancien"},
+      "count": {"games": "{n, plural, one {{count} partie} other {{count} parties}}"}}
+JA = {"a": {"title": "旧"}, "b": {"same": "同じ"}, "g": {"one": "古い"}}
 
 
 def row(lang, key, cur, fix, en, verdict="fix", src="ph"):
@@ -49,18 +29,17 @@ class ApplyTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        d = self.root / batch.I18N_DIR
-        (d / "dictionaries").mkdir(parents=True)
-        (d / "dictionaries" / "fr.constants.ts").write_text(FR_FILE, encoding="utf-8")
-        (d / "dictionaries" / "ja.constants.ts").write_text(JA_FILE, encoding="utf-8")
-        (d / "game.constants.ts").write_text(SUB_FILE, encoding="utf-8")
+        for lang, tree in (("en", EN), ("fr", FR), ("ja", JA)):
+            d = self.root / batch.MESSAGES_DIR / lang
+            d.mkdir(parents=True)
+            (d / "shell.json").write_text(batch.message_text(tree), encoding="utf-8")
         self.rows = [
             row("fr", "a.title", f"Plus de titres{NB}: {{team}}, {{count}}", "Plus grand nombre de titres : {team}, {count}", "Most titles: {team}, {count}"),
             row("fr", "b.same", "Texte", "Texte", "Text"),
             row("fr", "c.ph", "Bonjour {name}", "Bonjour", "Hello {name}"),
             row("fr", "d.stale", "Ce que le lot a vu", "Nouveau", "Other"),
             row("fr", "e.keep", "Intact", "Doute", "Keep", verdict="doubt"),
-            row("fr", "g.one", "Ancien", "Nouveau", "Old"),
+            row("fr", "count.games.one", "{count} partie", "{count} match", "{count} game"),
             row("ja", "a.title", "旧", "新", "Old"),
             row("ja", "b.same", "同じ", "同じ", "Same"),
             row("ja", "g.one", "古い", "新しい", "Old"),
@@ -70,15 +49,18 @@ class ApplyTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def plan(self):
-        return batch.plan_apply(self.rows, self.root)
+    def plan(self, langs=batch.SITE_LANGS, rows=None):
+        return batch.plan_apply(rows or self.rows, self.root, langs)
+
+    def path(self, lang):
+        return self.root / batch.MESSAGES_DIR / lang / "shell.json"
 
     def test_statuses(self):
         _files, decisions = self.plan()
         got = {(d["lang"], d["key"]): d["status"] for d in decisions}
         self.assertEqual(got, {
             ("fr", "a.title"): "applied", ("fr", "b.same"): "same", ("fr", "c.ph"): "placeholders",
-            ("fr", "d.stale"): "stale", ("fr", "g.one"): "applied", ("fr", "x.gone"): "missing",
+            ("fr", "d.stale"): "stale", ("fr", "count.games.one"): "applied", ("fr", "x.gone"): "missing",
             ("ja", "a.title"): "applied", ("ja", "b.same"): "same", ("ja", "g.one"): "applied",
         })
 
@@ -88,35 +70,34 @@ class ApplyTest(unittest.TestCase):
 
     def test_only_the_fixed_lines_change_and_the_format_is_kept(self):
         files, _ = self.plan()
-        fr = files[self.root / batch.I18N_DIR / "dictionaries" / "fr.constants.ts"]
-        old, new = FR_FILE.split("\n"), fr
+        old = batch.message_text(FR).split("\n")
+        new = files[self.path("fr")].split("\n")
         self.assertEqual(len(old), len(new))
-        changed = [i for i, (a, b) in enumerate(zip(old, new)) if a != b]
-        self.assertEqual(len(changed), 1)
-        self.assertEqual(new[changed[0]], f'  "a.title": "Plus grand nombre de titres{NB}: {{team}}, {{count}}",')
+        changed = [b.strip() for a, b in zip(old, new) if a != b]
+        self.assertEqual(changed, [f'"title": "Plus grand nombre de titres{NB}: {{team}}, {{count}}"',
+                                   '"games": "{n, plural, one {{count} match} other {{count} parties}}"'])
 
     def test_no_break_space_kept_only_where_the_current_text_had_it(self):
         self.assertEqual(batch.keep_nbsp(f"A{NB}: b", "A : b ; c"), f"A{NB}: b ; c")
         self.assertEqual(batch.keep_nbsp("A: b", "A : b"), "A : b")
 
-    def test_each_language_block_is_edited_in_its_own_language_and_english_is_untouched(self):
-        files, _ = self.plan()
-        sub = files[self.root / batch.I18N_DIR / "game.constants.ts"]
-        text = "\n".join(sub)
-        self.assertIn('"g.one": "Nouveau"', text)
-        self.assertIn('"g.one": "新しい"', text)
-        self.assertIn('"a.title": "English stays"', text)
-
-    def test_write_is_byte_exact_apart_from_the_fixes(self):
-        files, _ = self.plan()
-        for f, lines in files.items():
-            f.write_text("\n".join(lines), encoding="utf-8")
-        ja = (self.root / batch.I18N_DIR / "dictionaries" / "ja.constants.ts").read_text(encoding="utf-8")
-        self.assertEqual(ja, JA_FILE.replace('"旧"', '"新"'))
-
     def test_language_filter(self):
-        _files, decisions = batch.plan_apply(self.rows, self.root, ("ja",))
+        _files, decisions = self.plan(("ja",))
         self.assertEqual({d["lang"] for d in decisions}, {"ja"})
+
+    def test_a_new_language_is_drafted_into_new_files(self):
+        rows = [row("de", "b.same", None, "B", "Text"), row("de", "count.games.one", None, "{count} S", "{count} game"),
+                row("de", "count.games.other", None, "{count} Sn", "{count} games"), row("de", "c.ph", None, "H", "Hello {name}")]
+        files, decisions = self.plan(("de",), rows)
+        self.assertEqual({d["key"]: d["status"] for d in decisions},
+                         {"b.same": "applied", "count.games.one": "applied", "count.games.other": "applied", "c.ph": "placeholders"})
+        tree = json.loads(files[self.path("de")])
+        self.assertEqual(tree, {"b": {"same": "B"}, "count": {"games": "{n, plural, one {{count} S} other {{count} Sn}}"}})
+
+    def test_icu_quoting_round_trips(self):
+        for text in ("Don't stop", "a '{x}' <b> #1", "l'<i>", "plain {n}"):
+            self.assertEqual(batch.unescape_icu(batch.escape_icu(text)), text)
+            self.assertEqual(batch.plural_forms(batch.plural_message(text, text)), (text, text))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-import { PHRASES, type PhraseKey } from "@/lib/i18n/phrases.constants";
+import type { PhraseKey } from "@/lib/i18n/phrases.constants";
+import { speaker } from "@/lib/i18n/speaker";
 
 /** The databases and sources an admin chip can name. `ds1-snapshot`: numbers DS1 pushed, read through production. */
 export type DbKey = "production" | "turso" | "ds1" | "ds1-snapshot" | "snapshot" | "board";
@@ -18,5 +19,5 @@ const KEY: Record<DbKey, PhraseKey> = {
  * Sync on purpose, so it can sit inside table cells the page passes to SortTable. English only.
  */
 export function DbChip({ db }: { db: DbKey }) {
-  return <span className={`tk-badge db-chip db-${db}`}>{PHRASES[KEY[db]]}</span>;
+  return <span className={`tk-badge db-chip db-${db}`}>{speaker("en").say(KEY[db])}</span>;
 }

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { roadToFinal } from "@johnmorrisdotca/taisen-brackets/road";
 import type { Match } from "../src/lib/soccer.ts";
 import { deciderOf, roadOf, roundKey, type RoadTeam } from "../src/lib/soccerRoad.ts";
-import { PHRASES } from "../src/lib/i18n/phrases.constants.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:road */
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { LOCALE_DISPLAY, LOCALES, type Locale } from "@/lib/locale";
+import { isPagePath, LOCALE_DISPLAY, LOCALES, localePath, splitLocale, type Locale } from "@/lib/locale";
 import { useSpeaker } from "./LocaleProvider";
 
 /**
- * "EN · FR · 日本語" in the footer. The chosen language is a plain label; the others are buttons. A choice is
- * written to the cookie through /api/locale and the page is then reloaded in full (not navigated to), so the
- * router cannot answer from a copy it drew in the language the reader has just left.
+ * "EN · FR · 日本語". The chosen language is a plain label; the others are buttons. A choice is written to the cookie through
+ * /api/locale (the signed-in pages follow it) and the same page is then loaded in full (not navigated to) at its address in
+ * that language, so the router cannot answer from a copy it drew in the language the reader has just left.
  */
 export function LanguagePicker() {
   const { locale, say } = useSpeaker();
@@ -17,7 +17,12 @@ export function LanguagePicker() {
     mutationFn: async (next: Locale) => {
       await fetch("/api/locale", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ locale: next }) });
     },
-    onSettled: () => window.location.reload(),
+    onSettled: (_data, _error, next) => {
+      const { pathname, search, hash } = window.location;
+      const { path } = splitLocale(pathname);
+      if (isPagePath(path)) window.location.assign(localePath(next, path) + search + hash);
+      else window.location.reload();
+    },
   });
   const saving = change.isPending ? change.variables : null;
 

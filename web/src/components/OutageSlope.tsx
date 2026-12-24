@@ -1,7 +1,7 @@
 "use client";
 
 import { extent, scaleLinear } from "d3";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
 import { fmt3 } from "@/lib/format";
 import { TipLines, useTooltip } from "./Tooltip";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useSpeaker } from "./i18n/LocaleProvider";
 
 /** A plain team picker for a team page: choosing a club goes to that club's page (the Compare button is the side-by-side view). */

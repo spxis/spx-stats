@@ -19,16 +19,16 @@ export type PlayerHref = (id: number, name: string, league?: string | null) => s
 
 /** The name of an event's game: the NFL's is the Pro Bowl. */
 export const eventName = (say: Say, lg: string, short: string, year: number): string =>
-  PRO_BOWL.has(lg) ? say("allstar.event.proBowl", { year, league: short }) : say("allstar.event", { year, league: short });
+  PRO_BOWL.has(lg) ? say("allstar.eventProBowl", { year, league: short }) : say("allstar.event", { year, league: short });
 
 export const decadeName = (say: Say, lg: string, short: string, decade: number): string =>
-  PRO_BOWL.has(lg) ? say("allstar.decade.proBowl", { decade: `${decade}s`, league: short }) : say("allstar.decade", { decade: `${decade}s`, league: short });
+  PRO_BOWL.has(lg) ? say("allstar.decadeProBowl", { decade: `${decade}s`, league: short }) : say("allstar.decade", { decade: `${decade}s`, league: short });
 
 export const listName = (say: Say, lg: string, short: string): string =>
-  PRO_BOWL.has(lg) ? say("allstar.list.proBowl", { league: short }) : say("allstar.list", { league: short });
+  PRO_BOWL.has(lg) ? say("allstar.listProBowl", { league: short }) : say("allstar.list", { league: short });
 
 /** The label over a banner: "All-Star Game", or "Pro Bowl" for the NFL. */
-export const labelName = (say: Say, lg: string): string => say(PRO_BOWL.has(lg) ? "allstar.label.proBowl" : "allstar.label");
+export const labelName = (say: Say, lg: string): string => say(PRO_BOWL.has(lg) ? "allstar.labelProBowl" : "allstar.label");
 
 /** A venue's name, a link to its page when the archive has one (the address /venue/Q... redirects to the venue's own). */
 export function VenueName({ name, wid }: { name: string | null; wid: string | null }): ReactNode {

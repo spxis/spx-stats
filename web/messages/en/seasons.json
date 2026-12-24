@@ -1,0 +1,608 @@
+{
+  "tip": {
+    "champion": "Champion: {team}"
+  },
+  "count": {
+    "trophies": "{n, plural, one {{count} trophy} other {{count} trophies}}",
+    "players": "{n, plural, one {{count} player} other {{count} players}}",
+    "seasons": "{n, plural, one {{count} season} other {{count} seasons}}",
+    "champions": "{n, plural, one {{count} champion} other {{count} champions}}",
+    "championships": "{n, plural, one {{count} championship} other {{count} championships}}",
+    "games": "{n, plural, one {{count} game} other {{count} games}}",
+    "regularGames": "{n, plural, one {{count} regular-season game} other {{count} regular-season games}}",
+    "regularSeasons": "{n, plural, one {{count} regular season} other {{count} regular seasons}}",
+    "franchises": "{n, plural, one {{count} franchise} other {{count} franchises}}",
+    "awards": "{n, plural, one {{count} award} other {{count} awards}}",
+    "awardWinners": "{n, plural, one {{count} award winner} other {{count} award winners}}",
+    "winners": "{n, plural, one {{count} winner} other {{count} winners}}",
+    "clubs": "{n, plural, one {{count} club} other {{count} clubs}}",
+    "teams": "{n, plural, one {{count} team} other {{count} teams}}",
+    "cities": "{n, plural, one {{count} city} other {{count} cities}}",
+    "venues": "{n, plural, one {{count} venue} other {{count} venues}}",
+    "tournaments": "{n, plural, one {{count} tournament} other {{count} tournaments}}",
+    "matches": "{n, plural, one {{count} match} other {{count} matches}}",
+    "countries": "{n, plural, one {{count} country} other {{count} countries}}",
+    "playerSeasons": "{n, plural, one {{count} player-season} other {{count} player-seasons}}"
+  },
+  "source": {
+    "derived": "From results",
+    "editorial": "Editorial"
+  },
+  "league": {
+    "otherLeagues": "Other leagues",
+    "ledeTables": "{seasons} held, with final standings and playoffs. {champions} on record.",
+    "naNote": "Major League Baseball does not recognise the National Association as a major league. Its seasons are kept apart from MLB's and never count in its records.",
+    "otherNote": "Leagues that played alongside or before the {league}. Their records are kept apart and never count in the {league}'s own.",
+    "familyNav": "Related leagues",
+    "familyNote": "Other leagues in the {family} family.",
+    "sport": {
+      "hockey": "hockey",
+      "basketball": "basketball",
+      "baseball": "baseball",
+      "football": "football",
+      "soccer": "soccer"
+    },
+    "metaDesc": "{league} seasons, standings, champions and awards: {seasons} held, {champions} on record.",
+    "lede": "{seasons} held, {withGames} with games. {champions} on record.",
+    "seasons": "Seasons",
+    "seasonTip": "{finals} of {games} with a result",
+    "awardsOnly": "Awards only",
+    "barsTitle": "Games and results by season",
+    "withResult": "With a result",
+    "heldNoResult": "Held, no result",
+    "champions": "Champions",
+    "noChampions": "No champions recorded yet.",
+    "alignmentLink": "Conferences and divisions through the years"
+  },
+  "hockey": {
+    "more": "More hockey",
+    "eyebrow": "Hockey",
+    "metaDesc": "Hockey beyond the NHL, league by league: standings, playoffs and champions of the minor leagues and other hockey leagues in the archive.",
+    "lede": "Hockey beyond the NHL, league by league. Each league keeps its own records, never added to the NHL's.",
+    "level": {
+      "minor": "Professional minor leagues",
+      "junior": "Junior leagues",
+      "defunct": "Defunct leagues"
+    },
+    "levelNote": {
+      "minor": "Professional leagues below the NHL. Many of their clubs are affiliated with an NHL club, which supplies and recalls players.",
+      "junior": "Leagues for players of junior age.",
+      "defunct": "Leagues that no longer play."
+    },
+    "leagueRow": "{years} · {seasons} · {champions}",
+    "latestChampion": "Latest champion: {team} ({season})",
+    "nhlNote": "The NHL, and the leagues that played alongside or before it, are on the NHL's page.",
+    "nhlLink": "National Hockey League",
+    "crumbs": "More hockey",
+    "nav": "Hockey beyond the NHL",
+    "moreNote": "Minor and junior leagues, from the AHL down, are on the More hockey page.",
+    "leagues": "Leagues in More hockey"
+  },
+  "football": {
+    "eyebrow": "Football",
+    "title": "Football",
+    "metaDesc": "Football in the archive, league by league: the NFL with the AFL and the AAFC, college football and the CFL, each with its own seasons, standings and champions.",
+    "lede": "Football, league by league. Each league keeps its own records, never added to another's.",
+    "leagues": "Leagues",
+    "rivals": "Rival and predecessor leagues of the {league}, with their own records:"
+  },
+  "list": {
+    "filtered": "{title}, filtered: {filters}"
+  },
+  "titles": {
+    "col": "Titles",
+    "career": "Championships won with a team, over the whole career. The same number as on the player's page.",
+    "decade": "The {decade}s",
+    "none": "No championship",
+    "aria": "Championships by decade, stacked by league"
+  },
+  "home": {
+    "title": "Every game, every champion",
+    "lede": "Scores, standings, champions and awards across hockey, basketball, baseball, football and soccer, built from the SPX archive of 1997–2013 and filled out from open sources. Every result says where it came from.",
+    "games": "Games",
+    "results": "Results",
+    "confirmed": "Confirmed by a second source",
+    "lines": "Betting lines",
+    "winners": "Award winners",
+    "franchises": "Franchises",
+    "players": "Players",
+    "archiveTitle": "What the archive holds",
+    "archiveNote": "Each square is a season, shaded by how many of its games have a result. Click one to open it.",
+    "archiveChips": "A smaller square under a year is another league in that family that played that year.",
+    "span": "{from}–{to} · {seasons}",
+    "noGames": "No games yet",
+    "champion": "{season} champion: {team}",
+    "familyMore": "Other leagues in this family"
+  },
+  "archive": {
+    "grow": "Grow",
+    "collapse": "Collapse",
+    "growAria": "Show each league on its own row",
+    "collapseAria": "Fold related leagues onto one row"
+  },
+  "heatmap": {
+    "aria": "Share of games with a result, by league and season",
+    "share": "{finals} of {games} regular-season games with a result",
+    "none": "No games held yet"
+  },
+  "history": {
+    "title": "Today in {sport} history",
+    "sources": "Sources: {list}.",
+    "credit": "Facts: {meigen}. Calendar page: {koyomi}."
+  },
+  "champs": {
+    "aria": "Recent champions, most titles and latest repeat champion",
+    "recent": "{season} champion",
+    "most": "Most titles",
+    "repeat": "Back-to-back",
+    "repeatTwo": "{from} and {to}",
+    "repeatRun": "{n} in a row, {from} to {to}"
+  },
+  "season": {
+    "metaLead": "{label} {league} season: standings, scores and awards",
+    "metaGames": "{games}, {finals} with a result",
+    "metaTitle": "{label} {league} season",
+    "title": "{label} season",
+    "lede": "{games}, {finals} with a result.",
+    "otherSeasons": "Other seasons",
+    "standings": "Standings",
+    "standingsNote": "{basis}. Press a column to sort. Games played opens that team's whole season.",
+    "basisSpx": "As SPX published them",
+    "basisSource": "As {source} published them",
+    "basisDerived": "Worked out from the final scores",
+    "basisMixed": "{teams}: worked out from the final scores, because the published table leaves out or disagrees with the games.",
+    "winner": "Champion",
+    "notAwarded": "Not awarded",
+    "defending": "Defending champion",
+    "defendingMany": "Defending {n}X champion",
+    "wonTitle": "Won the {season} title",
+    "teamGames": "Every {team} game of {label}",
+    "awards": "Awards",
+    "games": "Games",
+    "asOf": "As of {date}",
+    "backFinal": "Back to the final standings",
+    "showUnplayed": "Show teams that have not played yet",
+    "hideUnplayed": "Hide teams that have not played yet",
+    "basisAsOf": "Worked out from the final scores up to that day",
+    "dateLate": "That date is on or after the last game day, so these are the final standings.",
+    "dateMissing": "Standings by date are not available yet, so these are the final standings.",
+    "starts": "Season starts {date}.",
+    "noSchedule": "Schedule not published yet.",
+    "tableOnly": "The final standings are on file for this season; the sources give no game-by-game results.",
+    "tableAndPlayoffs": "The final standings and the playoffs are on file for this season; the sources give no regular-season game results.",
+    "cupTitle": "Stanley Cup final",
+    "cupNote": "{team}, the {league} champion, played for the Stanley Cup the spring after this season.",
+    "standingsNone": "No games have been played yet, so every club is at 0-0. Press a column to sort.",
+    "wildCardNote": "Wild cards: the best two clubs outside each division's top three, by points, then wins, then goal difference.",
+    "bestHome": "Best home team",
+    "bestRoad": "Best road team",
+    "mapNote": "{n} of {total} teams placed, each at the venue it used in {season}. Press a dot to open the team’s season.",
+    "weekLive": "Games this week",
+    "weekPast": "Playoff week",
+    "weekFull": "All the scores for this day",
+    "weekFirst": "Opening game week",
+    "weekLast": "Last game week",
+    "weekCalendar": "Games this week"
+  },
+  "winline": {
+    "none": "No complete seasons of results yet.",
+    "aria": "Winning percentage by season",
+    "share": "Win share {share}",
+    "won": "Won the championship"
+  },
+  "margin": {
+    "none": "No scoring figures for this team yet.",
+    "aria": "Points for minus points against per game, by season",
+    "perGame": "{value} per game",
+    "detail": "{pf} for, {pa} against in {gp} games"
+  },
+  "rank": {
+    "one": "{n}st",
+    "two": "{n}nd",
+    "few": "{n}rd",
+    "other": "{n}th"
+  },
+  "glance": {
+    "title": "The season at a glance",
+    "record": "{season} record",
+    "homeRoad": "Home and road",
+    "homeRoadNote": "Every game with a result in the part of the season chosen under Games, home and road side by side.",
+    "running": "Wins minus losses, game by game",
+    "recordHome": "{season} record at home",
+    "recordRoad": "{season} record on the road"
+  },
+  "teamgames": {
+    "title": "Games",
+    "note": "{games}, {finals} with a result. Press a column to sort."
+  },
+  "teamcal": {
+    "title": "Calendar",
+    "note": "Green days are wins, red days losses. Pick a day to see its game."
+  },
+  "running": {
+    "none": "Not enough results to draw a line.",
+    "aria": "Wins minus losses after each game of the season",
+    "game": "Game {n}, {date}",
+    "vs": "{res} {mine}–{theirs} vs {opp}",
+    "at": "{res} {mine}–{theirs} at {opp}",
+    "record": "Record {rec}",
+    "over": "{diff} games over .500 · win share {share}"
+  },
+  "split": {
+    "home": "Home",
+    "road": "Road",
+    "aria": "Wins and losses at home and on the road",
+    "ga": "Goals and assists",
+    "wl": "Wins and losses",
+    "hits": "Kinds of hit",
+    "single": "Singles",
+    "pass": "Completions and incompletions",
+    "tackles": "Solo and assisted tackles"
+  },
+  "phase": {
+    "regular": "Regular season",
+    "playoffs": "Playoffs",
+    "all": "All",
+    "aria": "Part of season",
+    "preseason": "Preseason",
+    "allStar": "All-Star"
+  },
+  "games": {
+    "team": "Team",
+    "titleTeam": "Games – {team}",
+    "allTeams": "All teams",
+    "none": "No games for this choice.",
+    "allGroups": "The conference and division choices are for the bracket and the standings; this list shows every game."
+  },
+  "col": {
+    "season": "Season",
+    "champion": "Champion",
+    "final": "Final",
+    "source": "Source",
+    "team": "Team",
+    "confDiv": "Conference / Division",
+    "leagueDiv": "League / Division",
+    "gp": "GP",
+    "gpTeamTitle": "Games played; opens the team's whole season",
+    "gpSeasonTitle": "Games played; opens that season's every game",
+    "w": "W",
+    "l": "L",
+    "t": "T",
+    "otl": "OTL",
+    "pts": "Pts",
+    "for": "For",
+    "against": "Against",
+    "pf": "PF",
+    "pa": "PA",
+    "home": "Home",
+    "road": "Road",
+    "pct": "Pct",
+    "name": "Name",
+    "from": "From",
+    "until": "Until",
+    "venue": "Venue",
+    "location": "Location",
+    "gameNo": "#",
+    "gameNoTitle": "Game number, as on the wins minus losses chart",
+    "date": "Date",
+    "ha": "H/A",
+    "haTitle": "Home or away",
+    "opponent": "Opponent",
+    "score": "Score",
+    "scoreTitle": "This team first. Sorted by margin.",
+    "wlt": "W/L/T",
+    "result": "Result",
+    "ot": "OT",
+    "extras": "Extras",
+    "otTitle": "Went to overtime",
+    "extrasTitle": "Went to extra innings",
+    "record": "Record",
+    "recordTitle": "Record after the game, within its part of the season",
+    "years": "Years",
+    "diff": "Diff",
+    "share": "Share",
+    "titles": "Titles",
+    "playoffs": "Playoffs",
+    "best": "Best season",
+    "worst": "Worst season",
+    "trend": "Trend",
+    "series": "Series",
+    "role": "Role",
+    "award": "Award",
+    "note": "Note",
+    "to": "To",
+    "league": "League",
+    "wonBy": "Won by",
+    "seasons": "Seasons",
+    "conference": "Conference",
+    "division": "Division",
+    "country": "Country"
+  },
+  "loc": {
+    "home": "Home",
+    "away": "Away",
+    "aria": "Home or road",
+    "all": "All games",
+    "road": "Road"
+  },
+  "result": {
+    "w": "W",
+    "l": "L",
+    "t": "T",
+    "otl": "OTL",
+    "aria": "Result",
+    "all": "All results",
+    "win": "Wins",
+    "loss": "Losses",
+    "tie": "Ties",
+    "lostOt": "OT losses"
+  },
+  "record": {
+    "wins": "Wins",
+    "losses": "Losses",
+    "ties": "Ties",
+    "otLosses": "OT losses"
+  },
+  "unit": {
+    "goals": "Goals",
+    "points": "Points",
+    "runs": "Runs"
+  },
+  "chart": {
+    "noResults": "No results yet."
+  },
+  "donut": {
+    "share": "Win share",
+    "tip": "{n} of {total} games ({pct})",
+    "centreOf": "of {total} · {pct}"
+  },
+  "verdict": {
+    "sub": "Win share {home} at home, {road} on the road.",
+    "same": "The same at home and on the road",
+    "betterHome": "Better at home by {by}",
+    "betterRoad": "Better on the road by {by}"
+  },
+  "filter": {
+    "month": "Month",
+    "all": "All",
+    "jumpDate": "Jump to a date",
+    "pickDate": "Pick a date"
+  },
+  "flag": {
+    "of": "Flag of {name}"
+  },
+  "address": {
+    "credit": "Addresses are formatted with {link}.",
+    "openMap": "{address} on Google Maps (opens in a new tab)"
+  },
+  "venues": {
+    "tabs": "Venue map",
+    "tabLeague": "League venues",
+    "tabHistory": "Historic venues",
+    "team": "Team",
+    "mapTitle": "Home venues, {league}",
+    "leagueNote": "{n} {league} home venues, {season}. Press a dot to see its team and venue.",
+    "historyNote": "{n} home venues of this team, with the years used.",
+    "wikipedia": "Wikipedia",
+    "seats": "{n} seats",
+    "opened": "opened {year}",
+    "roofRetractable": "retractable roof",
+    "roofDome": "domed",
+    "demolished": "demolished",
+    "owner": "owner {owner}",
+    "now": "Now {name}"
+  },
+  "tmap": {
+    "venueOpen": "Show {venue} on the map",
+    "note": "{n} of {total} teams placed, each at the venue it used in {season}. Press a dot, or pick a team above, to see its venue.",
+    "openPage": "Open {name}, {season}"
+  },
+  "poskey": {
+    "title": "Position key",
+    "note": "Each abbreviation on this page and what it stands for. Hover or focus a code to see its name."
+  },
+  "noseason": {
+    "league": "No season",
+    "team": "Did not play",
+    "awards": "Awards only"
+  },
+  "coach": {
+    "factSeasons": "Seasons as head coach",
+    "factClubs": "Clubs",
+    "factTitles": "Championships as coach",
+    "factAwards": "Coaching awards",
+    "awards": "Coaching awards",
+    "note": "Head coaches from English Wikipedia (CC BY-SA 4.0), Retrosheet and nflverse; in baseball, the manager. The record is the club's over the seasons he was its only head coach.",
+    "noteShared": "* Some seasons in the stint were shared with another head coach and are left out of the record.",
+    "notePlayoffs": "Playoffs are the games and series we hold for the seasons the archive can tell he was head coach for."
+  },
+  "awards": {
+    "title": "Awards",
+    "badgePlayer": "Player",
+    "badgeTeam": "Team",
+    "teamNote": "{awards} won by the team and by its players while on it, newest first. Press a column to sort.",
+    "bySeason": "Awards by season",
+    "bySeasonNote": "{winners} across {seasons}. Each column is an award; press a column to sort by its winners. Names open the player.",
+    "openSeason": "Open the season for every winner"
+  },
+  "view": {
+    "league": "League",
+    "conference": "Conference",
+    "division": "Division",
+    "wildcard": "Wild card",
+    "aria": "Standings view",
+    "subAria": "Narrow the standings to one group",
+    "subAll": "All"
+  },
+  "bracket": {
+    "today": "Today",
+    "todayTitle": "game today"
+  },
+  "group": {
+    "notPlaced": "Not placed",
+    "topThree": "{conference}, top three",
+    "wildCard": "Wild card",
+    "outside": "Outside the places"
+  },
+  "align": {
+    "joined": "joined {to}",
+    "noDivisions": "No divisions",
+    "noConference": "No conference",
+    "timelineAria": "When each {league} conference and division existed, {from} to {to}",
+    "span": "{from} to {to}",
+    "seasonClubs": "{season}: {clubs}",
+    "movedIn": "Moved in: {clubs}",
+    "barTitle": "{label}, {from} to {to}",
+    "title": "Conferences and divisions",
+    "metaTitle": "{league} conferences and divisions",
+    "metaDesc": "How the {league} was lined up, season by season: its conferences and divisions, who played in them, and when clubs moved or divisions were made, renamed or merged.",
+    "lede": "How the {league} was lined up, season by season: who played in which conference and division, and when divisions were made, renamed or merged and clubs moved.",
+    "ledeNone": "No conference or division is recorded for the {league} yet.",
+    "throughYears": "Through the years",
+    "timelineNote": "A bar for each conference and division, over the seasons it existed. A ring marks a season in which clubs moved in. Press a bar to open that season below. Scroll sideways on a narrow screen.",
+    "asTable": "The same as a table",
+    "standingsThat": "Standings that season",
+    "whatChanged": "What changed in {label}",
+    "noChanges": "Every club sat where it had the season before.",
+    "lastPlaced": " (last placed in {season})",
+    "teamTitle": "Conference and division",
+    "teamAlways": "Always in the same place.",
+    "changes": "{n, plural, one {{count} change of place, newest first.} other {{count} changes of place, newest first.}}",
+    "teamNote": "{changes} {link}.",
+    "wholeLeague": "How the whole league was lined up"
+  },
+  "ncaaf": {
+    "eyebrow": "NCAA Division I FBS",
+    "note": "The archive covers top-level college football from the {first} season. Games against teams from outside the top level count in the records. Those opponents appear in the games and have no league standing. College football records are kept apart from the NFL's.",
+    "credit": "College football results, standings, conferences and champions are from the season and team-season articles of {wikipedia}, used under the {licence} licence.",
+    "outside": "{team} is not a Football Bowl Subdivision team. It appears here only as an opponent of FBS teams, so this page covers only those games, and its record is not in the league's standings.",
+    "champWon": "Won the {game}.",
+    "champWonTitle": "Won the {game}, that year's national championship game.",
+    "teamNote": "Overall records: bowl games and conference championship games count, as the NCAA counts them. Winning share counts a tie as half a win.",
+    "allTimeNote": "Overall records: the bowl games count in these totals, as the NCAA counts them."
+  },
+  "big": {
+    "leads": "{team} lead {a}–{b}",
+    "wins": "{team} win {a}–{b}",
+    "tied": "Series tied {a}–{b}",
+    "decider": "Deciding game for the {trophy}",
+    "record": "Series record {a}–{b}"
+  },
+  "bar": {
+    "dateLabel": "Standings date",
+    "datePlaceholder": "Standings as of…"
+  },
+  "streaks": {
+    "hot": "Hottest current streak",
+    "cold": "Coldest current streak",
+    "current": "Current streak",
+    "longestWin": "Longest winning streak",
+    "longestLoss": "Longest losing streak",
+    "withDates": "{label} ({dates})",
+    "note": "Regular-season games only.",
+    "noteBreak": "Regular-season games only. A tie, or an overtime or shootout loss, counts as neither a win nor a loss, so it ends both winning and losing streaks.",
+    "noteMin": "Only streaks of two games or more are shown."
+  },
+  "race": {
+    "title": "Standings race",
+    "lede": "Each club's place in the league after every week of the regular season, from the standings table's own order (share of games won, wins breaking a tie). Weeks with no games are left out.",
+    "aria": "Standings race: each club's place in the league week by week. The same ranks are in the table below.",
+    "labels": "Clubs, by final place",
+    "final": "finished {place}",
+    "hint": "Press a line or a club's label to follow it; point at a line to see its week.",
+    "finalRec": "finished {place} ({record})",
+    "tip": "{place} after the week of {date} ({record})",
+    "notYet": "No game yet by the week of {date}",
+    "clear": "Let go",
+    "table": "Place by week, as a table",
+    "finish": "Final"
+  },
+  "sankey": {
+    "open": "Open {title}",
+    "loading": "Loading the diagram…"
+  },
+  "prov": {
+    "title": "How the data got here",
+    "lede": "Every record on the site was loaded from one source. A second source then agrees with it (confirmed), disagrees (disputed, and logged) or has not looked at it yet (single source). Choose a block or a band to follow it; pressing it opens the matching page.",
+    "colSource": "Source",
+    "colCheck": "Second check",
+    "colKind": "Published",
+    "confirmed": "Confirmed",
+    "disputed": "Disputed",
+    "notFound": "Not found",
+    "single": "Single source",
+    "confirmedLine": "A second source agrees with these records.",
+    "disputedLine": "A second source disagrees; each difference is logged on the data quality page.",
+    "notFoundLine": "A second source looked and found nothing.",
+    "singleLine": "No second source has checked these records yet.",
+    "kind": {
+      "game": "Games",
+      "team_season": "Team seasons",
+      "season": "Seasons",
+      "person": "People"
+    },
+    "records": "{n, plural, one {{count} record} other {{count} records}}",
+    "line": "{label}: {count}",
+    "checkedBy": "Checked by {names}",
+    "band": "{from} → {to}",
+    "hint": "Hover, tap or tab to a block or a band for its numbers. Pressing it opens its page, and everything it connects to stays lit.",
+    "aria": "How published records flow from their source, through the second check, to what is published",
+    "noteWeights": "Bands are drawn at the cube root of their counts so the small flows stay visible; every number shown is exact.",
+    "noteSelf": "A source can appear as its own second check when two separate records of it were compared (for the daily Wikipedia scores, the two clubs' pages).",
+    "notePeople": "People belong to no one league, so they appear only when every league is shown. None of them has been checked against a second source yet."
+  },
+  "cup": {
+    "name": "Stanley Cup",
+    "before": "before the NHL",
+    "wins": "Series won",
+    "note": "The Stanley Cup was won from {first} to {last}, before the NHL existed, by clubs of other leagues (the AHAC, CAHL, NHA, PCHA and more). A club has a title for each year in which it won a Cup series or a league title while holding the Cup. Clubs that are NHL franchises link to their page."
+  },
+  "timeline": {
+    "record": "Record {record}",
+    "noRecord": "No record in the archive",
+    "aria": "Timeline of the clubs of the city: a square for each season",
+    "legend": "{n} clubs, oldest first."
+  },
+  "charts": {
+    "bars": "Season by season",
+    "barsNote": "{stat}: a bar for each season, in the club’s colour. Press a bar to open that team season.",
+    "progress": "Career line: {stat}",
+    "progressNote": "The running total from the first game, shown for the seasons chosen. Milestones stand where they were reached; the dashed ring marks the best season.",
+    "progressRate": "{stat} is a rate and has no running total, so the line follows the main count instead.",
+    "progressAria": "Line chart: running total of {stat}, by season",
+    "carried": "{n} {stat} before",
+    "total": "total",
+    "totalTip": "{n} {stat} in total",
+    "added": "+{n} {stat} that season",
+    "peak": "Best season of these",
+    "milestoneAria": "{mark} {stat} reached in {season}",
+    "reached": "Reached in {season} (total {n})",
+    "noMilestone": "No milestone reached in these seasons.",
+    "eventsNote": "Titles: {titles}. Awards: {awards}.",
+    "sliceTip": "{n} of {total} ({pct})",
+    "shares": "Shares",
+    "sharesAria": "What to measure",
+    "byTeam": "{stat} by team",
+    "byPhase": "{stat}: regular season and playoffs",
+    "radar": "Against the league’s {who}",
+    "radarNote": "Where the player’s per-game figures stand among {who} in the same seasons. The outer ring is the best in the league, the dashed ring the middle. Only seasons played count.",
+    "radarAria": "Radar chart: where the player stands among {who}"
+  },
+  "ppath": {
+    "title": "Career path",
+    "note": "The clubs, season by season. ★ is a title, a round badge an award, an arrow a move to another club. Press a season to open that team season.",
+    "joined": "Joined {team}"
+  },
+  "gs": {
+    "aria": "{away} {awayScore}, {home} {homeScore}, {status}",
+    "headDeciding": "The deciding game",
+    "headLatest": "The latest game",
+    "headGame": "The game",
+    "park": "Played at {venue}, with its outfield fence drawn to scale.",
+    "venue": "Played at {venue}. The surface follows the {league} rules of {season}, not this venue's own markings.",
+    "std": "The {league} standard surface for {season}, drawn to scale.",
+    "neutral": "Played at a neutral site, so the {league} standard surface for {season} is drawn, to scale.",
+    "stdSoccer": "A standard pitch, 105 by 68 metres, drawn to scale.",
+    "ground": "{venue}, with its pitch at its published size, drawn to scale."
+  }
+}
