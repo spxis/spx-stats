@@ -85,7 +85,7 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
           ) : null}
           <div className="usermenu-sec">
             <span className="note">Version {version}</span>
-            {user.admin ? <Link role="menuitem" href="/admin/tickets?status=done">What is new</Link> : null}
+            {user.admin ? <Link role="menuitem" href="/admin/board?tab=done">What is new</Link> : null}
           </div>
           <button type="button" role="menuitem" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>Sign out</button>
         </div>

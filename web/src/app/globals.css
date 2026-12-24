@@ -202,8 +202,6 @@
   .tk-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .tk-filters input[type="search"], .tk-filters input[type="text"], .tk-filters input[type="number"], .tk-filters select { font: inherit; padding: 0 10px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 0; }
   .tk-filters input[type="search"] { flex: 1 1 260px; max-width: 420px; }
-  .tk-main { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 240px; max-width: 70ch; }
-  .tk-detail { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
   .tk-id { all: unset; cursor: pointer; font: 400 12px/1.2 var(--mono); color: var(--muted); text-decoration: underline dotted; }
   .tk-id:hover { color: var(--ink); }
   .tk-badge { display: inline-block; font: 600 12px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 4px 7px 3px; border: 1px solid currentColor; white-space: nowrap; color: var(--muted); }

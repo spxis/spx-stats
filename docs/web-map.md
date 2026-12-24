@@ -22,7 +22,7 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
   `privacy`, `quality`, `sources`, `teams`, `terms`, `venue`, `venues`, `worldcup`, `soccer`, `more-hockey`. Under `q/`: `city`,
   `country`, `mls`, `players`, `teams`, `venue`, `worldcup`.
 - **`src/app/(dyn)/`**: signed-in pages, drawn per request: `admin/` (with `data`, `logos`, `ops`, `people`, `runs`,
-  `tickets`), `login`, `me`, `tickets`. `admin/data` is the release approval page. [§9](../AGENTS.md#9-the-website)
+  `board`, `releases`), `login`, `me`, `tickets`. `admin/data` is the release approval page. [§9](../AGENTS.md#9-the-website)
 - **Route handlers under `src/app/api/`:** `admin`, `auth`, `locale`, `me`, `players`, `revalidate` (the POST the
   release runner makes), `teams`, `venues`. Public list APIs are `players` and `teams`. [§9](../AGENTS.md#9-the-website)
 - **Other route folders under `src/app/`:** `bracket-svg/` (knockout bracket files), `soccer-road/` (World Cup road
@@ -105,7 +105,10 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 
 - **`lib/auth/`**: `config.ts`, `providers.ts`, `enabled.ts`, `preview.ts` (the "Sign in (this Mac)" preview login), `hint.ts`
   (the `spxn-in` cookie), `user.ts`, `admin.ts`, `account.ts`, `origin.ts`, `redirect.ts`. [§9](../AGENTS.md#9-the-website)
-- **`lib/board/`**: `holdLabel.ts`, who has a ticket in words. The board itself is read with `@johnmorrisdotca/sumilabu-client`.
+- **`lib/board/`**: `/admin/board`'s rules (`tickets.ts`: tabs, filters, address, the actor's name) and its server side (`server.ts`: the key, the
+  not-connected and could-not-read words); `holdLabel.ts`, who has a ticket in words. The board is read and written with
+  `@johnmorrisdotca/sumilabu-client`, from the server only; the writes are in `app/(dyn)/admin/board/actions.ts`. `/admin/releases` lists
+  `lib/siteReleases.ts`. Test: `pnpm test:board`.
 - **`lib/releases/`**: `client.ts`, `rules.ts` (`waitingCount` is here). Tests: `pnpm test:releases`.
 - **`lib/ops/`**: the `/admin/ops` snapshot readers. Tests: `pnpm test:ops`.
 

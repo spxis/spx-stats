@@ -35,6 +35,11 @@ export const CONFIRM_KINDS = {
   opsResume: { danger: false },
   opsLeague: { danger: false },
   ticket: { danger: false, echo: "title" },
+  ticketNote: { danger: false },
+  ticketDone: { danger: false, echo: "version" },
+  ticketDrop: { danger: true },
+  ticketPutBack: { danger: false },
+  ticketReopen: { danger: false },
 } as const satisfies Record<string, { danger: boolean; echo?: string }>;
 
 export type ConfirmKind = keyof typeof CONFIRM_KINDS;

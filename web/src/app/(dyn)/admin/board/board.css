@@ -1,0 +1,30 @@
+/* /admin/board: the list with the open ticket beside it, below it on a phone. Tokens come from globals.css. */
+.bd { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 20px; }
+@media (min-width: 1000px) {
+  .bd { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .bd-panel { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+.bd-list, .bd-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.bd-panel { border: 1px solid var(--rule); background: var(--panel); padding: 16px; scroll-margin-top: 12px; }
+.bd-panel > * { flex: none; }
+.bd-list ul, .bd-notes { list-style: none; margin: 0; padding: 0; }
+.bd-list ul { border: 1px solid var(--rule); background: var(--panel); }
+.bd-list li + li, .bd-notes li + li { border-top: 1px solid var(--rule); }
+.bd-list li a { display: flex; flex-direction: column; gap: 6px; padding: 12px; text-decoration: none; color: inherit; }
+.bd-list li a[aria-current] { box-shadow: inset 5px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.bd-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.bd-id { font: 400 12px/1.6 var(--mono); color: var(--muted); }
+.bd-name { font-weight: 600; }
+.bd-title { font-size: 21px; line-height: 1.25; text-transform: none; letter-spacing: 0; margin: 0; }
+.bd-notes-head { margin: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+.bd-notes li { padding: 8px 0; }
+.bd-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.bd-facts dt { color: var(--muted); }
+.bd-facts dd { margin: 0; }
+.bd-words { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: none; }
+.bd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.bd-actions .signin-btn, .tk-filters .signin-btn { align-self: auto; min-height: 44px; }
+.signin-btn.bd-quiet { background: var(--panel); color: var(--ink); }
+a.bd-new { display: inline-flex; align-items: center; }
+.bd-error { color: var(--bad); margin: 0; }
+.bd-panel .ticketform { max-width: none; }

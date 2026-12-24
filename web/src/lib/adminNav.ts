@@ -51,11 +51,10 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   {
     key: "tickets",
     label: "adminNav.tickets",
-    href: "/admin/tickets",
+    href: "/admin/board",
     tabs: [
-      { key: "pending", href: "/admin/tickets", label: "adminNav.ticketsPending" },
-      { key: "history", href: "/admin/tickets?status=done", label: "adminNav.ticketsHistory" },
-      { key: "new", href: "/admin/tickets/new", label: "adminNav.ticketsNew" },
+      { key: "board", href: "/admin/board", label: "adminNav.ticketBoard" },
+      { key: "releases", href: "/admin/releases", label: "releases.title" },
     ],
   },
   {
@@ -83,8 +82,8 @@ export function adminPlace(pathname: string, params: { get(name: string): string
   if (under(path, "/admin/people")) return { section: "people", tab: "search" };
   if (under(path, "/admin/logos")) return { section: "people", tab: "logos" };
   if (under(path, "/admin/invites")) return { section: "people", tab: "invites" };
-  if (under(path, "/admin/tickets/new")) return { section: "tickets", tab: "new" };
-  if (under(path, "/admin/tickets")) return { section: "tickets", tab: params.get("status") === "done" ? "history" : "pending" };
+  if (under(path, "/admin/board")) return { section: "tickets", tab: "board" };
+  if (under(path, "/admin/releases")) return { section: "tickets", tab: "releases" };
   if (under(path, "/admin/ops")) return { section: "ops", tab: "ops" };
   return null;
 }

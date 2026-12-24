@@ -11,7 +11,8 @@ export const metadata: Metadata = { title: "Dev", robots: { index: false, follow
 const ADMIN_PAGES = [
   ["/admin/people", "People"],
   ["/admin/people/review", "People review"],
-  ["/admin/tickets", "Tickets"],
+  ["/admin/board", "Ticket board"],
+  ["/admin/releases", "Releases"],
   ["/admin/data", "Data releases (read only here)"],
   ["/admin/ops", "Ops (read only here)"],
   ["/admin/runs", "Run log and alerts (read only here)"],

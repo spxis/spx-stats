@@ -182,7 +182,7 @@ test("no rewrite touches the API, the build's files, the drawings or the signed-
     "/api/me", "/api/locale", "/api/revalidate", "/api/players", "/api/players/suggest", "/api/teams", "/api/teams/suggest", "/api/venues", "/api/anything/at/all", "/api",
     "/_next/static/chunks/main.js", "/_next/image", "/surface/nfl.en.svg", "/surface/nhl.fr.svg",
     "/sitemap.xml", "/robots.txt", "/venues.csv", "/venues.geojson", "/soccer-flags.svg", "/soccer-flags-round.svg", "/soccer-flag/ES.svg", "/flag/ES.svg", "/flag/CA.round.svg", "/soccer-flag/GB-ENG.svg", "/soccer-road/2022.en.svg", "/soccer-road/2019.fr.svg", "/bracket-svg/nba-2023.wide.en.svg", "/bracket-svg/nfl-2025.inphone.fr.svg", "/bracket-svg/soccer-2022.wide.ja.svg", "/field-plays/mlb-4887974.std.en.svg", "/field-plays/nfl-1957726.phone.fr.svg", "/field-plays/std.en.svg", "/api/players/414/spray",
-    "/admin", "/admin/data", "/admin/ops", "/admin/people", "/admin/people/review", "/admin/logos", "/admin/tickets", "/admin/tickets/new", "/admin/tickets/abc", "/admin/invites", "/invite-only", "/me", "/me/profile", "/me/settings", "/login", "/tickets", "/tickets/abc",
+    "/admin", "/admin/data", "/admin/ops", "/admin/people", "/admin/people/review", "/admin/logos", "/admin/board", "/admin/releases", "/admin/invites", "/invite-only", "/me", "/me/profile", "/me/settings", "/login", "/tickets", "/tickets/abc",
     ...found.map(([, address]) => address),
   ]);
   const cases: Omit<Req, "path">[] = [{}, { cookie: "spxn-locale=fr" }, { acceptLanguage: "ja" }, { query: { q: "x", view: "y" } }];

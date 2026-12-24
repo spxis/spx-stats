@@ -24,7 +24,7 @@ test("admin needs a listed address and a verified Google email", () => {
 });
 
 test("only same-site paths survive as a sign-in destination", () => {
-  assert.equal(safeDestination("/admin/tickets?status=done"), "/admin/tickets?status=done");
+  assert.equal(safeDestination("/admin/board?tab=done"), "/admin/board?tab=done");
   for (const bad of [null, "", "https://evil.test", "//evil.test", "/\\evil.test", "javascript:alert(1)", "evil", "/a\nb", "/" + "a".repeat(600)]) {
     assert.equal(safeDestination(bad), "/", String(bad));
   }

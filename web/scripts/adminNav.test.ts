@@ -23,9 +23,9 @@ test("every admin address belongs to a section and tab of the shell", () => {
   assert.deepEqual(at("/admin/people/review"), { section: "people", tab: "review" });
   assert.deepEqual(at("/admin/logos"), { section: "people", tab: "logos" });
   assert.deepEqual(at("/admin/invites"), { section: "people", tab: "invites" });
-  assert.deepEqual(at("/admin/tickets"), { section: "tickets", tab: "pending" });
-  assert.deepEqual(at("/admin/tickets?status=done"), { section: "tickets", tab: "history" });
-  assert.deepEqual(at("/admin/tickets/new"), { section: "tickets", tab: "new" });
+  assert.deepEqual(at("/admin/board"), { section: "tickets", tab: "board" });
+  assert.deepEqual(at("/admin/board?tab=done"), { section: "tickets", tab: "board" });
+  assert.deepEqual(at("/admin/releases?page=2"), { section: "tickets", tab: "releases" });
   assert.deepEqual(at("/admin/ops"), { section: "ops", tab: "ops" });
   assert.deepEqual(at("/admin/ops/"), { section: "ops", tab: "ops" });
   assert.equal(at("/admin/dev"), null);
@@ -71,9 +71,9 @@ test("the layout draws the shell and the pages keep their own admin check", () =
   assert.ok(existsSync(join(root, "page.tsx")), "/admin has a page that opens the Data section");
 });
 
-test("the old addresses are still pages, so bookmarks and the banner's links work", () => {
+test("the shell's addresses are pages", () => {
   const root = new URL("../src/app/(dyn)/admin/", import.meta.url).pathname;
-  for (const p of ["data", "runs", "ops", "people", "people/review", "logos", "invites", "tickets", "tickets/new"]) {
+  for (const p of ["data", "runs", "ops", "people", "people/review", "logos", "invites", "board", "releases"]) {
     assert.ok(existsSync(join(root, p, "page.tsx")), p);
   }
 });

@@ -21,7 +21,7 @@ Always on at http://localhost:7700 (Docker, restarts with Docker, pages refresh 
   that address counts as an admin in the preview only. `pnpm test:auth` covers it (the provider is absent without `SPX_PREVIEW`, and refuses a non-loopback host).
 - **Dev sign-in, for an agent's own `next dev` (7702-7749).** Start the server with `SPXN_DEV_LOGIN=1 NEXTAUTH_URL=http://localhost:<port> pnpm exec next dev -p <port>`
   (`NEXTAUTH_URL` must name that port, or sign-in redirects to port 3000). Open `http://localhost:<port>/admin/dev` (the page lists the admin pages and signs in via
-  "Sign in (this Mac)" on `/login`; wait a second after the click before the next page load). You are `dev-admin@example.invalid`, an admin who can **read** `/admin/people`, `/admin/tickets`,
+  "Sign in (this Mac)" on `/login`; wait a second after the click before the next page load). You are `dev-admin@example.invalid`, an admin who can **read** `/admin/people`, `/admin/board`,
   `/admin/logos` and the release and ops pages, but every admin write (approve, hold, request, file a ticket) throws, because those actions use `requireAdminWrite`
   (`lib/auth/user.ts`). It exists only when `NODE_ENV=development` (so never in a build or on Vercel), `SPXN_DEV_LOGIN=1` and `VERCEL` is unset, and only for a
   request to `localhost`, `127.0.0.1` or `[::1]` (`devLogin`, `devPageAllowed` in `lib/auth/preview.ts`; `pnpm test:auth` covers them). Release data needs the

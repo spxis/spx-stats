@@ -42,6 +42,7 @@
     "test:turso": "node --conditions=react-server --test scripts/turso.test.ts scripts/adminPeople.test.ts",
     "test:tursosize": "node --conditions=react-server --test scripts/tursoAnswerSize.test.ts",
     "test:revalidate": "node --test scripts/revalidate.test.ts",
+    "test:board": "node --test scripts/board.test.ts",
     "test:releases": "node --test scripts/releases.test.ts",
     "test:localtime": "node --test scripts/localTime.test.ts",
     "test:times": "node --test scripts/startTime.test.ts",
