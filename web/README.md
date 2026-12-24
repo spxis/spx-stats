@@ -35,7 +35,7 @@ They are read on the server at run time, never sent to the browser.
 2. Every row is checked by a Zod schema (`src/lib/api/schemas.ts`), declared against the hand-written row types in
    `src/lib/api/types.ts` (taken from `db/migrations/015_api.sql`, `018_team_brand.sql`, `022_team_location.sql`). A row
    that does not match fails loudly rather than rendering wrong.
-3. `src/lib/data.ts` shapes the rows for the pages (the same shapes the old `site/api.js` produced).
+3. `src/lib/data.ts` shapes the rows for the pages.
 4. Pages are server components, so they arrive rendered and crawlable. Home, league, team, sources, quality and logos
    are static and refreshed in the background every hour. The season page reads `?phase=&team=&month=&day=`, so it
    renders per request (its data still comes from the cache).

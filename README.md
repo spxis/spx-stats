@@ -57,4 +57,4 @@ How data gets from a source to spxn.com: [`docs/data-flow.md`](docs/data-flow.md
 2. Load each source into its `legacy_*` schema with the scripts in `scripts/`.
 3. Run `scripts/build_core.sh` to rebuild `core` from them, and
    `db/report/games_coverage.sql` to see what is complete.
-4. `scripts/site/publish.sh` exports the data and publishes the site.
+4. The site is `web/`; `pnpm run deploy` builds it on this Mac and publishes it.

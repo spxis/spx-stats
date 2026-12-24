@@ -139,6 +139,5 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 ## Other folders in web/
 
 - **`I18N_TODO.md`**: open translation doubts.
-- **`site/`** is retired: do not add to it. It is at the repo root, not in `web/`. [§9](../AGENTS.md#9-the-website)
 - Repo-root **`scripts/`** holds the data work (`release/`, `sync/`, `daily/`, `mac/`, `logos/`, `game_venue/`, and more).
   Data rules are in [§8](../AGENTS.md#8-data-work).

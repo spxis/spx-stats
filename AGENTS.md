@@ -471,7 +471,6 @@ Ask John before deleting or overwriting data. Production changes only through ap
   - **Positions** are drawn only through `positionBook()`; **left and right** are decided only in `web/src/lib/sides.ts`, so never order two teams by hand.
 - **Read the entry in [docs/site-features.md](docs/site-features.md) before you change or copy a feature:** John's packages (Chizu, Hata, address-plus, Kuni, taisen-brackets, dougu-sports), list APIs, the teams list, one record per person, cities, where the players come from, a game's page, the plays on a game's field, a player's spray charts, the invite-only gate, the player page's statistics board, a World Cup year's teams, venue addresses, logos (logo fit, logos Wikidata lacks, the site's own small copies, the local library), the SPXIS marks.
 
-- **`site/`** is the retired plain-JS site; don't add to it.
 - **Languages:** EN, FR and JA through `web/src/lib/i18n` (`say('key')`, `currentSpeaker()` / `useSpeaker()`, cookie
   `spxn-locale`).
   - **Language work is batch-only (John, 2026-10-18).** Translating, drafting and reviewing text in Japanese, German, Spanish and
