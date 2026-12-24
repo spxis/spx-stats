@@ -1,6 +1,6 @@
 {
   "name": "spxn-web",
-  "version": "0.180.3",
+  "version": "0.180.4",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.10",
@@ -140,7 +140,7 @@
     "@johnmorrisdotca/meigen-sports": "0.21.0",
     "@johnmorrisdotca/senshu-jerseys": "0.5.2",
     "@johnmorrisdotca/sumilabu-client": "1.1.2",
-    "@johnmorrisdotca/taisen-brackets": "0.18.0",
+    "@johnmorrisdotca/taisen-brackets": "1.5.0",
     "@tanstack/react-query": "5.108.7",
     "d3": "7.9.0",
     "d3-sankey": "0.12.3",

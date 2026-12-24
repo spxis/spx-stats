@@ -12,7 +12,7 @@ export interface Knockout {
 }
 
 /** What the pages choose; the rest is the same everywhere. */
-export type KnockoutOptions = Pick<DrawOptions, "locale" | "roundNames" | "href" | "trophy" | "champion" | "highlightPath" | "thirdPlace" | "flagHref" | "tieClass" | "layout" | "headers" | "at" | "seeds" | "title">;
+export type KnockoutOptions = Pick<DrawOptions, "locale" | "roundNames" | "href" | "trophy" | "champion" | "highlightPath" | "thirdPlace" | "flagHref" | "tieClass" | "layout" | "headers" | "at" | "seeds" | "title" | "markFit">;
 
 const SYMBOL = /<symbol id="([^"]+)"([^>]*)>([\s\S]*?)<\/symbol>/g;
 

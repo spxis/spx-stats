@@ -31,12 +31,13 @@ export function seasonBracketOptions(p: {
     ...(keep ? { champion: false } : { trophy: cupSvg(lg) }),
     ...(p.seeded ? { seeds: true } : {}),
     ...knockoutLook(lg, p.picture && !keep),
+    markFit: "contain" as const,
   };
   return options;
 }
 
 /** The NBA's play-in, drawn under its bracket. */
-export const playInOptions = (locale: Locale): KnockoutOptions => ({ locale, layout: "playin", seeds: true });
+export const playInOptions = (locale: Locale): KnockoutOptions => ({ locale, layout: "playin", seeds: true, markFit: "contain" });
 
 export type BracketPart = "wide" | "phone" | "inwide" | "inphone" | "picwide" | "picphone";
 

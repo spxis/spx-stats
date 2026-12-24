@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.180.4", date: "2026-12-23",
+    title: "Team logos are whole in the playoff brackets",
+    text: "Playoff brackets now draw each team's logo whole instead of cutting its corners off with a round frame. Clubs whose logo is only a word show their main emblem.",
+  },
   { version: "0.180.3", date: "2026-12-23", needsReview: true,
     title: "The invite page is kept",
     text: "While the site is invite only, a signed-out visitor now gets a stored copy of the invite page in English, French or Japanese instead of one drawn for each visit, so a crowd of visitors no longer makes the server work. Signing in still returns you to the page you asked for.",
