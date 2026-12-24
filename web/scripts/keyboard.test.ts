@@ -6,7 +6,8 @@ import type { Browser, Page } from "playwright-core";
  * Run in web/: pnpm test:keyboard
  * Menus and map dialogs by keyboard and pointer. Needs a running site at SPX_BASE_URL (default http://localhost:7701) with data, and
  * Chromium for playwright-core; skipped, with the reason, when either is missing. The account menu also needs the dev sign-in
- * (docs/local-preview.md: SPXN_DEV_LOGIN=1) and is skipped without it.
+ * (docs/local-preview.md: SPXN_DEV_LOGIN=1) and is skipped without it. ConfirmAction also needs the ticket board's two variables set to
+ * made-up values (SUMILABU_BOARD_URL=http://127.0.0.1:9): the form is drawn although the board cannot be read, and nothing is sent.
  */
 
 const BASE = (process.env.SPX_BASE_URL ?? "http://localhost:7701").replace(/\/$/, "");
@@ -43,6 +44,33 @@ async function tabOut(page: Page, root: string, limit = 60) {
   assert.fail(`still inside ${root} after ${limit} Tabs`);
 }
 
+/** A drag from the open dialog's `heading` to the backdrop must leave it open; a press on the backdrop then closes it. */
+async function dragThenPress(page: Page, heading = ".dlghead h2") {
+  await page.waitForSelector("dialog[open]");
+  const head = (await page.locator(`dialog[open] ${heading}`).boundingBox())!;
+  await page.mouse.move(head.x + 5, head.y + head.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(3, 3, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  assert.equal(await count(page, "dialog[open]"), 1, "the drag closed it");
+  await page.mouse.click(3, 3);
+  await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+}
+
+/** A page as a signed-in admin sees it, without signing in: the browser's own question (/api/me) is answered here. Nothing is sent. */
+async function asAdmin(browser: Browser, name: string, locale = "en") {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addCookies([{ name: "spxn-in", value: "1", url: BASE }, { name: "spxn-locale", value: locale, url: BASE }]);
+  const user = { name, email: `${name.toLowerCase().replace(/[^a-z]+/g, ".")}@example.invalid`, image: null, admin: true };
+  await ctx.route("**/api/me", (route) => route.fulfill({ json: { user, bar: null } }));
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(60_000);
+  return page;
+}
+
+const NAMES = ["Jo", "Alexandria Montgomery-Vanderbilt of the Long Name"];
+
 const DIALOGS: [name: string, path: string, opener: string | null][] = [
   ["CityMap", "/city/toronto", ".citymap .mapbtn"],
   ["TeamsMap", "/nhl/2024-25", ".teamsmap .mapbtn"],
@@ -74,8 +102,9 @@ test("menus, pickers and dialogs by keyboard and pointer", async (t) => {
     assert.equal(await btn.getAttribute("aria-controls"), await panel.getAttribute("id"));
     await page.locator(".cmpwith").click();
     assert.equal(await count(page, ".cmppop"), 1, "a press on the panel's own text keeps it open");
-    await btn.click();
-    await page.locator(".cmppop").waitFor({ state: "detached" });
+    await page.keyboard.press("Escape");
+    await page.locator(".cmppop").waitFor({ state: "detached", timeout: 5000 });
+    assert.ok(await focused(page, ".cmpbtn"));
     await btn.focus();
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => document.activeElement?.matches(".cmppop input"));
@@ -119,18 +148,54 @@ test("menus, pickers and dialogs by keyboard and pointer", async (t) => {
       } else {
         await page.goto(BASE + path, { waitUntil: "load", timeout: 180_000 });
       }
-      await page.waitForSelector("dialog[open]");
-      const head = (await page.locator("dialog[open] .dlghead h2").boundingBox())!;
-      await page.mouse.move(head.x + 5, head.y + head.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(3, 3, { steps: 5 });
-      await page.mouse.up();
-      await page.waitForTimeout(300);
-      assert.equal(await count(page, "dialog[open]"), 1, "the drag closed it");
-      await page.mouse.click(3, 3);
-      await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+      await dragThenPress(page);
     });
   }
+
+  await t.test("account menu: inside the screen and just under its button, wherever the header puts the button", async () => {
+    for (const name of NAMES) {
+      // 690 and 700 are where French, unlike English, still has the account controls on their own line.
+      for (const [locale, widths] of [["en", [320, 393, 691, 692, 768, 1280]], ["fr", [320, 393, 700, 768]], ["ja", [320, 393, 768]]] as const) {
+        const own = await asAdmin(browser, name, locale);
+        await visit(own, "/city/toronto", ".usermenu-btn");
+        await own.locator(".usermenu-btn").click();
+        for (const width of widths) {
+          await own.setViewportSize({ width, height: 900 });
+          await own.waitForTimeout(100);
+          const pop = (await own.locator(".usermenu-pop").boundingBox())!;
+          const btn = (await own.locator(".usermenu-btn").boundingBox())!;
+          const at = `${locale} ${width}px "${name}"`;
+          assert.ok(pop.x >= 0 && pop.x + pop.width <= width, `${at}: the panel runs from ${pop.x} to ${pop.x + pop.width}`);
+          assert.ok(Math.abs(pop.y - (btn.y + btn.height) - 6) <= 1, `${at}: ${pop.y - btn.y - btn.height}px under the button`);
+        }
+        await own.context().close();
+      }
+    }
+  });
+
+  await t.test("LiveRefreshDialog: a drag from inside to the backdrop keeps it open", async () => {
+    const own = await asAdmin(browser, "Jo");
+    await visit(own, "/nhl/scores", ".page");
+    await own.getByRole("button", { name: "Refresh main five" }).click();
+    await dragThenPress(own, "h2");
+    await own.context().close();
+  });
+
+  await t.test("ConfirmAction: a drag from inside to the backdrop keeps it open", async (confirm) => {
+    confirm.after(() => page.context().clearCookies());
+    await page.goto(`${BASE}/login`, { waitUntil: "load", timeout: 180_000 });
+    const dev = page.getByRole("button", { name: /this Mac/ });
+    if (!(await dev.count())) return confirm.skip("no dev sign-in on this site");
+    await page.waitForTimeout(1500);
+    await dev.click();
+    await page.waitForSelector("header .usermenu-btn", { timeout: 120_000 });
+    await page.goto(`${BASE}/admin/board?ticket=new`, { waitUntil: "load", timeout: 180_000 });
+    if (!(await count(page, "form.ticketform"))) return confirm.skip("no board on this site (SUMILABU_BOARD_URL and _TOKEN, made up)");
+    await visit(page, "/admin/board?ticket=new", 'form.ticketform button[type="submit"]');
+    await page.locator('form.ticketform input[name="title"]').fill("A ticket that is never sent");
+    await page.getByRole("button", { name: "Add ticket" }).click();
+    await dragThenPress(page, "h2");
+  });
 
   await t.test("UserMenu", async (menu) => {
     await page.goto(`${BASE}/login`, { waitUntil: "load", timeout: 180_000 });

@@ -309,6 +309,10 @@
   .usermenu-sec > b { padding: 8px 14px 2px; font: 600 12px/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
   .usermenu-sec > .note { padding: 8px 14px 0; }
   .usermenu-lang { padding: 8px 14px; border-top: 1px solid var(--rule); font-size: 14px; }
+  /* Below the widths above that move the account controls up beside the brand, they have a wrapped line of their own and the button can stand anywhere along it: the panel is placed against the header, still just under the button. */
+  @container hdr not (min-width: 660px) { :lang(en) .usermenu { position: static; } :lang(en) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
+  @container hdr not (min-width: 710px) { :lang(fr) .usermenu { position: static; } :lang(fr) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
+  @container hdr not (min-width: 780px) { :lang(ja) .usermenu { position: static; } :lang(ja) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
 
   .page { position: relative; max-width: 1180px; margin-inline: auto; padding-block: 28px 40px; display: flex; flex-direction: column; gap: 32px; min-height: 60vh; }
   /* A popover is drawn inside its section, and each section is its own stacking context (the fade-in animation), so the popover's z-index only orders it among

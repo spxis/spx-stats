@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import { CONFIRM_FIELD, CONFIRM_KINDS, CONFIRM_VALUE, confirmKeys, confirmStep, type ConfirmKind, type Step } from "@/lib/confirm";
 import type { PhraseKey } from "@/lib/i18n/phrases.constants";
+import { backdropClose } from "@/components/backdropClose";
 
 /**
  * The submit button of an admin form that changes production, the release queue or the board, with its confirmation.
@@ -93,7 +94,7 @@ export function ConfirmAction({
         aria-labelledby={`${id}t`}
         aria-describedby={`${id}b`}
         onClose={closed}
-        onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
+        {...backdropClose}
       >
         <div className="cf-body">
           <h2 id={`${id}t`} className="cf-title">{heading}</h2>

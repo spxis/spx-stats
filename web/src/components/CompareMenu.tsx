@@ -115,7 +115,7 @@ export function CompareMenu({ name, season: season0, clubs: clubs0, labels: labe
           <span className="caret" aria-hidden="true" />
         </button>
         {open ? (
-          <div className="pickpop cmppop" id={`${uid}-pop`} role="dialog" aria-labelledby={`${uid}-with`}>
+          <div className="pickpop cmppop" id={`${uid}-pop`} role="dialog" aria-labelledby={`${uid}-with`} tabIndex={-1}>
             <p className="cmpwith" id={`${uid}-with`}>{say("compare.with", { team: name })}</p>
             {choices.length ? (
               <div className="seg" role="group" aria-label={say("compare.chip.aria")}>

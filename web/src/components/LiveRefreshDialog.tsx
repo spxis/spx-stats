@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { type LiveScope, type MainLeague, estimate, estimateText, leaguesOf, sourceRow } from "@/lib/liveRequest";
 import { SourcePicker, defaultSources } from "./SourcePicker";
+import { backdropClose } from "./backdropClose";
 
 /** What an admin pressed: the scope, where it points and the words for the title. */
 export interface RefreshTarget {
@@ -64,7 +65,7 @@ export default function LiveRefreshDialog({ target, onQueued, onClose }: { targe
   }
 
   return (
-    <dialog ref={dialog} className="cf" aria-labelledby="live-refresh-title" onClose={onClose} onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+    <dialog ref={dialog} className="cf" aria-labelledby="live-refresh-title" onClose={onClose} {...backdropClose}>
       <form className="cf-body" onSubmit={send}>
         <h2 id="live-refresh-title" className="cf-title">{target.title}</h2>
         <p>
