@@ -8,6 +8,7 @@ import { useSpeaker } from "./i18n/LocaleProvider";
 import { MapViewerLazy } from "./MapViewerLazy";
 import { MapHost } from "./TeamMap";
 import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
+import { backdropClose } from "./backdropClose";
 import "./mapviewer.css";
 
 /* The map on a team's season page. A small map in the corner and the "Home venue" line open a dialog with a large map of every
@@ -99,7 +100,6 @@ function Dialog({ dataHref, me, leagueShort, seasonLabel, mode }: DialogProps & 
   const clubCount = data?.clubCount ?? pins.length;
   const team = useSearchParams().get("mapteam");
   const dlg = useRef<HTMLDialogElement>(null);
-  const downOnBackdrop = useRef(false);
   const heading = useId();
   const sorted = useMemo(() => [...pins].sort((a, b) => a.name.localeCompare(b.name, "en")), [pins]);
   const chosen: Pin | undefined = pins.find((p) => p.slug === team) ?? pins.find((p) => p.f === me) ?? pins[0];
@@ -133,8 +133,7 @@ function Dialog({ dataHref, me, leagueShort, seasonLabel, mode }: DialogProps & 
 
   return (
     <dialog ref={dlg} className="mapdlg" aria-labelledby={heading}
-      onPointerDown={(e) => { downOnBackdrop.current = e.target === dlg.current; }}
-      onClick={(e) => { if (e.target === dlg.current && downOnBackdrop.current) dlg.current?.close(); }}>
+      {...backdropClose}>
       <div className="dlghead">
         <h2 id={heading}>{label}</h2>
         <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

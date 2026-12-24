@@ -15,6 +15,7 @@ import { positionsShort } from "@/lib/positions";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { lines } from "./PlayerRadar";
 import { useDebouncedValue } from "./useDebouncedValue";
+import { backdropClose } from "./backdropClose";
 import "./playercompare.css";
 
 const LEAGUES = ["nhl", "nba", "mlb", "nfl", "cfl"] as const;
@@ -53,7 +54,7 @@ export default function PlayerCompareDialog({ selfId, vs, onPick, onClose }: { s
   const picking = vs == null || changing || other.data === null || (other.isError && !other.data);
 
   return (
-    <dialog ref={dlg} className="mapdlg pcmp" aria-label={say("pcmp.title")} onClose={onClose} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+    <dialog ref={dlg} className="mapdlg pcmp" aria-label={say("pcmp.title")} onClose={onClose} {...backdropClose}>
       <div className="dlghead">
         <h2>{say("pcmp.title")}</h2>
         <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

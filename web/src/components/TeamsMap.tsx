@@ -5,6 +5,7 @@ import { MapViewerLazy } from "./MapViewerLazy";
 import { MapHost } from "./TeamMap";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import type { Pin } from "./mapDraw";
+import { backdropClose } from "./backdropClose";
 import "./city.css";
 
 /** A short text that changes whenever the dots do, so the small map is drawn again for a new set of teams (it draws once per mount). */
@@ -36,7 +37,7 @@ export function TeamsMapCorner({ pins, text }: { pins: Pin[]; text?: { title: st
       <span className="note">{text?.caption ?? say("teams.mapCaption", { n: fmt(pins.length) })}</span>
       {open ? (
         <dialog ref={dlg} className="mapdlg" aria-label={title} onClose={() => setOpen(false)}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{title}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

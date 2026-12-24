@@ -133,7 +133,7 @@ export function H2hPicker({ lg, clubs, a, b, names, logos, kind = "h2h" }: {
       type="button"
       ref={(el) => { trigger.current[side] = el; }}
       className="pickbtn"
-      aria-haspopup="listbox"
+      aria-haspopup="dialog"
       aria-expanded={open === side}
       aria-controls={open === side ? listId : undefined}
       aria-label={say("h2h.pick.button", { team: names[side] })}
@@ -170,7 +170,7 @@ export function H2hPicker({ lg, clubs, a, b, names, logos, kind = "h2h" }: {
   function popup() {
     let seen: boolean | null = null;
     return (
-      <div className="pickpop">
+      <div className="pickpop" role="dialog" aria-label={say("h2h.pick.label")}>
         <input
           ref={input}
           type="text"

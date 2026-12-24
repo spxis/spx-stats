@@ -5,6 +5,7 @@ import { MapViewerLazy } from "./MapViewerLazy";
 import { MapHost } from "./TeamMap";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import type { Pin } from "./mapDraw";
+import { backdropClose } from "./backdropClose";
 import "./city.css";
 
 /**
@@ -27,7 +28,7 @@ export function CityMapCorner({ pins, name }: { pins: Pin[]; name: string }) {
       <span className="note">{say("city.mapCaption", { n: fmt(pins.length) })}</span>
       {open ? (
         <dialog ref={dlg} className="mapdlg" aria-label={title} onClose={() => setOpen(false)}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{title}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

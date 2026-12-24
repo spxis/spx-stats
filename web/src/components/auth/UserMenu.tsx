@@ -2,11 +2,12 @@
 
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { setHint } from "@/lib/auth/hint";
 import { useSpeaker } from "../i18n/LocaleProvider";
 import { LanguagePicker } from "../i18n/LanguagePicker";
 import { ThemeToggle } from "../ThemeToggle";
+import { focusLeft } from "../focusLeft";
 
 export type MenuUser = { name: string | null; email: string; image: string | null; admin: boolean };
 
@@ -41,11 +42,13 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
   const { say } = useSpeaker();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const uid = useId();
 
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("mousedown", away);
     document.addEventListener("keydown", esc);
     return () => {
@@ -56,8 +59,8 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
 
   const label = user.name || user.email;
   return (
-    <div className="usermenu" ref={root}>
-      <button type="button" className="usermenu-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <div className="usermenu" ref={root} onBlur={(e) => { if (focusLeft(e)) setOpen(false); }}>
+      <button ref={trigger} type="button" id={`${uid}-btn`} className="usermenu-btn" aria-expanded={open} aria-controls={open ? `${uid}-pop` : undefined} onClick={() => setOpen(!open)}>
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element -- a Google avatar URL, not ours to optimise
           <img src={user.image} alt="" width={26} height={26} referrerPolicy="no-referrer" />
@@ -67,27 +70,27 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
         <span className="usermenu-name">{label}</span>
       </button>
       {open ? (
-        <div className="usermenu-pop" role="menu" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
+        <div className="usermenu-pop" id={`${uid}-pop`} role="group" aria-labelledby={`${uid}-btn`} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
           <div className="usermenu-who">
             <b>{user.name || user.email}</b>
             {user.name ? <span>{user.email}</span> : null}
           </div>
-          <Link role="menuitem" href="/me/profile">Profile</Link>
-          <Link role="menuitem" href="/me/settings">Settings</Link>
+          <Link href="/me/profile">Profile</Link>
+          <Link href="/me/settings">Settings</Link>
           <div className="usermenu-lang"><LanguagePicker /></div>
           <div className="usermenu-lang"><ThemeToggle /></div>
           {user.admin ? (
             <>
             <div className="usermenu-sec">
-              <Link role="menuitem" href="/admin">{waiting + alerts > 0 ? say("menu.adminWaiting", { count: waiting + alerts }) : say("menu.admin")}</Link>
+              <Link href="/admin">{waiting + alerts > 0 ? say("menu.adminWaiting", { count: waiting + alerts }) : say("menu.admin")}</Link>
             </div>
             </>
           ) : null}
           <div className="usermenu-sec">
             <span className="note">Version {version}</span>
-            {user.admin ? <Link role="menuitem" href="/admin/board?tab=done">What is new</Link> : null}
+            {user.admin ? <Link href="/admin/board?tab=done">What is new</Link> : null}
           </div>
-          <button type="button" role="menuitem" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>Sign out</button>
+          <button type="button" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>Sign out</button>
         </div>
       ) : null}
     </div>

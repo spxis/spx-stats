@@ -6,6 +6,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEve
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { TeamLogo } from "./TeamLogo";
 import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
+import { focusLeft } from "./focusLeft";
 import "./h2h.css";
 
 export type CompareGroup = "division" | "conference" | "other" | "league" | "none";
@@ -99,23 +100,23 @@ export function CompareMenu({ name, season: season0, clubs: clubs0, labels: labe
   const listId = `${uid}-list`;
 
   return (
-    <div className="cmpctl" ref={root} onKeyDown={onKey}>
+    <div className="cmpctl" ref={root} onKeyDown={onKey} onBlur={(e) => { if (focusLeft(e)) setOpen(false); }}>
       <div className="pickwrap">
         <button
           ref={trigger}
           type="button"
           className="pickbtn cmpbtn"
-          aria-haspopup="true"
+          aria-haspopup="dialog"
           aria-expanded={open}
-          aria-controls={open ? listId : undefined}
+          aria-controls={open ? `${uid}-pop` : undefined}
           onClick={show}
         >
           <span className="pn">{say("compare.button")}</span>
           <span className="caret" aria-hidden="true" />
         </button>
         {open ? (
-          <div className="pickpop cmppop">
-            <p className="cmpwith">{say("compare.with", { team: name })}</p>
+          <div className="pickpop cmppop" id={`${uid}-pop`} role="dialog" aria-labelledby={`${uid}-with`}>
+            <p className="cmpwith" id={`${uid}-with`}>{say("compare.with", { team: name })}</p>
             {choices.length ? (
               <div className="seg" role="group" aria-label={say("compare.chip.aria")}>
                 {(["all", ...choices] as const).map((g) => (

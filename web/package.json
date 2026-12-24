@@ -104,6 +104,7 @@
     "test:eras": "node --test scripts/nameEras.test.ts",
     "test:teamboard": "node --test scripts/teamBoard.test.ts",
     "test:pager": "node --test scripts/pager.test.ts",
+    "test:keyboard": "node --test scripts/keyboard.test.ts",
     "test:letters": "node --test scripts/letters.test.ts",
     "test:playercountries": "node --test scripts/playerCountries.test.ts",
     "test:playerteams": "node --test scripts/playerTeams.test.ts",

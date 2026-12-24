@@ -112,3 +112,9 @@ dependency today (`web/package.json` has no Radix entry), and the styling is pla
 - **Cheaper alternative to compare against:** the same fixes by hand (remove the menu roles, add `aria-controls`, move focus
   in on open, return it on Escape, close on focus-out) is about 10 lines and adds no dependency. If the measured Radix weight
   is more than a few kilobytes, prefer this.
+
+## Step 2: fixed by hand (no Radix)
+
+The `UserMenu`, `CompareMenu`, `H2hPicker`, `ThemeToggle` and backdrop findings above were checked in a browser and fixed without a
+new dependency: `components/backdropClose.ts` and `components/focusLeft.ts` are the shared parts. `pnpm test:keyboard` covers them.
+

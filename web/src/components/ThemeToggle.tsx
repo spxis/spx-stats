@@ -28,9 +28,11 @@ export function ThemeToggle() {
     try { localStorage.setItem("spxn-theme", next); } catch { /* storage may be blocked */ }
     window.dispatchEvent(new Event("spxn-theme"));
   };
+  // The words shown name the other theme, so they are the whole state: an aria-pressed beside them would say it twice.
+  const shown = dark ? say("theme.light") : say("theme.dark");
   return (
-    <button className="theme" id="theme" type="button" aria-label={say("theme.switch")} aria-pressed={dark} onClick={toggle}>
-      {dark ? say("theme.light") : say("theme.dark")}
+    <button className="theme" id="theme" type="button" aria-label={`${shown} – ${say("theme.switch")}`} onClick={toggle}>
+      {shown}
     </button>
   );
 }

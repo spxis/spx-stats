@@ -9,6 +9,7 @@ import { useSpeaker } from "./i18n/LocaleProvider";
 import { MapViewerLazy } from "./MapViewerLazy";
 import { ARCHIVE_STALE_MS, readJsonField } from "@/lib/clientJson";
 import type { FranchiseMapView } from "@/lib/mapView";
+import { backdropClose } from "./backdropClose";
 
 /* Team maps, drawn with Chizu (MIT, https://github.com/johnmorrisdotca/chizu) from Natural Earth
    outlines (public domain). A small map on a team page marks its home; pressing it opens a large
@@ -99,7 +100,7 @@ export function TeamMapCorner({ me, dataHref, seasonLabel, leagueShort, name }: 
       </button>
       {open ? (
         <dialog ref={dlg} className="mapdlg" aria-label={label} onClose={closed}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{label}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

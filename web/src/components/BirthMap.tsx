@@ -5,6 +5,7 @@ import { MapHost } from "@/components/TeamMap";
 import { MapViewerLazy } from "@/components/MapViewerLazy";
 import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import type { Pin } from "@/components/mapDraw";
+import { backdropClose } from "@/components/backdropClose";
 
 /**
  * A small map with one pin where a person was born (Chizu, on Natural Earth). Pressing it opens the large map with the
@@ -27,7 +28,7 @@ export function BirthMap({ home, pins, name }: { home: Pin; pins: Pin[]; name: s
       {home.name ? <span className="note">{home.name}</span> : null}
       {open ? (
         <dialog ref={dlg} className="mapdlg" aria-label={title} onClose={() => setOpen(false)}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{title}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

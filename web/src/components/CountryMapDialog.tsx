@@ -7,6 +7,7 @@ import { CountryMap } from "./CountryMap";
 import { useCountryFocus } from "./CountryScope";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { chizu } from "./mapDraw";
+import { backdropClose } from "./backdropClose";
 import "./country.css";
 
 /**
@@ -53,7 +54,7 @@ export function CountryMapDialog({ counts, flags, hrefTpl, title, caption, unit,
       <span className="cap">{caption}</span>
       {open ? (
         <dialog ref={dlg} className="mapdlg cmapdlg" aria-label={title} onClose={() => setOpen(false)}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{title}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>

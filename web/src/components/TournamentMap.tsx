@@ -9,6 +9,7 @@ import { soccerTeamPath } from "@/lib/soccerPath";
 import { TIER_COLORS, TIER_PHRASES, type StripTeam } from "@/lib/soccerStrip";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { chizu } from "./mapDraw";
+import { backdropClose } from "./backdropClose";
 import "./country.css";
 import "./tournamentmap.css";
 
@@ -108,7 +109,7 @@ export function TournamentMap({ teams, title }: { teams: readonly StripTeam[]; t
       <span className="note">{say("wc.map.caption")}</span>
       {open ? (
         <dialog ref={dlg} className="mapdlg cmapdlg" aria-label={say("wc.map.title", { title })} onClose={() => { setOpen(false); setTip(null); setPicked(null); }}
-          onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
+          {...backdropClose}>
           <div className="dlghead">
             <h2>{say("wc.map.title", { title })}</h2>
             <button type="button" className="theme" onClick={() => dlg.current?.close()}>{say("map.close")}</button>
