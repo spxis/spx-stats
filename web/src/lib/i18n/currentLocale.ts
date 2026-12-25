@@ -13,7 +13,7 @@ import { speaker } from "./speaker";
  * segment of the route, so it costs no request data and a page can be cached. It is the language of the address (lib/locale.ts),
  * and nothing about the reader changes it.
  *
- * The signed-in pages (`app/(dyn)`: /me, /admin, /login) are drawn for each request, so they read that cookie and header
+ * The signed-in pages (`app/(dyn)`: /me, /admin, /login) are drawn for each request, so they read the picker's cookie and Accept-Language
  * themselves. Asked once per request (`cache()`).
  */
 export const currentLocale = cache(async (): Promise<Locale> => {
