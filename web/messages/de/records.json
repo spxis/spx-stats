@@ -201,7 +201,7 @@
       "title": "{team} gegen {group}",
       "metaTitle": "{team} gegen {group}: {league}-Bilanz",
       "lede": "{games} gegen {group}, {first} bis {last}. Jede Saison verwendet die Divisions und Conferences des jeweiligen Jahres; ein umgruppierter Klub wird also an der Gruppe gemessen, in der er damals war.",
-      "none": "{team} hat in den Daten keine Spiele gegen {group}. Die Liga hat diese Einteilung vielleicht nicht, oder den Saisons fehlt noch die Zuordnung.",
+      "none": "In den Daten gibt es keine Spiele gegen {group} für {team}. Die Liga hat diese Einteilung vielleicht nicht, oder den Saisons fehlt noch die Zuordnung.",
       "links": "Bilanz gegen eine Gruppe",
       "seasonsNote": "Bilanz von {team} gegen die Gruppe, Saison für Saison.",
       "membersTitle": "Klub für Klub",
@@ -216,7 +216,7 @@
     "locHome": "{team} daheim",
     "locRoad": "{team} auswärts",
     "level": "Ausgeglichen",
-    "leads": "{team} führt",
+    "leads": "Vorn: {team}",
     "noteTies": "{games}, davon {ties} unentschieden",
     "tie": "Unentschieden",
     "side": {
@@ -253,7 +253,7 @@
     },
     "tip": {
       "level": "Ausgeglichen",
-      "lead": "{team} führt um {n}",
+      "lead": "{n} Vorsprung für {team}",
       "game": "Spiel {n}, {date}",
       "score": "{a} {as}, {b} {bs}",
       "season": "{a} {aw}, {b} {bw}",
@@ -277,7 +277,7 @@
     },
     "series": {
       "title": "Playoff-Serien",
-      "note": "{a} gewann {aw} dieser Serien und {b} {bw}. Ein Klick öffnet die Seite mit allen Spielen."
+      "note": "Gewonnene Serien: {a} {aw}, {b} {bw}. Ein Klick öffnet die Seite mit allen Spielen."
     },
     "games": {
       "title": "Spiele",

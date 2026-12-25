@@ -85,7 +85,7 @@
     "factAwards": "Auszeichnungen",
     "noBio": "Zu dieser Person liegt noch keine Biografie vor.",
     "titles": "Meisterschaften ({count})",
-    "titleTip": "{team} gewann den {league}-Titel",
+    "titleTip": "{league}-Titel für {team}",
     "metaDescRoles": "{name}{details}. Spieler- und Trainerkarriere, Teams, Auszeichnungen und Meisterschaften.",
     "rolePlayer": "Spieler",
     "roleCoach": "Trainer",
@@ -179,7 +179,7 @@
       "season": "Saison"
     },
     "vs": "gegen",
-    "notPlayed": "{team} hat in der Saison {season} nicht gespielt, daher gibt es für diese Saison nichts zu vergleichen.",
+    "notPlayed": "Keine Spiele für {team} in der Saison {season}, daher gibt es für diese Saison nichts zu vergleichen.",
     "seeAllTime": "Stattdessen ewig vergleichen",
     "note": {
       "season": "Die Hauptrunde. In der Siegquote zählt ein Unentschieden als halber Sieg und eine Niederlage nach Verlängerung als Niederlage; der bessere Wert ist in voller Farbe gezeigt.",
@@ -428,7 +428,7 @@
     "round": "Runde",
     "winner": "Sieger",
     "result": "Ergebnis",
-    "lead": "Frühere Playoff-Serien: {team} führt {x}–{y}.",
+    "lead": "Frühere Playoff-Serien: {x}–{y} für {team}.",
     "tied": "Frühere Playoff-Serien: {a} und {b} liegen mit {x}–{y} gleichauf.",
     "games": "Nach Spielen: {a} {x}, {b} {y}.",
     "last": "Letztes Duell: Sieg für {team} in der Saison {season}.",

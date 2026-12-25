@@ -197,7 +197,7 @@
       "wins": "Siege {team}",
       "draws": "Unentschieden",
       "goals": "Tore",
-      "pensNote": "Im Elfmeterschießen entschiedene Unentschieden: {n} ({a} gewann {x}, {b} gewann {y}).",
+      "pensNote": "Im Elfmeterschießen entschiedene Unentschieden: {n} (Siege: {a} {x}, {b} {y}).",
       "first": "Erstes Duell",
       "last": "Letztes Duell",
       "biggest": "Höchster Sieg: {team}",
@@ -308,7 +308,7 @@
       "missed": "Playoffs verpasst"
     },
     "score": {
-      "so": "{team} gewann das Shootout"
+      "so": "Shootout-Sieg für {team}"
     },
     "team": {
       "eyebrow": "MLS-Klub",

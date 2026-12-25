@@ -1,8 +1,8 @@
 {
   "sched": {
     "fewer": "Für die Teams waren {games} Spiele angesetzt statt der üblichen {usual}.",
-    "teamPlayed": "{team} spielte {played} von {games} Spielen.",
-    "teamUsual": "{team} spielte {played} der üblichen {games} Spiele.",
+    "teamPlayed": "{played} von {games} Spielen absolviert: {team}.",
+    "teamUsual": "{played} der üblichen {games} Spiele absolviert: {team}.",
     "range": "Die Teams spielten {min} bis {max} Spiele; angesetzt waren {games}.",
     "fewTeams": "{n, plural, one {{count} Team spielte weniger als die üblichen {usual} Spiele (mindestens {min}).} other {{count} Teams spielten weniger als die üblichen {usual} Spiele (mindestens {min}).}}",
     "source": "Quelle: Wikipedia"
@@ -153,7 +153,7 @@
     "beat": "{round}: Sieg gegen {opponent}, {score}",
     "lost": "{round}: Niederlage gegen {opponent}, {score}",
     "open": "{round}: gegen {opponent}, Ausgang im Archiv nicht geklärt",
-    "won": "{winner} besiegte {loser}, {score}",
+    "won": "Sieg für {winner} gegen {loser}, {score}",
     "vs": "{a} gegen {b}",
     "unsettled": "Im Archiv nicht geklärt",
     "champions": "Meister der Saison {season}",
@@ -216,8 +216,8 @@
     "tied": "Unentschieden",
     "gameN": "Spiel {n}",
     "seriesTied": "Serie ausgeglichen, {a}–{b}",
-    "seriesLead": "Serie: {team} führt {a}–{b}",
-    "seriesWon": "{team} gewinnt die Serie {a}–{b}",
+    "seriesLead": "Serie: {a}–{b} für {team}",
+    "seriesWon": "Seriensieg für {team}: {a}–{b}",
     "vs": "gegen {team}",
     "at": "bei {team}",
     "firstGame": "Erstes erfasstes Spiel dieser Saison",

@@ -488,8 +488,8 @@
     "allTimeNote": "Gesamtbilanzen: Die Bowl-Spiele zählen in diesen Summen, wie bei der NCAA."
   },
   "big": {
-    "leads": "{team} führt {a}–{b}",
-    "wins": "{team} gewinnt {a}–{b}",
+    "leads": "{a}–{b} für {team}",
+    "wins": "Sieg für {team}: {a}–{b}",
     "tied": "Serie ausgeglichen, {a}–{b}",
     "decider": "Entscheidungsspiel um: {trophy}",
     "record": "Serienbilanz {a}–{b}"
