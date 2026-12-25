@@ -216,7 +216,7 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
             );
           })}
         </div>
-        <div className="seg" role="group" aria-label={say("venuesPage.show")}>
+        <div className="seg wrap" role="group" aria-label={say("venuesPage.show")}>
           {VENUE_KINDS.map((k) => {
             const on = f.show.includes(k);
             const next = on ? f.show.filter((x) => x !== k) : VENUE_KINDS.filter((x) => x === k || f.show.includes(x));

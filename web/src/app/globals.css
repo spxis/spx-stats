@@ -174,14 +174,16 @@
   .theme { font: 600 14px/1 var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 0 10px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; }
   .theme:hover { border-color: var(--ink); }
   .aux { align-items: center; }
-  /* The account controls move up beside the brand (one line, right-aligned) once the header is wider than the brand plus the widest controls, and sit level with the menu's top line when it is wide enough for everything on one row. The widths are the brand, the longest menu line, the widest account controls and the gaps, per language: the words differ in length, the controls most (French, Japanese). `pnpm test:header` checks every width. */
+  /* The account controls move up beside the brand (one line, right-aligned) once the header is wider than the brand plus the widest controls, and sit level with the menu's top line when it is wide enough for everything on one row. The widths are the brand, the longest menu line, the widest account controls and the gaps, per language: the words differ in length, the controls most (French, German, Japanese). `pnpm test:header` checks every width. */
   @container hdr (min-width: 660px) { :lang(en) .aux { order: 2; flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; } :lang(en) .aux-links { display: contents; } }
   @container hdr (min-width: 710px) { :lang(fr) .aux { order: 2; flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; } :lang(fr) .aux-links { display: contents; } }
+  @container hdr (min-width: 700px) { :lang(de) .aux { order: 2; flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; } :lang(de) .aux-links { display: contents; } }
   @container hdr (min-width: 780px) { :lang(ja) .aux { order: 2; flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; } :lang(ja) .aux-links { display: contents; } }
-  /* `.long` marks the football pages, whose second line (Scores, All-time and the three leagues) is the longest and needs about 130px more than the others. French and Japanese never fit it on one row. */
+  /* `.long` marks the football pages, whose second line (Scores, All-time and the three leagues) is the longest and needs about 130px more than the others. French, German and Japanese never fit it on one row. */
   @container hdr (min-width: 990px) { :lang(en) .top:not(:has(.long)) .leagues { order: 2; flex: 1 1 auto; } :lang(en) .top:not(:has(.long)) .aux { order: 3; align-self: flex-start; margin-top: -4px; } }
   @container hdr (min-width: 1120px) { :lang(en) .top:has(.long) .leagues { order: 2; flex: 1 1 auto; } :lang(en) .top:has(.long) .aux { order: 3; align-self: flex-start; margin-top: -4px; } }
   @container hdr (min-width: 1050px) { :lang(fr) .top:not(:has(.long)) .leagues { order: 2; flex: 1 1 auto; } :lang(fr) .top:not(:has(.long)) .aux { order: 3; align-self: flex-start; margin-top: -4px; } }
+  @container hdr (min-width: 1070px) { :lang(de) .top:not(:has(.long)) .leagues { order: 2; flex: 1 1 auto; } :lang(de) .top:not(:has(.long)) .aux { order: 3; align-self: flex-start; margin-top: -4px; } }
   @container hdr (min-width: 1125px) { :lang(ja) .top:not(:has(.long)) .leagues { order: 2; flex: 1 1 auto; } :lang(ja) .top:not(:has(.long)) .aux { order: 3; align-self: flex-start; margin-top: -4px; } }
   /* Signed-out controls on a kept page: gone before the first paint for a browser that carries the sign-in hint (lib/auth/hint.ts). */
   .anon { display: contents; }
@@ -312,6 +314,7 @@
   /* Below the widths above that move the account controls up beside the brand, they have a wrapped line of their own and the button can stand anywhere along it: the panel is placed against the header, still just under the button. */
   @container hdr not (min-width: 660px) { :lang(en) .usermenu { position: static; } :lang(en) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
   @container hdr not (min-width: 710px) { :lang(fr) .usermenu { position: static; } :lang(fr) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
+  @container hdr not (min-width: 700px) { :lang(de) .usermenu { position: static; } :lang(de) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
   @container hdr not (min-width: 780px) { :lang(ja) .usermenu { position: static; } :lang(ja) .usermenu-pop { top: auto; right: auto; left: 0; margin-top: 6px; } }
 
   .page { position: relative; max-width: 1180px; margin-inline: auto; padding-block: 28px 40px; display: flex; flex-direction: column; gap: 32px; min-height: 60vh; }
