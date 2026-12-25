@@ -39,7 +39,8 @@
   },
   "search": {
     "present": "aujourd’hui",
-    "results": "{n} suggestions"
+    "results": "{n} suggestions",
+    "didYouMean": "Vouliez-vous dire {name}?"
   },
   "theme": {
     "switch": "Passer au mode clair ou sombre",

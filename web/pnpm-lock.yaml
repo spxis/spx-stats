@@ -32,6 +32,9 @@ importers:
       '@johnmorrisdotca/kyogijo-stadiums':
         specifier: 0.10.2
         version: 0.10.2(@johnmorrisdotca/hata@1.5.0)
+      '@johnmorrisdotca/ludishtein':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@johnmorrisdotca/meigen-sports':
         specifier: 0.21.0
         version: 0.21.0
@@ -497,6 +500,10 @@ packages:
         optional: true
       '@resvg/resvg-js':
         optional: true
+
+  '@johnmorrisdotca/ludishtein@1.0.1':
+    resolution: {integrity: sha512-tER0/u8l/+EKrqi6IJ5M5rEKjxOv4UdweLturTRGLaG6KxO5VQNbHukItpewQfsXYIkvTDhT+0Tx3JeKwlgd9A==}
+    engines: {node: '>=22'}
 
   '@johnmorrisdotca/meigen-sports@0.21.0':
     resolution: {integrity: sha512-whDHnRmoTn3RYYjpSWs7V8WE1rXSWOWeAO+gMkApKeCE9sigQg63DpJNJH3tuRkdmlB791tNmSNDBFVZcwj0GQ==}
@@ -3114,6 +3121,8 @@ snapshots:
   '@johnmorrisdotca/kyogijo-stadiums@0.10.2(@johnmorrisdotca/hata@1.5.0)':
     optionalDependencies:
       '@johnmorrisdotca/hata': 1.5.0
+
+  '@johnmorrisdotca/ludishtein@1.0.1': {}
 
   '@johnmorrisdotca/meigen-sports@0.21.0':
     dependencies:

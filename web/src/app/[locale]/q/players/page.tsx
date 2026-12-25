@@ -1,8 +1,10 @@
 import LoadNote from "@/components/LoadNote";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { hasFlag } from "@/lib/flagCodes";
 import { Credits } from "@/components/Credits";
 import { Pager } from "@/components/Pager";
+import { PlayerDidYouMean } from "@/components/PlayerDidYouMean";
 import { CountryScope } from "@/components/CountryScope";
 import { moreChips, PlayerCountries } from "@/components/PlayerCountries";
 import { PlayersFilterBar } from "@/components/PlayersFilterBar";
@@ -181,7 +183,12 @@ export default guard(async function PlayersPage({ searchParams }: PageProps<"/[l
             {book.key()}
             <p className="note small"><Credits say={say} use={["flags"]} /></p>
           </>
-        ) : <p className="note">{say("players.none")}</p>}
+        ) : (
+          <>
+            <p className="note">{say("players.none")}</p>
+            {q ? <Suspense fallback={null}><PlayerDidYouMean q={q} /></Suspense> : null}
+          </>
+        )}
       </div>
       </div>
     </>

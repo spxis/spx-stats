@@ -12,6 +12,7 @@ import { DEFAULT_SHOW, emptyFilter, filterQuery, leagueColor, readFilter, venueC
 import { VisitBox, VisitCell, VisitControl } from "./VenueVisits";
 import { useVisits } from "./visitsStore";
 import { unpackVenues, type VenueWire } from "@/lib/venueWire";
+import { DidYouMean } from "./DidYouMean";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { MapViewer } from "./MapViewer";
 import type { Pin } from "./mapDraw";
@@ -81,6 +82,10 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
     const words = fold(wanted.q).split(" ").filter(Boolean);
     return venues.filter((v) => venueMatches(v, wanted.f, bounds, gate) && words.every((w) => search.get(v.id)?.includes(w)));
   }, [venues, wanted, bounds, search, gate]);
+  // What a search that found nothing may have meant: the names it could have found under the other choices, the busiest venues first.
+  const names = useMemo(() => (shown.length || !wanted.q.trim() ? null : venues.filter((v) => venueMatches(v, wanted.f, bounds, gate))
+    .sort((a, b) => (b.games ?? 0) - (a.games ?? 0))
+    .flatMap((v) => [v.name, ...(v.former ? v.former.split(/[,;·] */) : []), ...(v.place ? [v.place.split(",")[0]] : []), ...v.clubs.map((c) => c.name)])), [shown, venues, wanted, bounds, gate]);
 
   const leagueName = (l: string) => labels[l] ?? l.toUpperCase();
   // Only the countries of the kinds on show: the world soccer stadiums are in some eighty, which would crowd the choice while only the home venues are listed.
@@ -275,7 +280,12 @@ export function VenueExplorer({ wire, leagues, labels, min, max }: { wire: Venue
           </div>
           {!full ? <p className="note">{say("venuesPage.rangeNote", { from: String(f.from), to: String(f.to) })}</p> : null}
         </>
-      ) : <p className="note">{say("venuesPage.none")}</p>}
+      ) : (
+        <>
+          <p className="note">{say("venuesPage.none")}</p>
+          {names ? <DidYouMean q={wanted.q} names={names} onPick={find} /> : null}
+        </>
+      )}
     </>
   );
 }

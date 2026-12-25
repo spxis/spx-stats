@@ -2,6 +2,8 @@ import "server-only";
 import { z } from "zod";
 import { ApiError, rows, rowsSlice, rowsWindow } from "./api/client";
 import { playerIndexSchema, type PlayerIndexRow } from "./api/people";
+import { suggester } from "./didYouMean";
+import { fold } from "./fold";
 import { isLeague } from "./leagues";
 import { readSpan, type Span } from "./listSpan";
 import { overlapFilters } from "./listRange";
@@ -41,6 +43,21 @@ export interface PlayerFilters {
   team?: number;
   /** One letter a to z: keeps players whose last name (or first name, with letterBy "first") starts with it. */
   letter?: string; letterBy?: LetterBy;
+}
+
+/**
+ * The player's name nearest to a search of /players that found nothing, the longest careers winning a tie. A name typed with two mistakes still has one of its three
+ * pieces right, so each piece is one indexed search, and the nearest name is picked from what those three requests answer.
+ */
+export async function playerSuggestion(q: string): Promise<string | null> {
+  const key = fold(q);
+  if (key.length < 4 || key.length > 60 || /\d/.test(key)) return null;
+  const pieces = [0, 1, 2].map((i) => key.slice(Math.round((i * key.length) / 3), Math.round(((i + 1) * key.length) / 3)).trim()).filter((p) => p.length >= 2);
+  const order = playerOrder([{ key: "seasons", dir: "desc" }, { key: "awards", dir: "desc" }]);
+  const row = z.object({ person_id: z.number(), name: z.string(), seasons_played: z.number(), award_count: z.number() });
+  const found = await Promise.all(pieces.map((p) => rowsSlice("player_search", playerQuery({ filters: searchFilters([p]), select: Object.keys(row.shape), order }), 0, 1000, row)));
+  const people = [...new Map(found.flat().map((p) => [p.person_id, p])).values()].sort((a, b) => b.seasons_played - a.seasons_played || b.award_count - a.award_count || a.name.localeCompare(b.name));
+  return suggester(people.map((p) => p.name))(q);
 }
 
 /** How many players the players index lists (the five leagues' players, as /players counts them with no filter): one request that asks for a row and reads the count. A view that is missing gives null. */

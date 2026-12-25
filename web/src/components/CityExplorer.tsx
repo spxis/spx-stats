@@ -10,6 +10,7 @@ import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { rangeFromQuery } from "@/lib/yearRange";
 import { FlagIcon } from "./FlagIcon";
 import { Credits } from "./Credits";
+import { DidYouMean } from "./DidYouMean";
 import { MapViewer } from "./MapViewer";
 import { SortTable } from "./SortTable";
 import { YearRange } from "./YearRange";
@@ -82,6 +83,10 @@ export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[
       return n.seasons > 0 && words.every((w) => searchText.get(c.slug)?.includes(w)) ? [{ c, n }] : [];
     });
   }, [cities, wanted, searchText]);
+  // What a search that found nothing may have meant: the names of the cities and clubs of these years, the most titles first.
+  const names = useMemo(() => (shown.length || !wanted.q.trim() ? null : cities.map((c) => ({ c, n: count(c, wanted.from, wanted.to) })).filter(({ n }) => n.seasons > 0)
+    .sort((a, b) => b.n.titles - a.n.titles || b.n.seasons - a.n.seasons)
+    .flatMap(({ c }) => [c.name, c.nameFr, c.metroName, ...c.clubs].filter((x): x is string => !!x))), [shown, cities, wanted]);
 
   const nameOf = (c: CityListRow) => (locale === "fr" && c.nameFr ? c.nameFr : c.name);
   const table = useMemo(() => tableOf(shown, [
@@ -125,7 +130,12 @@ export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[
           <p className="note">{say("cities.rangeNote", { from: String(range.from), to: String(range.to) })} <Credits say={say} use={["flags"]} /></p>
           {pins.length ? <MapViewer pins={pins} title={say("cities.mapTitle")} total={pins.length} note={say("cities.mapNote", { n: fmt(pins.length) })} /> : null}
         </>
-      ) : <p className="note">{say("cities.none")}</p>}
+      ) : (
+        <>
+          <p className="note">{say("cities.none")}</p>
+          {names ? <DidYouMean q={wanted.q} names={names} onPick={search} /> : null}
+        </>
+      )}
     </>
   );
 }

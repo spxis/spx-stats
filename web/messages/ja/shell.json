@@ -39,7 +39,8 @@
   },
   "search": {
     "present": "現在",
-    "results": "候補{n}件"
+    "results": "候補{n}件",
+    "didYouMean": "もしかして：{name}"
   },
   "theme": {
     "switch": "ライトモードとダークモードを切り替える",

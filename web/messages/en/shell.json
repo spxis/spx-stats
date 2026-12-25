@@ -39,7 +39,8 @@
   },
   "search": {
     "present": "present",
-    "results": "{n} suggestions"
+    "results": "{n} suggestions",
+    "didYouMean": "Did you mean {name}?"
   },
   "theme": {
     "switch": "Switch light or dark mode",

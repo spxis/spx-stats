@@ -14,6 +14,7 @@ import { currentGroups, placeText, type Conf, type Div } from "@/lib/teamGroups"
 import { currentSearch, replaceQuery } from "@/lib/urlQuery";
 import { RANGE_PAGES, releaseRangeHold, saveRange, savedRange } from "@/lib/yearRange";
 import { PageFlag } from "./PageFlag";
+import { DidYouMean } from "./DidYouMean";
 import { Pager } from "./Pager";
 import { SortTable } from "./SortTable";
 import { usePaths } from "./SlugProvider";
@@ -78,6 +79,10 @@ export function TeamsBoard({ wire, groups, countries, head }: Props) {
   const span = useMemo(() => leagueSpan(teams, now.league), [teams, now.league]);
   const texts = useMemo(() => new Map(teams.map((t) => [t, searchTextOf(t)])), [teams]);
   const filtered = useMemo(() => filterTeams(teams, f, texts), [teams, f, texts]);
+  // What a search that found nothing may have meant: the names, now and before, of the teams the other filters keep, the most titles first.
+  const names = useMemo(() => (filtered.length || !f.q.trim() ? null : filterTeams(teams, { ...f, q: "" }, texts)
+    .sort((a, b) => b.titles - a.titles || b.seasons - a.seasons)
+    .flatMap((t) => [t.name, ...t.former.map(([n]) => n)])), [filtered, teams, f, texts]);
   // The conferences and divisions offered: the league's current ones, or every one it ever had when historic ones are included.
   const all = f.league ? groups[f.league] : undefined;
   const current = useMemo(() => (all ? currentGroups(all) : undefined), [all]);
@@ -253,7 +258,12 @@ export function TeamsBoard({ wire, groups, countries, head }: Props) {
                 href={(n) => href({ page: n > 1 ? String(n) : null })}
                 onPage={(n) => { change({ page: n > 1 ? String(n) : null }); document.querySelector(".teamlist")?.scrollIntoView({ block: "start" }); }} />
             </>
-          ) : <p className="note">{say("teams.none")}</p>}
+          ) : (
+            <>
+              <p className="note">{say("teams.none")}</p>
+              {names ? <DidYouMean q={f.q} names={names} onPick={(word) => change({ q: word, page: null })} /> : null}
+            </>
+          )}
         </div>
       </section>
     </>
