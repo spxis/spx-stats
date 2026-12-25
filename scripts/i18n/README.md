@@ -1,8 +1,8 @@
-# Language work: batch only
+# The paid translation tool: not in use
 
-Translating, drafting and reviewing text in **Japanese, German, Spanish and French** for spx-stats is done only through
-Anthropic's Message Batches API, with `scripts/i18n/batch.py`. Not by interactive agents, not by the interactive
-`french-reviewer` or `japanese-reviewer` agents (John, 2026-10-18).
+Translation for spx-stats is done by agents and the language reviewers at no extra cost (AGENTS.md section 9, "Languages"). `batch.py`
+sends text to Anthropic's Message Batches API, which is billed: do not run `check`, `submit` or `run`. `build` and `dump.ts` are free and
+only read. The rest of this file describes how the tool worked.
 
 - **Tradeoff.** A batch ends within 24 hours, usually under one. A UI string added in English ships a batch later; until its
   translation lands, the site shows the English (a key a language lacks falls back to English).

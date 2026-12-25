@@ -174,7 +174,7 @@ John reads on his phone with little attention to spare, and the phone cannot cha
   block for Terminal, not a list of steps. At most 3 bullets if a block does not fit. One self-contained block per ask.
   It does the work, prints a short result he can paste back, and waits and checks by itself (for example
   `gh run watch …; curl …`) so he does not have to come back.
-- **Languages (Japanese, German, Spanish, French) are batch-only:** `scripts/i18n/batch.py`, never an interactive reviewer ([section 9](#9-the-website), "Languages").
+- **Translation costs nothing extra:** agents and the language reviewers do it, never a paid API ([section 9](#9-the-website), "Languages").
 - **Say first when you are waiting on him**, plainly, with the one thing he needs to do. If you are blocked (a
   permission refusal, a missing key), that is the first line.
 - **Work out the command before asking for a step.** Before telling John to click through a website or log in to a
@@ -485,17 +485,12 @@ Ask John before deleting or overwriting data. Production changes only through ap
     `plural('key', n)` (`currentSpeaker()` on the server, `useSpeaker()` in the browser). An unknown key is a type error. The browser gets
     one language and only the messages its Client Components use: `scripts/i18n-generate.ts` writes that from the source (on install, `dev`
     and `build`), so a key a Client Component reaches must be a literal or a `prefix.${value}` template.
-  - **Language work is batch-only (John, 2026-10-18).** Translating, drafting and reviewing text in Japanese, German, Spanish and
-    French for this project is done ONLY through the Anthropic Message Batches API with `scripts/i18n/batch.py`
-    ([`scripts/i18n/README.md`](scripts/i18n/README.md)), never by an interactive agent or reviewer; the interactive
-    french-reviewer and japanese-reviewer agents are not used for spx-stats text. Tradeoff: results arrive within hours (a batch ends
-    within 24 h, usually under one), so UI strings ship a batch later. A batch costs half the normal price and `submit` stops above a
-    USD 10 cap on the worst-case estimate. The API key comes from `ANTHROPIC_API_KEY` or the keychain item `spx-stats ANTHROPIC_API_KEY`,
-    never printed, logged or committed. The site ships EN, FR and JA; DE and ES are supported by the tool, not yet site languages.
+  - **Translation costs nothing extra.** An agent on the normal plan writes it; the japanese-reviewer and french-reviewer agents read
+    Japanese and French before they ship, and every Japanese text comes with its English meaning. A language with no reviewer (German) is
+    marked unreviewed in `web/I18N_TODO.md`. `scripts/i18n/batch.py submit`, `check` and `run` are paid calls: do not use them.
   - New UI text goes into `web/messages/en/<topic>.json` in English only, and its key into `web/messages/untranslated.json` under each
-    other language (`pnpm test:i18n` fails on a missing translation that is not listed); the site shows the English until then. FR and JA
-    messages are added from a batch result (`scripts/i18n/README.md`), not written by hand or by an agent. Note doubts in
-    `web/I18N_TODO.md`. Translated text is never a source of facts.
+    other language (`pnpm test:i18n` fails on a missing translation that is not listed); the site shows the English until then. Translations
+    are added once a reviewer has read them. Note doubts in `web/I18N_TODO.md`. Translated text is never a source of facts.
   - Proper names (teams, players, venues, award names, league codes) are not translated.
 - **Selections live in the URL,** with RESTful paths and query params such as `?sort=col.dir`, `?phase=`, `?loc=`,
   `?month=`, `?view=`, `?date=`.

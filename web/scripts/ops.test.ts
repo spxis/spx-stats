@@ -190,7 +190,7 @@ test("why a request would be refused, matching migration 104", () => {
 const english = PHRASES as Readonly<Record<string, string>>;
 const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, Japanese: JA };
 const opsKeys = Object.keys(english).filter((k) => k.startsWith("ops.") || /^confirm\.ops/.test(k));
-/** Added in English only (AGENTS.md section 9: French and Japanese come from scripts/i18n/batch.py); the page shows the English until they land. */
+/** Added in English only (AGENTS.md section 9: translations are added once reviewed); the page shows the English until they land. */
 const awaitingBatch = (k: string) => /^(ops\.scores\.|ops\.msg\.league\.|ops\.issue\.scores|confirm\.opsLeague\.)/.test(k);
 
 test("every ops phrase is in English, French and Japanese with the same {placeholders}", () => {

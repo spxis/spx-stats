@@ -25,8 +25,8 @@ Read `web/node_modules/next/dist/docs/` before writing Next.js code (this is Nex
    in an `s/` page. Times: `<LocalTime iso=...>` or `mark()` plus `<Stamped>`; never write "UTC" by hand.
 7. **Shared pieces, not copies.** `Flag` for every country flag, `SortTable` for every table, `NoSeason` for an empty season, `positionBook()`
    for every position (never a bare code), `placeAddress` for venue addresses, `TeamLogo` for logos, `sides.ts` for left and right.
-8. **Text is English only.** New strings go in `web/src/lib/i18n/phrases.constants.ts` in English, via `say('key')`. FR and JA are added
-   from a batch result only (`scripts/i18n/batch.py`, [AGENTS.md §9 Languages](../../../AGENTS.md#9-the-website)); never write them by hand.
+8. **Text starts in English.** New strings go in `web/messages/en/<topic>.json`, via `say('key')`. Other languages are written by an agent
+   and read by a language reviewer before they ship, never by a paid API ([AGENTS.md §9 Languages](../../../AGENTS.md#9-the-website)).
 9. **Page weight.** Under about 300 KB of HTML (about 50 KB gzipped). Check on the dev server:
    `curl -s -H 'Accept-Encoding: identity' <url> | wc -c` against the DS1 PostgREST, not production. A long table shows its newest rows
    and fetches the rest; a section far down loads when near (`useSeen`). `pnpm test:weight` holds the budget.
