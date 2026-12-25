@@ -2,6 +2,7 @@
   "credit": {
     "maps": "Carte : {chizu}, d’après {naturalEarth}.",
     "flags": "Drapeaux : {hata}, dessins de {commons}.",
+    "wwc2023": "Les matchs de la Coupe du monde féminine 2023 proviennent des articles de {wikipedia} sur les groupes, les rondes à élimination directe et la finale ({licence}).",
     "logos": "Certains logos historiques : {sportslogos}, montrés en petit pour identifier l’équipe ({link}).",
     "logosLink": "à propos des logos",
     "wikipediaLink": "Wikipédia en anglais",
@@ -90,6 +91,20 @@
     "wiki": "Certains pointages récents manquent encore. Si vous voulez améliorer Wikipédia, consultez {link}.",
     "wikiLink": "Aider à compléter Wikipédia"
   },
+  "releases": {
+    "eyebrow": "SPX Network",
+    "title": "Versions",
+    "metaDesc": "Toutes les versions du site SPXN, les plus récentes d’abord, avec la fonction livrée et le jour de sa mise en ligne.",
+    "lede": "Toutes les versions du site, les plus récentes d’abord. Chacune nomme en mots simples ce qu’elle a ajouté ou corrigé, et mène à la page où on peut le voir.",
+    "see": "Voir",
+    "quiet": "Aucun changement visible",
+    "count": "{count} versions depuis la 0.47.0",
+    "note": "Les données du site sont publiées séparément; le pied de page affiche la dernière version des données à côté de la version.",
+    "older": "Versions plus anciennes ({count})",
+    "olderTitle": "Versions plus anciennes",
+    "back": "Retour aux versions les plus récentes",
+    "english": "Cette liste n’est rédigée qu’en anglais."
+  },
   "wiki": {
     "eyebrow": "Wikipédia",
     "title": "Aider à compléter Wikipédia",
@@ -176,8 +191,9 @@
     "accountsTitle": "Aucun compte",
     "accounts": "Vous ne vous connectez jamais, et le site ne vous demande ni nom, ni adresse courriel, ni autres renseignements. Il ne recueille aucune donnée de membres (comptes, paris, forums ou sondages) et ne recueille ni n’affiche de données personnelles sensibles, comme l’origine ethnique, la religion, la santé, la famille ou les opinions politiques.",
     "cookiesTitle": "Témoins et choix enregistrés",
-    "cookie": "Un seul témoin (cookie), spxn-locale. Il retient votre langue (EN, FR ou 日本語) pendant un an. Il n’est créé que lorsque vous choisissez une langue au bas d’une page, et il ne contient que le code de la langue.",
+    "cookie": "Un seul témoin (cookie), spxn-locale. Il retient votre langue (EN, FR, DE ou 日本語) pendant un an. Il n’est créé que lorsque vous choisissez une langue au bas d’une page, et il ne contient que le code de la langue.",
     "theme": "Votre choix de thème clair ou sombre est enregistré dans le stockage local de votre navigateur (spxn-theme) lorsque vous utilisez le commutateur clair/sombre. Il reste sur votre appareil et n’est jamais envoyé au site.",
+    "language": "Une page est dans la langue de son adresse. Si vous n’avez pas choisi de langue et que votre navigateur en utilise une autre offerte par le site, une ligne en haut vous propose la page dans cette langue. Rien n’est enregistré pour cela.",
     "trackingTitle": "Ni publicité ni suivi",
     "tracking": "SPXN n’a ni publicité, ni outil d’analyse, ni témoin ou script de suivi. Les pages chargent leurs scripts, leurs polices, leurs cartes et leurs drapeaux depuis le site lui-même.",
     "visitsTitle": "Les installations que vous avez visitées",
