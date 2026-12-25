@@ -4,7 +4,6 @@ import { labelBigGame, seriesBigGames, type BigGame } from "./bigGame";
 import { getRounds } from "./gameRounds";
 import type { Speaker } from "./i18n/i18n";
 import { hasSeries } from "./leagues";
-import { roundSay } from "./roundWords";
 import { getPlayoffGames, getSeasonStandings } from "./seriesData";
 import { hasConferenceTrophy, sideLookup } from "./trophyEra";
 
@@ -18,7 +17,7 @@ export async function bigGamesOn(lg: string, games: readonly GameRow[], sp: Spea
   for (const y of years) {
     if (hasSeries(lg)) {
       const mine = await getPlayoffGames(lg, y);
-      const say = roundSay(sp), robin = sp.say("playoffs.robin"), fallback = sp.say("post.title");
+      const say = sp.say, robin = sp.say("playoffs.robin"), fallback = sp.say("post.title");
       let bigs = seriesBigGames(lg, y, mine, say, robin, fallback);
       // A conference final needs its conference for the trophy: the season's standings are read only for a day that has one, in a season that had a conference trophy.
       if (hasConferenceTrophy(lg, y) && [...bigs.values()].some((b) => b.conf)) {

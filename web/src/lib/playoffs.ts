@@ -7,12 +7,12 @@ import { getAbbrs, getBrands, getLogoFits } from "./data";
 import { getStandingSeeds } from "./standingSeed";
 import { approvedTable, primaryMark } from "./logoFit";
 import { buildPlayIn, findPlayInGames, PLAY_IN_FROM, PLAY_IN_WINDOW_DAYS, type PlayIn } from "./nbaPlayIn";
-import type { Say } from "./seriesCopy";
+import type { Speaker } from "./i18n/i18n";
 import { describeRounds, deriveSeries, nickname, roundTitle, seriesTies, type Series } from "./series";
 import { getGamesBetween, getPastMeetingGames, getPlayoffGames } from "./seriesData";
 
 /** A season's playoff series, their rounds and the shape of the bracket (halves by conference where the alignment gives them). */
-export async function loadPlayoffs(lg: string, year: number, say: Say) {
+export async function loadPlayoffs(lg: string, year: number, say: Speaker["say"]) {
   const [games, brands, align, abbrs, fits, seeds] = await Promise.all([getPlayoffGames(lg, year), getBrands(), getSeasonAlignment(lg, year), getAbbrs(lg), getLogoFits(), getStandingSeeds(lg, year)]);
   const series = deriveSeries(lg, year, games);
   const { round, names, final } = describeRounds(lg, year, series, say);
@@ -47,7 +47,7 @@ export async function loadPlayoffs(lg: string, year: number, say: Say) {
 export interface PastMeeting { year: number; s: Series; round: string; n: number }
 
 /** Every playoff series two franchises played in seasons before `before`, newest first, each with the name of its round. */
-export async function loadPastMeetings(lg: string, a: number, b: number, before: number, say: Say, robin: string): Promise<PastMeeting[]> {
+export async function loadPastMeetings(lg: string, a: number, b: number, before: number, say: Speaker["say"], robin: string): Promise<PastMeeting[]> {
   const byYear = await getPastMeetingGames(lg, a, b, before);
   return [...byYear].flatMap(([year, games]) => {
     const all = deriveSeries(lg, year, games);

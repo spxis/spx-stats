@@ -125,7 +125,10 @@
     "divisional": "Divisional",
     "confChamp": "Conference Championship",
     "cflSemi": "Division Semi-Final",
-    "cflFinal": "Division Final"
+    "cflFinal": "Division Final",
+    "dated": "{year} {name}",
+    "datedLeague": "{year} {league} {name}",
+    "nflDated": "Super Bowl {numeral} ({year})"
   },
   "path": {
     "playingLeads": "{round}: leads {opponent} {score}, series in progress",

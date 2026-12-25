@@ -1,0 +1,149 @@
+{
+  "series": {
+    "bracket": {
+      "title": "Séries éliminatoires",
+      "mine": "Séries éliminatoires"
+    },
+    "card": {
+      "title": "{a} contre {b} : la série, match par match",
+      "totalScore": "total des buts",
+      "oneGame": "un match",
+      "games": "{count} matchs",
+      "notSettled": " · non décidée",
+      "live": " · en cours"
+    },
+    "page": {
+      "playoffs": "Séries éliminatoires",
+      "seasonLink": "Saison {season}",
+      "aria": "{a} contre {b}",
+      "metaTitle": "{a} c. {b}, {round}",
+      "metaBeat": "{a} a battu {b} {score} ({round}, saison {season}) : chaque match avec son pointage, le compte de la série et des graphiques.",
+      "metaMet": "{a} et {b} se sont affrontés ({round}, saison {season}) : chaque match avec son pointage et des graphiques.",
+      "ledeUnsettled": "{a} et {b} se sont affrontés ({round}, saison {season}), mais les matchs au dossier ne départagent pas la série.",
+      "ledeOne": "{a} a battu {b} {score} ({round}, saison {season}), le {date}.",
+      "ledeMany": "{a} a battu {b} {words} ({round}, saison {season}), du {from} au {to}.",
+      "ledeLive": "{a} mène {x}–{y} contre {b} ({round}, saison {season}). Le prochain match aura lieu le {date}.",
+      "ledeLevel": "{a} et {b} sont à égalité {x}–{y} ({round}, saison {season}). Le prochain match aura lieu le {date}.",
+      "metaLive": "{a} mène {x}–{y} contre {b} ({round}, saison {season}) : les matchs joués et à venir, avec les pointages et des graphiques.",
+      "metaLevel": "{a} et {b} sont à égalité {x}–{y} ({round}, saison {season}) : les matchs joués et à venir, avec les pointages et des graphiques."
+    },
+    "score": {
+      "gamesTo": "{a} matchs à {b}",
+      "onTotal": "{a}–{b} au total des buts",
+      "aria": "Pointage de la série : {a} à {b}"
+    },
+    "verdict": {
+      "unsettled": "Série non décidée par ces matchs",
+      "total": "{team} : victoire au total des buts",
+      "one": "Victoire : {team}",
+      "sweep": "Balayage : {team}",
+      "inN": "Victoire en {count} : {team}",
+      "noteTotal": "pointage total des matchs",
+      "noteOne": "un match",
+      "noteGames": "{count} matchs",
+      "noteGamesTied": "{count} matchs, dont {ties} nuls",
+      "noteLive": "Série au meilleur de {bestOf} · {played} joués"
+    },
+    "side": {
+      "champions": "Champions {season}",
+      "won": "Vainqueur de la série",
+      "record": "Saison régulière : {record}",
+      "pts": " · {pts} pts",
+      "noRecord": "Aucun dossier de saison régulière",
+      "rank": "{place}e sur {total} dans la {league}",
+      "games": "Matchs {season}",
+      "gamesTitle": "Tous les matchs de la saison {season} : {team}",
+      "allSeasons": "Toutes les saisons"
+    },
+    "games": {
+      "title": "Match par match",
+      "note": "Tous les matchs de la série dans l’ordre, avec le compte de la série après chacun. Une date ouvre la journée.",
+      "theGame": "Le match",
+      "gameN": "Match {n}",
+      "dayTitle": "Tous les matchs de ce jour",
+      "atHome": "À domicile : {team}",
+      "tied": "Série à égalité {a}–{b}",
+      "lead": "{team} mène {a}–{b}",
+      "win": "{team} l’emporte {a}–{b}",
+      "seriesLead": "Série : {team} mène {a}–{b}",
+      "seriesTied": "Série à égalité {a}–{b}",
+      "ifNeeded": "Au besoin",
+      "foot": "Visiteur en premier dans chaque case.",
+      "source": "Source :"
+    },
+    "ot": "Prol.",
+    "extras": "Manches suppl.",
+    "charts": {
+      "title": "Le déroulement de la série",
+      "margin": "Écart de chaque match",
+      "won": "Matchs gagnés",
+      "perGame": {
+        "nhl": "Buts par match",
+        "mlb": "Points par match",
+        "other": "Points par match"
+      },
+      "soFar": {
+        "nhl": "Buts cumulés",
+        "mlb": "Points cumulés",
+        "other": "Points cumulés"
+      }
+    },
+    "chart": {
+      "aria": {
+        "margin": "Écart de chaque match : au-dessus de la ligne quand la première équipe a gagné, au-dessous quand c’est l’autre",
+        "won": "Matchs gagnés après chaque match de la série",
+        "scored": {
+          "nhl": "Buts marqués par chaque équipe à chaque match de la série",
+          "mlb": "Points marqués par chaque équipe à chaque match de la série",
+          "other": "Points marqués par chaque équipe à chaque match de la série"
+        },
+        "total": {
+          "nhl": "Total des buts marqués après chaque match",
+          "mlb": "Total des points marqués après chaque match",
+          "other": "Total des points marqués après chaque match"
+        }
+      },
+      "none": "Aucun résultat à afficher.",
+      "tipGame": "Match {n}",
+      "tipGameOt": "Match {n} (prolongation)",
+      "tied": "Égalité",
+      "by": "{team} par {n}",
+      "after": "Après le match {n}"
+    },
+    "cmp": {
+      "title": "La saison régulière, côte à côte",
+      "note": "Le bilan des deux équipes en saison régulière {season}, avant leur duel.",
+      "share": "Pourcentage de victoires",
+      "points": "Points",
+      "home": "À domicile",
+      "road": "À l’étranger",
+      "for": {
+        "nhl": "Buts marqués, par match",
+        "mlb": "Points marqués, par match",
+        "other": "Points marqués, par match"
+      },
+      "against": {
+        "nhl": "Buts accordés, par match",
+        "mlb": "Points accordés, par match",
+        "other": "Points accordés, par match"
+      }
+    },
+    "h2h": {
+      "title": "Face-à-face, saison régulière",
+      "none": "Les deux équipes ne se sont pas affrontées en saison régulière {season}, selon les données.",
+      "date": "Date",
+      "away": "Visiteur",
+      "score": "Pointage",
+      "home": "Receveur",
+      "note": {
+        "nhl": "{n, plural, one {{a} {aw}–{bw} {b} en {count} match de saison régulière; {af}–{bf} en buts.} other {{a} {aw}–{bw} {b} en {count} matchs de saison régulière; {af}–{bf} en buts.}}",
+        "mlb": "{n, plural, one {{a} {aw}–{bw} {b} en {count} match de saison régulière; {af}–{bf} en points.} other {{a} {aw}–{bw} {b} en {count} matchs de saison régulière; {af}–{bf} en points.}}",
+        "other": "{n, plural, one {{a} {aw}–{bw} {b} en {count} match de saison régulière; {af}–{bf} en points.} other {{a} {aw}–{bw} {b} en {count} matchs de saison régulière; {af}–{bf} en points.}}"
+      }
+    },
+    "road": {
+      "title": "Le parcours jusqu’ici",
+      "note": "Les autres séries de chaque équipe cette année-là. Une carte ouvre la série."
+    }
+  }
+}

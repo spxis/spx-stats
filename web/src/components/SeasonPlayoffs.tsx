@@ -2,8 +2,7 @@ import Link from "@/components/Link";
 import { Fragment } from "react";
 import type { getBrands } from "@/lib/data";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
-import { roundSay } from "@/lib/roundWords";
-import type { Say } from "@/lib/seriesCopy";
+import type { Speaker } from "@/lib/i18n/i18n";
 import { logoFor } from "@/lib/brand";
 import { drawKnockout, drawKnockoutFiles, shapeOf } from "@/lib/bracketDraw";
 import type { Bracket } from "@/lib/bracketLayout";
@@ -26,12 +25,12 @@ import "./series.css";
 import { guard } from "@/lib/loadGuard";
 
 /** One series as a card: both teams, the winner in bold, the score; the card opens the series page. */
-export function SeriesCard({ paths, lg, s, brands, year, say }: { paths: TeamPaths; lg: string; s: Series; brands: Awaited<ReturnType<typeof getBrands>>; year: number; say: Say }) {
+export function SeriesCard({ paths, lg, s, brands, year, say }: { paths: TeamPaths; lg: string; s: Series; brands: Awaited<ReturnType<typeof getBrands>>; year: number; say: Speaker["say"] }) {
   const single = s.games.length === 1 && s.games[0].score[0] != null;
   const goals = s.basis === "goals";
   const num = (i: 0 | 1) => (single ? s.games[0].score[i] : goals ? s.sides[i].scored : s.sides[i].wins);
   return (
-    <Link href={seriesPath(paths, lg, year, s)} prefetch={false} className="sercard" title={say("card.title", { a: s.sides[0].name, b: s.sides[1].name })}>
+    <Link href={seriesPath(paths, lg, year, s)} prefetch={false} className="sercard" title={say("series.card.title", { a: s.sides[0].name, b: s.sides[1].name })}>
       {([0, 1] as const).map((i) => (
         <span key={i} className={`serrow${s.winner === i ? " won" : ""}`}>
           <TeamLogo url={logoFor(brands, s.sides[i].f, year)} size={18} />
@@ -39,7 +38,7 @@ export function SeriesCard({ paths, lg, s, brands, year, say }: { paths: TeamPat
           <b>{num(i)}</b>
         </span>
       ))}
-      <span className="sermeta">{goals ? say("card.totalScore") : single ? say("card.oneGame") : say("card.games", { count: s.games.filter((g) => g.played).length })}{s.live ? say("card.live") : s.winner == null ? say("card.notSettled") : ""}</span>
+      <span className="sermeta">{goals ? say("series.card.totalScore") : single ? say("series.card.oneGame") : say("series.card.games", { count: s.games.filter((g) => g.played).length })}{s.live ? say("series.card.live") : s.winner == null ? say("series.card.notSettled") : ""}</span>
     </Link>
   );
 }
@@ -47,7 +46,7 @@ export function SeriesCard({ paths, lg, s, brands, year, say }: { paths: TeamPat
 /** The playoff bracket of a season: one half down each side (the conferences where the alignment data splits them), the final in the middle. Draws nothing when there are no playoff games. */
 export const SeasonPlayoffs = guard(async function SeasonPlayoffs({ lg, year, conf, div, sp: query }: { lg: string; year: number; conf: string; div: string; sp: Record<string, string | string[] | undefined> }) {
   const sp = await currentSpeaker();
-  const say = roundSay(sp);
+  const say = sp.say;
   const [{ series, names, bracket, layoutOf, align, playIn, seeded }, paths] = await Promise.all([loadPlayoffs(lg, year, say), getPaths()]);
   if (!series.length) return null;
   const b: Bracket = bracket;
@@ -106,7 +105,7 @@ export const SeasonPlayoffs = guard(async function SeasonPlayoffs({ lg, year, co
   const playInFiles = playInLayout ? drawKnockoutFiles(playInLayout.layout, playInOptions(sp.locale)) : null;
   return (
     <section className="section" id="playoffs">
-      <h2>{say("bracket.title")}</h2>
+      <h2>{say("series.bracket.title")}</h2>
       <p className="note">{sp.say("playoffs.note", { count: sp.fmt(series.length) })}</p>
       {b.robin.length ? <p className="note"><Link href={roundPath(lg, year, 0)} prefetch={false}>{sp.say("playoffs.robinLink", { count: sp.fmt(b.robin.length) })}</Link></p> : null}
       <BracketFocus marks={marks} asked={dateSchema.parse(query.date)} today={sp.say("bracket.today")} todayTitle={sp.say("bracket.todayTitle")}>

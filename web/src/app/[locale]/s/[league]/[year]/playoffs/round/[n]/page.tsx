@@ -10,7 +10,6 @@ import { loadPlayoffs } from "@/lib/playoffs";
 import { datedRound, playedYear, roundPath, roundTitle } from "@/lib/series";
 import { parseSeasonSeg, seasonPath } from "@/lib/slug";
 import { getPaths } from "@/lib/teamSlugs";
-import { roundSay } from "@/lib/roundWords";
 import "@/components/series.css";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { readerPath } from "@/lib/i18n/currentLocale";
@@ -30,7 +29,7 @@ export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale
   if (!isLeague(league) || !ys || r == null) return {};
   const y = ys.y;
   const sp = await currentSpeaker();
-  const d = await loadPlayoffs(league, y, roundSay(sp));
+  const d = await loadPlayoffs(league, y, sp.say);
   const list = d.series.filter((_, i) => d.round[i] === r);
   if (!list.length) return { robots: { index: false } };
   const round = roundTitle(d.names, r, sp.say("playoffs.robin"));
@@ -52,15 +51,14 @@ export default guard(async function PlayoffRoundPage({ params }: PageProps<"/[lo
   if (!ys.canonical) permanentRedirect(await readerPath(roundPath(lg, y, r)));
   const paths = await getPaths();
   const sp = await currentSpeaker();
-  const say = roundSay(sp);
-  const d = await loadPlayoffs(lg, y, say);
+  const d = await loadPlayoffs(lg, y, sp.say);
   const members = d.series.map((_, i) => i).filter((i) => d.round[i] === r);
   if (!members.length) notFound();
 
   const season = seasonLabel(lg, y);
   const robin = sp.say("playoffs.robin");
   const name = roundTitle(d.names, r, robin);
-  const dated = (rr: number) => datedRound(lg, y, Math.max(...d.series.filter((_, i) => d.round[i] === rr).map(playedYear)), roundTitle(d.names, rr, robin), rr === d.final, say);
+  const dated = (rr: number) => datedRound(lg, y, Math.max(...d.series.filter((_, i) => d.round[i] === rr).map(playedYear)), roundTitle(d.names, rr, robin), rr === d.final, sp.say);
   const hasRobin = d.bracket.robin.length > 0;
   const prev = r > 0 ? (r === 1 ? (hasRobin ? 0 : null) : r - 1) : null;
   const next = r === 0 ? (d.names.length ? 1 : null) : r < d.names.length ? r + 1 : null;
@@ -75,7 +73,7 @@ export default guard(async function PlayoffRoundPage({ params }: PageProps<"/[lo
       <AccentStyle league={lg} />
       <section className="head fade">
         <span className="eyebrow">
-          <Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}<Link href={seasonPath(lg, y)}>{say("page.seasonLink", { season })}</Link>{" · "}<Link href={`${seasonPath(lg, y)}#playoffs`}>{say("page.playoffs")}</Link>
+          <Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}<Link href={seasonPath(lg, y)}>{sp.say("series.page.seasonLink", { season })}</Link>{" · "}<Link href={`${seasonPath(lg, y)}#playoffs`}>{sp.say("series.page.playoffs")}</Link>
         </span>
         <h1>{dated(r)}</h1>
         <p className="lede">{sp.say("playoffs.round.lede", { count: sp.fmt(members.length), round: name, season, league: LG[lg] })}</p>
@@ -89,7 +87,7 @@ export default guard(async function PlayoffRoundPage({ params }: PageProps<"/[lo
         <section key={g.key} className="section">
           {titled ? <h2>{g.label ?? (g.key === "o" ? sp.say("playoffs.other") : name)}</h2> : null}
           <div className="bracket mine">
-            {g.list.map((i) => <SeriesCard paths={paths} key={`${d.series[i].sides[0].f}-${d.series[i].sides[1].f}-${d.series[i].meeting}`} lg={lg} s={d.series[i]} brands={d.brands} year={y} say={say} />)}
+            {g.list.map((i) => <SeriesCard paths={paths} key={`${d.series[i].sides[0].f}-${d.series[i].sides[1].f}-${d.series[i].meeting}`} lg={lg} s={d.series[i]} brands={d.brands} year={y} say={sp.say} />)}
           </div>
         </section>
       ))}

@@ -1,0 +1,149 @@
+{
+  "series": {
+    "bracket": {
+      "title": "Playoffs",
+      "mine": "Playoff-Serien"
+    },
+    "card": {
+      "title": "{a} gegen {b}: die Serie Spiel für Spiel",
+      "totalScore": "Gesamtergebnis",
+      "oneGame": "ein Spiel",
+      "games": "{count} Spiele",
+      "notSettled": " · nicht entschieden",
+      "live": " · läuft"
+    },
+    "page": {
+      "playoffs": "Playoffs",
+      "seasonLink": "Saison {season}",
+      "aria": "{a} gegen {b}",
+      "metaTitle": "{a} gegen {b}, {round}",
+      "metaBeat": "{a} besiegte {b} mit {score} ({round}, Saison {season}): alle Spiele mit Ergebnis, Serienstand und Diagrammen.",
+      "metaMet": "{a} und {b} trafen aufeinander ({round}, Saison {season}): alle Spiele mit Ergebnis und Diagrammen.",
+      "ledeUnsettled": "{a} und {b} trafen aufeinander ({round}, Saison {season}), doch die erfassten Spiele entscheiden die Serie nicht.",
+      "ledeOne": "{a} besiegte {b} mit {score} ({round}, Saison {season}), am {date}.",
+      "ledeMany": "{a} besiegte {b} mit {words} ({round}, Saison {season}), vom {from} bis {to}.",
+      "ledeLive": "{a} führt gegen {b} mit {x}–{y} ({round}, Saison {season}). Das nächste Spiel ist am {date}.",
+      "ledeLevel": "Zwischen {a} und {b} steht es {x}–{y} ({round}, Saison {season}). Das nächste Spiel ist am {date}.",
+      "metaLive": "{a} führt gegen {b} mit {x}–{y} ({round}, Saison {season}): alle gespielten und kommenden Spiele mit Ergebnissen und Diagrammen.",
+      "metaLevel": "Zwischen {a} und {b} steht es {x}–{y} ({round}, Saison {season}): alle gespielten und kommenden Spiele mit Ergebnissen und Diagrammen."
+    },
+    "score": {
+      "gamesTo": "{a}:{b} Siegen",
+      "onTotal": "{a}–{b} im Gesamtergebnis",
+      "aria": "Serienstand {a} zu {b}"
+    },
+    "verdict": {
+      "unsettled": "Durch diese Spiele nicht entschieden",
+      "total": "Sieg für {team} nach Gesamtergebnis",
+      "one": "Sieg für {team}",
+      "sweep": "Sweep für {team}",
+      "inN": "Sieg für {team} in {count} Spielen",
+      "noteTotal": "Gesamtergebnis der Spiele",
+      "noteOne": "ein Spiel",
+      "noteGames": "{count} Spiele",
+      "noteGamesTied": "{count} Spiele, {ties} unentschieden",
+      "noteLive": "Best of {bestOf} · {played} gespielt"
+    },
+    "side": {
+      "champions": "Meister {season}",
+      "won": "Serie gewonnen",
+      "record": "Hauptrunde: {record}",
+      "pts": " · {pts} Pkt.",
+      "noRecord": "Keine Hauptrundenbilanz erfasst",
+      "rank": "Platz {place} von {total} in der {league}",
+      "games": "Spiele {season}",
+      "gamesTitle": "Alle Spiele der Saison {season}: {team}",
+      "allSeasons": "Alle Saisons"
+    },
+    "games": {
+      "title": "Spiel für Spiel",
+      "note": "Alle Spiele der Serie in der gespielten Reihenfolge, jeweils mit dem Serienstand danach. Ein Datum öffnet den Spieltag.",
+      "theGame": "Das Spiel",
+      "gameN": "Spiel {n}",
+      "dayTitle": "Alle Spiele dieses Tages",
+      "atHome": "Heimteam: {team}",
+      "tied": "Serie ausgeglichen: {a}–{b}",
+      "lead": "Führung für {team}: {a}–{b}",
+      "win": "Seriensieg für {team}: {a}–{b}",
+      "seriesLead": "Serie: Führung für {team}, {a}–{b}",
+      "seriesTied": "Serie ausgeglichen: {a}–{b}",
+      "ifNeeded": "Falls nötig",
+      "foot": "In jedem Feld steht das Auswärtsteam zuerst.",
+      "source": "Quelle:"
+    },
+    "ot": "n. V.",
+    "extras": "Extra-Inn.",
+    "charts": {
+      "title": "So verlief die Serie",
+      "margin": "Differenz je Spiel",
+      "won": "Gewonnene Spiele",
+      "perGame": {
+        "nhl": "Tore je Spiel",
+        "mlb": "Runs je Spiel",
+        "other": "Punkte je Spiel"
+      },
+      "soFar": {
+        "nhl": "Tore bisher",
+        "mlb": "Runs bisher",
+        "other": "Punkte bisher"
+      }
+    },
+    "chart": {
+      "aria": {
+        "margin": "Differenz je Spiel: über der Linie bei Sieg des ersten Teams, darunter bei Sieg des anderen",
+        "won": "Gewonnene Spiele nach jedem Spiel der Serie",
+        "scored": {
+          "nhl": "Tore beider Teams in jedem Spiel der Serie",
+          "mlb": "Runs beider Teams in jedem Spiel der Serie",
+          "other": "Punkte beider Teams in jedem Spiel der Serie"
+        },
+        "total": {
+          "nhl": "Tore insgesamt nach jedem Spiel",
+          "mlb": "Runs insgesamt nach jedem Spiel",
+          "other": "Punkte insgesamt nach jedem Spiel"
+        }
+      },
+      "none": "Keine Ergebnisse zum Darstellen.",
+      "tipGame": "Spiel {n}",
+      "tipGameOt": "Spiel {n} (Verlängerung)",
+      "tied": "Unentschieden",
+      "by": "{team} mit {n} Vorsprung",
+      "after": "Nach Spiel {n}"
+    },
+    "cmp": {
+      "title": "Die Hauptrunde im Vergleich",
+      "note": "So schlossen beide Teams die Hauptrunde {season} ab, vor diesem Duell.",
+      "share": "Siegquote",
+      "points": "Punkte",
+      "home": "Zu Hause",
+      "road": "Auswärts",
+      "for": {
+        "nhl": "Erzielte Tore je Spiel",
+        "mlb": "Erzielte Runs je Spiel",
+        "other": "Erzielte Punkte je Spiel"
+      },
+      "against": {
+        "nhl": "Kassierte Tore je Spiel",
+        "mlb": "Kassierte Runs je Spiel",
+        "other": "Kassierte Punkte je Spiel"
+      }
+    },
+    "h2h": {
+      "title": "Direkter Vergleich, Hauptrunde",
+      "none": "Laut Archiv trafen die beiden Teams in der Hauptrunde {season} nicht aufeinander.",
+      "date": "Datum",
+      "away": "Gast",
+      "score": "Ergebnis",
+      "home": "Heim",
+      "note": {
+        "nhl": "{n, plural, one {{a} {aw}–{bw} {b} in {count} Hauptrundenspiel; {af}–{bf} Tore.} other {{a} {aw}–{bw} {b} in {count} Hauptrundenspielen; {af}–{bf} Tore.}}",
+        "mlb": "{n, plural, one {{a} {aw}–{bw} {b} in {count} Hauptrundenspiel; {af}–{bf} Runs.} other {{a} {aw}–{bw} {b} in {count} Hauptrundenspielen; {af}–{bf} Runs.}}",
+        "other": "{n, plural, one {{a} {aw}–{bw} {b} in {count} Hauptrundenspiel; {af}–{bf} Punkte.} other {{a} {aw}–{bw} {b} in {count} Hauptrundenspielen; {af}–{bf} Punkte.}}"
+      }
+    },
+    "road": {
+      "title": "Der Weg hierher",
+      "note": "Die anderen Playoff-Serien beider Teams in diesem Jahr. Ein Klick öffnet die Serie."
+    }
+  }
+}

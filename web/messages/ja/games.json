@@ -125,7 +125,10 @@
     "divisional": "ディビジョナル・プレーオフ",
     "confChamp": "カンファレンス・チャンピオンシップ",
     "cflSemi": "ディビジョン準決勝",
-    "cflFinal": "ディビジョン決勝"
+    "cflFinal": "ディビジョン決勝",
+    "dated": "{year}年{name}",
+    "datedLeague": "{year}年{league}{name}",
+    "nflDated": "スーパーボウル{numeral}（{year}年）"
   },
   "path": {
     "playingLeads": "{round}：{opponent}に{score}でリード、シリーズ進行中",

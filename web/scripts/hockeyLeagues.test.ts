@@ -76,7 +76,7 @@ test("the pages, the menus, the lists and the sitemap ask whether the league is 
 });
 
 test("a final carries the name the trophy had that season", () => {
-  const say = ((k: string, v?: { cup: string }) => (k === "final.cup" ? `${v!.cup} Final` : k)) as never;
+  const say = ((k: string, v?: { cup: string }) => (k === "rnd.cup" ? `${v!.cup} Final` : k)) as never;
   const names: [string, number, string][] = [
     ["ihl", 1945, "Turner Cup Final"], ["ihl2", 2009, "Turner Cup Final"], ["ohl", 2025, "J. Ross Robertson Cup Final"],
     ["whl", 2006, "President's Cup Final"], ["whl", 2007, "Ed Chynoweth Cup Final"], ["qmjhl", 2021, "President's Cup Final"], ["qmjhl", 2022, "Gilles-Courteau Trophy Final"],

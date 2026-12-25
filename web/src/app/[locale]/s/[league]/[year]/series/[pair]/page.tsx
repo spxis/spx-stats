@@ -22,13 +22,11 @@ import { atUtc, fmt3 } from "@/lib/format";
 import { gamePath } from "@/lib/gamePath";
 import { pairPath, pairSeasonPath } from "@/lib/h2h";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
+import type { Speaker } from "@/lib/i18n/i18n";
 import { isLeague, LG, seasonLabel } from "@/lib/leagues";
-import { LOCALE_TAG } from "@/lib/locale";
 import { pageMeta } from "@/lib/meta";
 import { recordText } from "@/lib/record";
 import { datedRound, datePath, describeRounds, deriveSeries, nickname, playedYear, rankIn, roundPath, roundTitle as nameOfRound, scoreText, scoreWords, seriesPath, type Series } from "@/lib/series";
-import { roundSay } from "@/lib/roundWords";
-import { SERIES_COPY, type Say } from "@/lib/seriesCopy";
 import { seriesLooks } from "@/lib/seriesLooks";
 import { inOrder, placeOf, seriesOrder } from "@/lib/sides";
 import { loadPastMeetings, type PastMeeting } from "@/lib/playoffs";
@@ -44,7 +42,8 @@ import { readerPath } from "@/lib/i18n/currentLocale";
 
 // Kept and revalidated every day, once per language (lib/routing.ts); its data comes from the day-long cache.
 
-const unitKey = (lg: string) => (lg === "nhl" ? "unit.nhl" : lg === "mlb" ? "unit.mlb" : "unit.other");
+/** Which of the per-sport sentences: what is scored is part of the sentence, so each sport has its own. */
+const sportOf = (lg: string) => (lg === "nhl" ? "nhl" : lg === "mlb" ? "mlb" : "other");
 
 /** The season's series, the one asked for, and what the page puts beside it. */
 const load = cache(async (lg: string, y: number, a: number, b: number, meeting: number) => {
@@ -54,11 +53,11 @@ const load = cache(async (lg: string, y: number, a: number, b: number, meeting: 
   return { all, series, regular, standings, brands, abbrs };
 });
 
-function roundOf(lg: string, y: number, all: Series[], s: Series, say: Say, robin: string) {
+function roundOf(lg: string, y: number, all: Series[], s: Series, say: Speaker["say"], robin: string) {
   const { round, names, final } = describeRounds(lg, y, all, say);
   const i = all.indexOf(s);
   const name = nameOfRound(names, round[i], robin);
-  return { title: name || say("page.playoffs"), dated: name ? datedRound(lg, y, playedYear(s), name, round[i] === final, say) : say("page.playoffs"), number: round[i], rounds: names.length };
+  return { title: name || say("series.page.playoffs"), dated: name ? datedRound(lg, y, playedYear(s), name, round[i] === final, say) : say("series.page.playoffs"), number: round[i], rounds: names.length };
 }
 
 // Nothing is drawn at build time: each address is drawn on its first visit, then kept and revalidated like the rest.
@@ -74,17 +73,17 @@ export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale
   if (!p) return {};
   const [d, sp, paths] = await Promise.all([load(league, y, p.a, p.b, p.meeting), currentSpeaker(), getPaths()]);
   if (!d.series) return { robots: { index: false } };
-  const say = roundSay(sp);
+  const say = sp.say;
   const s = d.series, [a, b] = s.sides;
   const { title: round, dated } = roundOf(league, y, d.all, s, say, sp.say("playoffs.robin"));
   const season = seasonLabel(league, y);
   return pageMeta({
-    title: say("page.metaTitle", { a: a.name, b: b.name, round: dated }),
+    title: say("series.page.metaTitle", { a: a.name, b: b.name, round: dated }),
     description: s.live
-      ? say(a.wins === b.wins ? "page.metaLevel" : "page.metaLive", { a: a.name, b: b.name, x: a.wins, y: b.wins, season, round })
+      ? say(a.wins === b.wins ? "series.page.metaLevel" : "series.page.metaLive", { a: a.name, b: b.name, x: a.wins, y: b.wins, season, round })
       : s.winner == null
-        ? say("page.metaMet", { a: a.name, b: b.name, season, round })
-        : say("page.metaBeat", { a: a.name, b: b.name, score: scoreWords(s, say), season, round }),
+        ? say("series.page.metaMet", { a: a.name, b: b.name, season, round })
+        : say("series.page.metaBeat", { a: a.name, b: b.name, score: scoreWords(s, say), season, round }),
     path: seriesPath(paths, league, y, s),
     locale: sp.locale,
   });
@@ -96,17 +95,16 @@ const perGame = (v: number | null | undefined, gp: number | null | undefined) =>
 interface Metric { label: string; a: number | null; b: number | null; text: (v: number) => string; low?: boolean; ta?: string | null; tb?: string | null }
 
 /** The two teams' regular seasons as rows of paired bars. */
-function metrics(say: Say, unit: string, ra: StandingRow | undefined, rb: StandingRow | undefined): Metric[] {
-  const lower = unit.toLowerCase();
+function metrics(say: Speaker["say"], sport: ReturnType<typeof sportOf>, ra: StandingRow | undefined, rb: StandingRow | undefined): Metric[] {
   const g1 = (v: number) => v.toFixed(2);
   const out: Metric[] = [];
-  if (ra?.pct != null && rb?.pct != null) out.push({ label: say("cmp.share"), a: ra.pct, b: rb.pct, text: fmt3, ta: tally(ra), tb: tally(rb) });
-  if (ra?.pts != null && rb?.pts != null) out.push({ label: say("cmp.points"), a: ra.pts, b: rb.pts, text: (v) => String(v) });
+  if (ra?.pct != null && rb?.pct != null) out.push({ label: say("series.cmp.share"), a: ra.pct, b: rb.pct, text: fmt3, ta: tally(ra), tb: tally(rb) });
+  if (ra?.pts != null && rb?.pts != null) out.push({ label: say("series.cmp.points"), a: ra.pts, b: rb.pts, text: (v) => String(v) });
   const fa = perGame(ra?.pf, ra?.gp), fb = perGame(rb?.pf, rb?.gp);
   const aa = perGame(ra?.pa, ra?.gp), ab = perGame(rb?.pa, rb?.gp);
-  if (fa != null && fb != null) out.push({ label: say("cmp.for", { unit: lower }), a: fa, b: fb, text: g1 });
-  if (aa != null && ab != null) out.push({ label: say("cmp.against", { unit: lower }), a: aa, b: ab, text: g1, low: true });
-  for (const [k, label] of [["home", say("cmp.home")], ["road", say("cmp.road")]] as const) {
+  if (fa != null && fb != null) out.push({ label: say(`series.cmp.for.${sport}`), a: fa, b: fb, text: g1 });
+  if (aa != null && ab != null) out.push({ label: say(`series.cmp.against.${sport}`), a: aa, b: ab, text: g1, low: true });
+  for (const [k, label] of [["home", say("series.cmp.home")], ["road", say("series.cmp.road")]] as const) {
     const x = recShare(ra?.[k]), y = recShare(rb?.[k]);
     if (x != null && y != null) out.push({ label, a: x, b: y, text: fmt3, ta: ra?.[k], tb: rb?.[k] });
   }
@@ -132,11 +130,11 @@ function CompareRow({ m }: { m: Metric }) {
 }
 
 /** The chart words a client component needs, still holding their {placeholders}. */
-const chartWords = (): ChartWords => ({
-  perGame: SERIES_COPY["charts.perGame"], margin: SERIES_COPY["charts.margin"], soFar: SERIES_COPY["charts.soFar"], won: SERIES_COPY["charts.won"],
-  ariaScored: SERIES_COPY["chart.aria.scored"], ariaMargin: SERIES_COPY["chart.aria.margin"], ariaTotal: SERIES_COPY["chart.aria.total"], ariaWon: SERIES_COPY["chart.aria.won"],
-  none: SERIES_COPY["chart.none"], tipGame: SERIES_COPY["chart.tipGame"], tipGameOt: SERIES_COPY["chart.tipGameOt"], tied: SERIES_COPY["chart.tied"],
-  by: SERIES_COPY["chart.by"], after: SERIES_COPY["chart.after"],
+const chartWords = (say: Speaker["say"], sport: ReturnType<typeof sportOf>): ChartWords => ({
+  perGame: say(`series.charts.perGame.${sport}`), margin: say("series.charts.margin"), soFar: say(`series.charts.soFar.${sport}`), won: say("series.charts.won"),
+  ariaScored: say(`series.chart.aria.scored.${sport}`), ariaMargin: say("series.chart.aria.margin"), ariaTotal: say(`series.chart.aria.total.${sport}`), ariaWon: say("series.chart.aria.won"),
+  none: say("series.chart.none"), tipGame: say("series.chart.tipGame"), tipGameOt: say("series.chart.tipGameOt"), tied: say("series.chart.tied"),
+  by: say("series.chart.by"), after: say("series.chart.after"),
 });
 
 export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/s/[league]/[year]/series/[pair]">) {
@@ -153,7 +151,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   // (redirecting for good while the lead changes hands would leave a visitor's browser with the wrong address).
   if (!s.live && seriesPath(paths, lg, y, s) !== `/${lg}/${year}/series/${pair}`) permanentRedirect(await readerPath(seriesPath(paths, lg, y, s)));
 
-  const say = roundSay(sp), { fmt, dt } = sp;
+  const say = sp.say, { fmt, dt } = sp;
   const { title: roundTitle, dated: roundDated, number, rounds } = roundOf(lg, y, d.all, s, say, sp.say("playoffs.robin"));
   const lastRound = d.all.filter((x) => roundOf(lg, y, d.all, x, say, "").number === rounds).length;
   const [A, B] = s.sides;
@@ -165,7 +163,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   const [left, right] = inOrder(order, s.sides);
   const place = (i: 0 | 1) => placeOf(order, i);
   const [la, lb] = seriesLooks(lg, brandFor(d.brands, left.f, y), brandFor(d.brands, right.f, y));
-  const unit = say(unitKey(lg));
+  const sport = sportOf(lg);
   const single = s.games.length === 1;
   const champion = titleHolders(summary.seasons, lg).byYear.get(y)?.champion_franchise;
   const crowned = number === rounds && lastRound === 1 && s.winner === 0 && champion === A.f;
@@ -173,7 +171,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   const ra = standings.find((r) => r.franchise_id === A.f), rb = standings.find((r) => r.franchise_id === B.f);
   const rankText = (f: number) => {
     const r = rankIn(standings, f);
-    return r ? say("side.rank", { place: fmt(r.place), total: fmt(r.of), league: LG[lg] }) : null;
+    return r ? say("series.side.rank", { place: fmt(r.place), total: fmt(r.of), league: LG[lg] }) : null;
   };
 
   const settled = s.winner != null;
@@ -181,21 +179,21 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   const n = s.games.length;
   const level = A.wins === B.wins;
   const verdict =
-    s.live ? say(level ? "games.tied" : "games.lead", { team: na, a: fmt(A.wins), b: fmt(B.wins) })
-    : !settled ? say("verdict.unsettled")
-      : s.basis === "goals" ? say("verdict.total", { team: na })
-        : single ? say("verdict.one", { team: na })
-          : B.wins === 0 ? say("verdict.sweep", { team: na }) : say("verdict.inN", { team: na, count: fmt(n) });
+    s.live ? say(level ? "series.games.tied" : "series.games.lead", { team: na, a: fmt(A.wins), b: fmt(B.wins) })
+    : !settled ? say("series.verdict.unsettled")
+      : s.basis === "goals" ? say("series.verdict.total", { team: na })
+        : single ? say("series.verdict.one", { team: na })
+          : B.wins === 0 ? say("series.verdict.sweep", { team: na }) : say("series.verdict.inN", { team: na, count: fmt(n) });
   const lede = s.live
-    ? say(level ? "page.ledeLevel" : "page.ledeLive", { a: A.name, b: B.name, x: fmt(A.wins), y: fmt(B.wins), season, round: roundTitle, date: dt.full(atUtc(s.next!)) })
+    ? say(level ? "series.page.ledeLevel" : "series.page.ledeLive", { a: A.name, b: B.name, x: fmt(A.wins), y: fmt(B.wins), season, round: roundTitle, date: dt.full(atUtc(s.next!)) })
     : !settled
-    ? say("page.ledeUnsettled", { a: A.name, b: B.name, season, round: roundTitle })
+    ? say("series.page.ledeUnsettled", { a: A.name, b: B.name, season, round: roundTitle })
     : single
-      ? say("page.ledeOne", { a: A.name, b: B.name, score: scoreText(s), season, round: roundTitle, date: dt.full(atUtc(s.end)) })
-      : say("page.ledeMany", { a: A.name, b: B.name, words: scoreWords(s, say), season, round: roundTitle, from: dt.monthDayShort(atUtc(s.start)), to: dt.full(atUtc(s.end)) });
+      ? say("series.page.ledeOne", { a: A.name, b: B.name, score: scoreText(s), season, round: roundTitle, date: dt.full(atUtc(s.end)) })
+      : say("series.page.ledeMany", { a: A.name, b: B.name, words: scoreWords(s, say), season, round: roundTitle, from: dt.monthDayShort(atUtc(s.start)), to: dt.full(atUtc(s.end)) });
 
   const chartGames = s.games.filter((g) => g.played).map((g) => ({ n: g.n, date: g.date, score: inOrder(order, g.score), winner: g.winner == null ? null : place(g.winner), ot: g.ot, run: inOrder(order, g.run) }));
-  const extra = say(lg === "mlb" ? "extras" : "ot");
+  const extra = say(lg === "mlb" ? "series.extras" : "series.ot");
   const sources = [...new Set(s.games.map((g) => g.source))];
 
   // The game the series was settled in (or, while it is on, the latest played), drawn on its surface.
@@ -212,10 +210,10 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
   const winsIn = (f: number) => meets.filter((g) => (g.home_f === f && g.home_score! > g.away_score!) || (g.away_f === f && g.away_score! > g.home_score!)).length;
   const forIn = (f: number) => meets.reduce((t, g) => t + (g.home_f === f ? g.home_score! : g.away_f === f ? g.away_score! : 0), 0);
   const meetTable = tableOf(meets, [
-    { key: "date", label: say("h2h.date"), cls: "seasoncell", get: (g: GameRow) => g.game_date, cell: (g: GameRow) => <Link href={datePath(lg, y, g.game_date, "regular")} prefetch={false}>{dt.dayName(atUtc(g.game_date))}</Link> },
-    { key: "away", label: say("h2h.away"), cls: "team", get: (g: GameRow) => g.away, cell: (g: GameRow) => <span className={g.away_score! > g.home_score! ? "won" : undefined}><TeamLabel lg={lg} f={g.away_f} name={g.away} year={y} logo={logoFor(d.brands, g.away_f, y)} /></span> },
-    { key: "score", label: say("h2h.score"), num: true, get: (g: GameRow) => g.away_score! - g.home_score!, cell: (g: GameRow) => `${g.away_score}–${g.home_score}${g.overtime ? ` ${extra}` : ""}` },
-    { key: "home", label: say("h2h.home"), cls: "team", get: (g: GameRow) => g.home, cell: (g: GameRow) => <span className={g.home_score! > g.away_score! ? "won" : undefined}><TeamLabel lg={lg} f={g.home_f} name={g.home} year={y} logo={logoFor(d.brands, g.home_f, y)} /></span> },
+    { key: "date", label: say("series.h2h.date"), cls: "seasoncell", get: (g: GameRow) => g.game_date, cell: (g: GameRow) => <Link href={datePath(lg, y, g.game_date, "regular")} prefetch={false}>{dt.dayName(atUtc(g.game_date))}</Link> },
+    { key: "away", label: say("series.h2h.away"), cls: "team", get: (g: GameRow) => g.away, cell: (g: GameRow) => <span className={g.away_score! > g.home_score! ? "won" : undefined}><TeamLabel lg={lg} f={g.away_f} name={g.away} year={y} logo={logoFor(d.brands, g.away_f, y)} /></span> },
+    { key: "score", label: say("series.h2h.score"), num: true, get: (g: GameRow) => g.away_score! - g.home_score!, cell: (g: GameRow) => `${g.away_score}–${g.home_score}${g.overtime ? ` ${extra}` : ""}` },
+    { key: "home", label: say("series.h2h.home"), cls: "team", get: (g: GameRow) => g.home, cell: (g: GameRow) => <span className={g.home_score! > g.away_score! ? "won" : undefined}><TeamLabel lg={lg} f={g.home_f} name={g.home} year={y} logo={logoFor(d.brands, g.home_f, y)} /></span> },
   ], (g) => g.game_id);
 
   // Each team's other series of the playoffs, in the order played.
@@ -236,22 +234,22 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
     { key: "winner", label: sp.say("past.winner"), cls: "team", get: (m: PastMeeting) => (m.s.winner == null ? "" : m.s.sides[0].name), cell: (m: PastMeeting) => (m.s.winner == null ? (m.s.live ? sp.say("past.inProgress") : "–") : <span className="won"><TeamLabel lg={lg} f={m.s.sides[0].f} name={m.s.sides[0].name} year={m.year} logo={logoFor(d.brands, m.s.sides[0].f, m.year)} /></span>) },
     { key: "result", label: sp.say("past.result"), num: true, get: (m: PastMeeting) => m.s.sides[0].wins - m.s.sides[1].wins, cell: (m: PastMeeting) => <Link href={seriesPath(paths, lg, m.year, m.s)} prefetch={false}>{scoreText(m.s)}</Link> },
   ], (m) => `${m.year}-${m.s.meeting}`);
-  const mets = metrics(say, unit, order[0] === 0 ? ra : rb, order[0] === 0 ? rb : ra);
+  const mets = metrics(say, sport, order[0] === 0 ? ra : rb, order[0] === 0 ? rb : ra);
   const side = (i: 0 | 1): ShowdownSide => {
     const t = s.sides[i], r = i === 0 ? ra : rb, rk = rankText(t.f);
     const logo = logoFor(d.brands, t.f, y);
     const won = s.winner === i;
     return {
       crest: logo ? <TeamLogo url={logo} size={88} shape="circle" /> : <span className="crest"><span className="mono">{abbrFor(d.abbrs, t.f, y, t.name)}</span></span>,
-      name: <Link href={paths.teamSeason(lg, t.f, y)} prefetch={false} title={say("side.games.title", { team: t.name, season })}>{t.name}</Link>,
-      tag: won ? (crowned ? <><BadgeCup league={lg} />{say("side.champions", { season })}</> : say("side.won")) : null,
+      name: <Link href={paths.teamSeason(lg, t.f, y)} prefetch={false} title={say("series.side.gamesTitle", { team: t.name, season })}>{t.name}</Link>,
+      tag: won ? (crowned ? <><BadgeCup league={lg} />{say("series.side.champions", { season })}</> : say("series.side.won")) : null,
       meta: [
-        r && tally(r) ? say("side.record", { record: tally(r)! }) + (r.pts != null ? say("side.pts", { pts: fmt(r.pts) }) : "") : d.standings == null ? sp.say("load.failed") : say("side.noRecord"),
+        r && tally(r) ? say("series.side.record", { record: tally(r)! }) + (r.pts != null ? say("series.side.pts", { pts: fmt(r.pts) }) : "") : d.standings == null ? sp.say("load.failed") : say("series.side.noRecord"),
         ...(rk ? [rk] : []),
       ],
       links: [
-        <Link key="season" href={paths.teamSeason(lg, t.f, y)} prefetch={false}>{say("side.games", { season })}</Link>,
-        <Link key="all" href={paths.team(lg, t.f)} prefetch={false}>{say("side.allSeasons")}</Link>,
+        <Link key="season" href={paths.teamSeason(lg, t.f, y)} prefetch={false}>{say("series.side.games", { season })}</Link>,
+        <Link key="all" href={paths.team(lg, t.f)} prefetch={false}>{say("series.side.allSeasons")}</Link>,
       ],
       lost: s.winner != null && !won,
     };
@@ -265,30 +263,30 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
       <SeriesStyle a={la} b={lb} />
       <section className="head fade">
         <span className="eyebrow">
-          <Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}<Link href={seasonPath(lg, y)}>{say("page.seasonLink", { season })}</Link>{" · "}<Link href={`${seasonPath(lg, y)}#playoffs`}>{say("page.playoffs")}</Link>
+          <Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}<Link href={seasonPath(lg, y)}>{say("series.page.seasonLink", { season })}</Link>{" · "}<Link href={`${seasonPath(lg, y)}#playoffs`}>{say("series.page.playoffs")}</Link>
         </span>
         <h1>{roundDated}</h1>
         <p className="lede">{lede}</p>
       </section>
 
       <Showdown
-        label={say("page.aria", { a: left.name, b: right.name })} a={side(order[0])} b={side(order[1])} winner={s.winner == null ? null : place(s.winner)}
-        score={[shownLeft, shownRight]} scoreLabel={say("score.aria", { a: shownLeft, b: shownRight })}
+        label={say("series.page.aria", { a: left.name, b: right.name })} a={side(order[0])} b={side(order[1])} winner={s.winner == null ? null : place(s.winner)}
+        score={[shownLeft, shownRight]} scoreLabel={say("series.score.aria", { a: shownLeft, b: shownRight })}
         verdict={<>{s.winner != null ? <TeamLogo url={logoFor(d.brands, s.sides[s.winner].f, y)} size={36} shape="circle" /> : null}{verdict}</>}
-        notes={[s.live ? say("verdict.noteLive", { bestOf: fmt(s.bestOf), played: fmt(played) }) : s.basis === "goals" ? say("verdict.noteTotal") : single ? say("verdict.noteOne") : s.ties ? say("verdict.noteGamesTied", { count: fmt(n), ties: fmt(s.ties) }) : say("verdict.noteGames", { count: fmt(n) })]}
+        notes={[s.live ? say("series.verdict.noteLive", { bestOf: fmt(s.bestOf), played: fmt(played) }) : s.basis === "goals" ? say("series.verdict.noteTotal") : single ? say("series.verdict.noteOne") : s.ties ? say("series.verdict.noteGamesTied", { count: fmt(n), ties: fmt(s.ties) }) : say("series.verdict.noteGames", { count: fmt(n) })]}
       />
 
       {drawnGame && last ? (
         <section className="section">
           <h2>{surfaceHead}</h2>
           <GameSurface lg={lg} year={y} game={drawnGame} brands={d.brands} abbrs={d.abbrs} leftF={left.f}
-            competition={single ? roundTitle : `${roundTitle} · ${say("games.gameN", { n: fmt(last.n) })}`} />
+            competition={single ? roundTitle : `${roundTitle} · ${say("series.games.gameN", { n: fmt(last.n) })}`} />
         </section>
       ) : null}
 
       <section className="section">
-        <h2>{say("games.title")}</h2>
-        <p className="note">{say("games.note")}</p>
+        <h2>{say("series.games.title")}</h2>
+        <p className="note">{say("series.games.note")}</p>
         <ol className="gamestrip">
           {s.games.map((g) => {
             const awayIdx: 0 | 1 = g.home === 0 ? 1 : 0;
@@ -296,11 +294,11 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
             const hi = Math.max(...run), lo = Math.min(...run);
             const lead = !g.played
               ? run[0] === run[1]
-                ? say("games.seriesTied", { a: fmt(run[0]), b: fmt(run[1]) })
-                : say("games.seriesLead", { team: run[0] > run[1] ? na : nb, a: fmt(hi), b: fmt(lo) })
+                ? say("series.games.seriesTied", { a: fmt(run[0]), b: fmt(run[1]) })
+                : say("series.games.seriesLead", { team: run[0] > run[1] ? na : nb, a: fmt(hi), b: fmt(lo) })
               : run[0] === run[1]
-                ? say("games.tied", { a: fmt(run[0]), b: fmt(run[1]) })
-                : say(g.n === n && settled ? "games.win" : "games.lead", { team: run[0] > run[1] ? na : nb, a: fmt(hi), b: fmt(lo) });
+                ? say("series.games.tied", { a: fmt(run[0]), b: fmt(run[1]) })
+                : say(g.n === n && settled ? "series.games.win" : "series.games.lead", { team: run[0] > run[1] ? na : nb, a: fmt(hi), b: fmt(lo) });
             const row = (i: 0 | 1) => (
               <span className={`grow${g.winner === i ? " won" : ""}`} key={i}>
                 <i className="pip" style={{ background: place(i) === 0 ? "var(--ca)" : "var(--cb)" }} />
@@ -311,25 +309,25 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
             return (
               <li key={g.id} className={`gtile${g.played ? "" : " ahead"}${g.ifNeeded ? " ifneeded" : ""}`} style={{ "--tc": g.winner == null ? "var(--rule)" : place(g.winner) === 0 ? "var(--ca)" : "var(--cb)" } as React.CSSProperties}>
                 <span className="ghead">
-                  <b><Link href={gamePath(lg, y, g.id, s.sides[awayIdx].name, s.sides[g.home].name)} prefetch={false} title={sp.say("gm.viewGameTitle", { away: s.sides[awayIdx].name, home: s.sides[g.home].name })}>{single ? say("games.theGame") : say("games.gameN", { n: fmt(g.n) })}</Link></b>
+                  <b><Link href={gamePath(lg, y, g.id, s.sides[awayIdx].name, s.sides[g.home].name)} prefetch={false} title={sp.say("gm.viewGameTitle", { away: s.sides[awayIdx].name, home: s.sides[g.home].name })}>{single ? say("series.games.theGame") : say("series.games.gameN", { n: fmt(g.n) })}</Link></b>
                   {g.ot ? <span className="badge">{extra}</span> : null}
-                  {g.ifNeeded ? <span className="badge">{say("games.ifNeeded")}</span> : null}
-                  <Link href={datePath(lg, y, g.date, "playoffs")} prefetch={false} title={say("games.dayTitle")}>{dt.monthDayShort(atUtc(g.date))}</Link>
+                  {g.ifNeeded ? <span className="badge">{say("series.games.ifNeeded")}</span> : null}
+                  <Link href={datePath(lg, y, g.date, "playoffs")} prefetch={false} title={say("series.games.dayTitle")}>{dt.monthDayShort(atUtc(g.date))}</Link>
                 </span>
                 {row(awayIdx)}
                 {row(g.home)}
-                <span className="gnote"><span className="at">{say("games.atHome", { team: s.sides[g.home].name })}</span>{!single ? <span className="run">{lead}</span> : null}</span>
+                <span className="gnote"><span className="at">{say("series.games.atHome", { team: s.sides[g.home].name })}</span>{!single ? <span className="run">{lead}</span> : null}</span>
               </li>
             );
           })}
         </ol>
-        <p className="note">{say("games.foot")} {sources.length ? <>{say("games.source")} {sources.map((src) => <Badge key={src} src={src} />)}</> : null}</p>
+        <p className="note">{say("series.games.foot")} {sources.length ? <>{say("series.games.source")} {sources.map((src) => <Badge key={src} src={src} />)}</> : null}</p>
       </section>
 
       {s.games.some((g) => g.score[0] != null) ? (
         <section className="section">
-          <h2>{say("charts.title")}</h2>
-          <SeriesCharts games={chartGames} names={[nickname(left.name), nickname(right.name)]} unit={unit} words={chartWords()} />
+          <h2>{say("series.charts.title")}</h2>
+          <SeriesCharts games={chartGames} names={[nickname(left.name), nickname(right.name)]} words={chartWords(say, sport)} />
         </section>
       ) : null}
 
@@ -352,8 +350,8 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
 
       {mets.length ? (
         <section className="section">
-          <h2>{say("cmp.title")}</h2>
-          <p className="note">{say("cmp.note", { season })}</p>
+          <h2>{say("series.cmp.title")}</h2>
+          <p className="note">{say("series.cmp.note", { season })}</p>
           <div className="cmp">
             <div className="cmphead"><b style={{ color: "var(--ca)" }}>{nickname(left.name)}</b><span /><b style={{ color: "var(--cb)" }}>{nickname(right.name)}</b></div>
             {mets.map((m) => <CompareRow key={m.label} m={m} />)}
@@ -362,22 +360,21 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
       ) : null}
 
       <section className="section">
-        <h2>{say("h2h.title")}</h2>
+        <h2>{say("series.h2h.title")}</h2>
         {meets.length ? (
           <>
-            <p className="note">{say("h2h.note", {
-              a: na, b: nb, aw: fmt(winsIn(A.f)), bw: fmt(winsIn(B.f)), af: fmt(forIn(A.f)), bf: fmt(forIn(B.f)), unit: unit.toLowerCase(),
-              games: say(new Intl.PluralRules(LOCALE_TAG[sp.locale]).select(meets.length) === "one" ? "h2h.games.one" : "h2h.games.other", { count: fmt(meets.length) }),
+            <p className="note">{sp.plural(`series.h2h.note.${sport}`, meets.length, {
+              a: na, b: nb, aw: fmt(winsIn(A.f)), bw: fmt(winsIn(B.f)), af: fmt(forIn(A.f)), bf: fmt(forIn(B.f)),
             })}</p>
             <div className="tablebox"><SortTable {...meetTable} param="sort_meet" def="date.asc" /></div>
           </>
-        ) : <p className="note">{say("h2h.none", { season })}</p>}
+        ) : <p className="note">{say("series.h2h.none", { season })}</p>}
       </section>
 
       {[A, B].some((t) => road(t.f).length) ? (
         <section className="section">
-          <h2>{say("road.title")}</h2>
-          <p className="note">{say("road.note")}</p>
+          <h2>{say("series.road.title")}</h2>
+          <p className="note">{say("series.road.note")}</p>
           <div className="roads">
             {order.map((i) => {
               const list = road(s.sides[i].f);

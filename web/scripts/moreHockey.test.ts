@@ -51,7 +51,7 @@ test("a season of the AHL is 1985-86 in the address and for the reader, and a fi
   assert.equal(seasonSeg("ahl", 1985), "1985-86");
   assert.equal(seasonLabel("ahl", 1998), "1998-99");
   assert.equal(seasonLabel("ahl", 1999), "1999-2000");
-  const say = ((k: string) => ({ "final.ahl": "Calder Cup Final", "final.other": "Final" })[k] ?? k) as never;
+  const say = ((k: string) => ({ "rnd.ahl": "Calder Cup Final", "rnd.other": "Final" })[k] ?? k) as never;
   assert.equal(finalName("ahl", 1985, say), "Calder Cup Final");
 });
 
@@ -68,7 +68,7 @@ test("/more-hockey is a kept page that reads no query; the AHL's addresses are l
 test("a season of the ECHL is 1996-97 in the address, a final is the Kelly Cup Final, and its addresses are league pages", () => {
   assert.equal(seasonSeg("echl", 1996), "1996-97");
   assert.equal(seasonLabel("echl", 1999), "1999-2000");
-  const say = ((k: string) => ({ "final.echl": "Kelly Cup Final", "final.echlOld": "Riley Cup Final", "final.other": "Final" })[k] ?? k) as never;
+  const say = ((k: string) => ({ "rnd.echl": "Kelly Cup Final", "rnd.echlOld": "Riley Cup Final", "rnd.other": "Final" })[k] ?? k) as never;
   assert.equal(finalName("echl", 2001, say), "Kelly Cup Final");
   assert.equal(finalName("echl", 1996, say), "Kelly Cup Final", "the 1996-97 champion was the first to lift the Kelly Cup");
   assert.equal(finalName("echl", 1995, say), "Riley Cup Final");

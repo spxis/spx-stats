@@ -21,9 +21,7 @@ interface Props {
   games: ChartGame[];
   /** Nicknames of side 0 and side 1. */
   names: [string, string];
-  /** What is scored, as the reader's language says it: Goals, Runs, Points. */
-  unit: string;
-  /** The chart words, with their {placeholders}, from lib/seriesCopy (a client component cannot call the speaker). */
+  /** The chart words, already naming what is scored, with their other {placeholders} standing (a client component cannot call the speaker). */
   words: ChartWords;
 }
 
@@ -60,7 +58,7 @@ function Empty({ box, words }: { box: React.RefObject<HTMLDivElement | null>; wo
 }
 
 /** What each team scored in each game, side by side. */
-export function ScoredBars({ games, names, unit, words }: Props) {
+export function ScoredBars({ games, names, words }: Props) {
   const [ref, W] = useChartWidth(300, 260);
   const tip = useTooltip(ref);
   const played = games.filter((g) => g.score[0] != null);
@@ -73,7 +71,7 @@ export function ScoredBars({ games, names, unit, words }: Props) {
   const labels = inner >= 16;
   return (
     <div className="chart" ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={fill(words.ariaScored, { unit })}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={words.ariaScored}>
         <Ticks games={played} x={x} step={step} W={W} y={y} yTicks={yTicks} />
         {played.map((g, gi) => (
           <g key={g.n} onMouseMove={(ev) => tip.show(ev, <TipLines title={fill(g.ot ? words.tipGameOt : words.tipGame, { n: g.n })} lines={[`${names[0]} ${g.score[0]}`, `${names[1]} ${g.score[1]}`]} />)} onMouseLeave={tip.hide}>
@@ -171,7 +169,7 @@ export function RunningTotals({ games, names, label, pick, words }: Props & { la
 }
 
 /** The four charts of a series, each under its heading. A one-game series draws only the two that make sense. */
-export function SeriesCharts({ games, names, unit, words }: Props) {
+export function SeriesCharts({ games, names, words }: Props) {
   const total = (() => {
     const t: [number, number][] = [];
     let a = 0, b = 0;
@@ -186,12 +184,12 @@ export function SeriesCharts({ games, names, unit, words }: Props) {
         <span><i style={{ background: COLOR[1] }} />{names[1]}</span>
       </div>
       <div className="serchart">
-        <div><h3>{fill(words.perGame, { unit })}</h3><ScoredBars games={games} names={names} unit={unit} words={words} /></div>
-        <div><h3>{words.margin}</h3><MarginSeries games={games} names={names} unit={unit} words={words} /></div>
+        <div><h3>{words.perGame}</h3><ScoredBars games={games} names={names} words={words} /></div>
+        <div><h3>{words.margin}</h3><MarginSeries games={games} names={names} words={words} /></div>
         {several ? (
           <>
-            <div><h3>{fill(words.soFar, { unit })}</h3><RunningTotals games={games} names={names} unit={unit} words={words} label={fill(words.ariaTotal, { unit: unit.toLowerCase() })} pick={(g) => total.get(g.n) ?? [0, 0]} /></div>
-            <div><h3>{words.won}</h3><RunningTotals games={games} names={names} unit={unit} words={words} label={words.ariaWon} pick={(g) => g.run} /></div>
+            <div><h3>{words.soFar}</h3><RunningTotals games={games} names={names} words={words} label={words.ariaTotal} pick={(g) => total.get(g.n) ?? [0, 0]} /></div>
+            <div><h3>{words.won}</h3><RunningTotals games={games} names={names} words={words} label={words.ariaWon} pick={(g) => g.run} /></div>
           </>
         ) : null}
       </div>

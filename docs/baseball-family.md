@@ -56,7 +56,7 @@ Facts below were read on 2026-10-25 from production's public `api`/`core` tables
   challenge stays in the NHL's season; the winner may be an AA club (St. Louis Browns 1886). Games of those series are not in the Retrosheet logs.
 - Site: `leagues.ts` (codes, names, `closed`, `PARENT`, `TWO_YEAR_SEASONS` unchanged), `leagueFamilies.ts` (`mlb` family members
   `["mlb","na","aa","ua","pl","fl"]` so the chips and the heat strip show them, tints in `heatCellColor`), `RELATED_LEAGUES` is derived (a club
-  page points to its seasons in the other leagues), `cups.ts`/`roundWords.ts`/`series.ts`/`seriesCopy.ts` entries as for the AAFC, a season note
+  page points to its seasons in the other leagues), `cups.ts`/`series.ts` entries and `rnd.*` words in `web/messages/` as for the AAFC, a season note
   per league (`db/seed/season_note.csv`), `pnpm test:rivals`/`test:families`/`test:routing`. Child league pages need no new route: the AAFC
   pages are generic over `[league]`.
 

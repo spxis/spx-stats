@@ -218,7 +218,7 @@ test("a season names its rounds and has no final until the league's last round i
   const plan = planRounds("mlb", 2026, list);
   assert.deepEqual(plan.keys, ["wcSeries", "ds", "lcs"]);
   assert.equal(plan.final, 0, "the league championship series is not the last round of the format");
-  assert.deepEqual(describeRounds("mlb", 2026, list, say as never).names, ["round.wcSeries", "round.ds", "round.lcs"]);
+  assert.deepEqual(describeRounds("mlb", 2026, list, say as never).names, ["rnd.wcSeries", "rnd.ds", "rnd.lcs"]);
 });
 
 test("a finished season: the last round's one series is the final", () => {
@@ -231,7 +231,7 @@ test("a finished season: the last round's one series is the final", () => {
   // Team 9 has no earlier series: it plays the World Series with a bye; team 1 has played three rounds.
   const list = deriveSeries("mlb", 2026, all);
   const names = describeRounds("mlb", 2026, list, say as never);
-  assert.equal(names.names.at(-1), "final.mlb");
+  assert.equal(names.names.at(-1), "rnd.mlb");
   assert.equal(names.final, names.names.length);
   assert.ok(list.every((s) => !s.live));
 });
@@ -255,5 +255,5 @@ test("a season's earlier finished years keep their generic names when the format
   const all = [...games(1, 2, "WWWW", "2000-05-01"), ...games(1, 3, "WWWW", "2000-05-20")];
   const list = deriveSeries("nhl", 2000, all);
   const names = describeRounds("nhl", 2000, list, say as never).names;
-  assert.deepEqual(names, ["round.semis", "final.nhl"]);
+  assert.deepEqual(names, ["rnd.semis", "rnd.nhl"]);
 });

@@ -1,0 +1,149 @@
+{
+  "series": {
+    "bracket": {
+      "title": "Playoffs",
+      "mine": "Playoff series"
+    },
+    "card": {
+      "title": "{a} against {b}: the series, game by game",
+      "totalScore": "total score",
+      "oneGame": "one game",
+      "games": "{count} games",
+      "notSettled": " · not settled",
+      "live": " · in progress"
+    },
+    "page": {
+      "playoffs": "Playoffs",
+      "seasonLink": "{season} season",
+      "aria": "{a} against {b}",
+      "metaTitle": "{a} vs {b}, {round}",
+      "metaBeat": "{a} beat {b} {score} in the {season} {round}: every game with its score, running series score and charts.",
+      "metaMet": "{a} and {b} met in the {season} {round}: every game with its score and charts.",
+      "ledeUnsettled": "{a} and {b} met in the {season} {round}, but the games on record do not settle it.",
+      "ledeOne": "{a} beat {b} {score} in the {season} {round}, on {date}.",
+      "ledeMany": "{a} beat {b} {words} in the {season} {round}, from {from} to {to}.",
+      "ledeLive": "{a} lead {b} {x}–{y} in the {season} {round}. The next game is on {date}.",
+      "ledeLevel": "{a} and {b} are level at {x}–{y} in the {season} {round}. The next game is on {date}.",
+      "metaLive": "{a} lead {b} {x}–{y} in the {season} {round}: every game played so far and still to come, with scores and charts.",
+      "metaLevel": "{a} and {b} are level at {x}–{y} in the {season} {round}: every game played so far and still to come, with scores and charts."
+    },
+    "score": {
+      "gamesTo": "{a} games to {b}",
+      "onTotal": "{a}–{b} on total score",
+      "aria": "Series score {a} to {b}"
+    },
+    "verdict": {
+      "unsettled": "Not settled by these games",
+      "total": "{team} win on total score",
+      "one": "{team} win",
+      "sweep": "{team} sweep",
+      "inN": "{team} win in {count}",
+      "noteTotal": "total score of the games",
+      "noteOne": "one game",
+      "noteGames": "{count} games",
+      "noteGamesTied": "{count} games, {ties} tied",
+      "noteLive": "Best of {bestOf} · {played} played"
+    },
+    "side": {
+      "champions": "{season} champions",
+      "won": "Won the series",
+      "record": "Regular season {record}",
+      "pts": " · {pts} pts",
+      "noRecord": "No regular-season record on file",
+      "rank": "Ranked {place} of {total} in the {league}",
+      "games": "{season} games",
+      "gamesTitle": "Every {team} game of {season}",
+      "allSeasons": "All seasons"
+    },
+    "games": {
+      "title": "Game by game",
+      "note": "Every game of the series in the order played, with the series score after it. Press a date to open that day.",
+      "theGame": "The game",
+      "gameN": "Game {n}",
+      "dayTitle": "Every game of that day",
+      "atHome": "{team} at home",
+      "tied": "Series tied {a}–{b}",
+      "lead": "{team} lead {a}–{b}",
+      "win": "{team} win {a}–{b}",
+      "seriesLead": "Series: {team} lead {a}–{b}",
+      "seriesTied": "Series tied {a}–{b}",
+      "ifNeeded": "If necessary",
+      "foot": "Away team first in each tile.",
+      "source": "Source:"
+    },
+    "ot": "OT",
+    "extras": "Extras",
+    "charts": {
+      "title": "How the series went",
+      "margin": "Margin of each game",
+      "won": "Games won",
+      "perGame": {
+        "nhl": "Goals per game",
+        "mlb": "Runs per game",
+        "other": "Points per game"
+      },
+      "soFar": {
+        "nhl": "Goals so far",
+        "mlb": "Runs so far",
+        "other": "Points so far"
+      }
+    },
+    "chart": {
+      "aria": {
+        "margin": "Margin of each game: above the line when the first team won, below when the other did",
+        "won": "Games won after each game of the series",
+        "scored": {
+          "nhl": "Goals scored by each team in each game of the series",
+          "mlb": "Runs scored by each team in each game of the series",
+          "other": "Points scored by each team in each game of the series"
+        },
+        "total": {
+          "nhl": "Total goals scored after each game",
+          "mlb": "Total runs scored after each game",
+          "other": "Total points scored after each game"
+        }
+      },
+      "none": "No results to draw.",
+      "tipGame": "Game {n}",
+      "tipGameOt": "Game {n} (overtime)",
+      "tied": "Tied",
+      "by": "{team} by {n}",
+      "after": "After game {n}"
+    },
+    "cmp": {
+      "title": "The regular season, side by side",
+      "note": "How the two clubs finished the {season} regular season, before they met here.",
+      "share": "Winning share",
+      "points": "Points",
+      "home": "At home",
+      "road": "On the road",
+      "for": {
+        "nhl": "goals for, per game",
+        "mlb": "runs for, per game",
+        "other": "points for, per game"
+      },
+      "against": {
+        "nhl": "goals against, per game",
+        "mlb": "runs against, per game",
+        "other": "points against, per game"
+      }
+    },
+    "h2h": {
+      "title": "Head to head, regular season",
+      "none": "The two clubs did not meet in the {season} regular season on record.",
+      "date": "Date",
+      "away": "Away",
+      "score": "Score",
+      "home": "Home",
+      "note": {
+        "nhl": "{n, plural, one {{a} {aw}–{bw} {b} in {count} regular-season game; {af}–{bf} in goals.} other {{a} {aw}–{bw} {b} in {count} regular-season games; {af}–{bf} in goals.}}",
+        "mlb": "{n, plural, one {{a} {aw}–{bw} {b} in {count} regular-season game; {af}–{bf} in runs.} other {{a} {aw}–{bw} {b} in {count} regular-season games; {af}–{bf} in runs.}}",
+        "other": "{n, plural, one {{a} {aw}–{bw} {b} in {count} regular-season game; {af}–{bf} in points.} other {{a} {aw}–{bw} {b} in {count} regular-season games; {af}–{bf} in points.}}"
+      }
+    },
+    "road": {
+      "title": "The road here",
+      "note": "Each club's other playoff series that year. Press one to open it."
+    }
+  }
+}

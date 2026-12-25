@@ -9,7 +9,6 @@ import { rankClubs } from "./outage";
 import { OUT, pathGraph, teamId, type PathLink } from "./playoffPath";
 import { loadPlayoffs } from "./playoffs";
 import { recordText } from "./record";
-import { roundSay } from "./roundWords";
 import { nickname, scoreText, seriesPath } from "./series";
 import { getPaths } from "./teamSlugs";
 
@@ -32,7 +31,7 @@ export interface SeasonPathView {
  */
 export async function seasonPathView(lg: string, year: number, speaker: Speaker): Promise<SeasonPathView | null> {
   const { say, plural, fmt } = speaker;
-  const [{ series, round, names, final, brands }, standings, abbrs, paths] = await Promise.all([loadPlayoffs(lg, year, roundSay(speaker)), getSeasonStandings(lg, year), getAbbrs(lg), getPaths()]);
+  const [{ series, round, names, final, brands }, standings, abbrs, paths] = await Promise.all([loadPlayoffs(lg, year, speaker.say), getSeasonStandings(lg, year), getAbbrs(lg), getPaths()]);
   if (!round.some((r) => r > 0)) return null;
 
   const clubs = rankClubs(standings);

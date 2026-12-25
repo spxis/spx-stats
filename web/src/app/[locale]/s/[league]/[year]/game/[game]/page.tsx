@@ -36,7 +36,6 @@ import { hasSeries, isLeague, LG, seasonLabel, topLeague, type LeagueCode } from
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { pageMeta } from "@/lib/meta";
 import { recordText } from "@/lib/record";
-import { roundSay } from "@/lib/roundWords";
 import { scoresPath } from "@/lib/scores";
 import { datedRound, deriveSeries, describeRounds, nickname, playedYear, rankIn, roundPath, roundTitle, seriesPath } from "@/lib/series";
 import { seriesLooks } from "@/lib/seriesLooks";
@@ -95,7 +94,6 @@ export default guard(async function GamePage({ params }: Params) {
   const y = g.year;
   const sp = await currentSpeaker();
   const { say, dt, fmt } = sp;
-  const rs = roundSay(sp);
 
   const fa = g.away_f, fh = g.home_f;
   const pair = fa != null && fh != null && fa !== fh;
@@ -119,12 +117,12 @@ export default guard(async function GamePage({ params }: Params) {
   const all = playoffGames ? deriveSeries(lg, y, playoffGames) : [];
   const series = all.find((s) => s.games.some((x) => x.id === g.game_id)) ?? null;
   const sg = series?.games.find((x) => x.id === g.game_id) ?? null;
-  const desc = series ? describeRounds(lg, y, all, rs) : null;
+  const desc = series ? describeRounds(lg, y, all, sp.say) : null;
   const roundNo = series && desc ? desc.round[all.indexOf(series)] : 0;
   const round = series && desc ? roundTitle(desc.names, roundNo, sp.say("playoffs.robin")) : "";
   const isFinalRound = !!desc && roundNo === desc.final && desc.final > 0;
   drawn.final = isFinalRound && series?.games.at(-1)?.id === g.game_id;
-  const roundDated = series && desc && round ? datedRound(lg, y, playedYear(series), round, isFinalRound, rs) : "";
+  const roundDated = series && desc && round ? datedRound(lg, y, playedYear(series), round, isFinalRound, sp.say) : "";
 
   const { venue, neutral, park } = await placeOf(lg, y, drawn, brands);
   // The plays of a finished MLB or NFL game for its field: undefined when the read failed (the section is left out and the page redrawn within seconds), null when the archive has none.
@@ -181,7 +179,7 @@ export default guard(async function GamePage({ params }: Params) {
   // A league that tells its postseason as games (college football) names the game: its bowl, a Playoff round, a conference championship game.
   const named = hasSeries(lg) ? null : await getRound(lg, y, g.game_id);
   const big = hasSeries(lg)
-    ? (playoffGames ? seriesBigGames(lg, y, playoffGames, rs, say("playoffs.robin"), say("post.title"), sideLookup(lg, standings)).get(g.game_id) : null) ?? null
+    ? (playoffGames ? seriesBigGames(lg, y, playoffGames, sp.say, say("playoffs.robin"), say("post.title"), sideLookup(lg, standings)).get(g.game_id) : null) ?? null
     : labelBigGame(g.phase, named, say("post.unnamed"));
   const competition = playoffs && roundDated ? `${roundDated}${gameNo ? ` · ${gameNo}` : ""}` : named ?? (playoffs && !hasSeries(lg) ? say("post.unnamed") : phaseTag ?? say("phase.regular"));
 

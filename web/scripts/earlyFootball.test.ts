@@ -6,17 +6,15 @@ import { neutralSite } from "../src/lib/gameSurface.ts";
 import { ALL_LEAGUES, isLeague, LEAGUE_CODES, LG, MORE_HOCKEY_LEVEL, PARENT, seasonLabel, SUPER_BOWL_SINCE } from "../src/lib/leagues.ts";
 import { datedRound, finalName, roundName } from "../src/lib/series.ts";
 import { championshipName, trophyPhrase } from "../src/lib/trophies.ts";
-import type { Say } from "../src/lib/seriesCopy.ts";
-import { readFileSync } from "node:fs";
+import type { Speaker } from "../src/lib/i18n/i18n.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /**
  * The NFL's seasons begin in 1920 (the APFA's first), not 1972, and the AFL (1960-1969) is a league of its own. Run in web/: pnpm test:football
  * What these pin down: the season list of a league follows its rows (no hard-coded first year), no year inside a league's span is a "gap" while every row is
  * there, the AFL is a league the site knows (and a closed one), and the last game of an early NFL season is the NFL Championship, not a Super Bowl.
  */
-// The series words as seriesCopy.ts spells them (that module needs the site's path aliases, which node's test runner does not have, so its lines are read).
-const copy = Object.fromEntries([...readFileSync(new URL("../src/lib/seriesCopy.ts", import.meta.url), "utf8").matchAll(/^\s+"([\w.]+)": "(.*)",$/gm)].map((m) => [m[1], m[2]]));
-const say = ((key: string, vars: Record<string, string | number> = {}) => (copy[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k]))) as unknown as Say;
+const say = ((key: keyof typeof PHRASES, vars: Record<string, string | number> = {}) => PHRASES[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]))) as Speaker["say"];
 
 const row = (league: string, year: number, champion: string | null, o: Partial<{ games: number; teams: number; franchise: number | null }> = {}) => ({
   league, year, label: String(year), games: o.games ?? 100, finals: o.games ?? 100, playoff_finals: 1, teams: o.teams ?? 14,

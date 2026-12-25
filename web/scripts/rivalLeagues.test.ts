@@ -7,8 +7,8 @@ import { ALL_LEAGUES, CHILDREN, isLeague, isMoreHockey, LEAGUE_CODES, LEAGUES, L
 import { finalName, roundName } from "../src/lib/series.ts";
 import { championshipName, trophyPhrase } from "../src/lib/trophies.ts";
 import { leagueTrail, otherLeagues, trailHidden, trailLabels } from "../src/lib/otherLeagues.ts";
-import type { Say } from "../src/lib/seriesCopy.ts";
-import { readFileSync } from "node:fs";
+import type { Speaker } from "../src/lib/i18n/i18n.ts";
+import { PHRASES } from "./catalogue.ts";
 
 /**
  * The rival and predecessor leagues the site holds as leagues of their own (each closed, its clubs that played on linked by franchise to the league
@@ -16,8 +16,7 @@ import { readFileSync } from "node:fs";
  * What these pin down: the league is one the site knows, a closed one, its season list follows its rows (first and last season), no year inside its
  * span is a gap, its last game is its own championship game, and a club's page may point to the same club's seasons in the NFL.
  */
-const copy = Object.fromEntries([...readFileSync(new URL("../src/lib/seriesCopy.ts", import.meta.url), "utf8").matchAll(/^\s+"([\w.]+)": "(.*)",$/gm)].map((m) => [m[1], m[2]]));
-const say = ((key: string, vars: Record<string, string | number> = {}) => (copy[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k]))) as unknown as Say;
+const say = ((key: keyof typeof PHRASES, vars: Record<string, string | number> = {}) => PHRASES[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]))) as Speaker["say"];
 
 const row = (league: string, year: number, champion: string | null, o: Partial<{ games: number; teams: number; franchise: number | null }> = {}) => ({
   league, year, label: String(year), games: o.games ?? 56, finals: o.games ?? 56, playoff_finals: 1, teams: o.teams ?? 8,

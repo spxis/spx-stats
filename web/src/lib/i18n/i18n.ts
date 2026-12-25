@@ -17,7 +17,7 @@ export interface Speaker {
 }
 
 /**
- * Fills `{placeholders}` in a plain text that is not a message (lib/seriesCopy.ts keeps the series page's words itself). A name nobody
+ * Fills the `{placeholders}` a message was left holding, where the values are only known in the browser. A name nobody
  * supplied is left standing rather than blanked.
  */
 export function fill(template: string, vars?: Vars): string {

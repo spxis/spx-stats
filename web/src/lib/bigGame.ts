@@ -7,7 +7,7 @@
 import type { GameRow } from "./api/types";
 import { bowlName, groupOf, roundTag } from "./postseason.ts";
 import { describeRounds, deriveSeries, nickname, roundTitle } from "./series.ts";
-import type { Say } from "./seriesCopy.ts";
+import type { Speaker } from "./i18n/i18n.ts";
 import type { ConferenceSide } from "./trophyEra.ts";
 
 export interface BigGame {
@@ -33,7 +33,7 @@ export interface BigGame {
 const CONFERENCE_FINAL = new Set(["confFinals", "confChamp", "confFinal", "scSemis"]);
 
 /** The series of a season's playoff games, one entry per game that belongs to one (a game with none is left out). */
-export function seriesBigGames(lg: string, year: number, games: readonly GameRow[], say: Say, robin: string, fallback: string, sideOf?: (franchise: number | null) => ConferenceSide | null): Map<number, BigGame> {
+export function seriesBigGames(lg: string, year: number, games: readonly GameRow[], say: Speaker["say"], robin: string, fallback: string, sideOf?: (franchise: number | null) => ConferenceSide | null): Map<number, BigGame> {
   const out = new Map<number, BigGame>();
   const byId = new Map(games.map((g) => [g.game_id, g]));
   const all = deriveSeries(lg, year, games);

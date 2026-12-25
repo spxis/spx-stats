@@ -3,7 +3,6 @@ import { drawKnockoutFiles, knockoutLook, type KnockoutOptions } from "./bracket
 import { speaker } from "./i18n/speaker";
 import type { Locale } from "./locale";
 import { loadPlayoffs } from "./playoffs";
-import { roundSay } from "./roundWords";
 import { seriesPath, type Series } from "./series";
 import type { TeamPaths } from "./slug";
 import { getPaths } from "./teamSlugs";
@@ -48,7 +47,7 @@ export type BracketPart = "wide" | "phone" | "inwide" | "inphone" | "picwide" | 
  */
 export async function seasonBracketFile(lg: string, year: number, locale: Locale, part: BracketPart): Promise<string | null> {
   const sp = speaker(locale);
-  const [{ series, names, bracket, playIn, seeded }, paths] = await Promise.all([loadPlayoffs(lg, year, roundSay(sp)), getPaths()]);
+  const [{ series, names, bracket, playIn, seeded }, paths] = await Promise.all([loadPlayoffs(lg, year, sp.say), getPaths()]);
   if (!series.length) return null;
   if (part === "wide" || part === "phone") return drawKnockoutFiles(bracket, seasonBracketOptions({ lg, year, locale, paths, series, names, seeded }))[part];
   if (part === "picwide" || part === "picphone") return drawKnockoutFiles(bracket, seasonBracketOptions({ lg, year, locale, paths, series, names, picture: true, seeded }))[part === "picwide" ? "wide" : "phone"];

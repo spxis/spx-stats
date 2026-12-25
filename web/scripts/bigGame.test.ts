@@ -21,7 +21,7 @@ function series(letters: string, start = "2026-10-23", a = 1, b = 2): GameRow[] 
     } as GameRow;
   });
 }
-const say = (key: string, vars?: Record<string, string | number>) => (key === "final.mlb" ? "World Series" : key).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k]));
+const say = (key: string, vars?: Record<string, string | number>) => (key === "rnd.mlb" ? "World Series" : key).replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k]));
 const big = (games: GameRow[]) => seriesBigGames("mlb", 2026, games, say as never, "Round robin", "Postseason");
 
 test("a decided final names the round, the game and the series, and gives each club its wins", () => {

@@ -1,0 +1,149 @@
+{
+  "series": {
+    "bracket": {
+      "title": "プレーオフ",
+      "mine": "プレーオフのシリーズ"
+    },
+    "card": {
+      "title": "{a}対{b}：シリーズの全試合",
+      "totalScore": "合計得点",
+      "oneGame": "1試合",
+      "games": "{count}試合",
+      "notSettled": " · 未決着",
+      "live": " · 進行中"
+    },
+    "page": {
+      "playoffs": "プレーオフ",
+      "seasonLink": "{season}シーズン",
+      "aria": "{a}対{b}",
+      "metaTitle": "{a}対{b}、{round}",
+      "metaBeat": "{season}シーズンの{round}で{a}が{b}に{score}で勝利。全試合のスコア、シリーズの経過、グラフを掲載。",
+      "metaMet": "{season}シーズンの{round}で{a}と{b}が対戦。全試合のスコアとグラフを掲載。",
+      "ledeUnsettled": "{season}シーズンの{round}で{a}と{b}が対戦しましたが、記録にある試合だけでは決着がわかりません。",
+      "ledeOne": "{season}シーズンの{round}で、{a}は{date}に{b}を{score}で破りました。",
+      "ledeMany": "{season}シーズンの{round}で{a}が{b}に{words}で勝利しました（{from}～{to}）。",
+      "ledeLive": "{season}シーズンの{round}は{a}が{b}に{x}–{y}でリードしています。次の試合は{date}です。",
+      "ledeLevel": "{season}シーズンの{round}は{a}と{b}が{x}–{y}の五分です。次の試合は{date}です。",
+      "metaLive": "{season}シーズンの{round}は{a}が{b}に{x}–{y}でリード。終了した試合と今後の試合、スコアとグラフを掲載。",
+      "metaLevel": "{season}シーズンの{round}は{a}と{b}が{x}–{y}の五分。終了した試合と今後の試合、スコアとグラフを掲載。"
+    },
+    "score": {
+      "gamesTo": "{a}勝{b}敗",
+      "onTotal": "合計{a}–{b}",
+      "aria": "シリーズの成績 {a}対{b}"
+    },
+    "verdict": {
+      "unsettled": "これらの試合では決着していません",
+      "total": "{team}が合計得点で勝利",
+      "one": "{team}の勝利",
+      "sweep": "{team}がスイープ",
+      "inN": "{team}が{count}試合で勝利",
+      "noteTotal": "試合の合計得点",
+      "noteOne": "1試合",
+      "noteGames": "{count}試合",
+      "noteGamesTied": "{count}試合（引き分け{ties}）",
+      "noteLive": "{bestOf}戦制 · {played}試合終了"
+    },
+    "side": {
+      "champions": "{season}シーズン王者",
+      "won": "シリーズ勝者",
+      "record": "レギュラーシーズン {record}",
+      "pts": " · 勝点{pts}",
+      "noRecord": "レギュラーシーズンの記録はありません",
+      "rank": "{league}で{total}チーム中{place}位",
+      "games": "{season}の試合",
+      "gamesTitle": "{season}の{team}の全試合",
+      "allSeasons": "全シーズン"
+    },
+    "games": {
+      "title": "試合ごとの結果",
+      "note": "シリーズの全試合を日程順に、各試合後の成績とともに表示します。日付を押すとその日の試合が開きます。",
+      "theGame": "試合",
+      "gameN": "第{n}戦",
+      "dayTitle": "この日の全試合",
+      "atHome": "{team}の本拠地",
+      "tied": "シリーズは{a}–{b}の五分",
+      "lead": "{team}が{a}–{b}でリード",
+      "win": "{team}が{a}–{b}で勝利",
+      "seriesLead": "シリーズ：{team}が{a}–{b}でリード",
+      "seriesTied": "シリーズは{a}–{b}の五分",
+      "ifNeeded": "必要な場合のみ",
+      "foot": "各枠はビジターが先です。",
+      "source": "出典："
+    },
+    "ot": "延長",
+    "extras": "延長回",
+    "charts": {
+      "title": "シリーズの流れ",
+      "margin": "各試合の点差",
+      "won": "勝利数",
+      "perGame": {
+        "nhl": "試合ごとの得点",
+        "mlb": "試合ごとの得点",
+        "other": "試合ごとの得点"
+      },
+      "soFar": {
+        "nhl": "ここまでの得点",
+        "mlb": "ここまでの得点",
+        "other": "ここまでの得点"
+      }
+    },
+    "chart": {
+      "aria": {
+        "margin": "各試合の点差：1つ目のチームが勝てば線の上、相手が勝てば下",
+        "won": "シリーズ各試合後の勝利数",
+        "scored": {
+          "nhl": "シリーズ各試合の両チームの得点",
+          "mlb": "シリーズ各試合の両チームの得点",
+          "other": "シリーズ各試合の両チームの得点"
+        },
+        "total": {
+          "nhl": "各試合後の通算得点",
+          "mlb": "各試合後の通算得点",
+          "other": "各試合後の通算得点"
+        }
+      },
+      "none": "表示できる結果がありません。",
+      "tipGame": "第{n}戦",
+      "tipGameOt": "第{n}戦（延長）",
+      "tied": "同点",
+      "by": "{team}が{n}点差",
+      "after": "第{n}戦終了後"
+    },
+    "cmp": {
+      "title": "レギュラーシーズンの比較",
+      "note": "対戦前の、{season}レギュラーシーズンにおける両チームの成績です。",
+      "share": "勝率",
+      "points": "勝点",
+      "home": "ホーム",
+      "road": "ビジター",
+      "for": {
+        "nhl": "1試合平均得点",
+        "mlb": "1試合平均得点",
+        "other": "1試合平均得点"
+      },
+      "against": {
+        "nhl": "1試合平均失点",
+        "mlb": "1試合平均失点",
+        "other": "1試合平均失点"
+      }
+    },
+    "h2h": {
+      "title": "直接対決（レギュラーシーズン）",
+      "none": "記録上、{season}のレギュラーシーズンで両チームの対戦はありません。",
+      "date": "日付",
+      "away": "ビジター",
+      "score": "スコア",
+      "home": "ホーム",
+      "note": {
+        "nhl": "{n, plural, one {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。} other {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。}}",
+        "mlb": "{n, plural, one {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。} other {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。}}",
+        "other": "{n, plural, one {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。} other {{a} {aw}–{bw} {b}（レギュラーシーズン{count}試合、得点 {af}–{bf}）。}}"
+      }
+    },
+    "road": {
+      "title": "ここまでの道のり",
+      "note": "その年の両チームのほかのプレーオフシリーズです。押すと開きます。"
+    }
+  }
+}
