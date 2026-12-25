@@ -17,8 +17,11 @@ and `src/lib/sportNames.ts`.
 - **Worth a native reader's look.** "Klub" against "Team"; "Ewige Bilanz"; "Siegquote"; "Turnierbaum"; "Passgeber" and "Ballträger" for
   passers and rushers; "Spray Chart", left in English; the column abbreviations (Sp./S/N/U/OTN/Pkt.); "@who" groups in the player
   charts, which are written in the dative plural.
-- **English still shown on German pages.** Position names from `api.position` (no `name_de` column), season, outage and not-awarded notes
-  from the database, the series pages (`lib/seriesCopy.ts`, English in every language) and the words inside drawings.
+- **German position names** are a list in code (`lib/positionsDe.ts`); the database's list has no German column. Where German sport uses
+  the English word it is kept (Point Guard, Running Back, Pitcher).
+- **English still shown in the other languages.** Season, outage, champion and not-awarded notes from the database (German has no column;
+  champion notes that do not read "Won the final X against Y" have none in any language), the page shown when the whole site fails
+  (`app/global-error.tsx`), the sign-in of the local preview, and words inside drawings that the drawing packages hold themselves.
 
 ## Choices I was unsure of
 
