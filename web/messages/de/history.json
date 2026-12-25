@@ -70,8 +70,8 @@
     "result": "Sieg für {winner}, {score} gegen {loser}",
     "resultOvertime": "Sieg für {winner}, {score} gegen {loser} nach Verlängerung",
     "resultShootout": "Sieg für {winner}, {score} gegen {loser} im Penaltyschießen",
-    "final": "{winner} gewinnt {cup} {year} mit {won}:{lost} Siegen gegen {loser}, {score} in Spiel {n}{at}.",
-    "finalGame": "{winner} gewinnt {cup} {year} mit {score} gegen {loser}{at}.",
+    "final": "{cup} {year}: Sieg für {winner} mit {won}:{lost} Siegen gegen {loser}, {score} in Spiel {n}{at}.",
+    "finalGame": "{cup} {year}: Sieg für {winner} mit {score} gegen {loser}{at}.",
     "hallTitles": "{n, plural, one {{hall}, {count} Titel: {cup}} other {{hall}, {count} Titel: {cup}}}"
   }
 }
