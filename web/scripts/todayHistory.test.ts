@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { sourceLabel } from "../src/lib/sourceLabels.ts";
 import { dayIcon, historyDay, parseDay } from "../src/lib/todayHistory/day.ts";
+import { factWords } from "../src/lib/todayHistory/translate.ts";
+import type { Speaker } from "../src/lib/i18n/i18n.ts";
+import { DE, FR, JA } from "./catalogue.ts";
 import { ClubNames, unknownClubs, VenueNames, type NameRow, type SeasonName } from "../src/lib/todayHistory/names.ts";
 import { leagueEnded } from "../src/lib/leagueEnded.ts";
 import { newestFirst } from "../src/lib/todayHistory/order.ts";
@@ -300,4 +303,24 @@ test("an ended league says Final champion, a league still playing (or between se
   const page = read("../src/app/[locale]/s/[league]/page.tsx");
   assert.match(page, /const champLabel = ended \? "trophy\.final" : "trophy\.latest";/);
   assert.equal(PHRASES["trophy.final"], "Final champion");
+});
+
+test("every fact of the data can be said in the other languages, a person's name still first", () => {
+  const facts = HISTORY_SPORTS.flatMap(({ sport }) => Object.values((JSON.parse(readFileSync(new URL(`../src/lib/todayHistory/data/${sport}.json`, import.meta.url), "utf8")) as HistoryFile).days).flat());
+  for (const words of [PHRASES, FR, DE, JA]) {
+    const say = ((key: keyof typeof PHRASES, vars: Record<string, string | number> = {}) => {
+      const text = words[key] ?? words[`${key}.${vars.n === 1 ? "one" : "other"}` as keyof typeof PHRASES];
+      assert.ok(text !== undefined, key);
+      return text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
+    }) as Speaker["say"];
+    for (const f of facts) {
+      const said = factWords(f, say);
+      assert.ok(said, f.t);
+      assert.doesNotMatch(said, /\{\w+\}|undefined/, said);
+      if (f.p && f.n) {
+        const name = f.t.slice(0, f.n);
+        assert.ok(said.startsWith(name), `${name}: ${said}`);
+      }
+    }
+  }
 });
