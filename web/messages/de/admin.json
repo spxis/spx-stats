@@ -1,0 +1,643 @@
+{
+  "live": {
+    "unofficial": "Inoffiziell",
+    "unofficialTitle": "Ein von den Quellen gemeldetes Ergebnis. Das Archiv hat dieses Spiel noch nicht abgeschlossen.",
+    "inProgress": "Läuft",
+    "single": "1 Quelle",
+    "all": "{n} von {m} Quellen einig",
+    "partial": "{n} von {m} Quellen einig, {d} weichen ab",
+    "disputed": "Quellen widersprechen sich",
+    "outsideAgree": "Übereinstimmende externe Prüfungen: {n}",
+    "outsideDiffer": "Abweichende externe Prüfungen: {n}",
+    "sourcesAria": "Woher dieses Ergebnis stammt",
+    "fetched": "abgerufen"
+  },
+  "confirm": {
+    "cancel": "Abbrechen",
+    "changes": "Was sich ändert",
+    "col": {
+      "table": "Tabelle",
+      "add": "Neu",
+      "change": "Geändert",
+      "remove": "Entfernt",
+      "before": "Zeilen vorher",
+      "after": "Zeilen nachher"
+    },
+    "size": "Größenänderung: {size}",
+    "runs": "Führt {file} auf DS1 aus.",
+    "approve": {
+      "title": "Freigabe {number} „{title}“ genehmigen und in Produktion veröffentlichen?",
+      "body": "Der Runner spielt sie innerhalb einer Minute ein.",
+      "action": "Genehmigen und veröffentlichen"
+    },
+    "approveStep": {
+      "title": "Freigabe {number} „{title}“ genehmigen und auf DS1 ausführen?",
+      "body": "Der Runner führt sie innerhalb einer Minute auf DS1 aus, in einer Transaktion. Die Produktion bleibt unberührt.",
+      "action": "Genehmigen und ausführen"
+    },
+    "approveRollback": {
+      "title": "Rollback {number} „{title}“ genehmigen?",
+      "body": "Der Runner stellt die früheren Daten innerhalb einer Minute in der Produktion wieder her.",
+      "action": "Rollback genehmigen"
+    },
+    "reject": {
+      "title": "Freigabe {number} „{title}“ ablehnen?",
+      "body": "Eine abgelehnte Freigabe kann später nicht genehmigt werden; zum Veröffentlichen dieser Daten eine neue vorbereiten.",
+      "action": "Freigabe ablehnen"
+    },
+    "hold": {
+      "title": "Freigabe {number} „{title}“ zurückhalten?",
+      "body": "Sie wird nicht automatisch genehmigt. Sie bleibt ausstehend, bis sie selbst genehmigt oder abgelehnt wird.",
+      "action": "Zurückhalten"
+    },
+    "pause": {
+      "title": "Alle automatischen Genehmigungen anhalten?",
+      "body": "Grund: „{echo}“. Freigaben werden weiter vorbereitet, aber keine wird bis zur Wiederaufnahme automatisch genehmigt. Eigene Genehmigungen sind nicht betroffen.",
+      "action": "Alle anhalten"
+    },
+    "resume": {
+      "title": "Automatische Genehmigungen wieder aufnehmen?",
+      "body": "Der Runner prüft die wartenden Freigaben erneut und genehmigt jede Freigabe der täglichen Ergebnisse, die die Richtlinie erfüllt, eine pro Lauf, beginnend innerhalb einer Minute. Diese Freigaben gehen dann in die Produktion.",
+      "action": "Wieder aufnehmen"
+    },
+    "scores": {
+      "title": "Aktualisierung der Ergebnisse anfordern?",
+      "body": "Der Runner holt die neuesten Ergebnisse und bereitet eine Freigabe der täglichen Ergebnisse vor. Die Anforderung gilt als Genehmigung: Besteht die Freigabe die automatischen Prüfungen und hält sie nichts zurück, geht sie ohne weitere Rückfrage in die Produktion.",
+      "action": "Aktualisierung anfordern"
+    },
+    "drift": {
+      "title": "DS1 und Produktion jetzt vergleichen?",
+      "body": "Der Runner vergleicht erneut jede Tabelle auf beiden Seiten. Er ändert keine Daten; bei Abweichungen schlägt er nur eine Korrekturfreigabe zur Entscheidung vor.",
+      "action": "Jetzt prüfen"
+    },
+    "ticket": {
+      "title": "Dieses Ticket auf dem Board anlegen?",
+      "body": "„{echo}“ wird dem Board spx-stats hinzugefügt.",
+      "action": "Ticket anlegen"
+    },
+    "ticketNote": {
+      "title": "Diese Notiz zu {number} hinzufügen?",
+      "body": "Sie wird unter dem eigenen Namen hinzugefügt. Eine Notiz kann später nicht geändert werden.",
+      "action": "Notiz hinzufügen"
+    },
+    "ticketDone": {
+      "title": "{number} als erledigt markieren?",
+      "body": "{number} wird als erledigt markiert, ausgeliefert in „{echo}“.",
+      "action": "Als erledigt markieren"
+    },
+    "ticketDrop": {
+      "title": "{number} verwerfen?",
+      "body": "Es bleibt auf dem Board, als verworfen markiert, und kann wieder geöffnet werden.",
+      "action": "Verwerfen"
+    },
+    "ticketPutBack": {
+      "title": "{number} wieder auf „Wartend“ setzen?",
+      "body": "Die Zurückstellung endet.",
+      "action": "Zurücksetzen"
+    },
+    "ticketReopen": {
+      "title": "{number} wieder öffnen?",
+      "body": "Es geht zurück auf „Wartend“.",
+      "action": "Wieder öffnen"
+    },
+    "tick": "Zum Bestätigen ankreuzen: {what}",
+    "opsSnapshot": {
+      "title": "Jetzt eine Momentaufnahme erstellen?",
+      "body": "Der Runner liest DS1 und sendet innerhalb einer Minute eine neue Statusaufnahme an die Produktion. Er ändert keine Daten.",
+      "action": "Jetzt aufnehmen"
+    },
+    "opsPause": {
+      "title": "Harvester anhalten?",
+      "body": "Der Runner setzt innerhalb einer Minute einen Schalter auf DS1. Der Harvester beendet die laufende Anfrage und steht dann, bis er fortgesetzt wird. Nichts geht verloren: Die Warteschlange bleibt, wie sie ist.",
+      "action": "Harvester anhalten"
+    },
+    "opsResume": {
+      "title": "Harvester fortsetzen?",
+      "body": "Der Runner löscht innerhalb einer Minute den Schalter auf DS1, und der Harvester arbeitet die Warteschlange weiter ab.",
+      "action": "Harvester fortsetzen"
+    },
+    "opsLeague": {
+      "title": "{title}-Ergebnisse jetzt aktualisieren?",
+      "body": "Der Runner holt innerhalb einer Minute die neuesten {title}-Ergebnisse, speichert sie, wenn die Prüfungen bestehen, und bereitet dann eine Freigabe der täglichen Ergebnisse vor. Die Anforderung gilt als Genehmigung: Besteht die Freigabe die automatischen Prüfungen und hält sie nichts zurück, geht sie ohne weitere Rückfrage in die Produktion.",
+      "action": "Jetzt aktualisieren"
+    }
+  },
+  "board": {
+    "summary": "{from} bis {to} · {seasons}",
+    "seasonsIn": "{n, plural, one {{count} Saison} other {{count} Saisons}}",
+    "gamesIn": "{n, plural, one {{count} Spiel} other {{count} Spiele}}",
+    "groupAria": "Statistikgruppe",
+    "statAria": "Statistik für die Grafik",
+    "chartsLoading": "Grafiken werden geladen…",
+    "noneInRange": "Keine Statistiken in diesen Saisons.",
+    "rangeTotals": "Summen dieser Saisons"
+  },
+  "asrc": {
+    "title": "Datenquellen und ihre Stufen",
+    "lede": "Alle Quellen, die das Projekt lesen darf, mit Stufe, Hinweis zu den Bedingungen und Beleglink. Grün: Die Bedingungen erlauben das Speichern der Daten. Grau: keine Bedingungen gefunden, nur Sicherung oder Gegenprüfung, einmal täglich und auf manuelle Anforderung abgerufen. Nur zur Bestätigung: gelesen, um ein Ergebnis zu prüfen, nie gespeichert. Rot: nie abgerufen.",
+    "tier": {
+      "green": "Grün",
+      "grey": "Grau",
+      "red-confirm": "Nur Bestätigung",
+      "red": "Rot"
+    },
+    "greyArea": "Grauzone",
+    "greyAreaHint": "Für diese Quelle wurden keine Bedingungen gefunden. Nur Sicherung oder Gegenprüfung; soll nach und nach durch rechtlich gesicherte Daten ersetzt werden.",
+    "col": {
+      "source": "Quelle",
+      "tier": "Stufe",
+      "terms": "Hinweis zu den Bedingungen",
+      "limits": "Grenzen",
+      "leagues": "Ligen"
+    },
+    "evidence": "Beleg",
+    "noEvidence": "Noch kein Beleglink",
+    "checked": "Geprüft am {on} von {by}",
+    "keyNeeded": "Schlüssel erforderlich",
+    "limits": "Eine Anfrage alle {seconds} s, höchstens {cap} pro Tag",
+    "limitsSpacing": "Eine Anfrage alle {seconds} s",
+    "report": {
+      "title": "Nur aus einer grauen Quelle",
+      "lede": "Zeilen, deren einzige Quelle grau ist, ohne Bestätigung durch eine grüne. Sie sollen nach und nach ersetzt oder durch rechtlich gesicherte Daten bestätigt werden; die Liste schrumpft entsprechend. Die Zeilen selbst: db/review/grey_only_rows.sql.",
+      "none": "Nichts stammt nur aus einer grauen Quelle.",
+      "missing": "Der Bericht ist noch nicht in dieser Datenbank (Migration 153).",
+      "col": {
+        "source": "Graue Quelle",
+        "kinds": "Zeilen nach Art",
+        "total": "Zeilen"
+      }
+    }
+  },
+  "runs": {
+    "greyArea": "Quellen aus der Grauzone in diesem Lauf: {names}",
+    "title": "Laufprotokoll",
+    "lede": "Alles Automatische, das täglich geschieht, und die menschlichen Entscheidungen dazu: der Ergebnisjob, der Harvester, der Dropbox-Export, Freigaben und ihre Genehmigungen, Deployments und DS1-Schritte. Das Protokoll liegt in Turso; die Jobs schreiben selbst hinein.",
+    "notConfigured": "Für diese Website ist das Laufprotokoll nicht eingerichtet (TURSO_DATABASE_URL fehlt).",
+    "unavailable": "Das Laufprotokoll konnte nicht gelesen werden: {reason}",
+    "empty": "Noch steht nichts im Protokoll. Die Jobs schreiben beim nächsten Lauf hinein.",
+    "noMatch": "Keine Einträge passen zu diesen Filtern.",
+    "daily": {
+      "title": "Lief es?",
+      "lede": "Jeder Job, der von selbst laufen soll, und ob er an diesem Tag (UTC) lief. Ein Job, der nicht erschienen ist, gilt als VERPASST.",
+      "day": "Tag: {day}",
+      "prev": "Vortag",
+      "next": "Folgetag",
+      "today": "Heute",
+      "col": {
+        "job": "Job",
+        "state": "Status",
+        "runs": "Läufe",
+        "last": "Letzter Lauf"
+      }
+    },
+    "state": {
+      "ran": "gelaufen",
+      "failed": "FEHLGESCHLAGEN",
+      "warning": "gelaufen, mit Warnungen",
+      "missed": "VERPASST",
+      "due-later": "noch nicht fällig",
+      "running": "läuft"
+    },
+    "expect": {
+      "daily": "einmal täglich, bis {time} UTC",
+      "every": "mindestens alle {hours} Stunden"
+    },
+    "timeline": {
+      "title": "Zeitleiste"
+    },
+    "filter": {
+      "kind": "Art",
+      "job": "Job",
+      "outcome": "Ergebnis",
+      "from": "Von",
+      "to": "Bis",
+      "any": "Alle",
+      "apply": "Filtern",
+      "reset": "Zurücksetzen"
+    },
+    "kind": {
+      "job": "Automatischer Job",
+      "data": "Datenladung",
+      "release": "Freigabe",
+      "approval": "Genehmigung",
+      "deploy": "Deployment",
+      "ops": "Betrieb"
+    },
+    "outcome": {
+      "ok": "ok",
+      "warning": "Warnung",
+      "failed": "fehlgeschlagen",
+      "skipped": "übersprungen",
+      "running": "läuft"
+    },
+    "col": {
+      "started": "Gestartet",
+      "kind": "Art",
+      "job": "Job",
+      "outcome": "Ergebnis",
+      "summary": "Was geschah",
+      "duration": "Dauer",
+      "counts": "Zahlen"
+    },
+    "page": {
+      "newer": "Neuere",
+      "older": "Ältere",
+      "n": "Seite {page}"
+    },
+    "seconds": "{n} s",
+    "detail": {
+      "title": "Lauf: {job}",
+      "back": "Alle Läufe",
+      "notFound": "Dieser Eintrag ist nicht im Protokoll (vielleicht wurde er nach einem Jahr entfernt).",
+      "facts": "Fakten",
+      "started": "Gestartet",
+      "finished": "Beendet",
+      "running": "Kein Ende erfasst (läuft noch oder ist abgestürzt)",
+      "actor": "Wer oder was",
+      "host": "Wo",
+      "ref": "Commit",
+      "scope": "Umfang",
+      "summary": "Zusammenfassung",
+      "counts": "Zahlen",
+      "links": "Erzeugt",
+      "items": "Je Liga, Tabelle oder Schritt",
+      "itemsNone": "Dieser Eintrag hat keine Schritte.",
+      "detail": "Einzelheiten",
+      "detailGone": "Die Einzelheiten eines Eintrags werden 90 Tage aufbewahrt; die Zeile oben bleibt ein Jahr.",
+      "release": "Freigabe {number} unter /admin/data"
+    },
+    "item": {
+      "col": {
+        "name": "Schritt",
+        "outcome": "Ergebnis",
+        "summary": "Was geschah"
+      }
+    },
+    "alert": {
+      "title": "Warnungen für die Admins",
+      "open": "Offen",
+      "resolved": "Seitdem behoben; verschwindet nach 3 Tagen",
+      "when": "Zuerst {first}, zuletzt {last}, {repeats}× gemeldet.",
+      "resolvedAt": "Behoben {time}.",
+      "dismiss": "Ausblenden",
+      "dismissAll": "Alle ausblenden",
+      "cannotDismiss": "Zum Ausblenden braucht die Website TURSO_RUNLOG_TOKEN (ein Turso-Token mit Schreibrecht). Es ist nicht gesetzt, daher bleiben diese Warnungen, bis es gesetzt ist.",
+      "unreadable": "Die Warnungen konnten nicht gelesen werden, daher werden vielleicht keine gezeigt.",
+      "link": "Laufprotokoll öffnen"
+    }
+  },
+  "db": {
+    "chip": {
+      "production": "Produktion (Supabase)",
+      "turso": "Turso",
+      "ds1": "DS1",
+      "ds1Snapshot": "DS1-Momentaufnahme",
+      "snapshot": "Momentaufnahme im Code",
+      "board": "Sumilabu-Board"
+    }
+  },
+  "ops": {
+    "title": "Betrieb: die DS1-Seite",
+    "lede": "Eine sehr interne Ansicht der Maschinen hinter der Website: der Harvester, die Dropbox-Sicherung, ob DS1 und Produktion übereinstimmen, der tägliche Ergebnisjob, der Watchdog und die Freigaben. Der Runner neben DS1 sendet etwa alle 15 Minuten eine Momentaufnahme; diese Seite spricht nie mit DS1.",
+    "asOf": "Stand {time} (vor {ago})",
+    "noSnapshot": "Noch keine Momentaufnahme. Der Runner schreibt die erste innerhalb einer Minute nach dem Start, sobald Migration 104 in der Produktion ist und OPS_SNAPSHOT nicht 0 ist.",
+    "unavailable": "Die Betriebsdaten sind nicht verfügbar: {reason}",
+    "refreshNote": "Diese Seite aktualisiert sich einmal pro Minute, solange sie geöffnet ist und genutzt wird. Sie pausiert bei verborgenem Tab oder nach 10 Minuten ohne Aktivität und holt bei der Rückkehr auf.",
+    "snapshotNow": "Jetzt aufnehmen",
+    "links": {
+      "releases": "Datenfreigaben"
+    },
+    "ago": {
+      "minute": "{n, plural, one {{count} Minute} other {{count} Minuten}}",
+      "hour": "{n, plural, one {{count} Stunde} other {{count} Stunden}}",
+      "day": "{n, plural, one {{count} Tag} other {{count} Tagen}}"
+    },
+    "none": "keine",
+    "yes": "ja",
+    "no": "nein",
+    "notYet": "noch nicht",
+    "issues": {
+      "title": "Zu prüfen",
+      "none": "Nichts zu prüfen."
+    },
+    "issue": {
+      "snapshotStale": "Die letzte Momentaufnahme ist {minutes} Minuten alt. Vielleicht ist der Runner gestoppt, OPS_SNAPSHOT ist 0 oder die Produktion hat nicht geantwortet.",
+      "sectionFailed": "Der Runner konnte nicht lesen: {sections}.",
+      "harvesterPaused": "Der Harvester ist angehalten (von {who}).",
+      "harvesterStale": "Der Harvester meldet, dass er läuft, hat aber seit {minutes} Minuten keinen Heartbeat gesendet.",
+      "harvesterStopped": "Der Harvester läuft nicht: Sein letzter Heartbeat war {minutes} Minuten vor der Momentaufnahme.",
+      "harvesterNever": "Der Harvester ist noch nie gelaufen.",
+      "backupNever": "Der Dropbox-Export hat noch nie einen Lauf gemeldet.",
+      "backupProblems": "Der letzte Dropbox-Export hatte {failed} Probleme (abweichende oder nicht kopierbare Dateien).",
+      "backupStale": "Seit {hours} Stunden kein erfolgreicher Dropbox-Export.",
+      "backupMissingTable": "Die Statustabelle des Dropbox-Exports fehlt auf DS1 (Migration 105).",
+      "backupBehind": "Das Rohdatenarchiv enthält {rows} Dateien mehr, als der letzte Export verarbeitet hat.",
+      "syncDiffers": "DS1 und Produktion weichen in {tables} Tabellen ab.",
+      "syncStale": "Der letzte Abweichungsvergleich war {hours} Stunden vor der Momentaufnahme.",
+      "syncNever": "Noch kein Abweichungsvergleich gelaufen.",
+      "dailyFailed": "Der letzte tägliche Ergebnislauf ist fehlgeschlagen.",
+      "dailyStale": "Der tägliche Ergebnisjob startete zuletzt {hours} Stunden vor der Momentaufnahme.",
+      "dailyNever": "Der tägliche Ergebnisjob hat keinen Lauf erfasst.",
+      "scoresStale": "Die {league}-Ergebnisse sind fehlgeschlagen und wurden seit {hours} Stunden nicht erfolgreich geladen.",
+      "scoresStaleNever": "Die {league}-Ergebnisse sind fehlgeschlagen und wurden in den letzten 30 Tagen nie erfolgreich geladen.",
+      "scoresOverdue": "{league}: {count} Spiele begannen vor mehr als {hours} Stunden und haben noch kein Ergebnis.",
+      "scoresNoRun": "Der tägliche Ergebnisjob hat seit {hours} Stunden keinen Lauf gestartet. Er sollte zweimal täglich laufen.",
+      "watchdogOpen": "Die Produktions-API ist ausgefallen: {probes} fehlgeschlagene Prüfungen in diesem Vorfall.",
+      "watchdogSilent": "Der Watchdog hat seit {minutes} Minuten nicht geprüft.",
+      "watchdogOff": "Der Watchdog ist ausgeschaltet.",
+      "releasesWaiting": "Freigaben, die auf Genehmigung warten: {count}."
+    },
+    "state": {
+      "running": "Läuft",
+      "paused": "Angehalten",
+      "idle": "Zwischen den Zyklen",
+      "stale": "Heartbeat veraltet",
+      "stopped": "Gestoppt",
+      "never": "Nie gelaufen"
+    },
+    "verdict": {
+      "ok": "OK",
+      "never": "Nie gelaufen",
+      "problems": "Probleme",
+      "stale": "Überfällig",
+      "unknown": "Unbekannt"
+    },
+    "outcome": {
+      "ok": "ok",
+      "failed": "fehlgeschlagen",
+      "running": "läuft"
+    },
+    "sectionError": "Der Runner konnte diesen Abschnitt nicht lesen: {error}",
+    "harvester": {
+      "title": "Harvester",
+      "intro": "Liest aus der englischsprachigen Wikipedia und aus Wikidata die Geschichte, die DS1 noch nicht hat, eine Anfrage nach der anderen, Lücken zuerst.",
+      "pausedBy": "Von dieser Seite aus angehalten von {who} um {time}. Er steht zwischen den Anfragen still, bis ihn jemand fortsetzt.",
+      "heartbeat": "Letzter Heartbeat {time}, {ago} vor der Momentaufnahme.",
+      "run": "Lauf {id}, gestartet {time}, Code {sha}.",
+      "hour": "Letzte Stunde: {requests} Anfragen, {pages} Seiten archiviert, {size} empfangen.",
+      "today": "Heute (UTC): {requests} Anfragen, {pages} archiviert, {size} empfangen.",
+      "archive": "Insgesamt {n} Seitenversionen und Objekte archiviert.",
+      "queueTitle": "Länge der Warteschlange",
+      "queueNone": "Die Warteschlange ist leer.",
+      "gapTitle": "Offene Lückenziele",
+      "gapTotal": "Noch {n} insgesamt.",
+      "gapNone": "Die Lückenschlange ist abgearbeitet.",
+      "sparkPages": "Archivierte Seiten in der Stunde vor jeder Momentaufnahme, letzter Tag",
+      "sparkGaps": "Offene Lückenziele, letzter Tag",
+      "lastError": "Letzter Fehler: {kind} {target} um {time}: {error}",
+      "noError": "Kein Fehler erfasst."
+    },
+    "pause": "Harvester anhalten",
+    "resume": "Harvester fortsetzen",
+    "pauseWaiting": "Eine Anforderung wartet auf den Runner. Er reagiert innerhalb einer Minute.",
+    "col": {
+      "kind": "Art",
+      "league": "Liga",
+      "left": "Offen",
+      "queued": "Wartend",
+      "running": "Läuft",
+      "done": "Erledigt",
+      "failed": "Fehler",
+      "gone": "Weg",
+      "table": "Tabelle",
+      "ds1": "DS1-Zeilen",
+      "prod": "Produktionszeilen",
+      "diff": "Differenz",
+      "state": "Status",
+      "id": "#",
+      "what": "Was",
+      "who": "Angefordert von",
+      "asked": "Angefordert",
+      "result": "Was geschah"
+    },
+    "backup": {
+      "title": "Sicherungen (Dropbox)",
+      "intro": "Das Exportskript auf machine1 kopiert jede Datei des Rohdatenarchivs auf DS1 nach Dropbox und meldet jeden Lauf an DS1.",
+      "archive": "Rohdatenarchiv auf DS1: {rows} Dateien, {size}.",
+      "never": "Letzter Export: nie. Kein Lauf hat sich bei DS1 gemeldet: Der stündliche Zeitplan ist auf dem Mac nicht eingerichtet, der Mac erreicht DS1 nicht, oder Migration 105 ist auf DS1 nicht angewendet.",
+      "last": "Letzter Export {time} ({ago} vor der Momentaufnahme): {checked} geprüft, {copied} kopiert, {present} schon vorhanden, {failed} fehlgeschlagen, {size} kopiert, {seconds} s.",
+      "lastOk": "Letzter Export ohne Problem: {time}.",
+      "missing": "Die Statustabelle des Exports fehlt auf DS1 (Migration 105).",
+      "schedule": "Er sollte stündlich laufen. Den Zeitplan auf dem Mac mit spx-raw-export.sh --install-schedule einrichten."
+    },
+    "sync": {
+      "title": "DS1 gegenüber Produktion",
+      "intro": "Zeilenzahlen aus dem letzten Abweichungsvergleich aller veröffentlichten Tabellen. Eine abweichende Tabelle hat noch keine Freigabe angeglichen.",
+      "checked": "Verglichen um {time} ({ago} vor der Momentaufnahme): {differs} von {count} Tabellen weichen ab.",
+      "allSame": "Alle Tabellen stimmen überein.",
+      "never": "Noch kein Vergleich gelaufen.",
+      "trimmed": "Die Liste ist auf die abweichenden Tabellen gekürzt.",
+      "same": "gleich",
+      "differs": "weicht ab",
+      "checkNote": "„Jetzt prüfen“ vergleicht erneut jede Tabelle (der Runner erledigt das in ein bis zwei Minuten)."
+    },
+    "daily": {
+      "title": "Täglicher Ergebnisjob",
+      "last": "Letzter Lauf {time} ({ago} vor der Momentaufnahme): {outcome}.",
+      "week": "Letzte 7 Tage: {ok} ok, {failed} fehlgeschlagen.",
+      "counts": "Zahlen: {counts}",
+      "release": "Neueste Freigabe der täglichen Ergebnisse: {number} ({status}), vorbereitet {time}.",
+      "noRelease": "Noch keine Freigabe der täglichen Ergebnisse.",
+      "never": "Der Job hat keinen Lauf erfasst."
+    },
+    "scores": {
+      "title": "Ergebnisse nach Liga",
+      "intro": "Der tägliche Ergebnisjob liest für jede Liga die Wikipedia-Artikel zu den Klubsaisons und speichert jede Liga, die ihre Prüfungen besteht; scheitert eine, stoppt das die anderen nicht. „Jetzt aktualisieren“ führt den Job nur für diese Liga aus. Wie „Aktualisierung anfordern“ auf der Seite der Datenfreigaben gilt das als Genehmigung der Freigabe, die er vorbereitet, aber nur, wenn die automatischen Prüfungen bestehen und der Zurückhalten-Schalter aus ist. WNBA, NWSL, PWHL und MLS werden von diesem Job nicht geladen.",
+      "limits": "Auf jeder Admin-Seite erscheint eine deutliche Warnung, wenn eine Liga fehlgeschlagen ist und seit {stale} Stunden nicht erfolgreich geladen wurde, wenn ein vor mehr als {overdue} Stunden begonnenes Spiel noch kein Ergebnis hat oder wenn seit {noRun} Stunden kein Lauf gestartet ist.",
+      "noSection": "Diese Momentaufnahme hat noch keinen Ergebnisabschnitt: Der Runner wurde noch nicht mit der Version neu gebaut, die ihn schreibt.",
+      "noRun": "Seit {hours} Stunden ist kein Lauf des täglichen Ergebnisjobs gestartet. Er sollte zweimal täglich laufen: den Job auf dem NAS prüfen.",
+      "running": "Ein Ergebnislauf ist im Gang.",
+      "open": "Eine Ergebnisanforderung ist offen: {league}, angefordert von {who} um {time}. Der Runner übernimmt sie innerhalb einer Minute; die Schaltflächen warten, bis sie endet.",
+      "allLeagues": "alle Ligen",
+      "col": {
+        "league": "Liga",
+        "status": "Status",
+        "lastGood": "Letzte erfolgreiche Ladung",
+        "waiting": "Gespielt, ohne Ergebnis",
+        "lastRun": "Letzter Lauf",
+        "update": "Aktualisieren"
+      },
+      "outcome": {
+        "ok": "ok",
+        "warning": "gespeichert, etwas ausgelassen",
+        "failed": "fehlgeschlagen",
+        "skipped": "übersprungen",
+        "unknown": "noch kein Lauf"
+      },
+      "flag": {
+        "stale": "Seit {hours} Stunden keine erfolgreiche Ladung.",
+        "staleNever": "In den letzten 30 Tagen keine erfolgreiche Ladung.",
+        "overdue": "{games} seit über {hours} Stunden ohne Ergebnis."
+      },
+      "noGood": "keine in den letzten 30 Tagen",
+      "goodAt": "{time} ({ago} vor der Momentaufnahme)",
+      "changedAt": "Neue Ergebnisse zuletzt gespeichert um {time}.",
+      "oldest": "Ältestes begann {time}.",
+      "game": "{date}: {away} bei {home}",
+      "noRunYet": "Der Job hat diese Liga noch nicht erfasst.",
+      "lastRun": "{time} ({ago} vor der Momentaufnahme)",
+      "leftOut": "Ausgelassen: {clubs}.",
+      "request": "Letzte Anforderung: {who}, {time}, {status}.",
+      "update": "{league} jetzt aktualisieren"
+    },
+    "msg": {
+      "league": {
+        "requested": "Angefordert: {league}-Ergebnisse. Der Runner übernimmt das innerhalb einer Minute; neu laden, um das Ergebnis zu sehen.",
+        "open": "Eine Ergebnisanforderung ist bereits offen. Bitte warten, bis sie endet.",
+        "recent": "Diese Liga wurde gerade eben aktualisiert. Bitte etwa zehn Minuten warten.",
+        "noMigration": "Die Produktion hat die Aktualisierung je Liga noch nicht (Migration 150)."
+      },
+      "requested": "Angefordert. Der Runner reagiert innerhalb einer Minute und schreibt eine neue Momentaufnahme; diese Seite aktualisiert sich selbst.",
+      "waiting": "Eine Anforderung dieser Art wartet bereits auf den Runner.",
+      "recent": "Das wurde gerade eben angefordert. Bitte ein, zwei Minuten warten.",
+      "refused": "Die Datenbank hat die Anforderung abgelehnt (höchstens 20 pro Stunde). Später erneut versuchen.",
+      "unanswered": "Die Datenbank hat nicht geantwortet, daher ist unklar, ob es geklappt hat. Seite neu laden.",
+      "origin": "Anforderung abgelehnt: Sie kam nicht von dieser Website.",
+      "notConfirmed": "Es wurde nichts getan: Die Aktion wurde nicht bestätigt. Die Schaltfläche erneut drücken und bestätigen.",
+      "invalid": "Diese Anforderung war ungültig."
+    },
+    "watchdog": {
+      "title": "Watchdog",
+      "intro": "Prüft einmal pro Minute die REST-API der Produktion. Nach wiederholten Fehlern lädt er den Schema-Cache neu und startet dann das Projekt neu.",
+      "probe": "Letzte Prüfung {time} ({ago} vor der Momentaufnahme): {result}.",
+      "up": "die API hat geantwortet",
+      "down": "die API hat nicht geantwortet",
+      "okAt": "Letzte erfolgreiche Prüfung {time}.",
+      "open": "Vorfall offen seit {since}: {probes} fehlgeschlagene Prüfungen, Schema neu geladen {reload}, Projekt neu gestartet {restart}.",
+      "last": "Letzter Vorfall: ab {since}, behoben {recovered}.",
+      "noIncident": "Kein Vorfall erfasst.",
+      "off": "Der Watchdog ist ausgeschaltet (WATCHDOG=0).",
+      "unknown": "Der Watchdog hat seinen Status noch nicht geschrieben."
+    },
+    "releases": {
+      "title": "Freigaben",
+      "counts": "{pending} warten auf Genehmigung, {approved} genehmigt, {running} laufen.",
+      "lastDone": "Letzte abgeschlossene Freigabe: {number} „{title}“ um {time}.",
+      "noneDone": "Noch keine Freigabe abgeschlossen.",
+      "lastFailed": "Letzte fehlgeschlagene Freigabe: {number} „{title}“ um {time}.",
+      "runner": "Runner-Code {sha}, folgt {ref}.",
+      "drift": "Letzter Abweichungsvergleich {time}. Die nächtliche Prüfung lief zuletzt am {day}."
+    },
+    "requests": {
+      "title": "Letzte Anforderungen",
+      "none": "Noch keine Anforderung gestellt."
+    },
+    "kind": {
+      "snapshot": "Jetzt aufnehmen",
+      "harvest_pause": "Harvester anhalten",
+      "harvest_resume": "Harvester fortsetzen"
+    },
+    "status": {
+      "queued": "wartend",
+      "done": "erledigt",
+      "failed": "fehlgeschlagen"
+    }
+  },
+  "adminNav": {
+    "aria": "Admin-Bereiche",
+    "data": "Daten",
+    "pending": "Ausstehend",
+    "history": "Verlauf",
+    "drift": "Abweichungen",
+    "settings": "Einstellungen",
+    "runs": "Läufe und Warnungen",
+    "people": "Personen und Logos",
+    "peopleSearch": "Personen",
+    "duplicates": "Dubletten",
+    "logos": "Logos",
+    "invites": "Einladungen",
+    "tickets": "Tickets",
+    "ticketBoard": "Ticket-Board",
+    "ops": "Betrieb",
+    "opsMachines": "Maschinen",
+    "sources": "Quellen"
+  },
+  "peopleAdmin": {
+    "title": "Personen",
+    "lede": "Alle Personen im Archiv, auch Athleten ohne Klubsaison. Ein Name mit Spielerseite verlinkt dorthin. Mögliche Dubletten bleiben im anderen Tab.",
+    "tabsAria": "Personenseiten",
+    "tabSearch": "Suche",
+    "tabReview": "Dubletten",
+    "q": {
+      "placeholder": "Name",
+      "aria": "Nach Namen suchen"
+    },
+    "sport": {
+      "placeholder": "Sportart (athletics, hockey…)",
+      "aria": "Sportart / Tätigkeit",
+      "other": "Sonstige / unbekannt"
+    },
+    "country": {
+      "placeholder": "Land (JM)",
+      "aria": "Ländercode"
+    },
+    "bornFrom": {
+      "placeholder": "Geboren ab",
+      "aria": "Geburtsjahr von"
+    },
+    "bornTo": {
+      "placeholder": "Geboren bis",
+      "aria": "Geburtsjahr bis"
+    },
+    "sportsAria": "Sportart / Tätigkeit",
+    "sportsMore": "Weitere Sportarten und Tätigkeiten ({n})",
+    "sports": {
+      "group": "Sportarten"
+    },
+    "activities": {
+      "group": "Weitere Tätigkeiten"
+    },
+    "roleAria": "Rolle",
+    "role": {
+      "player": "Spieler",
+      "coach": "Trainer",
+      "referee": "Schiedsrichter",
+      "executive": "Funktionär"
+    },
+    "born": {
+      "col": "Geboren – gestorben"
+    },
+    "seasons": {
+      "aria": "Klubsaisons",
+      "any": "Klubsaisons: egal",
+      "yes": "Mit Klubsaisons",
+      "no": "Ohne Klubsaisons",
+      "yesChip": "Klub",
+      "noChip": "Ohne Klub"
+    },
+    "dated": {
+      "aria": "Jahre: Klubsaisons, sonst Geburtsjahr",
+      "all": "Alle Personen",
+      "only": "Mit Jahren (aktiv oder geboren)"
+    },
+    "sourcesAria": "Quellen",
+    "source": {
+      "placeholder": "Quelle (wikidata…)",
+      "aria": "Quellencode",
+      "col": "Quelle"
+    },
+    "sourceToggle": "Nach Quelle filtern",
+    "sourceKey": {
+      "title": "Quellen auf dieser Seite",
+      "note": "Die Kurzbezeichnungen der Spalte „Quelle“ mit vollem Namen, Lizenz und Link jeder Quelle."
+    },
+    "submit": "Suchen",
+    "clear": "Löschen",
+    "idle": "Einen Namen eingeben oder einen Filter setzen und dann suchen. Eine Anfrage.",
+    "error": "Laden nicht möglich ({reason})",
+    "fallback": "Die eigene Suchansicht ist noch nicht eingerichtet; diese Liste ist eine reduzierte Ersatzansicht (ohne Sportart, QID und Quelle).",
+    "showing": "{shown} von {total} angezeigt (Seite {page} von {pages})",
+    "none": "Keine Person passt.",
+    "table": "Personen",
+    "pager": "Seiten",
+    "prev": "Zurück",
+    "next": "Weiter",
+    "reviewTitle": "Zu prüfende Personen",
+    "reviewLede": "Paare von Einträgen, deren Namen passen und denen nichts widerspricht, die aber auch nichts bestätigt: keine gemeinsame Saison, kein Geburtsdatum, keine andere Kennung. Sie sind nicht zusammengeführt. Einem Agenten sagen, welche Paare eine Person sind, dann führt er sie zusammen. Dieselbe Liste ist db/seed/person_review.csv.",
+    "reviewFilter": "Nach Art filtern",
+    "reviewSearch": "Name, Kennung oder Quelle suchen",
+    "reviewShowing": "{shown} von {total} angezeigt",
+    "reviewNone": "Keine Paare passen.",
+    "reviewTable": "Zu prüfende Personen"
+  }
+}

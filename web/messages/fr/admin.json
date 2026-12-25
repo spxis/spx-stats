@@ -1,4 +1,17 @@
 {
+  "live": {
+    "unofficial": "Non officiel",
+    "unofficialTitle": "Un résultat donné par les sources. Les archives n’ont pas encore réglé ce match.",
+    "inProgress": "En cours",
+    "single": "1 source",
+    "all": "{n} sources sur {m} concordent",
+    "partial": "{n} sources sur {m} concordent, {d} diffèrent",
+    "disputed": "Les sources ne concordent pas",
+    "outsideAgree": "Vérifications externes concordantes : {n}",
+    "outsideDiffer": "Vérifications externes divergentes : {n}",
+    "sourcesAria": "D’où vient ce résultat",
+    "fetched": "récupéré"
+  },
   "confirm": {
     "cancel": "Annuler",
     "changes": "Ce qui change",
@@ -119,6 +132,170 @@
     "noneInRange": "Aucune statistique pour ces saisons.",
     "rangeTotals": "Totaux pour ces saisons"
   },
+  "asrc": {
+    "title": "Sources de données et leurs niveaux",
+    "lede": "Toutes les sources que le projet peut lire, avec leur niveau, la note sur les conditions et le lien de preuve. Vert : les conditions permettent de conserver les données. Gris : aucune condition trouvée, sauvegarde ou contre-vérification seulement, récupérée une fois par jour et sur demande manuelle. Confirmation seulement : lue pour vérifier un résultat, jamais conservée. Rouge : jamais récupérée.",
+    "tier": {
+      "green": "Vert",
+      "grey": "Gris",
+      "red-confirm": "Confirmation seulement",
+      "red": "Rouge"
+    },
+    "greyArea": "Zone grise",
+    "greyAreaHint": "Aucune condition trouvée pour cette source. Sauvegarde ou contre-vérification seulement; à remplacer avec le temps par des données autorisées.",
+    "col": {
+      "source": "Source",
+      "tier": "Niveau",
+      "terms": "Note sur les conditions",
+      "limits": "Limites",
+      "leagues": "Ligues"
+    },
+    "evidence": "Preuve",
+    "noEvidence": "Aucun lien de preuve pour l’instant",
+    "checked": "Vérifié le {on} par {by}",
+    "keyNeeded": "Exige une clé",
+    "limits": "Une demande toutes les {seconds} s, au plus {cap} par jour",
+    "limitsSpacing": "Une demande toutes les {seconds} s",
+    "report": {
+      "title": "Présentes uniquement dans une source grise",
+      "lede": "Les lignes dont la seule source est grise, sans confirmation d’une source verte. Elles doivent être remplacées ou confirmées avec le temps par des données autorisées; la liste raccourcit à mesure. Les lignes elles-mêmes : db/review/grey_only_rows.sql.",
+      "none": "Rien ne provient uniquement d’une source grise.",
+      "missing": "Le rapport n’est pas encore dans cette base de données (migration 153).",
+      "col": {
+        "source": "Source grise",
+        "kinds": "Lignes par type",
+        "total": "Lignes"
+      }
+    }
+  },
+  "runs": {
+    "greyArea": "Sources en zone grise dans cette exécution : {names}",
+    "title": "Journal d’exécution",
+    "lede": "Tout ce qui s’automatise chaque jour et les décisions humaines qui l’entourent : la tâche des pointages, le moissonneur, l’export vers Dropbox, les versions et leurs approbations, les déploiements et les étapes DS1. Le journal est conservé dans Turso; les tâches y écrivent elles-mêmes.",
+    "notConfigured": "Le journal d’exécution n’est pas configuré pour ce site (TURSO_DATABASE_URL est absente).",
+    "unavailable": "Impossible de lire le journal d’exécution : {reason}",
+    "empty": "Le journal est encore vide. Les tâches y écriront à leur prochaine exécution.",
+    "noMatch": "Aucune entrée ne correspond à ces filtres.",
+    "daily": {
+      "title": "Est-ce que ça a tourné?",
+      "lede": "Chaque tâche censée s’exécuter d’elle-même, et si elle l’a fait ce jour-là (UTC). Une tâche absente est MANQUÉE.",
+      "day": "Jour : {day}",
+      "prev": "Jour précédent",
+      "next": "Jour suivant",
+      "today": "Aujourd’hui",
+      "col": {
+        "job": "Tâche",
+        "state": "État",
+        "runs": "Exécutions",
+        "last": "Dernière exécution"
+      }
+    },
+    "state": {
+      "ran": "exécutée",
+      "failed": "ÉCHEC",
+      "warning": "exécutée, avec des avertissements",
+      "missed": "MANQUÉE",
+      "due-later": "pas encore due",
+      "running": "en cours"
+    },
+    "expect": {
+      "daily": "une fois par jour, avant {time} UTC",
+      "every": "au moins toutes les {hours} heures"
+    },
+    "timeline": {
+      "title": "Chronologie"
+    },
+    "filter": {
+      "kind": "Type",
+      "job": "Tâche",
+      "outcome": "Issue",
+      "from": "Du",
+      "to": "Au",
+      "any": "Tous",
+      "apply": "Filtrer",
+      "reset": "Réinitialiser"
+    },
+    "kind": {
+      "job": "Tâche automatisée",
+      "data": "Chargement de données",
+      "release": "Version",
+      "approval": "Approbation",
+      "deploy": "Déploiement",
+      "ops": "Exploitation"
+    },
+    "outcome": {
+      "ok": "ok",
+      "warning": "avertissement",
+      "failed": "échec",
+      "skipped": "ignorée",
+      "running": "en cours"
+    },
+    "col": {
+      "started": "Début",
+      "kind": "Type",
+      "job": "Tâche",
+      "outcome": "Issue",
+      "summary": "Ce qui s’est passé",
+      "duration": "Durée",
+      "counts": "Nombres"
+    },
+    "page": {
+      "newer": "Plus récentes",
+      "older": "Plus anciennes",
+      "n": "Page {page}"
+    },
+    "seconds": "{n} s",
+    "detail": {
+      "title": "Exécution : {job}",
+      "back": "Toutes les exécutions",
+      "notFound": "Cette entrée n’est pas dans le journal (elle a peut-être été retirée après un an).",
+      "facts": "Faits",
+      "started": "Début",
+      "finished": "Fin",
+      "running": "Aucune fin consignée (toujours en cours, ou interrompue)",
+      "actor": "Qui ou quoi",
+      "host": "Où",
+      "ref": "Commit",
+      "scope": "Portée",
+      "summary": "Résumé",
+      "counts": "Nombres",
+      "links": "Produits",
+      "items": "Par ligue, table ou étape",
+      "itemsNone": "Cette entrée n’a aucune étape.",
+      "detail": "Détail",
+      "detailGone": "Le détail d’une entrée est conservé 90 jours; la ligne ci-dessus reste un an.",
+      "release": "Version {number} sur /admin/data"
+    },
+    "item": {
+      "col": {
+        "name": "Étape",
+        "outcome": "Issue",
+        "summary": "Ce qui s’est passé"
+      }
+    },
+    "alert": {
+      "title": "Alertes pour les admins",
+      "open": "Ouverte",
+      "resolved": "Réglée depuis; disparaît après 3 jours",
+      "when": "Première {first}, dernière {last}, signalée {repeats}×.",
+      "resolvedAt": "Réglée {time}.",
+      "dismiss": "Ignorer",
+      "dismissAll": "Tout ignorer",
+      "cannotDismiss": "Pour ignorer, le site a besoin de TURSO_RUNLOG_TOKEN (un jeton Turso avec droit d’écriture). Il n’est pas défini : ces alertes restent donc jusqu’à ce qu’il le soit.",
+      "unreadable": "Impossible de lire les alertes : il se peut qu’aucune ne soit affichée.",
+      "link": "Ouvrir le journal d’exécution"
+    }
+  },
+  "db": {
+    "chip": {
+      "production": "Production (Supabase)",
+      "turso": "Turso",
+      "ds1": "DS1",
+      "ds1Snapshot": "Instantané de DS1",
+      "snapshot": "Instantané dans le code",
+      "board": "Tableau Sumilabu"
+    }
+  },
   "ops": {
     "title": "Exploitation : le côté DS1",
     "lede": "Un coup d’œil très interne sur les machines derrière le site : le moissonneur, la sauvegarde Dropbox, la concordance entre DS1 et la production, la tâche quotidienne des pointages, le chien de garde et les versions. L’exécuteur à côté de DS1 envoie un instantané environ aux 15 minutes; cette page ne parle jamais à DS1.",
@@ -161,6 +338,10 @@
       "dailyFailed": "La dernière exécution quotidienne des pointages a échoué.",
       "dailyStale": "La tâche quotidienne des pointages a démarré pour la dernière fois {hours} heures avant l’instantané.",
       "dailyNever": "La tâche quotidienne des pointages n’a enregistré aucune exécution.",
+      "scoresStale": "Les pointages de la {league} ont échoué et n’ont pas été chargés correctement depuis {hours} heures.",
+      "scoresStaleNever": "Les pointages de la {league} ont échoué et n’ont eu aucun chargement réussi depuis 30 jours.",
+      "scoresOverdue": "{league} : {count} matchs ont commencé il y a plus de {hours} heures et n’ont toujours pas de pointage.",
+      "scoresNoRun": "La tâche quotidienne des pointages n’a lancé aucune exécution depuis {hours} heures. Elle devrait tourner deux fois par jour.",
       "watchdogOpen": "L’API de production est en panne : {probes} sondes en échec dans cet incident.",
       "watchdogSilent": "Le chien de garde n’a pas sondé l’API depuis {minutes} minutes.",
       "watchdogOff": "Le chien de garde est désactivé.",
@@ -259,6 +440,46 @@
       "noRelease": "Aucune version de pointages quotidiens pour l’instant.",
       "never": "La tâche n’a enregistré aucune exécution."
     },
+    "scores": {
+      "title": "Pointages par ligue",
+      "intro": "La tâche quotidienne des pointages lit, pour chaque ligue, les articles de Wikipédia sur les saisons des clubs et enregistre chaque ligue qui réussit ses vérifications; l’échec d’une ligue n’arrête pas les autres. « Mettre à jour » lance la tâche pour cette ligue seule. Comme « Demander la mise à jour » sur la page des versions de données, cela vaut approbation de la version préparée, mais seulement si les vérifications automatiques réussissent et que la mise en attente est désactivée. La WNBA, la NWSL, la LPHF et la MLS ne sont pas chargées par cette tâche.",
+      "limits": "Une alerte bien visible apparaît sur chaque page d’administration quand une ligue a échoué et n’a eu aucun chargement réussi depuis {stale} heures, quand un match commencé il y a plus de {overdue} heures n’a toujours pas de pointage, ou quand aucune exécution n’a démarré depuis {noRun} heures.",
+      "noSection": "Cet instantané n’a pas encore de section des pointages : l’exécuteur n’a pas été reconstruit avec la version qui l’écrit.",
+      "noRun": "Aucune exécution de la tâche quotidienne des pointages n’a démarré depuis {hours} heures. Elle devrait tourner deux fois par jour : vérifiez la tâche sur le NAS.",
+      "running": "Une mise à jour des pointages est en cours.",
+      "open": "Une demande de pointages est ouverte : {league}, demandée par {who} à {time}. L’exécuteur la prend en charge dans la minute; les boutons attendent qu’elle se termine.",
+      "allLeagues": "toutes les ligues",
+      "col": {
+        "league": "Ligue",
+        "status": "Statut",
+        "lastGood": "Dernier chargement réussi",
+        "waiting": "Joués, sans pointage",
+        "lastRun": "Dernière exécution",
+        "update": "Mise à jour"
+      },
+      "outcome": {
+        "ok": "ok",
+        "warning": "enregistré, avec des omissions",
+        "failed": "échec",
+        "skipped": "ignorée",
+        "unknown": "aucune exécution pour l’instant"
+      },
+      "flag": {
+        "stale": "Aucun chargement réussi depuis {hours} heures.",
+        "staleNever": "Aucun chargement réussi depuis 30 jours.",
+        "overdue": "{games} sans pointage depuis plus de {hours} heures."
+      },
+      "noGood": "aucun depuis 30 jours",
+      "goodAt": "{time} ({ago} avant l’instantané)",
+      "changedAt": "Nouveaux pointages enregistrés pour la dernière fois à {time}.",
+      "oldest": "Le plus ancien a commencé à {time}.",
+      "game": "{date} : {away} à {home}",
+      "noRunYet": "La tâche n’a encore rien consigné pour cette ligue.",
+      "lastRun": "{time} ({ago} avant l’instantané)",
+      "leftOut": "Omis : {clubs}.",
+      "request": "Dernière demande : {who}, {time}, {status}.",
+      "update": "Mettre à jour la {league}"
+    },
     "watchdog": {
       "title": "Chien de garde",
       "intro": "Sonde l’API REST de la production une fois par minute. Après des échecs répétés, il recharge le cache du schéma, puis redémarre le projet.",
@@ -296,6 +517,12 @@
       "failed": "échouée"
     },
     "msg": {
+      "league": {
+        "requested": "Demandé : pointages de la {league}. L’exécuteur s’en charge dans la minute; rechargez pour voir le résultat.",
+        "open": "Une demande de pointages est déjà ouverte. Attendez qu’elle se termine.",
+        "recent": "Cette ligue vient d’être mise à jour. Attendez environ dix minutes.",
+        "noMigration": "La production n’a pas encore la mise à jour par ligue (migration 150)."
+      },
       "requested": "Demande envoyée. L’exécuteur agit dans la minute et écrit un nouvel instantané; cette page se met à jour d’elle-même.",
       "waiting": "Une demande de ce type attend déjà l’exécuteur.",
       "recent": "Cette demande vient d’être faite. Attendez une minute ou deux.",
@@ -307,7 +534,23 @@
     }
   },
   "adminNav": {
-    "ticketBoard": "Ticket board"
+    "aria": "Sections d’administration",
+    "data": "Données",
+    "pending": "En attente",
+    "history": "Historique",
+    "drift": "Écarts",
+    "settings": "Réglages",
+    "runs": "Exécutions et alertes",
+    "people": "Personnes et logos",
+    "peopleSearch": "Personnes",
+    "duplicates": "Doublons",
+    "logos": "Logos",
+    "invites": "Invitations",
+    "tickets": "Billets",
+    "ticketBoard": "Ticket board",
+    "ops": "Exploitation",
+    "opsMachines": "Machines",
+    "sources": "Sources"
   },
   "peopleAdmin": {
     "title": "Personnes",
