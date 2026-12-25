@@ -1,0 +1,608 @@
+{
+  "tip": {
+    "champion": "Meister: {team}"
+  },
+  "count": {
+    "trophies": "{n, plural, one {{count} Trophäe} other {{count} Trophäen}}",
+    "players": "{n, plural, one {{count} Spieler} other {{count} Spieler}}",
+    "seasons": "{n, plural, one {{count} Saison} other {{count} Saisons}}",
+    "champions": "{n, plural, one {{count} Meister} other {{count} Meister}}",
+    "championships": "{n, plural, one {{count} Meisterschaft} other {{count} Meisterschaften}}",
+    "games": "{n, plural, one {{count} Spiel} other {{count} Spiele}}",
+    "regularGames": "{n, plural, one {{count} Hauptrundenspiel} other {{count} Hauptrundenspiele}}",
+    "regularSeasons": "{n, plural, one {{count} Hauptrunde} other {{count} Hauptrunden}}",
+    "franchises": "{n, plural, one {{count} Franchise} other {{count} Franchises}}",
+    "awards": "{n, plural, one {{count} Auszeichnung} other {{count} Auszeichnungen}}",
+    "awardWinners": "{n, plural, one {{count} Preisträger} other {{count} Preisträger}}",
+    "winners": "{n, plural, one {{count} Sieger} other {{count} Sieger}}",
+    "clubs": "{n, plural, one {{count} Klub} other {{count} Klubs}}",
+    "teams": "{n, plural, one {{count} Team} other {{count} Teams}}",
+    "cities": "{n, plural, one {{count} Stadt} other {{count} Städte}}",
+    "venues": "{n, plural, one {{count} Spielstätte} other {{count} Spielstätten}}",
+    "tournaments": "{n, plural, one {{count} Turnier} other {{count} Turniere}}",
+    "matches": "{n, plural, one {{count} Spiel} other {{count} Spiele}}",
+    "countries": "{n, plural, one {{count} Land} other {{count} Länder}}",
+    "playerSeasons": "{n, plural, one {{count} Spielersaison} other {{count} Spielersaisons}}"
+  },
+  "source": {
+    "derived": "Aus Ergebnissen",
+    "editorial": "Redaktionell"
+  },
+  "league": {
+    "otherLeagues": "Weitere Ligen",
+    "ledeTables": "{seasons} erfasst, mit Abschlusstabellen und Playoffs. Erfasst: {champions}.",
+    "naNote": "Die Major League Baseball erkennt die National Association nicht als Major League an. Deren Saisons werden getrennt von der MLB geführt und zählen nie in deren Rekorden.",
+    "otherNote": "Ligen, die neben oder vor der {league} spielten. Ihre Bilanzen werden getrennt geführt und zählen nie zu denen der {league}.",
+    "familyNav": "Verwandte Ligen",
+    "familyNote": "Weitere Ligen aus der Familie {family}.",
+    "sport": {
+      "hockey": "Eishockey",
+      "basketball": "Basketball",
+      "baseball": "Baseball",
+      "football": "Football",
+      "soccer": "Fußball"
+    },
+    "metaDesc": "{league}: Saisons, Tabellen, Meister und Auszeichnungen – {seasons} erfasst, {champions}.",
+    "lede": "{seasons} erfasst, {withGames} mit Spielen. Erfasst: {champions}.",
+    "seasons": "Saisons",
+    "seasonTip": "{finals} von {games} mit Ergebnis",
+    "awardsOnly": "Nur Auszeichnungen",
+    "barsTitle": "Spiele und Ergebnisse nach Saison",
+    "withResult": "Mit Ergebnis",
+    "heldNoResult": "Ausgetragen, ohne Ergebnis",
+    "champions": "Meister",
+    "noChampions": "Noch keine Meister erfasst.",
+    "alignmentLink": "Conferences und Divisions im Lauf der Jahre"
+  },
+  "hockey": {
+    "more": "Mehr Eishockey",
+    "eyebrow": "Eishockey",
+    "metaDesc": "Eishockey jenseits der NHL, Liga für Liga: Tabellen, Playoffs und Meister der unterklassigen und anderen Eishockeyligen im Archiv.",
+    "lede": "Eishockey jenseits der NHL, Liga für Liga. Jede Liga führt eigene Bilanzen, die nie zu denen der NHL gezählt werden.",
+    "level": {
+      "minor": "Profiligen unterhalb der NHL",
+      "junior": "Juniorenligen",
+      "defunct": "Aufgelöste Ligen"
+    },
+    "levelNote": {
+      "minor": "Profiligen unterhalb der NHL. Viele ihrer Klubs sind Partner eines NHL-Klubs, der Spieler abstellt und zurückholt.",
+      "junior": "Ligen für Spieler im Juniorenalter.",
+      "defunct": "Ligen, die nicht mehr bestehen."
+    },
+    "leagueRow": "{years} · {seasons} · {champions}",
+    "latestChampion": "Letzter Meister: {team} ({season})",
+    "nhlNote": "Die NHL und die Ligen, die neben oder vor ihr spielten, stehen auf der NHL-Seite.",
+    "nhlLink": "National Hockey League",
+    "crumbs": "Mehr Eishockey",
+    "nav": "Eishockey jenseits der NHL",
+    "moreNote": "Die unterklassigen und Juniorenligen, von der AHL abwärts, stehen auf der Seite „Mehr Eishockey“.",
+    "leagues": "Ligen unter „Mehr Eishockey“"
+  },
+  "football": {
+    "eyebrow": "Football",
+    "title": "Football",
+    "metaDesc": "Football im Archiv, Liga für Liga: die NFL mit AFL und AAFC, College Football und die CFL, jede mit eigenen Saisons, Tabellen und Meistern.",
+    "lede": "Football, Liga für Liga. Jede Liga führt eigene Bilanzen, die nie zu denen einer anderen gezählt werden.",
+    "leagues": "Ligen",
+    "rivals": "Konkurrenz- und Vorgängerligen der {league}, mit eigenen Bilanzen:"
+  },
+  "list": {
+    "filtered": "{title}, gefiltert: {filters}"
+  },
+  "titles": {
+    "col": "Titel",
+    "career": "Mit einem Team gewonnene Meisterschaften in der ganzen Karriere. Dieselbe Zahl wie auf der Spielerseite.",
+    "decade": "{decade}er",
+    "none": "Keine Meisterschaft",
+    "aria": "Meisterschaften nach Jahrzehnt, nach Liga gestapelt"
+  },
+  "home": {
+    "title": "Jedes Spiel, jeder Meister",
+    "lede": "Ergebnisse, Tabellen, Meister und Auszeichnungen aus Eishockey, Basketball, Baseball, Football und Fußball, aufgebaut aus dem SPX-Archiv von 1997–2013 und ergänzt aus offenen Quellen. Jedes Ergebnis nennt seine Herkunft.",
+    "games": "Spiele",
+    "results": "Ergebnisse",
+    "confirmed": "Durch eine zweite Quelle bestätigt",
+    "lines": "Wettlinien",
+    "winners": "Preisträger",
+    "franchises": "Franchises",
+    "players": "Spieler",
+    "archiveTitle": "Was das Archiv enthält",
+    "archiveNote": "Jedes Quadrat ist eine Saison, getönt nach dem Anteil der Spiele mit Ergebnis. Ein Klick öffnet sie.",
+    "archiveChips": "Ein kleineres Quadrat unter einem Jahr ist eine andere Liga der Familie, die in diesem Jahr gespielt hat.",
+    "span": "{from}–{to} · {seasons}",
+    "noGames": "Noch keine Spiele",
+    "champion": "Meister {season}: {team}",
+    "familyMore": "Weitere Ligen dieser Familie"
+  },
+  "archive": {
+    "grow": "Ausklappen",
+    "collapse": "Einklappen",
+    "growAria": "Jede Liga in eigener Zeile zeigen",
+    "collapseAria": "Verwandte Ligen in einer Zeile zusammenfassen"
+  },
+  "heatmap": {
+    "aria": "Anteil der Spiele mit Ergebnis, nach Liga und Saison",
+    "share": "{finals} von {games} Hauptrundenspielen mit Ergebnis",
+    "none": "Noch keine Spiele ausgetragen"
+  },
+  "history": {
+    "title": "Heute in der {sport}-Geschichte",
+    "sources": "Quellen: {list}.",
+    "credit": "Fakten: {meigen}. Kalenderseite: {koyomi}."
+  },
+  "champs": {
+    "aria": "Letzte Meister, meiste Titel und letzte Titelverteidigung",
+    "recent": "Meister {season}",
+    "most": "Meiste Titel",
+    "repeat": "Titelverteidigung",
+    "repeatTwo": "{from} und {to}",
+    "repeatRun": "{n}-mal in Folge, {from} bis {to}"
+  },
+  "season": {
+    "metaLead": "{league}-Saison {label}: Tabellen, Ergebnisse und Auszeichnungen",
+    "metaGames": "{games}, {finals} mit Ergebnis",
+    "metaTitle": "{league}-Saison {label}",
+    "title": "Saison {label}",
+    "lede": "{games}, {finals} mit Ergebnis.",
+    "otherSeasons": "Weitere Saisons",
+    "standings": "Tabelle",
+    "standingsNote": "{basis}. Eine Spalte anklicken zum Sortieren. Die Zahl der Spiele öffnet die ganze Saison des Teams.",
+    "basisSpx": "Wie von SPX veröffentlicht",
+    "basisSource": "Wie von {source} veröffentlicht",
+    "basisDerived": "Aus den Endergebnissen errechnet",
+    "basisMixed": "{teams}: aus den Endergebnissen errechnet, weil die veröffentlichte Tabelle Spiele auslässt oder ihnen widerspricht.",
+    "winner": "Meister",
+    "notAwarded": "Nicht vergeben",
+    "defending": "Titelverteidiger",
+    "defendingMany": "{n}X-Titelverteidiger",
+    "wonTitle": "Gewann den Titel {season}",
+    "teamGames": "Alle Spiele von {team} in {label}",
+    "awards": "Auszeichnungen",
+    "games": "Spiele",
+    "asOf": "Stand: {date}",
+    "backFinal": "Zurück zur Abschlusstabelle",
+    "showUnplayed": "Teams ohne Spiel anzeigen",
+    "hideUnplayed": "Teams ohne Spiel ausblenden",
+    "basisAsOf": "Aus den Endergebnissen bis zu diesem Tag errechnet",
+    "dateLate": "Dieses Datum liegt am oder nach dem letzten Spieltag; dies ist daher die Abschlusstabelle.",
+    "dateMissing": "Tabellen nach Datum sind noch nicht verfügbar; dies ist daher die Abschlusstabelle.",
+    "starts": "Saisonstart am {date}.",
+    "noSchedule": "Spielplan noch nicht veröffentlicht.",
+    "tableOnly": "Für diese Saison liegt die Abschlusstabelle vor; die Quellen geben keine Ergebnisse der einzelnen Spiele an.",
+    "tableAndPlayoffs": "Für diese Saison liegen Abschlusstabelle und Playoffs vor; die Quellen geben keine Ergebnisse der Hauptrundenspiele an.",
+    "cupTitle": "Stanley-Cup-Finale",
+    "cupNote": "{team}, Meister der {league}, spielte im Frühjahr nach dieser Saison um den Stanley Cup.",
+    "standingsNone": "Noch wurden keine Spiele ausgetragen, daher steht jeder Klub bei 0-0. Eine Spalte anklicken zum Sortieren.",
+    "wildCardNote": "Wild Cards: die zwei besten Klubs außerhalb der ersten drei jeder Division, nach Punkten, dann Siegen, dann Tordifferenz.",
+    "bestHome": "Bestes Heimteam",
+    "bestRoad": "Bestes Auswärtsteam",
+    "mapNote": "{n} von {total} Teams verortet, jeweils an der Spielstätte der Saison {season}. Ein Punkt öffnet die Saison des Teams.",
+    "weekLive": "Spiele dieser Woche",
+    "weekPast": "Playoff-Woche",
+    "weekFull": "Alle Ergebnisse dieses Tages",
+    "weekFirst": "Woche des Saisonauftakts",
+    "weekLast": "Letzte Spielwoche",
+    "weekCalendar": "Spiele dieser Woche"
+  },
+  "winline": {
+    "none": "Noch keine vollständigen Saisons mit Ergebnissen.",
+    "aria": "Siegquote nach Saison",
+    "share": "Siegquote {share}",
+    "won": "Meisterschaft gewonnen"
+  },
+  "margin": {
+    "none": "Für dieses Team gibt es noch keine Punktezahlen.",
+    "aria": "Erzielte minus kassierte Punkte pro Spiel, nach Saison",
+    "perGame": "{value} pro Spiel",
+    "detail": "{pf} erzielt, {pa} kassiert in {gp} Spielen"
+  },
+  "rank": {
+    "one": "{n}.",
+    "two": "{n}.",
+    "few": "{n}.",
+    "other": "{n}."
+  },
+  "glance": {
+    "title": "Die Saison auf einen Blick",
+    "record": "Bilanz {season}",
+    "homeRoad": "Heim und auswärts",
+    "homeRoadNote": "Alle Spiele mit Ergebnis im unter „Spiele“ gewählten Saisonabschnitt, Heim und Auswärts nebeneinander.",
+    "running": "Siege minus Niederlagen, Spiel für Spiel",
+    "recordHome": "Heimbilanz {season}",
+    "recordRoad": "Auswärtsbilanz {season}"
+  },
+  "teamgames": {
+    "title": "Spiele",
+    "note": "{games}, {finals} mit Ergebnis. Eine Spalte anklicken zum Sortieren."
+  },
+  "teamcal": {
+    "title": "Kalender",
+    "note": "Grüne Tage sind Siege, rote Niederlagen. Einen Tag wählen, um sein Spiel zu sehen."
+  },
+  "running": {
+    "none": "Nicht genug Ergebnisse für eine Linie.",
+    "aria": "Siege minus Niederlagen nach jedem Spiel der Saison",
+    "game": "Spiel {n}, {date}",
+    "vs": "{res} {mine}–{theirs} gegen {opp}",
+    "at": "{res} {mine}–{theirs} bei {opp}",
+    "record": "Bilanz {rec}",
+    "over": "{diff} Spiele über .500 · Siegquote {share}"
+  },
+  "split": {
+    "home": "Heim",
+    "road": "Auswärts",
+    "aria": "Siege und Niederlagen daheim und auswärts",
+    "ga": "Tore und Assists",
+    "wl": "Siege und Niederlagen",
+    "hits": "Arten von Hits",
+    "single": "Singles",
+    "pass": "Angekommene und nicht angekommene Pässe",
+    "tackles": "Solo- und assistierte Tackles"
+  },
+  "phase": {
+    "regular": "Hauptrunde",
+    "playoffs": "Playoffs",
+    "all": "Alle",
+    "aria": "Saisonabschnitt",
+    "preseason": "Vorbereitung",
+    "allStar": "All-Star"
+  },
+  "games": {
+    "team": "Team",
+    "titleTeam": "Spiele – {team}",
+    "allTeams": "Alle Teams",
+    "none": "Keine Spiele für diese Auswahl.",
+    "allGroups": "Die Auswahl von Conference und Division gilt für Turnierbaum und Tabelle; diese Liste zeigt alle Spiele."
+  },
+  "col": {
+    "season": "Saison",
+    "champion": "Meister",
+    "final": "Finale",
+    "source": "Quelle",
+    "team": "Team",
+    "confDiv": "Conference / Division",
+    "leagueDiv": "League / Division",
+    "gp": "Sp.",
+    "gpTeamTitle": "Absolvierte Spiele; öffnet die ganze Saison des Teams",
+    "gpSeasonTitle": "Absolvierte Spiele; öffnet alle Spiele dieser Saison",
+    "w": "S",
+    "l": "N",
+    "t": "U",
+    "otl": "OTN",
+    "pts": "Pkt.",
+    "for": "Für",
+    "against": "Gegen",
+    "pf": "PF",
+    "pa": "PA",
+    "home": "Heim",
+    "road": "Ausw.",
+    "pct": "Quote",
+    "name": "Name",
+    "from": "Von",
+    "until": "Bis",
+    "venue": "Spielstätte",
+    "location": "Ort",
+    "gameNo": "#",
+    "gameNoTitle": "Spielnummer wie in der Grafik Siege minus Niederlagen",
+    "date": "Datum",
+    "ha": "H/A",
+    "haTitle": "Heim oder auswärts",
+    "opponent": "Gegner",
+    "score": "Ergebnis",
+    "scoreTitle": "Dieses Team zuerst. Sortiert nach Differenz.",
+    "wlt": "S/N/U",
+    "result": "Ausgang",
+    "ot": "OT",
+    "extras": "Extra",
+    "otTitle": "Ging in die Verlängerung",
+    "extrasTitle": "Ging in Extra-Innings",
+    "record": "Bilanz",
+    "recordTitle": "Bilanz nach dem Spiel, innerhalb des Saisonabschnitts",
+    "years": "Jahre",
+    "diff": "Diff.",
+    "share": "Anteil",
+    "titles": "Titel",
+    "playoffs": "Playoffs",
+    "best": "Beste Saison",
+    "worst": "Schwächste Saison",
+    "trend": "Trend",
+    "series": "Serie",
+    "role": "Funktion",
+    "award": "Auszeichnung",
+    "note": "Notiz",
+    "to": "Bis",
+    "league": "Liga",
+    "wonBy": "Gewonnen von",
+    "seasons": "Saisons",
+    "conference": "Conference",
+    "division": "Division",
+    "country": "Land"
+  },
+  "loc": {
+    "home": "Heim",
+    "away": "Auswärts",
+    "aria": "Heim oder auswärts",
+    "all": "Alle Spiele",
+    "road": "Auswärts"
+  },
+  "result": {
+    "w": "S",
+    "l": "N",
+    "t": "U",
+    "otl": "OTN",
+    "aria": "Ausgang",
+    "all": "Alle Ausgänge",
+    "win": "Siege",
+    "loss": "Niederlagen",
+    "tie": "Unentschieden",
+    "lostOt": "OT-Niederlagen"
+  },
+  "record": {
+    "wins": "Siege",
+    "losses": "Niederlagen",
+    "ties": "Unentschieden",
+    "otLosses": "OT-Niederlagen"
+  },
+  "unit": {
+    "goals": "Tore",
+    "points": "Punkte",
+    "runs": "Runs"
+  },
+  "chart": {
+    "noResults": "Noch keine Ergebnisse."
+  },
+  "donut": {
+    "share": "Siegquote",
+    "tip": "{n} von {total} Spielen ({pct})",
+    "centreOf": "von {total} · {pct}"
+  },
+  "verdict": {
+    "sub": "Siegquote {home} daheim, {road} auswärts.",
+    "same": "Daheim und auswärts gleich",
+    "betterHome": "Daheim um {by} besser",
+    "betterRoad": "Auswärts um {by} besser"
+  },
+  "filter": {
+    "month": "Monat",
+    "all": "Alle",
+    "jumpDate": "Zu einem Datum springen",
+    "pickDate": "Datum wählen"
+  },
+  "flag": {
+    "of": "Flagge: {name}"
+  },
+  "address": {
+    "credit": "Adressen formatiert mit {link}.",
+    "openMap": "{address} auf Google Maps (öffnet in neuem Tab)"
+  },
+  "venues": {
+    "tabs": "Karte der Spielstätten",
+    "tabLeague": "Spielstätten der Liga",
+    "tabHistory": "Frühere Spielstätten",
+    "team": "Team",
+    "mapTitle": "Heimspielstätten, {league}",
+    "leagueNote": "{n} Heimspielstätten der {league}, {season}. Ein Punkt zeigt Team und Spielstätte.",
+    "historyNote": "{n} Heimspielstätten dieses Teams mit den Nutzungsjahren.",
+    "wikipedia": "Wikipedia",
+    "seats": "{n} Plätze",
+    "opened": "eröffnet {year}",
+    "roofRetractable": "verschließbares Dach",
+    "roofDome": "Kuppeldach",
+    "demolished": "abgerissen",
+    "owner": "Eigentümer: {owner}",
+    "now": "Heute {name}"
+  },
+  "tmap": {
+    "venueOpen": "{venue} auf der Karte zeigen",
+    "note": "{n} von {total} Teams verortet, jeweils an der Spielstätte der Saison {season}. Ein Punkt oder die Auswahl eines Teams oben zeigt seine Spielstätte.",
+    "openPage": "{name}, {season} öffnen"
+  },
+  "poskey": {
+    "title": "Legende der Positionen",
+    "note": "Alle Abkürzungen dieser Seite und ihre Bedeutung. Einen Code überfahren oder ansteuern, um den Namen zu sehen."
+  },
+  "noseason": {
+    "league": "Keine Saison",
+    "team": "Nicht gespielt",
+    "awards": "Nur Auszeichnungen"
+  },
+  "coach": {
+    "factSeasons": "Saisons als Cheftrainer",
+    "factClubs": "Klubs",
+    "factTitles": "Meisterschaften als Trainer",
+    "factAwards": "Trainerpreise",
+    "awards": "Trainerauszeichnungen",
+    "note": "Cheftrainer aus der englischsprachigen Wikipedia (CC BY-SA 4.0), Retrosheet und nflverse; im Baseball der Manager. Die Bilanz ist die des Klubs in den Saisons, in denen er alleiniger Cheftrainer war.",
+    "noteShared": "* In manchen Saisons dieser Station teilte er das Amt mit einem anderen Cheftrainer; sie zählen nicht in der Bilanz.",
+    "notePlayoffs": "Als Playoffs gelten die erfassten Spiele und Serien der Saisons, für die das Archiv ihn als Cheftrainer ausweisen kann."
+  },
+  "awards": {
+    "title": "Auszeichnungen",
+    "badgePlayer": "Spieler",
+    "badgeTeam": "Team",
+    "teamNote": "{awards} für das Team und seine Spieler während ihrer Zeit dort, neueste zuerst. Eine Spalte anklicken zum Sortieren.",
+    "bySeason": "Auszeichnungen nach Saison",
+    "bySeasonNote": "{winners} in {seasons}. Jede Spalte ist eine Auszeichnung; ein Klick auf eine Spalte sortiert nach ihren Gewinnern. Namen öffnen den Spieler.",
+    "openSeason": "Die Saison mit allen Preisträgern öffnen"
+  },
+  "view": {
+    "league": "Liga",
+    "conference": "Conference",
+    "division": "Division",
+    "wildcard": "Wild Card",
+    "aria": "Tabellenansicht",
+    "subAria": "Tabelle auf eine Gruppe eingrenzen",
+    "subAll": "Alle"
+  },
+  "bracket": {
+    "today": "Heute",
+    "todayTitle": "Spiel heute"
+  },
+  "group": {
+    "notPlaced": "Nicht zugeordnet",
+    "topThree": "{conference}, erste drei",
+    "wildCard": "Wild Card",
+    "outside": "Außerhalb der Plätze"
+  },
+  "align": {
+    "joined": "beigetreten: {to}",
+    "noDivisions": "Keine Divisions",
+    "noConference": "Keine Conference",
+    "timelineAria": "Wann es jede Conference und Division der {league} gab, {from} bis {to}",
+    "span": "{from} bis {to}",
+    "seasonClubs": "{season}: {clubs}",
+    "movedIn": "Zugezogen: {clubs}",
+    "barTitle": "{label}, {from} bis {to}",
+    "title": "Conferences und Divisions",
+    "metaTitle": "{league}: Conferences und Divisions",
+    "metaDesc": "Die Einteilung der {league}, Saison für Saison: ihre Conferences und Divisions, wer darin spielte und wann Klubs wechselten oder Divisions entstanden, umbenannt oder zusammengelegt wurden.",
+    "lede": "Die Einteilung der {league}, Saison für Saison: wer in welcher Conference und Division spielte und wann Divisions entstanden, umbenannt oder zusammengelegt wurden und Klubs wechselten.",
+    "ledeNone": "Für die {league} ist noch keine Conference oder Division erfasst.",
+    "throughYears": "Im Lauf der Jahre",
+    "timelineNote": "Ein Balken je Conference und Division über die Saisons, in denen es sie gab. Ein Ring markiert eine Saison, in der Klubs hinzukamen. Ein Klick auf einen Balken öffnet diese Saison unten. Auf schmalen Bildschirmen seitwärts scrollen.",
+    "asTable": "Dasselbe als Tabelle",
+    "standingsThat": "Tabelle der Saison",
+    "whatChanged": "Änderungen {label}",
+    "noChanges": "Jeder Klub war dort, wo er in der Vorsaison war.",
+    "lastPlaced": " (zuletzt eingeordnet {season})",
+    "teamTitle": "Conference und Division",
+    "teamAlways": "Immer am selben Platz.",
+    "changes": "{n, plural, one {{count} Wechsel der Zuordnung, neueste zuerst.} other {{count} Wechsel der Zuordnung, neueste zuerst.}}",
+    "teamNote": "{changes} {link}.",
+    "wholeLeague": "Die Einteilung der ganzen Liga"
+  },
+  "ncaaf": {
+    "eyebrow": "NCAA Division I FBS",
+    "note": "Das Archiv umfasst College Football der höchsten Stufe ab der Saison {first}. Spiele gegen Teams von außerhalb dieser Stufe zählen in den Bilanzen. Diese Gegner erscheinen in den Spielen und haben keinen Tabellenplatz. Die Bilanzen im College Football werden getrennt von denen der NFL geführt.",
+    "credit": "Ergebnisse, Tabellen, Conferences und Meister im College Football stammen aus den Saison- und Teamsaison-Artikeln der {wikipedia}, genutzt unter der Lizenz {licence}.",
+    "outside": "{team} ist kein Team der Football Bowl Subdivision. Es erscheint hier nur als Gegner von FBS-Teams; diese Seite enthält also nur diese Spiele, und seine Bilanz steht nicht in der Tabelle der Liga.",
+    "champWon": "{game} gewonnen.",
+    "champWonTitle": "{game} gewonnen, das National Championship Game jenes Jahres.",
+    "teamNote": "Gesamtbilanzen: Bowl-Spiele und Conference-Meisterschaftsspiele zählen, wie bei der NCAA. In der Siegquote zählt ein Unentschieden als halber Sieg.",
+    "allTimeNote": "Gesamtbilanzen: Die Bowl-Spiele zählen in diesen Summen, wie bei der NCAA."
+  },
+  "big": {
+    "leads": "{team} führt {a}–{b}",
+    "wins": "{team} gewinnt {a}–{b}",
+    "tied": "Serie ausgeglichen, {a}–{b}",
+    "decider": "Entscheidungsspiel um: {trophy}",
+    "record": "Serienbilanz {a}–{b}"
+  },
+  "bar": {
+    "dateLabel": "Datum der Tabelle",
+    "datePlaceholder": "Tabelle am…"
+  },
+  "streaks": {
+    "hot": "Längste laufende Siegesserie",
+    "cold": "Längste laufende Niederlagenserie",
+    "current": "Aktuelle Serie",
+    "longestWin": "Längste Siegesserie",
+    "longestLoss": "Längste Niederlagenserie",
+    "withDates": "{label} ({dates})",
+    "note": "Nur Hauptrundenspiele.",
+    "noteBreak": "Nur Hauptrundenspiele. Ein Unentschieden oder eine Niederlage nach Verlängerung oder Shootout zählt weder als Sieg noch als Niederlage und beendet daher Sieges- wie Niederlagenserien.",
+    "noteMin": "Gezeigt werden nur Serien ab zwei Spielen."
+  },
+  "race": {
+    "title": "Rennen um die Tabelle",
+    "lede": "Der Ligaplatz jedes Klubs nach jeder Woche der Hauptrunde, in der Reihenfolge der Tabelle (Anteil gewonnener Spiele, bei Gleichstand die Siege). Wochen ohne Spiele sind ausgelassen.",
+    "aria": "Rennen um die Tabelle: der Ligaplatz jedes Klubs Woche für Woche. Dieselben Plätze stehen in der Tabelle darunter.",
+    "labels": "Klubs nach Schlussplatz",
+    "final": "Schlussplatz: {place}",
+    "hint": "Eine Linie oder das Label eines Klubs anklicken, um ihm zu folgen; auf eine Linie zeigen, um die Woche zu sehen.",
+    "finalRec": "Schlussplatz: {place} ({record})",
+    "tip": "{place} Platz nach der Woche vom {date} ({record})",
+    "notYet": "Bis zur Woche vom {date} noch kein Spiel",
+    "clear": "Loslassen",
+    "table": "Plätze nach Woche, als Tabelle",
+    "finish": "Schluss"
+  },
+  "sankey": {
+    "open": "{title} öffnen",
+    "loading": "Diagramm wird geladen…"
+  },
+  "prov": {
+    "title": "Wie die Daten hierhergekommen sind",
+    "lede": "Jeder Eintrag der Website stammt aus einer Quelle. Eine zweite Quelle stimmt dann zu (bestätigt), widerspricht (strittig und protokolliert) oder hat ihn noch nicht geprüft (einzige Quelle). Einen Block oder ein Band wählen, um ihm zu folgen; ein Klick öffnet die passende Seite.",
+    "colSource": "Quelle",
+    "colCheck": "Zweite Prüfung",
+    "colKind": "Veröffentlicht",
+    "confirmed": "Bestätigt",
+    "disputed": "Strittig",
+    "notFound": "Nicht gefunden",
+    "single": "Einzige Quelle",
+    "confirmedLine": "Eine zweite Quelle stimmt diesen Einträgen zu.",
+    "disputedLine": "Eine zweite Quelle widerspricht; jede Abweichung ist auf der Seite zur Datenqualität protokolliert.",
+    "notFoundLine": "Eine zweite Quelle hat gesucht und nichts gefunden.",
+    "singleLine": "Noch keine zweite Quelle hat diese Einträge geprüft.",
+    "kind": {
+      "game": "Spiele",
+      "team_season": "Teamsaisons",
+      "season": "Saisons",
+      "person": "Personen"
+    },
+    "records": "{n, plural, one {{count} Eintrag} other {{count} Einträge}}",
+    "line": "{label}: {count}",
+    "checkedBy": "Geprüft durch {names}",
+    "band": "{from} → {to}",
+    "hint": "Einen Block oder ein Band überfahren, antippen oder ansteuern, um die Zahlen zu sehen. Ein Klick öffnet die Seite, und alles Verbundene bleibt hervorgehoben.",
+    "aria": "Wie veröffentlichte Einträge von ihrer Quelle über die zweite Prüfung zur Veröffentlichung gelangen",
+    "noteWeights": "Die Bänder sind mit der Kubikwurzel ihrer Zahlen gezeichnet, damit kleine Ströme sichtbar bleiben; jede angezeigte Zahl ist exakt.",
+    "noteSelf": "Eine Quelle kann als ihre eigene zweite Prüfung erscheinen, wenn zwei getrennte Einträge daraus verglichen wurden (bei den täglichen Wikipedia-Ergebnissen die Seiten beider Klubs).",
+    "notePeople": "Personen gehören zu keiner einzelnen Liga und erscheinen daher nur, wenn alle Ligen gezeigt werden. Keine von ihnen wurde bisher an einer zweiten Quelle geprüft."
+  },
+  "cup": {
+    "name": "Stanley Cup",
+    "before": "vor der NHL",
+    "wins": "Gewonnene Serien",
+    "note": "Der Stanley Cup wurde von {first} bis {last}, vor Gründung der NHL, von Klubs anderer Ligen gewonnen (AHAC, CAHL, NHA, PCHA und weitere). Ein Klub hat einen Titel für jedes Jahr, in dem er eine Cup-Serie oder als Cup-Inhaber einen Ligatitel gewann. Klubs, die heute NHL-Franchises sind, sind mit ihrer Seite verlinkt."
+  },
+  "timeline": {
+    "record": "Bilanz {record}",
+    "noRecord": "Keine Bilanz im Archiv",
+    "aria": "Zeitleiste der Klubs der Stadt: ein Quadrat je Saison",
+    "legend": "{n} Klubs, älteste zuerst."
+  },
+  "charts": {
+    "bars": "Saison für Saison",
+    "barsNote": "{stat}: ein Balken je Saison, in der Farbe des Klubs. Ein Klick auf einen Balken öffnet diese Teamsaison.",
+    "progress": "Karrierelinie: {stat}",
+    "progressNote": "Die laufende Summe ab dem ersten Spiel, gezeigt für die gewählten Saisons. Meilensteine stehen dort, wo sie erreicht wurden; der gestrichelte Ring markiert die beste Saison.",
+    "progressRate": "{stat} ist eine Quote ohne laufende Summe, daher folgt die Linie der zugrunde liegenden Hauptzahl.",
+    "progressAria": "Liniendiagramm: laufende Summe {stat}, nach Saison",
+    "carried": "{n} {stat} davor",
+    "total": "gesamt",
+    "totalTip": "{n} {stat} insgesamt",
+    "added": "+{n} {stat} in dieser Saison",
+    "peak": "Beste Saison der Auswahl",
+    "milestoneAria": "{mark} {stat} erreicht in der Saison {season}",
+    "reached": "Erreicht in der Saison {season} (insgesamt {n})",
+    "noMilestone": "In diesen Saisons wurde kein Meilenstein erreicht.",
+    "eventsNote": "Titel: {titles}. Auszeichnungen: {awards}.",
+    "sliceTip": "{n} von {total} ({pct})",
+    "shares": "Anteile",
+    "sharesAria": "Messgröße",
+    "byTeam": "{stat} nach Team",
+    "byPhase": "{stat}: Hauptrunde und Playoffs",
+    "radar": "Vergleich: {who} der Liga",
+    "radarNote": "Wo die Werte pro Spiel des Spielers unter den {who} derselben Saisons liegen. Der äußere Ring ist der Bestwert der Liga, der gestrichelte die Mitte. Nur gespielte Saisons zählen.",
+    "radarAria": "Netzdiagramm: Position des Spielers unter den {who}"
+  },
+  "ppath": {
+    "title": "Karriereweg",
+    "note": "Die Klubs, Saison für Saison. ★ ist ein Titel, ein rundes Abzeichen eine Auszeichnung, ein Pfeil ein Wechsel zu einem anderen Klub. Ein Klick auf eine Saison öffnet diese Teamsaison.",
+    "joined": "Wechsel zu {team}"
+  },
+  "gs": {
+    "aria": "{away} {awayScore}, {home} {homeScore}, {status}",
+    "headDeciding": "Das entscheidende Spiel",
+    "headLatest": "Das letzte Spiel",
+    "headGame": "Das Spiel",
+    "park": "Gespielt in {venue}, Outfield-Zaun maßstabsgetreu gezeichnet.",
+    "venue": "Gespielt in {venue}. Die Fläche folgt den {league}-Regeln von {season}, nicht den Markierungen dieser Spielstätte.",
+    "std": "Die {league}-Standardfläche von {season}, maßstabsgetreu gezeichnet.",
+    "neutral": "Auf neutralem Platz gespielt; daher ist die {league}-Standardfläche von {season} maßstabsgetreu gezeichnet.",
+    "stdSoccer": "Ein Standardspielfeld, 105 mal 68 Meter, maßstabsgetreu gezeichnet.",
+    "ground": "{venue}, mit dem Spielfeld in veröffentlichter Größe, maßstabsgetreu gezeichnet."
+  }
+}

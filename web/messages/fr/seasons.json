@@ -8,6 +8,8 @@
   },
   "league": {
     "otherLeagues": "Autres ligues",
+    "ledeTables": "{seasons} au dossier, avec les classements finaux et les séries. {champions} inscrits.",
+    "naNote": "La Ligue majeure de baseball ne reconnaît pas la National Association comme une ligue majeure. Ses saisons sont tenues à part de celles de la MLB et ne comptent jamais dans ses records.",
     "otherNote": "Ligues qui ont existé à côté de la {league} ou avant elle. Leurs dossiers sont tenus à part et ne comptent jamais dans ceux de la {league}.",
     "familyNav": "Ligues liées",
     "familyNote": "Les autres ligues de la famille du {family}.",
@@ -30,6 +32,38 @@
     "noChampions": "Aucun champion inscrit pour l’instant.",
     "alignmentLink": "Conférences et divisions au fil des ans"
   },
+  "hockey": {
+    "more": "Plus de hockey",
+    "eyebrow": "Hockey",
+    "metaDesc": "Le hockey au-delà de la NHL, ligue par ligue : classements, séries et champions des ligues mineures et des autres ligues de hockey des archives.",
+    "lede": "Le hockey au-delà de la NHL, ligue par ligue. Chaque ligue tient ses propres fiches, jamais additionnées à celles de la NHL.",
+    "level": {
+      "minor": "Ligues mineures professionnelles",
+      "junior": "Ligues juniors",
+      "defunct": "Ligues disparues"
+    },
+    "levelNote": {
+      "minor": "Ligues professionnelles sous la NHL. Beaucoup de leurs clubs sont affiliés à un club de la NHL, qui leur envoie des joueurs et les rappelle.",
+      "junior": "Ligues pour les joueurs d’âge junior.",
+      "defunct": "Ligues qui ne jouent plus."
+    },
+    "leagueRow": "{years} · {seasons} · {champions}",
+    "latestChampion": "Dernier champion : {team} ({season})",
+    "nhlNote": "La NHL, et les ligues qui ont joué à ses côtés ou avant elle, sont sur la page de la NHL.",
+    "nhlLink": "Ligue nationale de hockey",
+    "crumbs": "Plus de hockey",
+    "nav": "Le hockey au-delà de la NHL",
+    "moreNote": "Les ligues mineures et juniors, à partir de la AHL, sont sur la page Plus de hockey.",
+    "leagues": "Ligues de la page Plus de hockey"
+  },
+  "football": {
+    "eyebrow": "Football",
+    "title": "Football",
+    "metaDesc": "Le football dans les archives, ligue par ligue : la NFL avec l’AFL et l’AAFC, le football universitaire et la CFL, chacune avec ses saisons, ses classements et ses champions.",
+    "lede": "Le football, ligue par ligue. Chaque ligue tient ses propres fiches, jamais additionnées à celles d’une autre.",
+    "leagues": "Ligues",
+    "rivals": "Ligues rivales et devancières de la {league}, avec leurs propres fiches :"
+  },
   "list": {
     "filtered": "{title}, filtres : {filters}"
   },
@@ -41,6 +75,7 @@
     "aria": "Championnats par décennie, empilés par ligue"
   },
   "count": {
+    "trophies": "{n, plural, one {{count} trophée} other {{count} trophées}}",
     "players": "{n, plural, one {{count} joueur} other {{count} joueurs}}",
     "seasons": "{n, plural, one {{count} saison} other {{count} saisons}}",
     "champions": "{n, plural, one {{count} champion} other {{count} champions}}",
@@ -90,6 +125,19 @@
     "share": "{finals} de {games} matchs de saison régulière avec résultat",
     "none": "Aucun match disputé pour l’instant"
   },
+  "history": {
+    "title": "Aujourd’hui dans l’histoire : {sport}",
+    "sources": "Sources : {list}.",
+    "credit": "Faits : {meigen}. Page de calendrier : {koyomi}."
+  },
+  "champs": {
+    "aria": "Champions récents, le plus de titres et dernier champion répété",
+    "recent": "Champion {season}",
+    "most": "Le plus de titres",
+    "repeat": "Deux de suite",
+    "repeatTwo": "{from} et {to}",
+    "repeatRun": "{n} de suite, de {from} à {to}"
+  },
   "season": {
     "metaLead": "Saison {label} de la {league} : classement, pointages et récompenses",
     "metaGames": "{games}, {finals} avec résultat",
@@ -103,6 +151,7 @@
     "basisSource": "Tels que publiés par {source}",
     "basisDerived": "Calculé à partir des pointages finaux",
     "basisMixed": "{teams} : calculé à partir des pointages finaux, car le tableau publié omet des matchs ou diffère des matchs.",
+    "winner": "Champion",
     "notAwarded": "Titre non décerné",
     "defending": "Champion en titre",
     "defendingMany": "Champion en titre ({n}×)",
@@ -112,11 +161,17 @@
     "games": "Matchs",
     "asOf": "Au {date}",
     "backFinal": "Retour au classement final",
+    "showUnplayed": "Afficher les équipes qui n’ont pas encore joué",
+    "hideUnplayed": "Masquer les équipes qui n’ont pas encore joué",
     "basisAsOf": "Calculé à partir des pointages finals jusqu’à ce jour",
     "dateLate": "Cette date est le dernier jour de match ou une date postérieure; voici donc le classement final.",
     "dateMissing": "Le classement par date n’est pas encore disponible; voici donc le classement final.",
     "starts": "La saison commence le {date}.",
     "noSchedule": "Le calendrier n’est pas encore publié.",
+    "tableOnly": "Le classement final de cette saison est au dossier; les sources ne donnent aucun résultat match par match.",
+    "tableAndPlayoffs": "Le classement final et les séries de cette saison sont au dossier; les sources ne donnent aucun résultat de match de saison régulière.",
+    "cupTitle": "Finale de la Coupe Stanley",
+    "cupNote": "{team}, champion de la {league}, a disputé la Coupe Stanley au printemps suivant cette saison.",
     "standingsNone": "Aucun match n’a encore été joué; toutes les équipes sont à 0-0. Appuyez sur une colonne pour trier.",
     "wildCardNote": "Cartes sauvages : les deux meilleurs clubs hors des trois premiers de chaque division, selon les points, puis les victoires, puis la différence de buts.",
     "bestHome": "Meilleure équipe à domicile",
@@ -251,6 +306,8 @@
     "best": "Meilleure saison",
     "worst": "Pire saison",
     "trend": "Tendance",
+    "series": "Série",
+    "role": "Rôle",
     "award": "Récompense",
     "note": "Note",
     "to": "À",
@@ -335,6 +392,11 @@
     "owner": "propriétaire : {owner}",
     "now": "Aujourd’hui : {name}"
   },
+  "tmap": {
+    "venueOpen": "Afficher {venue} sur la carte",
+    "note": "{n} équipes placées sur {total}, chacune à l’installation qu’elle a utilisée en {season}. Appuyez sur un point, ou choisissez une équipe ci-dessus, pour voir son installation.",
+    "openPage": "Ouvrir {name}, {season}"
+  },
   "poskey": {
     "title": "Légende des positions",
     "note": "Chaque abréviation de cette page et sa signification. Survolez un code, ou placez-y le curseur au clavier, pour voir son nom."
@@ -343,6 +405,16 @@
     "league": "Pas de saison",
     "team": "N’a pas joué",
     "awards": "Récompenses seulement"
+  },
+  "coach": {
+    "factSeasons": "Saisons comme entraîneur-chef",
+    "factClubs": "Clubs",
+    "factTitles": "Championnats comme entraîneur",
+    "factAwards": "Récompenses d’entraîneur",
+    "awards": "Récompenses d’entraîneur",
+    "note": "Entraîneurs-chefs tirés de la Wikipédia anglaise (CC BY-SA 4.0), de Retrosheet et de nflverse; au baseball, le gérant. La fiche est celle du club pendant les saisons où il en a été le seul entraîneur-chef.",
+    "noteShared": "* Certaines saisons de la période ont été partagées avec un autre entraîneur-chef et sont exclues de la fiche.",
+    "notePlayoffs": "Les séries comptent les matchs et les séries que nous avons pour les saisons dont les archives permettent d’établir qu’il était entraîneur-chef."
   },
   "awards": {
     "title": "Récompenses",
@@ -400,7 +472,21 @@
     "wholeLeague": "La répartition de toute la ligue"
   },
   "ncaaf": {
-    "note": "Les archives couvrent le football universitaire de premier niveau à partir de la saison {first}. Les matchs contre des équipes hors du premier niveau comptent dans les fiches. Ces adversaires apparaissent dans les matchs, mais ne figurent pas au classement de la ligue. Les dossiers du football universitaire sont tenus à part de ceux de la NFL."
+    "eyebrow": "Division I FBS de la NCAA",
+    "note": "Les archives couvrent le football universitaire de premier niveau à partir de la saison {first}. Les matchs contre des équipes hors du premier niveau comptent dans les fiches. Ces adversaires apparaissent dans les matchs, mais ne figurent pas au classement de la ligue. Les dossiers du football universitaire sont tenus à part de ceux de la NFL.",
+    "credit": "Les résultats, les classements, les conférences et les champions du football universitaire proviennent des articles de saison et de saison d’équipe de {wikipedia}, utilisés sous la licence {licence}.",
+    "outside": "{team} n’est pas une équipe de la Football Bowl Subdivision. Elle n’apparaît ici que comme adversaire d’équipes de la FBS : cette page ne couvre donc que ces matchs, et sa fiche n’est pas dans le classement de la ligue.",
+    "champWon": "A remporté le match {game}.",
+    "champWonTitle": "A remporté le match {game}, le match de championnat national de l’année.",
+    "teamNote": "Fiches globales : les matchs de bol et les matchs de championnat de conférence comptent, comme le fait la NCAA. Le pourcentage de victoires compte un match nul pour une demi-victoire.",
+    "allTimeNote": "Fiches globales : les matchs de bol sont compris dans ces totaux, comme le fait la NCAA."
+  },
+  "big": {
+    "leads": "{team} mène {a}–{b}",
+    "wins": "{team} l’emporte {a}–{b}",
+    "tied": "Série à égalité {a}–{b}",
+    "decider": "Match décisif pour : {trophy}",
+    "record": "Fiche de la série {a}–{b}"
   },
   "bar": {
     "dateLabel": "Date du classement",
@@ -416,6 +502,20 @@
     "note": "Matchs de la saison régulière seulement.",
     "noteBreak": "Matchs de la saison régulière seulement. Un match nul ou une défaite en prolongation ou en tirs de barrage n’est ni une victoire ni une défaite : il met fin aux séquences de victoires comme de défaites.",
     "noteMin": "Seules les séquences d’au moins deux matchs sont affichées."
+  },
+  "race": {
+    "title": "La course au classement",
+    "lede": "La place de chaque club dans la ligue après chaque semaine de la saison régulière, selon l’ordre du classement (pourcentage de victoires, les victoires brisant l’égalité). Les semaines sans match sont omises.",
+    "aria": "La course au classement : la place de chaque club dans la ligue, semaine par semaine. Les mêmes rangs figurent dans le tableau ci-dessous.",
+    "labels": "Clubs, selon leur place finale",
+    "final": "a terminé {place}",
+    "hint": "Appuyez sur une ligne ou sur l’étiquette d’un club pour le suivre; pointez une ligne pour voir sa semaine.",
+    "finalRec": "a terminé {place} ({record})",
+    "tip": "{place} après la semaine du {date} ({record})",
+    "notYet": "Aucun match encore à la semaine du {date}",
+    "clear": "Ne plus suivre",
+    "table": "Rang par semaine, en tableau",
+    "finish": "Final"
   },
   "sankey": {
     "open": "Ouvrir {title}",
