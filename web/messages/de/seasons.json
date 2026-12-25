@@ -584,7 +584,7 @@
     "sharesAria": "Messgröße",
     "byTeam": "{stat} nach Team",
     "byPhase": "{stat}: Hauptrunde und Playoffs",
-    "radar": "Vergleich: {who} der Liga",
+    "radar": "Vergleich mit den {who} der Liga",
     "radarNote": "Wo die Werte pro Spiel des Spielers unter den {who} derselben Saisons liegen. Der äußere Ring ist der Bestwert der Liga, der gestrichelte die Mitte. Nur gespielte Saisons zählen.",
     "radarAria": "Netzdiagramm: Position des Spielers unter den {who}"
   },
