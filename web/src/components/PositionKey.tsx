@@ -6,11 +6,11 @@ import { keyGroups, positionCodes, positionName, POSITIONS_KEY_ID, resolveLeague
 import { PositionList } from "./PositionCode";
 import "./positions.css";
 
-/** The league's short name in a key's heading; a league the site has no short name for (soccer) is written as its code. */
-const leagueTitle = (l: string): string => (l in LG ? LG[l as keyof typeof LG] : l === "soccer" ? "Soccer" : l.toUpperCase());
+/** The league's short name in a key's heading; soccer in the reader's word, a league the site has no short name for as its code. */
+const leagueTitle = (l: string, soccer: string): string => (l in LG ? LG[l as keyof typeof LG] : l === "soccer" ? soccer : l.toUpperCase());
 
 /** The key itself: nothing for no groups; one league's codes without a heading; several leagues each under their own. */
-export function PositionKey({ groups, title, note }: { groups: readonly KeyGroup[]; title: string; note: string }) {
+export function PositionKey({ groups, title, note, soccer }: { groups: readonly KeyGroup[]; title: string; note: string; soccer: string }) {
   if (!groups.length) return null;
   return (
     <section className="section poskey" id={POSITIONS_KEY_ID}>
@@ -18,7 +18,7 @@ export function PositionKey({ groups, title, note }: { groups: readonly KeyGroup
       <p className="note">{note}</p>
       {groups.map((g) => (
         <div key={g.league}>
-          {groups.length > 1 ? <h3>{leagueTitle(g.league)}</h3> : null}
+          {groups.length > 1 ? <h3>{leagueTitle(g.league, soccer)}</h3> : null}
           <dl>
             {g.items.map((x) => (
               <div className="poskey-row" key={x.code}><dt>{x.code}</dt><dd>{x.name}</dd></div>
@@ -69,7 +69,7 @@ export async function positionBook() {
     },
     /** The key of every code drawn so far. */
     key(): ReactNode {
-      return <PositionKey groups={keyGroups(uses, list, locale)} title={say("poskey.title")} note={say("poskey.note")} />;
+      return <PositionKey groups={keyGroups(uses, list, locale)} title={say("poskey.title")} note={say("poskey.note")} soccer={say("nav.soccer")} />;
     },
   };
 }
