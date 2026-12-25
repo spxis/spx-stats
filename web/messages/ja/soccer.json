@@ -340,5 +340,72 @@
       "recordSo": "{year}年：{w}勝{l}敗、シュートアウト勝利{sw}回、{gf}得点{ga}失点",
       "team": "MLSの{club}"
     }
+  },
+  "europe": {
+    "leagues": "欧州のリーグ",
+    "card": {
+      "span": "{from}～{to}、{seasons}",
+      "latest": "直近の優勝：{champion}"
+    },
+    "metaDesc": "SPXNの{league}：収録した全シーズンの優勝クラブ、順位表、試合結果、昇格・降格クラブを掲載しています。",
+    "lede": "{league}：{first}から{last}まで、{seasons}。シーズンを開くと順位表、試合結果、昇格・降格クラブが見られます。",
+    "none": "このディビジョンの試合や順位表はまだ公開されていません。",
+    "seasons": "シーズン",
+    "seasonsNote": "優勝クラブは英語版Wikipediaのシーズン記事の記載どおりです。「279 / 380」のような試合数は、そのシーズンの試合のうち情報源にある数を示します。理由は各シーズンのページに記しています。",
+    "col": {
+      "clubs": "クラブ",
+      "champion": "優勝",
+      "runnerUp": "2位",
+      "matches": "試合",
+      "goals": "得点",
+      "perMatch": "1試合あたりの得点",
+      "titles": "優勝回数",
+      "years": "優勝シーズン",
+      "pos": "順位",
+      "gd": "得失点差",
+      "next": "次のシーズン",
+      "notes": "備考",
+      "season": "シーズン",
+      "division": "ディビジョン",
+      "tier": "階層"
+    },
+    "titles": "クラブ別の優勝回数",
+    "inProgress": "未終了",
+    "move": {
+      "promoted": "昇格",
+      "relegated": "降格",
+      "stayed": "残留"
+    },
+    "s": {
+      "metaDesc": "{title}：{champion}がリーグ優勝。順位表、昇格・降格、収録している全試合結果を掲載しています。",
+      "metaDescPlain": "{title}：順位表、昇格・降格、収録している全試合結果を掲載しています。",
+      "lede": "{teams}クラブ、{dates}。",
+      "all": "{league}の全シーズン",
+      "table": "順位表",
+      "computed": "収録している試合結果から、当時の勝ち点で算出したものです。勝ち点の剥奪や当該対戦の規定は反映していないため、公式の順位表と異なる場合があります。",
+      "wikiTable": "順位、勝ち点、備考は英語版Wikipediaのシーズン記事の記載どおりです。",
+      "moves": "昇格・降格",
+      "relegated": "シーズン終了後に降格",
+      "promoted": "このディビジョンに昇格",
+      "relegatedIn": "上位から降格してきたクラブ",
+      "movesNote": "前後のシーズンに各クラブが所属したディビジョンから判定しています。もう一方のディビジョンのそのシーズンが未収録の場合、移動は表示されません。",
+      "results": "試合結果",
+      "resultsNote": "行がホームクラブ、列がアウェークラブです。",
+      "playoffs": "プレーオフ",
+      "noMatches": "このシーズンの試合は未収録です。",
+      "shootout": "PK戦{pens}"
+    },
+    "champion": "優勝",
+    "runnerUp": "2位",
+    "c": {
+      "eyebrow": "クラブ",
+      "metaDesc": "{team}：収録リーグでのシーズンと昇格・降格を掲載しています。",
+      "lede": "{team}：{span}、収録リーグで{seasons}。",
+      "all": "欧州のリーグ",
+      "titles": "リーグ優勝",
+      "seasons": "シーズン",
+      "seasonsNote": "リンクのないディビジョンは、所属クラブのみ掲載し、順位表と試合結果はまだありません。"
+    },
+    "credit": "欧州リーグのデータ：近年のシーズンの試合結果は{openfootball}（CC0）、最終順位表と優勝クラブは{wikipedia}のシーズン記事（{licence}）を出典とし、SPXNで加工しています。2004～06年はSPX独自の記録に値がある場合、そちらを優先します。クラブIDは{wikidata}によります。"
   }
 }

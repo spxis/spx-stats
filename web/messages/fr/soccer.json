@@ -340,5 +340,72 @@
       "recordSo": "{year} : {w} V – {l} D, {sw} victoires en tirs de barrage, buts {gf}–{ga}",
       "team": "{club} dans la MLS"
     }
+  },
+  "europe": {
+    "leagues": "Ligues européennes",
+    "card": {
+      "span": "{from}–{to}, {seasons}",
+      "latest": "Dernier champion : {champion}"
+    },
+    "metaDesc": "{league} sur SPXN : chaque saison que nous avons, avec son champion, son classement, ses résultats et les clubs promus et relégués.",
+    "lede": "{league} : {seasons}, de {first} à {last}. Ouvrez une saison pour voir son classement, ses résultats et les clubs qui sont montés ou descendus.",
+    "none": "Aucun match ni classement de cette division n’a encore été publié.",
+    "seasons": "Saisons",
+    "seasonsNote": "Les champions sont ceux que donnent les articles de la Wikipédia anglaise sur les saisons. Un nombre de matchs comme 279 / 380 signifie que les sources contiennent autant de matchs de la saison; la page de la saison explique pourquoi.",
+    "col": {
+      "clubs": "Clubs",
+      "champion": "Champion",
+      "runnerUp": "Finaliste",
+      "matches": "Matchs",
+      "goals": "Buts",
+      "perMatch": "Buts par match",
+      "titles": "Titres",
+      "years": "Saisons remportées",
+      "pos": "Rang",
+      "gd": "Diff.",
+      "next": "Saison suivante",
+      "notes": "Notes",
+      "season": "Saison",
+      "division": "Division",
+      "tier": "Échelon"
+    },
+    "titles": "Titres par club",
+    "inProgress": "Incomplète",
+    "move": {
+      "promoted": "Promu",
+      "relegated": "Relégué",
+      "stayed": "Maintenu"
+    },
+    "s": {
+      "metaDesc": "{title} : {champion} a remporté le championnat. Le classement, les promotions et relégations, et tous les résultats que nous avons.",
+      "metaDescPlain": "{title} : le classement, les promotions et relégations, et tous les résultats que nous avons.",
+      "lede": "{teams} clubs, {dates}.",
+      "all": "Toutes les saisons de {league}",
+      "table": "Classement",
+      "computed": "Calculé à partir des résultats que nous avons, avec les points par victoire de l’époque. Il ne tient compte d’aucune pénalité de points ni d’aucune règle de confrontation directe, et peut donc différer du classement officiel.",
+      "wikiTable": "Les rangs, les points et les notes sont ceux que donne l’article de la Wikipédia anglaise sur la saison.",
+      "moves": "Promotion et relégation",
+      "relegated": "Relégués à la fin de la saison",
+      "promoted": "Promus dans la division",
+      "relegatedIn": "Descendus dans la division",
+      "movesNote": "Déterminé d’après la division de chaque club dans les saisons précédente et suivante. Quand la saison de l’autre division n’est pas disponible ici, aucun mouvement n’est indiqué pour le club.",
+      "results": "Résultats",
+      "resultsNote": "Le club à domicile est en ligne, le club visiteur en colonne.",
+      "playoffs": "Barrages",
+      "noMatches": "Les matchs de cette saison ne sont pas disponibles ici.",
+      "shootout": "{pens} aux tirs au but"
+    },
+    "champion": "Champion",
+    "runnerUp": "Finaliste",
+    "c": {
+      "eyebrow": "Club",
+      "metaDesc": "{team} : ses saisons dans les ligues que nous avons, avec les promotions et les relégations.",
+      "lede": "{team} : {span}, {seasons} dans les ligues que nous avons.",
+      "all": "Ligues européennes",
+      "titles": "Titres de champion",
+      "seasons": "Saisons",
+      "seasonsNote": "Une division affichée sans lien a ses clubs inscrits ici, mais pas encore son classement ni ses résultats."
+    },
+    "credit": "Données des ligues européennes : {openfootball} (CC0) pour les résultats des saisons récentes et les articles de saison de {wikipedia} ({licence}) pour les classements finaux et les champions, modifiés par SPXN; les données propres à SPX pour 2004–2006 ont priorité lorsqu’elles contiennent une valeur. Identifiants des clubs : {wikidata}."
   }
 }
