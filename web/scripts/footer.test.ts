@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { localePath } from "../src/lib/locale.ts";
 import { PHRASES, FR, JA } from "./catalogue.ts";
 
 /**
@@ -71,7 +72,7 @@ const PAGES = ["/", "/nhl", "/nhl/team/montreal-canadiens", "/nhl/player/wayne-g
 for (const [locale, line] of [["en", SENTENCE], ["fr", FR["footer.unofficial"]], ["ja", JA["footer.unofficial"]]] as const) {
   for (const path of PAGES) {
     test(`live: ${locale} ${path} has the sentence`, { skip: BASE ? false : "set FOOTER_BASE to a running server" }, async () => {
-      const res = await fetch(`${BASE}${path}`, { headers: { cookie: `spxn-locale=${locale}` } });
+      const res = await fetch(`${BASE}${localePath(locale, path)}`);
       const html = (await res.text()).replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, "&");
       assert.ok(html.includes(line as string), `${res.status} ${path}`);
     });

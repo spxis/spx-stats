@@ -121,7 +121,7 @@ for (const { kind, path, gz, raw, files } of KINDS) {
 // A reader gets the words of their own language only: English is always there (the fallback), French and Japanese are chunks of their own.
 // The sentences below are long enough to be nowhere else; the Japanese one is checked as the JSON escape too, in case the bundler writes it as \uXXXX.
 const escapeJson = (s: string) => JSON.stringify(s).slice(1, -1).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
-const sentence = (d: Record<string, string | undefined>) => (d["site.description"] ?? "").slice(0, 40);
+const sentence = (d: Record<string, string | undefined>) => (d["map.hint"] ?? "").slice(0, 40);
 const holds = (scripts: Script[], s: string) => scripts.some((x) => x.text.includes(s) || x.text.includes(escapeJson(s)));
 
 test("a page carries the words of the reader's language and no other", async (t) => {

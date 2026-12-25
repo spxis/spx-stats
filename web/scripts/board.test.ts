@@ -39,6 +39,7 @@ registerHooks({
   resolve(specifier, context, next) {
     if (specifier in STUBS) return stubbed(specifier);
     if (specifier.endsWith("i18n/LocaleProvider")) return stubbed("@/components/i18n/LocaleProvider");
+    if (specifier === "@/components/Link" || specifier === "./Link") return stubbed("next/link");
     if (specifier === "./config" && context.parentURL?.endsWith("/lib/auth/user.ts")) return stubbed("@/lib/auth/config");
     if (specifier.endsWith(".css")) return stubbed("css");
     const local = specifier.startsWith("@/") ? new URL(specifier.slice(2), src) : specifier.startsWith(".") && context.parentURL?.startsWith(src.href) ? new URL(specifier, context.parentURL) : null;

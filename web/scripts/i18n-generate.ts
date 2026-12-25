@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LOCALES } from "../src/lib/locale.ts";
+import { DEFAULT_LOCALE, LOCALES } from "../src/lib/locale.ts";
 import { messageFiles, nest, readFlat } from "./i18n-messages.ts";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
@@ -113,6 +113,7 @@ ${LOCALES.map((l) => `  ${JSON.stringify(l)}: ${l === "en" ? "english" : `of(eng
 for (const [set, list] of Object.entries(sets)) {
   for (const l of LOCALES) {
     write(`client/${set}.${l}.json`, `${JSON.stringify(nest(Object.fromEntries(list.map((k) => [k, (merged[l] as Record<string, string>)[k] as string]))))}\n`);
+    if (set === "public" && l === DEFAULT_LOCALE) continue;
     write(`client/${set}.${l}.tsx`, `"use client";
 
 ${HEAD}import { NextIntlClientProvider } from "next-intl";
@@ -130,11 +131,12 @@ const offers = Object.fromEntries(LOCALES.map((l) => [l, readFlat(l)["language.o
 write("client.ts", `"use client";
 
 ${HEAD}import dynamic from "next/dynamic";
+import type { ComponentType, ReactNode } from "react";
 
-/** Each language's browser messages are a script of their own, fetched only by a page in that language. */
+/** Each language's browser messages are a script of their own, fetched only by a page in that language (LocaleProvider holds the public English). */
 export const CLIENT_MESSAGES = {
-${Object.keys(sets).map((set) => `  ${set}: {\n${LOCALES.map((l) => `    ${JSON.stringify(l)}: dynamic(() => import("./client/${set}.${l}")),`).join("\n")}\n  },`).join("\n")}
-} as const;
+${Object.keys(sets).map((set) => `  ${set}: {\n${LOCALES.filter((l) => set !== "public" || l !== DEFAULT_LOCALE).map((l) => `    ${JSON.stringify(l)}: dynamic(() => import("./client/${set}.${l}")),`).join("\n")}\n  },`).join("\n")}
+} as { [set in "public" | "signedIn"]: Record<string, ComponentType<{ children: ReactNode }>> };
 
 export const LANGUAGE_OFFERS: Record<string, string> = ${JSON.stringify(offers)};
 `);

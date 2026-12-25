@@ -1,7 +1,7 @@
 # Languages: EN, FR, JA
 
-The French (Canada) and Japanese text is machine-drafted. English is the source: `src/lib/i18n/phrases.constants.ts`.
-French is `src/lib/i18n/dictionaries/fr.constants.ts`, Japanese is `ja.constants.ts`. A key a dictionary lacks falls back to English,
+The French (Canada) and Japanese text is machine-drafted. English is the source: `messages/en/`.
+French is `messages/fr/`, Japanese `messages/ja/`. A key a language lacks falls back to English,
 so a string added in English alone still shows.
 
 ## Choices I was unsure of

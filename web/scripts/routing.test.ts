@@ -220,6 +220,9 @@ test("a rewrite's own result is never rewritten again, and the language tree is 
   assert.equal(redirected("/en/s/closed"), "/closed");
   assert.equal(redirected("/en/nhl"), "/nhl");
   assert.equal(redirected("/en"), "/");
+  assert.equal(redirected("/en/s"), "/");
+  // Next writes an empty Location for a destination that is only an empty rest, so the home page has a rule of its own.
+  for (const path of ["/en", "/en/s", "/en/q"]) assert.equal(addressRedirects.find((r) => match(r.source, { decode: (v) => v })(path))?.destination, "/", path);
   assert.equal(redirected("/ja/admin/data"), "/admin/data");
   assert.equal(redirected("/fr/me"), "/me");
   for (const path of ["/nhl/2012-13", "/about", "/fr/about", "/ja", "/admin"]) assert.equal(redirected(path), null, path);
@@ -232,7 +235,7 @@ test("no address redirect can leave the site", () => {
     const to = redirected(path);
     if (to !== null) assert.match(to, /^\/(?![/\\])/, path);
   }
-  for (const r of addressRedirects) assert.match(r.destination, /^\/:(rest\*|locale\/|root\/)/, r.source);
+  for (const r of addressRedirects) assert.match(r.destination, /^\/($|:(rest\*|locale\/|root\/))/, r.source);
   for (const r of addressRedirects) assert.ok(!r.destination.startsWith("/:rest") || r.source.startsWith("/en/"), r.source);
 });
 

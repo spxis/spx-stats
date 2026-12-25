@@ -464,15 +464,27 @@ Ask John before deleting or overwriting data. Production changes only through ap
   - **Kept pages (no server work per view).** Every public page is static and kept a day (`revalidate = 86400`, a literal in each segment). A page that reads `searchParams` lives in `app/[locale]/q` with a thin twin in `s/`; one that reads none lives in `s/` with a twin in `q/`. A page in `s/` uses no `cookies()`, `headers()`, `searchParams` or `useSearchParams` outside a `<Suspense>` of its own and nothing from the browser's address at render. A new query parameter goes into `QUERY_KEYS` (`routing.ts`). `pnpm test:routing`, `pnpm test:revalidate`.
   - **Reads.** Every view the site reads has its unique key in `web/src/lib/api/pagedOrder.ts` (`pnpm test:pagedorder`). Every read of `games` carries a season (`year=eq.`). A new server `fetch` to the database goes through `queuedAtBuild`.
   - **Page weight.** Every public page stays under about 300 KB of HTML (about 50 KB gzipped), measured against the DS1 PostgREST, never production. A long table sends its newest rows and fetches the rest; a section far down loads when the reader gets near it. `pnpm test:weight`.
-  - **Page script.** Each kind of page has a budget (`pnpm test:pagescripts`). Client code never imports `DICTIONARIES`; a module a Client Component imports holds no zod schema; nothing imports `next-auth/react` at the top of a file the header loads; a dialog's content is a dynamic import; a chart with more than a few hundred marks draws paths, not elements.
+  - **Page script.** Each kind of page has a budget (`pnpm test:pagescripts`). Client code never imports `lib/i18n/speaker.ts` or `i18n/generated/server.ts` (every message); a module a Client Component imports holds no zod schema; nothing imports `next-auth/react` at the top of a file the header loads; a dialog's content is a dynamic import; a chart with more than a few hundred marks draws paths, not elements.
   - **Server calls.** Each request through the proxy is a billed function run, and each kind of page has a budget (`pnpm test:pagecalls`). No `<Link>` fetches on load: never write `prefetch` or `prefetch={true}`. A new picture route is left out of the proxy matcher and exempt in the gate only if it holds no data.
   - **The site is invite only while closed:** `src/proxy.ts` gates every request, so a new route that must stay reachable goes on the gate's list (`lib/invite`, `pnpm test:invite`).
   - **Times on admin pages** are drawn with `<LocalTime>` or `mark()`; never write "UTC" after a time by hand.
   - **Positions** are drawn only through `positionBook()`; **left and right** are decided only in `web/src/lib/sides.ts`, so never order two teams by hand.
 - **Read the entry in [docs/site-features.md](docs/site-features.md) before you change or copy a feature:** John's packages (Chizu, Hata, address-plus, Kuni, taisen-brackets, dougu-sports), list APIs, the teams list, one record per person, cities, where the players come from, a game's page, the plays on a game's field, a player's spray charts, the invite-only gate, the player page's statistics board, a World Cup year's teams, venue addresses, logos (logo fit, logos Wikidata lacks, the site's own small copies, the local library), the SPXIS marks.
 
-- **Languages:** EN, FR and JA through `web/src/lib/i18n` (`say('key')`, `currentSpeaker()` / `useSpeaker()`, cookie
-  `spxn-locale`).
+- **Languages:** EN, FR and JA, with next-intl (the standard is `docs/site-languages.md` in kazoku-ui). The list is `LANGUAGES` in
+  `web/src/lib/locale.ts`. A new language takes `web/messages/<code>/` and one entry there, after every public page is translated.
+  - **Addresses.** A public page has one address per language: English without a prefix (`/about`), then `/fr/about`, `/ja/about`. The
+    address alone decides the language; nothing is redirected by cookie or browser. A reader who has not chosen is offered the browser's
+    language in one line (`components/i18n/LanguageOffer.tsx`). The picker goes to the same page in the chosen language. Signed-in pages
+    (`/me`, `/admin`, `/login`) keep one address and follow the picker's cookie `spxn-locale`, then the browser. A page's canonical and
+    hreflang come from `pageMeta()` / `pageAlternates()` in `lib/meta.ts`.
+  - **Links.** Link with `@/components/Link` and take `useRouter` for a public page from `@/i18n/navigation`: both add the prefix. A plain
+    `<a>`, a form's `action`, a `redirect()` or a drawing's `href` uses `localePath()` (server: `readerPath()`); rows are asked for through
+    `lib/clientJson.ts`, which does.
+  - **Words** are ICU messages in `web/messages/<language>/<topic>.json`, English as the source, read with `say('key')` and
+    `plural('key', n)` (`currentSpeaker()` on the server, `useSpeaker()` in the browser). An unknown key is a type error. The browser gets
+    one language and only the messages its Client Components use: `scripts/i18n-generate.ts` writes that from the source (on install, `dev`
+    and `build`), so a key a Client Component reaches must be a literal or a `prefix.${value}` template.
   - **Language work is batch-only (John, 2026-10-18).** Translating, drafting and reviewing text in Japanese, German, Spanish and
     French for this project is done ONLY through the Anthropic Message Batches API with `scripts/i18n/batch.py`
     ([`scripts/i18n/README.md`](scripts/i18n/README.md)), never by an interactive agent or reviewer; the interactive
@@ -480,8 +492,9 @@ Ask John before deleting or overwriting data. Production changes only through ap
     within 24 h, usually under one), so UI strings ship a batch later. A batch costs half the normal price and `submit` stops above a
     USD 10 cap on the worst-case estimate. The API key comes from `ANTHROPIC_API_KEY` or the keychain item `spx-stats ANTHROPIC_API_KEY`,
     never printed, logged or committed. The site ships EN, FR and JA; DE and ES are supported by the tool, not yet site languages.
-  - New UI text goes into `web/src/lib/i18n/phrases.constants.ts` in English only; a key a dictionary lacks shows the English. Its FR and
-    JA entries are added from a batch result (`scripts/i18n/README.md`), not written by hand or by an agent. Note doubts in
+  - New UI text goes into `web/messages/en/<topic>.json` in English only, and its key into `web/messages/untranslated.json` under each
+    other language (`pnpm test:i18n` fails on a missing translation that is not listed); the site shows the English until then. FR and JA
+    messages are added from a batch result (`scripts/i18n/README.md`), not written by hand or by an agent. Note doubts in
     `web/I18N_TODO.md`. Translated text is never a source of facts.
   - Proper names (teams, players, venues, award names, league codes) are not translated.
 - **Selections live in the URL,** with RESTful paths and query params such as `?sort=col.dir`, `?phase=`, `?loc=`,

@@ -5,7 +5,7 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 
 ## App router
 
-- **`src/app/[locale]/`**: every public page, one copy per language (en, fr, ja). The address has no language in it;
+- **`src/app/[locale]/`**: every public page, one copy per language (en, fr, ja). English has no prefix, `/fr` and `/ja` do;
   `next.config.ts` rewrites from `src/lib/routing.ts`. [§9](../AGENTS.md#9-the-website)
 - **`src/app/[locale]/s/`** (static): served when the address has no query key from `QUERY_KEYS`. Kept a day, refreshed
   after each release. Use it for a page that reads no `searchParams`, `cookies()` or `headers()`.
@@ -54,12 +54,11 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 
 ## i18n (`src/lib/i18n/`)
 
-- **`phrases.constants.ts`**: every UI string (`say('key')`). New text goes here, then into `dictionaries/fr.constants.ts`
-  and `dictionaries/ja.constants.ts`. Doubts go in `web/I18N_TODO.md`. [§9](../AGENTS.md#9-the-website)
-- **`dictionaries.ts`**, **`dictionaries/`**: the French and Japanese entries.
-- **`i18n.ts`**, **`currentLocale.ts`**, **`keys.ts`**, **`formats.ts`**: lookup, the current language, key helpers, number and date formats.
-- **Game and sport constants:** `game.constants.ts`, `soccer.constants.ts`, `mls.constants.ts`, `playerstats.constants.ts`.
-- **`src/lib/locale.ts`**: the locale list and the `spxn-locale` cookie name.
+- **`web/messages/<language>/<topic>.json`**: every UI string, ICU, English as the source. `messages/untranslated.json` lists what has no
+  translation yet. Doubts go in `web/I18N_TODO.md`. [§9](../AGENTS.md#9-the-website)
+- **`src/i18n/`**: next-intl's request, routing and navigation set-up; `generated/` is written by `scripts/i18n-generate.ts`.
+- **`i18n.ts`**, **`speaker.ts`**, **`currentLocale.ts`**, **`keys.ts`**, **`formats.ts`**: the speaker (`say`, `plural`), the current language, key helpers, number and date formats.
+- **`src/lib/locale.ts`**: the language list, the address of a page in a language, and the `spxn-locale` cookie name.
 
 ## Sides, leagues and seasons (`src/lib/`)
 

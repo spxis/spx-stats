@@ -141,6 +141,8 @@ const SIGNED_IN = "admin|me|login|invite-only|tickets";
  * address. Every destination starts with a segment of this site, so none can leave it (Next first folds repeated slashes).
  */
 export const addressRedirects = [
+  // The home page is written out: a pattern whose rest is empty answers an empty Location.
+  { source: `/${DEFAULT_LOCALE}/:mode(s|q)?`, destination: "/", permanent: false },
   { source: `/${DEFAULT_LOCALE}/:mode(s|q)/:rest*`, destination: "/:rest*", permanent: false },
   { source: `/${DEFAULT_LOCALE}/:rest*`, destination: "/:rest*", permanent: false },
   { source: `/:locale(${OTHERS})/:mode(s|q)/:rest*`, destination: "/:locale/:rest*", permanent: false },
