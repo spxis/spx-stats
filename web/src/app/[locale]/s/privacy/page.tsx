@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/meta";
 
 export const revalidate = 86400;
 
-const UPDATED = new Date("2026-10-11");
+const UPDATED = new Date("2026-12-24");
 
 export async function generateMetadata() {
   const { say, locale } = await currentSpeaker();
@@ -28,6 +28,7 @@ export default async function PrivacyPage() {
           <li>{say("privacy.cookie")}</li>
           <li>{say("privacy.theme")}</li>
         </ul>
+        <p>{say("privacy.language")}</p>
         <h2>{say("privacy.trackingTitle")}</h2>
         <p>{say("privacy.tracking")}</p>
         <h2>{say("privacy.visitsTitle")}</h2>
