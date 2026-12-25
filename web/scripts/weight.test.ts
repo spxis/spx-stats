@@ -3,6 +3,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { AWARD_GRID_HEAD, AWARD_MANY, awardGridPagePath, awardHref, awardGridRestPath, awardHead, buildAwardGrid, type AwardInput } from "../src/lib/awardGrid.ts";
 import { CHAMP_HEAD, buildChampLines, champHead, champNoteText, champPagePath, champRestPath, type ChampSeason } from "../src/lib/champLines.ts";
+import type { Speaker } from "../src/lib/i18n/i18n.ts";
+import { champWords } from "../src/lib/roundNames.ts";
+import type { ParsedNote } from "../src/lib/series.ts";
+import { PHRASES } from "./catalogue.ts";
 import { packBoard } from "../src/lib/playerBoardWire.ts";
 import { clubInfoKey, type BoardData } from "../src/lib/playerBoard.ts";
 import { buildSlugs, packTable, tableOf, unpackTable, type SlugTable } from "../src/lib/slug.ts";
@@ -49,6 +53,7 @@ const seasons = (n: number): ChampSeason[] => YEARS.slice(0, n).map((year, i) =>
 const lookup = {
   // Each club wears a new logo every ten years, as in the archive: a short list of long addresses.
   logo: (f: number | null | undefined, year: number) => (f == null ? null : `https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Club_${f}_${Math.floor(year / 10)}.svg/120px-Club_${f}_${Math.floor(year / 10)}.svg.png`),
+  words: (p: ParsedNote) => champWords(p, { locale: "en", say: ((key: keyof typeof PHRASES) => PHRASES[key]) as Speaker["say"] }),
   final: (year: number, champ: number, opponent: string) => (opponent.startsWith("Club ") ? { opp: 100 + Number(opponent.slice(5)), href: `/nhl/${year}/series/club-${champ}-vs-club-${opponent.slice(5)}` } : null),
 };
 

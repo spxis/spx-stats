@@ -7,8 +7,6 @@ import type { Tie, TiePlay } from "./bracketLayout.ts";
 import type { GameRow } from "./api/types";
 import { ECHL_KELLY_SINCE, LG, SUPER_BOWL_SINCE, type LeagueCode, playoffCup } from "./leagues.ts";
 import { bestOfFromGames, bestOfIn, roundKeys, winsNeeded, type RoundKey } from "./playoffFormat.ts";
-import type { Speaker } from "./i18n/i18n.ts";
-import type { PhraseKey } from "./i18n/phrases.constants.ts";
 import { inOrder, placeOf, seriesOrder, type Order } from "./sides.ts";
 import { seasonPath, type TeamPaths } from "./slug.ts";
 
@@ -265,42 +263,6 @@ export function assignRounds(list: readonly Series[], robin: (s: Series) => bool
 const ROMAN: [number, string][] = [[50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
 export const roman = (n: number): string => { let out = ""; for (const [v, r] of ROMAN) while (n >= v) { out += r; n -= v; } return out; };
 
-/** What a league calls its last round. */
-export function finalName(lg: string, year: number, say: Speaker["say"]): string {
-  switch (lg) {
-    case "nhl": return say("rnd.nhl");
-    case "pwhl": return say("rnd.pwhl");
-    case "nba": return say("rnd.nba");
-    case "wnba": return say("rnd.wnba");
-    case "nwsl": return say("rnd.nwsl");
-    case "mlb": return say("rnd.mlb");
-    case "nfl": return year >= SUPER_BOWL_SINCE ? say("rnd.nfl", { numeral: roman(year - 1965) }) : say("rnd.nflOld");
-    case "afl": return say("rnd.afl");
-    case "aafc": return say("rnd.aafc");
-    case "nha": return say("rnd.nha");
-    case "pcha": return say("rnd.pcha");
-    case "wchl": return say("rnd.wchl");
-    case "wha": return say("rnd.wha");
-    case "ahl": return say("rnd.ahl");
-    case "echl": return year < ECHL_KELLY_SINCE ? say("rnd.echlOld") : say("rnd.echl");
-    case "cfl": return say("rnd.cfl");
-    default: {
-      const cup = playoffCup(lg, year);
-      if (!cup) return say("rnd.other");
-      return cup.endsWith("Championship") ? cup : say("rnd.cup", { cup });
-    }
-  }
-}
-
-/** Names of the rounds by position from the end: the final, semifinals, quarterfinals, then Round 1, 2... */
-export function roundName(lg: string, year: number, round: number, rounds: number, say: Speaker["say"]): string {
-  const fromEnd = rounds - round;
-  if (fromEnd === 0) return finalName(lg, year, say);
-  if (fromEnd === 1) return say("rnd.semis");
-  if (fromEnd === 2) return say("rnd.quarters");
-  return say("rnd.n", { n: round });
-}
-
 /**
  * The rounds of a season: the round of each series (0 for a round robin), what each round is called (`keys`, round 1 first, null when the
  * league's format table has no row for this many rounds), and the number of the final (0 when the last round holds more than one series, or
@@ -319,35 +281,8 @@ export function planRounds(lg: string, year: number, list: readonly Series[], as
   return { round, keys, final: isFinal ? count : 0, single };
 }
 
-/** Every series with its round (0 for a round robin), the names of the rounds 1..n, and the number of the final (0 when there is none yet). */
-export function describeRounds(lg: string, year: number, list: readonly Series[], say: Speaker["say"]): { round: number[]; names: string[]; final: number; keys: RoundKey[] | null } {
-  const { round, keys, final, single } = planRounds(lg, year, list);
-  const count = Math.max(0, ...round);
-  const names = Array.from({ length: count }, (_, i) => {
-    const key = keys?.[i];
-    if (key) return key === "final" ? finalName(lg, year, say) : say(ROUND_WORD[key]);
-    return single ? roundName(lg, year, i + 1, count, say) : say("rnd.n", { n: i + 1 });
-  });
-  return { round, names, final, keys };
-}
-
-/** The phrase that names each round of the format table. */
-const ROUND_WORD: Record<Exclude<RoundKey, "final">, PhraseKey> = {
-  first: "rnd.first", second: "rnd.second", prelim: "rnd.prelim", qual: "rnd.qual", quarters: "rnd.quarters", semis: "rnd.semis",
-  divSemis: "rnd.divSemis", divFinals: "rnd.divFinals", confQuarters: "rnd.confQuarters", confSemis: "rnd.confSemis",
-  confFinal: "rnd.confFinal", confFinals: "rnd.confFinals", scSemis: "rnd.scSemis", tiebreak: "rnd.tiebreak", wcGame: "rnd.wcGame",
-  wcSeries: "rnd.wcSeries", ds: "rnd.ds", lcs: "rnd.lcs", wildcard: "rnd.wildcard", divisional: "rnd.divisional",
-  confChamp: "rnd.confChamp", cflSemi: "rnd.cflSemi", cflFinal: "rnd.cflFinal",
-};
-
 /** The calendar year a series was played in: its last game's (a Super Bowl or a spring final of a split-year season falls in the second year). */
 export const playedYear = (s: Pick<Series, "end">): number => Number(s.end.slice(0, 4));
-
-/** A round's name with the year it was played: "2023 Stanley Cup Final", "Super Bowl LIII (2019)", "2023 NHL Semifinals". */
-export function datedRound(lg: string, year: number, played: number, name: string, isFinal: boolean, say: Speaker["say"]): string {
-  if (isFinal && lg === "nfl" && year >= SUPER_BOWL_SINCE) return say("rnd.nflDated", { numeral: roman(year - 1965), year: played });
-  return isFinal ? say("rnd.dated", { year: played, name }) : say("rnd.datedLeague", { year: played, league: LG[lg as LeagueCode] ?? lg.toUpperCase(), name });
-}
 
 /** The name of a round; round 0 is the round robin, named by the caller. */
 export const roundTitle = (names: readonly string[], round: number, robin: string): string => (round === 0 ? robin : names[round - 1] ?? "");
@@ -361,14 +296,6 @@ export function scoreText(s: Series): string {
   if (s.basis === "goals") return `${a.scored}–${b.scored}`;
   if (s.games.length === 1 && s.games[0].score[0] != null) return `${s.games[0].score[0]}–${s.games[0].score[1]}`;
   return `${a.wins}–${b.wins}`;
-}
-
-/** A short label for a series: "4 games to 3", or the single game's score. */
-export function scoreWords(s: Series, say: Speaker["say"]): string {
-  const [a, b] = s.sides;
-  if (s.basis === "goals") return say("series.score.onTotal", { a: a.scored, b: b.scored });
-  if (s.games.length === 1 && s.games[0].score[0] != null) return `${s.games[0].score[0]}–${s.games[0].score[1]}`;
-  return say("series.score.gamesTo", { a: a.wins, b: b.wins });
 }
 
 /** "Won the final 4 games to 3 against Chicago Blackhawks" / "Won the final 25-17 against Edmonton Eskimos". */

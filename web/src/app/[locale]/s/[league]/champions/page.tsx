@@ -25,8 +25,8 @@ export const generateMetadata = guardMeta(async ({ params }: Props): Promise<Met
   const { league } = await params;
   const info = isLeague(league) ? leagueInfo(league) : null;
   if (!info) return {};
-  const { say, plural, locale } = await currentSpeaker();
-  const { lines } = await leagueChampLines(league);
+  const sp = await currentSpeaker(), { say, plural, locale } = sp;
+  const { lines } = await leagueChampLines(league, sp);
   return pageMeta({ title: `${say("league.champions")} · ${info.name} (${info.short})`, description: plural("count.champions", lines.length), path: champPagePath(league), locale });
 });
 
@@ -34,8 +34,8 @@ export default guard(async function ChampionsPage({ params }: Props) {
   const { league: lg } = await params;
   if (!isLeague(lg)) notFound();
   const info = leagueInfo(lg)!;
-  const { say, plural } = await currentSpeaker();
-  const { lines, logos } = await leagueChampLines(lg);
+  const sp = await currentSpeaker(), { say, plural } = sp;
+  const { lines, logos } = await leagueChampLines(lg, sp);
   if (!lines.length) notFound();
   return (
     <>

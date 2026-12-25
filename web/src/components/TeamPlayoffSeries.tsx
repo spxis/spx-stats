@@ -1,6 +1,7 @@
 import { getBrands } from "@/lib/data";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
-import { describeRounds, deriveSeries, roundTitle } from "@/lib/series";
+import { deriveSeries, roundTitle } from "@/lib/series";
+import { describeRounds } from "@/lib/roundNames";
 import { getPaths } from "@/lib/teamSlugs";
 import { getPlayoffGames } from "@/lib/seriesData";
 import { SeriesCard } from "./SeasonPlayoffs";

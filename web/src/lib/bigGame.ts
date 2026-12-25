@@ -6,7 +6,8 @@
 
 import type { GameRow } from "./api/types";
 import { bowlName, groupOf, roundTag } from "./postseason.ts";
-import { describeRounds, deriveSeries, nickname, roundTitle } from "./series.ts";
+import { deriveSeries, nickname, roundTitle } from "./series.ts";
+import { describeRounds } from "./roundNames.ts";
 import type { Speaker } from "./i18n/i18n.ts";
 import type { ConferenceSide } from "./trophyEra.ts";
 

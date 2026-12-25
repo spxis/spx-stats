@@ -7,6 +7,7 @@ import { seasonLabel, srcName } from "@/lib/leagues";
 import { seasonPath } from "@/lib/slug";
 import { tableOf } from "@/lib/sort";
 import { useSpeaker } from "./i18n/LocaleProvider";
+import { Rich } from "./i18n/Rich";
 import { SortTable } from "./SortTable";
 import { TeamLabel } from "./TeamLabel";
 import { Badge } from "./ui";
@@ -33,12 +34,10 @@ export function ChampionsTable({ lg, head, logos, total }: { lg: string; head: C
     {
       key: "final", label: say("col.final"), cls: "note", get: (c) => champNoteText(c) || null,
       cell: (c) => c.fin ? (
-        <>
-          {c.fin.a}
-          <Link href={c.fin.h} prefetch={false} title="The whole series, game by game">{c.fin.s}</Link>
-          {c.fin.m}
-          <TeamLabel lg={lg} f={c.fin.of} name={c.fin.o} year={c.y} logo={c.fin.ol != null ? list[c.fin.ol] : null} />
-        </>
+        <Rich text={c.fin.t} parts={{
+          score: <Link href={c.fin.h} prefetch={false} title={say("champs.seriesTitle")}>{c.fin.s}</Link>,
+          team: <TeamLabel lg={lg} f={c.fin.of} name={c.fin.o} year={c.y} logo={c.fin.ol != null ? list[c.fin.ol] : null} />,
+        }} />
       ) : c.note ?? "",
     },
     { key: "source", label: say("col.source"), get: (c) => (c.src ? srcName(say, c.src) : null), cell: (c) => <Badge src={c.src} /> },

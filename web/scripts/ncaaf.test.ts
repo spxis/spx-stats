@@ -3,6 +3,10 @@ import { test } from "node:test";
 import { allTimeLinks, menuEntries, menuFamilyOf } from "../src/lib/leagueFamilies.ts";
 import { ALL_LEAGUES, hasPlayers, hasSeries, isOutsideConference, LG, LEAGUES, OUTSIDE_CONFERENCE, PARENT, seasonLabel, seasonSeg } from "../src/lib/leagues.ts";
 import { bowlName, ncaafChampNote, groupOf, isVacated, playoffRound, roundTag, titleGame, titleGameOf, type PostGame } from "../src/lib/postseason.ts";
+import type { Speaker } from "../src/lib/i18n/i18n.ts";
+import { PHRASES } from "./catalogue.ts";
+
+const en = { say: ((key: keyof typeof PHRASES, vars: Record<string, string | number> = {}) => PHRASES[key].replace(/\{(\w+)\}/g, (_, k) => String(vars[k]))) as Speaker["say"] };
 
 /** Run in web/: pnpm test:ncaaf. College football: its place in the menu, its seasons, what a team outside the league is, and how the postseason is told. */
 
@@ -73,8 +77,8 @@ test("the title game is the last game of the title group; the note names it and 
 });
 
 test("a champion's note reads as a sentence, the vacated title said", () => {
-  assert.equal(ncaafChampNote("Won the national championship game (game: College Football Playoff National Championship)"), "Won the College Football Playoff National Championship.");
-  assert.equal(ncaafChampNote("Won the national championship game (game: Sugar Bowl)"), "Won the Sugar Bowl, that year's national championship game.");
-  assert.match(ncaafChampNote("Won the national championship game; the title was later vacated (game: Orange Bowl)"), /later vacated/);
-  assert.equal(ncaafChampNote("something else"), "something else");
+  assert.equal(ncaafChampNote("Won the national championship game (game: College Football Playoff National Championship)", en), "Won the College Football Playoff National Championship.");
+  assert.equal(ncaafChampNote("Won the national championship game (game: Sugar Bowl)", en), "Won the Sugar Bowl, that year's national championship game.");
+  assert.match(ncaafChampNote("Won the national championship game; the title was later vacated (game: Orange Bowl)", en), /later vacated/);
+  assert.equal(ncaafChampNote("something else", en), "something else");
 });

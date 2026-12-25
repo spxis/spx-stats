@@ -8,7 +8,8 @@ import { getStandingSeeds } from "./standingSeed";
 import { approvedTable, primaryMark } from "./logoFit";
 import { buildPlayIn, findPlayInGames, PLAY_IN_FROM, PLAY_IN_WINDOW_DAYS, type PlayIn } from "./nbaPlayIn";
 import type { Speaker } from "./i18n/i18n";
-import { describeRounds, deriveSeries, nickname, roundTitle, seriesTies, type Series } from "./series";
+import { deriveSeries, nickname, roundTitle, seriesTies, type Series } from "./series";
+import { describeRounds } from "./roundNames";
 import { getGamesBetween, getPastMeetingGames, getPlayoffGames } from "./seriesData";
 
 /** A season's playoff series, their rounds and the shape of the bracket (halves by conference where the alignment gives them). */

@@ -7,7 +7,7 @@ import { cupSvg } from "../src/lib/cups.ts";
 import { ALL_LEAGUES, isMoreHockey, LEAGUE_CODES, LEAGUES, LG, MORE_HOCKEY_LEVEL, PARENT, playoffCup, seasonSeg } from "../src/lib/leagues.ts";
 import { moreHockeyGroups, unreleased } from "../src/lib/moreHockey.ts";
 import { ALWAYS_STATIC, PAGE_ROOTS, RESERVED_ROOTS, resolvePageDestination } from "../src/lib/routing.ts";
-import { finalName } from "../src/lib/series.ts";
+import { finalName } from "../src/lib/roundNames.ts";
 import { readFilters } from "../src/lib/teamBoard.ts";
 
 /** The minor and junior leagues added after the AHL and the ECHL (run in web/: pnpm test:morehockey). */

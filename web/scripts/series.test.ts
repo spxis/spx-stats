@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bestOfIn, roundKeys, winsNeeded } from "../src/lib/playoffFormat.ts";
-import { buildSeries, deriveSeries, describeRounds, planRounds, type PlayoffGame } from "../src/lib/series.ts";
+import { buildSeries, deriveSeries, planRounds, type PlayoffGame } from "../src/lib/series.ts";
+import { describeRounds } from "../src/lib/roundNames.ts";
 
 /** Run in web/: pnpm test:series */
 

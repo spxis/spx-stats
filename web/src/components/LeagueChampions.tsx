@@ -14,8 +14,8 @@ import { getPaths } from "@/lib/teamSlugs";
  * the newest seasons of the table and fetches the rest when asked (`full` draws every season, for the league's full list page).
  */
 export const LeagueChampions = guard(async function LeagueChampions({ lg, full = false }: { lg: string; full?: boolean }) {
-  const { say } = await currentSpeaker();
-  const [s, brands, paths, list] = await Promise.all([getSummary(), getBrands(), getPaths(), leagueChampLines(lg)]);
+  const sp = await currentSpeaker(), { say } = sp;
+  const [s, brands, paths, list] = await Promise.all([getSummary(), getBrands(), getPaths(), leagueChampLines(lg, sp)]);
   if (!list.lines.length) return <p className="note">{say("league.noChampions")}</p>;
   const seasons = withCoverage(s.seasons).filter((x) => x.league === lg).sort((a, b) => a.year - b.year);
   const withGames = new Set(seasons.filter((x) => x.games > 0).map((x) => x.year));

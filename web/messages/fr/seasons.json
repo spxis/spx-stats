@@ -136,7 +136,13 @@
     "most": "Le plus de titres",
     "repeat": "Deux de suite",
     "repeatTwo": "{from} et {to}",
-    "repeatRun": "{n} de suite, de {from} à {to}"
+    "repeatRun": "{n} de suite, de {from} à {to}",
+    "won": {
+      "final": "Finale gagnée {score} contre {team}",
+      "title": "Match de championnat gagné {score} contre {team}",
+      "championship": "Championnat remporté {score} contre {team}"
+    },
+    "seriesTitle": "Toute la série, match par match"
   },
   "season": {
     "metaLead": "Saison {label} de la {league} : classement, pointages et récompenses",

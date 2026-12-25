@@ -136,7 +136,13 @@
     "most": "最多優勝",
     "repeat": "連覇",
     "repeatTwo": "{from}と{to}",
-    "repeatRun": "{n}連覇（{from}～{to}）"
+    "repeatRun": "{n}連覇（{from}～{to}）",
+    "won": {
+      "final": "{team}との決勝を{score}で制した",
+      "title": "{team}との優勝決定戦を{score}で制した",
+      "championship": "{team}を{score}で破って優勝"
+    },
+    "seriesTitle": "シリーズ全試合"
   },
   "season": {
     "metaLead": "{league} {label}年シーズン：順位表、試合結果、各賞",

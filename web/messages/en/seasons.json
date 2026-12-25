@@ -136,7 +136,13 @@
     "most": "Most titles",
     "repeat": "Back-to-back",
     "repeatTwo": "{from} and {to}",
-    "repeatRun": "{n} in a row, {from} to {to}"
+    "repeatRun": "{n} in a row, {from} to {to}",
+    "won": {
+      "final": "Won the final {score} against {team}",
+      "title": "Won the title game {score} against {team}",
+      "championship": "Won the championship {score} against {team}"
+    },
+    "seriesTitle": "The whole series, game by game"
   },
   "season": {
     "metaLead": "{label} {league} season: standings, scores and awards",

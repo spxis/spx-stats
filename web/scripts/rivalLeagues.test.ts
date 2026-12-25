@@ -4,7 +4,7 @@ import { championRow, satYears, titleHolders } from "../src/lib/champions.ts";
 import { isGapYear, withGaps } from "../src/lib/coverage.ts";
 import { neutralSite } from "../src/lib/gameSurface.ts";
 import { ALL_LEAGUES, CHILDREN, isLeague, isMoreHockey, LEAGUE_CODES, LEAGUES, LG, MORE_HOCKEY_LEVEL, PARENT, RELATED_LEAGUES, seasonLabel, topLeague } from "../src/lib/leagues.ts";
-import { finalName, roundName } from "../src/lib/series.ts";
+import { finalName, roundName } from "../src/lib/roundNames.ts";
 import { championshipName, trophyPhrase } from "../src/lib/trophies.ts";
 import { leagueTrail, otherLeagues, trailHidden, trailLabels } from "../src/lib/otherLeagues.ts";
 import type { Speaker } from "../src/lib/i18n/i18n.ts";

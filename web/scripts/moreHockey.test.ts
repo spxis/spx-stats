@@ -5,7 +5,7 @@ import { familyOf, menuEntries, menuFamilyOf, MORE_HOCKEY_PATH } from "../src/li
 import { ALL_LEAGUES, CHILDREN, isMoreHockey, LEAGUE_CODES, LEAGUES, MORE_HOCKEY_LEVEL, PARENT, RELATED_LEAGUES, seasonLabel, seasonSeg, topLeague } from "../src/lib/leagues.ts";
 import { moreHockeyGroups } from "../src/lib/moreHockey.ts";
 import { PAGE_ROOTS, resolvePageDestination } from "../src/lib/routing.ts";
-import { finalName } from "../src/lib/series.ts";
+import { finalName } from "../src/lib/roundNames.ts";
 import { leagueTrail } from "../src/lib/otherLeagues.ts";
 
 test("the AHL is a league of its own on the More hockey page: no parent, no menu entry, never counted with the NHL", () => {

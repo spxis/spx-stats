@@ -3,7 +3,7 @@
  * championship games, each game with the label the archive holds (core.game.round_label, api.game_round). Pure: the page hands over the games.
  */
 
-import { speaker } from "./i18n/speaker.ts";
+import type { Speaker } from "./i18n/i18n.ts";
 
 export type PostGroupId = "title" | "playoff" | "bowl" | "conference";
 /** The order the groups are drawn in. */
@@ -68,13 +68,12 @@ export function titleGame(games: readonly PostGame[], titleLabel: string | null)
 }
 
 /**
- * A national champion's note as a sentence, in English, for the champions table (its rows are language-neutral data): "Won the Rose Bowl (National Championship
- * Game)." or "Won the Sugar Bowl, that year's national championship game.", with the vacated title said. The page's banner says the same through the catalogue.
+ * A national champion's note as a sentence in the reader's language, for the champions table: "Won the Rose Bowl (National Championship
+ * Game)." or "Won the Sugar Bowl, that year's national championship game.", with the vacated title said. The page's banner says the same.
  */
-export function ncaafChampNote(note: string | null | undefined): string {
+export function ncaafChampNote(note: string | null | undefined, { say }: Pick<Speaker, "say">): string {
   const game = titleGameOf(note);
   if (!game) return note ?? "";
-  const { say } = speaker("en");
   const text = say(/National Championship/i.test(game) ? "ncaaf.champWon" : "ncaaf.champWonTitle", { game });
   return isVacated(note) ? `${text} ${say("post.vacated")}` : text;
 }
