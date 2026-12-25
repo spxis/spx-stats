@@ -162,7 +162,7 @@
       "eyebrow": "Nationalteam",
       "title": "{team} bei der WM",
       "metaDesc": "{team} bei der WM: die Bilanz, alle Turniere und alle Spiele.",
-      "lede": "{team} bei der WM: {matches} in {tournaments}.",
+      "lede": "{team} bei der WM: {matches}, {tournaments}.",
       "continues": "Führt die Bilanz fort von",
       "continuedBy": "Die Bilanz wird fortgeführt von",
       "all": "Alle Nationalteams",
@@ -185,7 +185,7 @@
       "born": "Geboren am {date}",
       "tournaments": "Turniere",
       "note": "Als Spiel zählen Einsätze von Beginn an oder als Einwechslung; Karten sind die im Turnier gezeigten.",
-      "managed": "Trainer eines Teams bei: {n}.",
+      "managed": "Trainer eines Teams: {n}.",
       "refereed": "Als Schiedsrichter bei der WM im Einsatz."
     },
     "h2h": {

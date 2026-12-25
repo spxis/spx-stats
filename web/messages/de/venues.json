@@ -38,7 +38,7 @@
     "none": "Keine Stadt passt zu dieser Auswahl."
   },
   "city": {
-    "metaDesc": "{name}: {clubs}, die dort gespielt haben, mit {titles}, den Spielstätten auf einer Karte, einer Zeitleiste und dem Rang der Stadt im Vergleich.",
+    "metaDesc": "{name}: {clubs}, die dort gespielt haben, {titles}, die Spielstätten auf einer Karte, eine Zeitleiste und der Rang der Stadt im Vergleich.",
     "metro": "Teil von {name}",
     "lede": "In {name} haben seit {from} {clubs} aus {leagues} der fünf Ligen gespielt: {seasons} insgesamt und {titles}.",
     "noClubs": "Kein Klub der fünf Ligen hat im Archiv eine Saison in {name}.",
