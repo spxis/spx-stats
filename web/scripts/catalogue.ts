@@ -4,4 +4,5 @@ import { plainCatalogue } from "./i18n-messages.ts";
 
 export const PHRASES = plainCatalogue("en") as Record<PhraseKey, string>;
 export const FR = plainCatalogue("fr") as Partial<Record<PhraseKey, string>> as Record<PhraseKey, string>;
+export const DE = plainCatalogue("de") as Record<PhraseKey, string>;
 export const JA = plainCatalogue("ja") as Record<PhraseKey, string>;

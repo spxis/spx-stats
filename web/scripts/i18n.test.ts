@@ -6,11 +6,13 @@ import { DEFAULT_LOCALE, LOCALES } from "../src/lib/locale.ts";
 import { nest, plainCatalogue, readFlat } from "./i18n-messages.ts";
 import { READBACK, TODO_KEYS } from "./i18n-review.constants.ts";
 import { SAME_AS_ENGLISH, SHEET_FILE, placeholders, scopedKeys, sheet } from "./i18n-sheet.ts";
-import { PHRASES, FR, JA } from "./catalogue.ts";
+import { PHRASES, FR, DE, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:i18n */
 const english = PHRASES as Readonly<Record<string, string>>;
-const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, Japanese: JA };
+const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, German: DE, Japanese: JA };
+/** German words that are the same word as the English. */
+const SAME_IN_GERMAN = new Set(["nav.teams"]);
 const { found, unreadable } = scopedKeys();
 const keys = found.map((f) => f.key);
 
@@ -34,7 +36,7 @@ for (const [name, dictionary] of Object.entries(dictionaries)) {
   });
 
   test(`${name} is not the English copied across`, () => {
-    assert.deepEqual(keys.filter((k) => dictionary[k] === english[k] && !SAME_AS_ENGLISH.has(k)), []);
+    assert.deepEqual(keys.filter((k) => dictionary[k] === english[k] && !SAME_AS_ENGLISH.has(k) && !(name === "German" && SAME_IN_GERMAN.has(k))), []);
   });
 }
 

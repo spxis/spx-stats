@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { placeholders as placeholdersIn } from "./i18n-sheet.ts";
 import { age, asOf, clock, exportVerdict, harvesterTone, issues, lastScoreRequest, leagueTone, minutesBetween, openScoreRequest, pauseControl, queuedOf, requestBlock, scoreBlock, series, sparkline, syncRows } from "../src/lib/ops/rules.ts";
 import { dashboard, isFailed, SCORE_LEAGUES, snapshot, type Dashboard } from "../src/lib/ops/schema.ts";
-import { PHRASES, FR, JA } from "./catalogue.ts";
+import { PHRASES, FR, DE, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:ops */
 
@@ -188,12 +188,12 @@ test("why a request would be refused, matching migration 104", () => {
 // ---------------------------------------------------------------------------------------------------- the words
 
 const english = PHRASES as Readonly<Record<string, string>>;
-const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, Japanese: JA };
+const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, German: DE, Japanese: JA };
 const opsKeys = Object.keys(english).filter((k) => k.startsWith("ops.") || /^confirm\.ops/.test(k));
 /** Added in English only (AGENTS.md section 9: translations are added once reviewed); the page shows the English until they land. */
 const awaitingBatch = (k: string) => /^(ops\.scores\.|ops\.msg\.league\.|ops\.issue\.scores|confirm\.opsLeague\.)/.test(k);
 
-test("every ops phrase is in English, French and Japanese with the same {placeholders}", () => {
+test("every ops phrase is in English, French, German and Japanese with the same {placeholders}", () => {
   assert.ok(opsKeys.length > 120, `only ${opsKeys.length} ops phrases found`);
   for (const k of opsKeys) {
     for (const [name, dictionary] of Object.entries(dictionaries)) {

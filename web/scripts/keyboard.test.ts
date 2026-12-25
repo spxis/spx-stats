@@ -155,7 +155,7 @@ test("menus, pickers and dialogs by keyboard and pointer", async (t) => {
   await t.test("account menu: inside the screen and just under its button, wherever the header puts the button", async () => {
     for (const name of NAMES) {
       // 690 and 700 are where French, unlike English, still has the account controls on their own line.
-      for (const [locale, widths] of [["en", [320, 393, 691, 692, 768, 1280]], ["fr", [320, 393, 700, 768]], ["ja", [320, 393, 768]]] as const) {
+      for (const [locale, widths] of [["en", [320, 393, 691, 692, 768, 1280]], ["fr", [320, 393, 700, 768]], ["de", [320, 393, 700, 768]], ["ja", [320, 393, 768]]] as const) {
         const own = await asAdmin(browser, name, locale);
         await visit(own, "/city/toronto", ".usermenu-btn");
         await own.locator(".usermenu-btn").click();

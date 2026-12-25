@@ -49,7 +49,7 @@
   "footer": {
     "language": "Sprache",
     "archive": "Spiele und Daten von 2002 bis 2013 stammen von SPX selbst (SportsInteractive.com, 1997–2013). Die übrigen Saisons kommen aus offenen Quellen, die jeweils bei den Daten genannt sind.",
-    "retro": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at {link}.",
+    "retro": "Die hier verwendeten Informationen wurden kostenlos von Retrosheet bezogen; das Urheberrecht daran liegt bei Retrosheet. Interessierte können Retrosheet unter {link} erreichen.",
     "sources": "NFL-Daten von {nflverse} (CC BY 4.0). NHL-Ergebnisse und -Tabellen außerhalb der SPX-Saisons von der NHL. Namen und Gewinner der Auszeichnungen von {wikidata} (CC0).",
     "logos": "Teamlogos sind Marken ihrer Inhaber und dienen nur dazu, die Teams zu kennzeichnen; SPXN ist mit keinem Team und keiner Liga verbunden. {link}.",
     "aboutLogos": "Über die Logos",

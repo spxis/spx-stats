@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { localePath } from "../src/lib/locale.ts";
-import { PHRASES, FR, JA } from "./catalogue.ts";
+import { PHRASES, FR, DE, JA } from "./catalogue.ts";
 
 /**
- * The unofficial-project sentence is in the footer of every page, in three languages, as static text.
+ * The unofficial-project sentence is in the footer of every page, in four languages, as static text.
  * Run in web/: pnpm test:footer. With FOOTER_BASE=http://localhost:<port> set it also fetches real pages from a running server.
  */
 const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 const english = PHRASES as Readonly<Record<string, string>>;
 const SENTENCE = "SPXN is an unofficial fan project. It is not affiliated with, or endorsed by, the NHL, NBA, MLB, NFL, CFL or any team or league.";
 
-test("the sentence is word for word what John asked for, with a French and a Japanese line", () => {
+test("the sentence is word for word what John asked for, with French, German and Japanese lines", () => {
   assert.equal(english["footer.unofficial"], SENTENCE);
-  for (const [name, dict] of [["French", FR], ["Japanese", JA]] as const) {
+  for (const [name, dict] of [["French", FR], ["German", DE], ["Japanese", JA]] as const) {
     const line = dict["footer.unofficial"];
     assert.ok(line && line !== SENTENCE, `${name} line is written`);
     for (const league of ["NHL", "NBA", "MLB", "NFL", "CFL"]) assert.ok(line.includes(league), `${name} names the ${league}`);
@@ -69,7 +69,7 @@ test("no NHL mark or logo address comes from an API: logo addresses are built fr
 
 const BASE = process.env.FOOTER_BASE;
 const PAGES = ["/", "/nhl", "/nhl/team/montreal-canadiens", "/nhl/player/wayne-gretzky-1866", "/about", "/terms", "/definitely-not-a-page"];
-for (const [locale, line] of [["en", SENTENCE], ["fr", FR["footer.unofficial"]], ["ja", JA["footer.unofficial"]]] as const) {
+for (const [locale, line] of [["en", SENTENCE], ["fr", FR["footer.unofficial"]], ["de", DE["footer.unofficial"]], ["ja", JA["footer.unofficial"]]] as const) {
   for (const path of PAGES) {
     test(`live: ${locale} ${path} has the sentence`, { skip: BASE ? false : "set FOOTER_BASE to a running server" }, async () => {
       const res = await fetch(`${BASE}${localePath(locale, path)}`);

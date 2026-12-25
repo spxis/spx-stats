@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { FR, JA } from "./catalogue.ts";
+import { FR, DE, JA } from "./catalogue.ts";
 
 import { localePath } from "../src/lib/locale.ts";
 /**
@@ -66,7 +66,7 @@ async function browserOrReason() {
 }
 
 /** Opens `path` as a phone with no cache, scrolls to the bottom, and returns every script it fetched. */
-async function scriptsOf(browser: import("playwright-core").Browser, path: string, locale?: "fr" | "ja"): Promise<Script[]> {
+async function scriptsOf(browser: import("playwright-core").Browser, path: string, locale?: "fr" | "de" | "ja"): Promise<Script[]> {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   try {
     await ctx.addCookies([{ name: "spxn-in", value: "1", url: BASE! }]);
@@ -118,7 +118,7 @@ for (const { kind, path, gz, raw, files } of KINDS) {
   });
 }
 
-// A reader gets the words of their own language only: English is always there (the fallback), French and Japanese are chunks of their own.
+// A reader gets the words of their own language only: English is always there (the fallback), French, German and Japanese are chunks of their own.
 // The sentences below are long enough to be nowhere else; the Japanese one is checked as the JSON escape too, in case the bundler writes it as \uXXXX.
 const escapeJson = (s: string) => JSON.stringify(s).slice(1, -1).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 const sentence = (d: Record<string, string | undefined>) => (d["map.hint"] ?? "").slice(0, 40);
@@ -128,13 +128,16 @@ test("a page carries the words of the reader's language and no other", async (t)
   const got = await browserOrReason();
   if (!got.browser) return t.skip(got.reason);
   try {
-    const fr = sentence(FR), ja = sentence(JA);
-    assert.ok(fr.length > 20 && ja.length > 20, "the sentences to look for exist");
+    const fr = sentence(FR), de = sentence(DE), ja = sentence(JA);
+    assert.ok(fr.length > 20 && de.length > 20 && ja.length > 20, "the sentences to look for exist");
     const en = await scriptsOf(got.browser, "/");
-    assert.ok(!holds(en, fr) && !holds(en, ja), "the English page downloaded French or Japanese words");
+    assert.ok(!holds(en, fr) && !holds(en, de) && !holds(en, ja), "the English page downloaded French, German or Japanese words");
     const inFr = await scriptsOf(got.browser, "/", "fr");
     assert.ok(holds(inFr, fr), "the French page did not download the French words");
     assert.ok(!holds(inFr, ja), "the French page downloaded the Japanese words");
+    const inDe = await scriptsOf(got.browser, "/", "de");
+    assert.ok(holds(inDe, de), "the German page did not download the German words");
+    assert.ok(!holds(inDe, fr) && !holds(inDe, ja), "the German page downloaded the French or Japanese words");
     const inJa = await scriptsOf(got.browser, "/", "ja");
     assert.ok(holds(inJa, ja), "the Japanese page did not download the Japanese words");
     assert.ok(!holds(inJa, fr), "the Japanese page downloaded the French words");

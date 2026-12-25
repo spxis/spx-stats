@@ -5,7 +5,7 @@
  * per request, and both are now part of the route instead:
  *
  *   the language   app/[locale]/...   One copy of each page per language, at one address per language: /about is English and
- *                                     /fr/about, /ja/about are the others (lib/locale.ts). Nothing but the address decides it.
+ *                                     /fr/about, /de/about, /ja/about are the others (lib/locale.ts). Nothing but the address decides it.
  *   the query      app/[locale]/s/    Served when the address has none of the QUERY_KEYS below (the page reads no query).
  *                  app/[locale]/q/    Served when it has one of them: drawn per request, as every page was before.
  *

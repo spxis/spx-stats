@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONFIRM_FIELD, CONFIRM_KINDS, CONFIRM_VALUE, approveKind, confirmKeys, confirmStep, isConfirmed, type Move, type Step } from "../src/lib/confirm.ts";
 import { placeholders as placeholdersIn } from "./i18n-sheet.ts";
-import { FR, JA, PHRASES } from "./catalogue.ts";
+import { FR, DE, JA, PHRASES } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:confirm */
 
@@ -64,11 +64,11 @@ test("an approval opens the dialog that fits the release kind", () => {
 });
 
 const english = PHRASES as Readonly<Record<string, string>>;
-const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, Japanese: JA };
+const dictionaries: Record<string, Readonly<Record<string, string | undefined>>> = { French: FR, German: DE, Japanese: JA };
 const kinds = Object.keys(CONFIRM_KINDS) as (keyof typeof CONFIRM_KINDS)[];
 const keys = ["confirm.cancel", "confirm.changes", "confirm.tick", "confirm.size", "confirm.runs", ...kinds.flatMap((k) => Object.values(confirmKeys(k)))];
 
-test("every dialog has its heading, text and button in English, French and Japanese, with the same {placeholders}", () => {
+test("every dialog has its heading, text and button in English, French, German and Japanese, with the same {placeholders}", () => {
   for (const key of keys) {
     assert.ok(english[key], `English lacks ${key}`);
     for (const [name, dictionary] of Object.entries(dictionaries)) {

@@ -1,6 +1,6 @@
 /**
  * The languages the site speaks, and their addresses. English is the one every string is written in; the others are translations kept
- * beside it (web/messages/<code>/). A public page has one address per language, English without a prefix (/about, /fr/about, /ja/about);
+ * beside it (web/messages/<code>/). A public page has one address per language, English without a prefix (/about, /fr/about, /de/about, /ja/about);
  * the signed-in pages have one address and follow the cookie the picker sets, then the browser.
  *
  * Adding a language takes its message files and one entry here.
@@ -8,6 +8,7 @@
 export const LANGUAGES = [
   { code: "en", label: "EN", tag: "en-CA", og: "en_CA" },
   { code: "fr", label: "FR", tag: "fr-CA", og: "fr_CA" },
+  { code: "de", label: "DE", tag: "de-DE", og: "de_DE" },
   { code: "ja", label: "日本語", tag: "ja-JP", og: "ja_JP" },
 ] as const;
 

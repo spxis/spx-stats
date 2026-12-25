@@ -37,7 +37,7 @@ test("no league code is another league's, a page's, a reserved root's or a langu
   assert.equal(new Set(LEAGUE_CODES).size, LEAGUE_CODES.length);
   assert.equal(new Set(ALL_LEAGUES.map((l) => l.short)).size, ALL_LEAGUES.length, "two leagues under one short name cannot be told apart");
   const notLeague = (r: string) => !(LEAGUE_CODES as readonly string[]).includes(r);   // both lists hold the league codes too
-  const taken = new Set<string>([...RESERVED_ROOTS, ...ALWAYS_STATIC.filter(notLeague), ...PAGE_ROOTS.filter(notLeague), "en", "fr", "ja"]);
+  const taken = new Set<string>([...RESERVED_ROOTS, ...ALWAYS_STATIC.filter(notLeague), ...PAGE_ROOTS.filter(notLeague), "en", "fr", "de", "ja"]);
   for (const lg of LEAGUE_CODES) {
     assert.ok(!taken.has(lg) && !existsSync(new URL(`../public/${lg}`, import.meta.url)), lg);
     assert.equal(resolvePageDestination(`/${lg}`), `/en/s/${lg}`, lg);

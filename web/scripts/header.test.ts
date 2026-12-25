@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { localePath } from "../src/lib/locale.ts";
 /**
  * The header at every width: the open sport's links (Scores, All-time, More hockey) share one line, no two items overlap or run off the page, the page
- * does not scroll sideways, and the header is as tall signed in as signed out. Opens real pages in Chromium, in English, French and Japanese (the words
+ * does not scroll sideways, and the header is as tall signed in as signed out. Opens real pages in Chromium, in English, French, German and Japanese (the words
  * differ in length), signed out and with the signed-in hint (/api/me answered by the test, so nothing is signed in for real).
  *
  * Run in web/ against a running site on a port of this project's block (a built one: `SPX_AUTH_CONFIGURED=1 SPX_REST_URL=http://127.0.0.1:7750/ pnpm build`,
@@ -15,7 +15,7 @@ import { localePath } from "../src/lib/locale.ts";
 const BASE = process.env.PAGES_URL;
 const WIDTHS = [320, 390, 768, 870, 1024, 1280, 1440, 1920];
 const PATHS = ["/nhl", "/nba", "/nfl", "/football", "/"];
-const LOCALES = ["en", "fr", "ja"];
+const LOCALES = ["en", "fr", "de", "ja"];
 
 async function browserOrReason() {
   if (!BASE) return { reason: "set PAGES_URL to a running site (pnpm build && pnpm start) to measure the header" };

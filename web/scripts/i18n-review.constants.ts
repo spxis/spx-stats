@@ -151,9 +151,11 @@ export const READBACK: Readonly<Record<string, string>> = {
     "You never log in, and we never ask for information such as your name or email address. We do not collect member data (accounts, bets, bulletin boards, surveys). We also do not collect or display delicate personal information such as race and ethnicity, religion, health, family and politics.",
   "privacy.cookiesTitle": "Cookies and saved settings.",
   "privacy.cookie":
-    "There is only one cookie, spxn-locale. It is for remembering your language (EN, FR, Japanese) for one year. It is set only when you choose a language at the bottom of a page, and its contents are only the language code.",
+    "There is only one cookie, spxn-locale. It is for remembering your language (EN, FR, DE, Japanese) for one year. It is set only when you choose a language at the bottom of a page, and its contents are only the language code.",
   "privacy.theme":
     "When you use the light/dark switch, the setting you chose is saved in the browser's local storage (spxn-theme). It is kept only inside the device and is never sent to the site.",
+  "privacy.language":
+    "A page is in the language of its address. If you have not chosen a language and your browser uses another language that this site has, a line at the top offers that page in that language. Nothing is saved for this.",
   "privacy.trackingTitle": "No ads and no tracking.",
   "privacy.tracking":
     "SPXN has no ads, no access analysis, and no tracking cookies or scripts. The scripts, fonts, maps and flags that a page loads are served from the site itself.",

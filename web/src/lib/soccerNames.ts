@@ -1,25 +1,25 @@
 import type { Locale } from "./locale.ts";
 
 /**
- * A national team's name in the reader's language. English is the name the data gives (West Germany, Ivory Coast). French and Japanese
- * take the country's name from the browser's own tables (Intl.DisplayNames) where the team has an ISO country code; the four home
+ * A national team's name in the reader's language. English is the name the data gives (West Germany, Ivory Coast). French, German and
+ * Japanese take the country's name from the browser's own tables (Intl.DisplayNames) where the team has an ISO country code; the four home
  * nations and the states that no longer exist have no such code, so they are written here.
  */
-const SPECIAL: Record<string, { fr: string; ja: string }> = {
-  england: { fr: "Angleterre", ja: "イングランド" },
-  scotland: { fr: "Écosse", ja: "スコットランド" },
-  wales: { fr: "Pays de Galles", ja: "ウェールズ" },
-  "northern-ireland": { fr: "Irlande du Nord", ja: "北アイルランド" },
-  "west-germany": { fr: "Allemagne de l’Ouest", ja: "西ドイツ" },
-  "east-germany": { fr: "Allemagne de l’Est", ja: "東ドイツ" },
-  "soviet-union": { fr: "Union soviétique", ja: "ソビエト連邦" },
-  yugoslavia: { fr: "Yougoslavie", ja: "ユーゴスラビア" },
-  czechoslovakia: { fr: "Tchécoslovaquie", ja: "チェコスロバキア" },
-  zaire: { fr: "Zaïre", ja: "ザイール" },
-  "dutch-east-indies": { fr: "Indes orientales néerlandaises", ja: "オランダ領東インド" },
-  "serbia-and-montenegro": { fr: "Serbie-et-Monténégro", ja: "セルビア・モンテネグロ" },
-  "dr-congo": { fr: "RD Congo", ja: "コンゴ民主共和国" },
-  "chinese-taipei": { fr: "Taipei chinois", ja: "チャイニーズ・タイペイ" },
+const SPECIAL: Record<string, { fr: string; de: string; ja: string }> = {
+  england: { fr: "Angleterre", de: "England", ja: "イングランド" },
+  scotland: { fr: "Écosse", de: "Schottland", ja: "スコットランド" },
+  wales: { fr: "Pays de Galles", de: "Wales", ja: "ウェールズ" },
+  "northern-ireland": { fr: "Irlande du Nord", de: "Nordirland", ja: "北アイルランド" },
+  "west-germany": { fr: "Allemagne de l’Ouest", de: "Westdeutschland", ja: "西ドイツ" },
+  "east-germany": { fr: "Allemagne de l’Est", de: "DDR", ja: "東ドイツ" },
+  "soviet-union": { fr: "Union soviétique", de: "Sowjetunion", ja: "ソビエト連邦" },
+  yugoslavia: { fr: "Yougoslavie", de: "Jugoslawien", ja: "ユーゴスラビア" },
+  czechoslovakia: { fr: "Tchécoslovaquie", de: "Tschechoslowakei", ja: "チェコスロバキア" },
+  zaire: { fr: "Zaïre", de: "Zaire", ja: "ザイール" },
+  "dutch-east-indies": { fr: "Indes orientales néerlandaises", de: "Niederländisch-Indien", ja: "オランダ領東インド" },
+  "serbia-and-montenegro": { fr: "Serbie-et-Monténégro", de: "Serbien und Montenegro", ja: "セルビア・モンテネグロ" },
+  "dr-congo": { fr: "RD Congo", de: "DR Kongo", ja: "コンゴ民主共和国" },
+  "chinese-taipei": { fr: "Taipei chinois", de: "Chinesisch Taipeh", ja: "チャイニーズ・タイペイ" },
 };
 
 const names = new Map<Locale, Intl.DisplayNames>();

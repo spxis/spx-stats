@@ -4,17 +4,18 @@ import { periodRaw, periodsOf, periodYears, ROOF_KEY, roofWord, stateWord, SURFA
 import { factsText, packVenues, unpackVenues } from "../src/lib/venueWire.ts";
 import type { VenueRow } from "../src/lib/venueModel.ts";
 import { venueKey } from "../src/lib/venueVisits.ts";
-import { PHRASES, FR, JA } from "./catalogue.ts";
+import { PHRASES, FR, DE, JA } from "./catalogue.ts";
 
 /** Run in web/: pnpm test:venues */
 
 const say = ((key: string) => PHRASES[key as keyof typeof PHRASES]) as unknown as Parameters<typeof surfaceWord>[1];
 
-test("every surface code, roof value and status has a phrase in English, French and Japanese", () => {
+test("every surface code, roof value and status has a phrase in English, French, German and Japanese", () => {
   const keys = [...Object.values(SURFACE_KEY), ...Object.values(ROOF_KEY), ...Object.values(STATE_KEY), "venues.demolished", "venue.periodHead", "venue.periodNote"];
   for (const k of keys) {
     assert.ok(k in PHRASES, `English ${k}`);
     assert.ok((FR as Record<string, string>)[k], `French ${k}`);
+    assert.ok((DE as Record<string, string>)[k], `German ${k}`);
     assert.ok((JA as Record<string, string>)[k], `Japanese ${k}`);
   }
 });

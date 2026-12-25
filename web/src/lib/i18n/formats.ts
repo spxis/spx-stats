@@ -55,7 +55,7 @@ function build(locale: Locale): Formats {
 
 const cache = new Map<Locale, Formats>();
 
-/** The number and date formats of a language (en-CA, fr-CA, ja-JP), built once. */
+/** The number and date formats of a language (en-CA, fr-CA, de-DE, ja-JP), built once. */
 export function formatsFor(locale: Locale): Formats {
   let f = cache.get(locale);
   if (!f) cache.set(locale, (f = build(locale)));
