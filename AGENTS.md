@@ -471,9 +471,9 @@ Ask John before deleting or overwriting data. Production changes only through ap
   - **Positions** are drawn only through `positionBook()`; **left and right** are decided only in `web/src/lib/sides.ts`, so never order two teams by hand.
 - **Read the entry in [docs/site-features.md](docs/site-features.md) before you change or copy a feature:** John's packages (Chizu, Hata, address-plus, Kuni, taisen-brackets, dougu-sports), list APIs, the teams list, one record per person, cities, where the players come from, a game's page, the plays on a game's field, a player's spray charts, the invite-only gate, the player page's statistics board, a World Cup year's teams, venue addresses, logos (logo fit, logos Wikidata lacks, the site's own small copies, the local library), the SPXIS marks.
 
-- **Languages:** EN, FR and JA, with next-intl (the standard is `docs/site-languages.md` in kazoku-ui). The list is `LANGUAGES` in
+- **Languages:** EN, FR, DE and JA, with next-intl (the standard is `docs/site-languages.md` in kazoku-ui). The list is `LANGUAGES` in
   `web/src/lib/locale.ts`. A new language takes `web/messages/<code>/` and one entry there, after every public page is translated.
-  - **Addresses.** A public page has one address per language: English without a prefix (`/about`), then `/fr/about`, `/ja/about`. The
+  - **Addresses.** A public page has one address per language: English without a prefix (`/about`), then `/fr/about`, `/de/about`, `/ja/about`. The
     address alone decides the language; nothing is redirected by cookie or browser. A reader who has not chosen is offered the browser's
     language in one line (`components/i18n/LanguageOffer.tsx`). The picker goes to the same page in the chosen language. Signed-in pages
     (`/me`, `/admin`, `/login`) keep one address and follow the picker's cookie `spxn-locale`, then the browser. A page's canonical and

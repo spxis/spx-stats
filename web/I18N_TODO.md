@@ -1,8 +1,24 @@
-# Languages: EN, FR, JA
+# Languages: EN, FR, DE, JA
 
-The French (Canada) and Japanese text is machine-drafted. English is the source: `messages/en/`.
-French is `messages/fr/`, Japanese `messages/ja/`. A key a language lacks falls back to English,
+The French (Canada), German and Japanese text is machine-drafted. English is the source: `messages/en/`.
+French is `messages/fr/`, German `messages/de/`, Japanese `messages/ja/`. A key a language lacks falls back to English,
 so a string added in English alone still shows.
+
+## German: unreviewed
+
+No reader of German has reviewed `messages/de/` (all of it, machine-drafted 2026-12-24) or the German names in `src/lib/soccerNames.ts`
+and `src/lib/sportNames.ts`.
+
+- **Form of address.** Neutral wording (infinitives, "Wer …, …", nouns) with neither "du" nor "Sie". Where a sentence cannot avoid
+  addressing the reader, use "Sie". Keep new text to the same rule.
+- **Terms chosen.** Saison; Spiel; Team; Klub (club); Franchise; Hauptrunde (regular season); Tabelle (standings); Meister; Spielstätte
+  (venue); Siegquote (winning share); Cheftrainer; Kader (roster); Auszeichnung (award); Preisträger; Turnierbaum (bracket); Bilanz
+  (record); Ewige Bilanz (all-time record); Direkter Vergleich (head to head); Heim / Auswärts; decades as "1990er".
+- **Worth a native reader's look.** "Klub" against "Team"; "Ewige Bilanz"; "Siegquote"; "Turnierbaum"; "Passgeber" and "Ballträger" for
+  passers and rushers; "Spray Chart", left in English; the column abbreviations (Sp./S/N/U/OTN/Pkt.); "@who" groups in the player
+  charts, which are written in the dative plural.
+- **English still shown on German pages.** Position names from `api.position` (no `name_de` column), season, outage and not-awarded notes
+  from the database, the series pages (`lib/seriesCopy.ts`, English in every language) and the words inside drawings.
 
 ## Choices I was unsure of
 
@@ -51,7 +67,7 @@ so a string added in English alone still shows.
 
 ## Formats
 
-Numbers and dates use `Intl` with en-CA, fr-CA and ja-JP (`src/lib/i18n/formats.ts`). Month and weekday names come from the browser/Node ICU,
+Numbers and dates use `Intl` with en-CA, fr-CA, de-DE and ja-JP (`src/lib/i18n/formats.ts`). Month and weekday names come from the browser/Node ICU,
 so a very old browser may spell an abbreviation differently from the server.
 
 - **Playoff bracket and earlier meetings.** FR "Tournoi à la ronde" and JA "ラウンドロビン" for the 2019-20 NHL seeding round robin; FR "ronde" / JA "ラウンド" for a playoff round; FR "duels" for matchups.

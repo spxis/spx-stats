@@ -5,7 +5,7 @@ behind them, read [AGENTS.md §9](../AGENTS.md#9-the-website). Start with [agent
 
 ## App router
 
-- **`src/app/[locale]/`**: every public page, one copy per language (en, fr, ja). English has no prefix, `/fr` and `/ja` do;
+- **`src/app/[locale]/`**: every public page, one copy per language (en, fr, de, ja). English has no prefix, `/fr`, `/de` and `/ja` do;
   `next.config.ts` rewrites from `src/lib/routing.ts`. [§9](../AGENTS.md#9-the-website)
 - **`src/app/[locale]/s/`** (static): served when the address has no query key from `QUERY_KEYS`. Kept a day, refreshed
   after each release. Use it for a page that reads no `searchParams`, `cookies()` or `headers()`.

@@ -15,7 +15,7 @@ Moved word for word from [AGENTS.md](../AGENTS.md) on 2026-10-30, so that file s
   (POST `/api/revalidate`), so a visit costs no server render and almost no database egress (Supabase Free: 5 GB a month). Two things used to force a render per request,
   and both are part of the route now (`web/src/lib/routing.ts` explains it; `web/next.config.ts` builds the rewrites):
   - **Language** is the first route segment, `app/[locale]` (read anywhere with `currentLocale()`, which uses
-    `next/root-params`). It is the language of the address: English has no prefix, French is under `/fr`, Japanese under
+    `next/root-params`). It is the language of the address: English has no prefix, French is under `/fr`, German under `/de`, Japanese under
     `/ja`. No cookie or header changes it.
   - **Query.** An address with none of `QUERY_KEYS` (`routing.ts`) is served from `app/[locale]/s`, kept. One with a key
     is drawn per request from `app/[locale]/q`. A page that reads `searchParams` lives in `q/` and has a thin twin in `s/`
