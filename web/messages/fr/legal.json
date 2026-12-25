@@ -178,7 +178,6 @@
     "cookiesTitle": "Témoins et choix enregistrés",
     "cookie": "Un seul témoin (cookie), spxn-locale. Il retient votre langue (EN, FR ou 日本語) pendant un an. Il n’est créé que lorsque vous choisissez une langue au bas d’une page, et il ne contient que le code de la langue.",
     "theme": "Votre choix de thème clair ou sombre est enregistré dans le stockage local de votre navigateur (spxn-theme) lorsque vous utilisez le commutateur clair/sombre. Il reste sur votre appareil et n’est jamais envoyé au site.",
-    "browserLanguage": "Si vous n’avez pas choisi de langue, la page utilise le réglage de langue de votre navigateur. Rien n’est enregistré pour cela.",
     "trackingTitle": "Ni publicité ni suivi",
     "tracking": "SPXN n’a ni publicité, ni outil d’analyse, ni témoin ou script de suivi. Les pages chargent leurs scripts, leurs polices, leurs cartes et leurs drapeaux depuis le site lui-même.",
     "visitsTitle": "Les installations que vous avez visitées",

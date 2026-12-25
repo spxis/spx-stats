@@ -193,7 +193,6 @@
     "cookiesTitle": "Cookies and saved choices",
     "cookie": "One cookie, spxn-locale. It remembers your language (EN, FR or 日本語) for one year. It is set only when you pick a language at the bottom of a page, and it holds nothing but the language code.",
     "theme": "Your light or dark choice is saved in your browser's local storage (spxn-theme) when you use the Light/Dark switch. It stays on your device and is never sent to the site.",
-    "browserLanguage": "If you have not picked a language, the page uses your browser's language setting. Nothing is stored for that.",
     "trackingTitle": "No ads or tracking",
     "tracking": "SPXN has no advertising, no analytics and no tracking cookies or scripts. The pages load their scripts, fonts, maps and flags from the site itself.",
     "visitsTitle": "Venues you have visited",

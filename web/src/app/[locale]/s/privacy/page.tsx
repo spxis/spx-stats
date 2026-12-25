@@ -27,7 +27,6 @@ export default async function PrivacyPage() {
         <ul>
           <li>{say("privacy.cookie")}</li>
           <li>{say("privacy.theme")}</li>
-          <li>{say("privacy.browserLanguage")}</li>
         </ul>
         <h2>{say("privacy.trackingTitle")}</h2>
         <p>{say("privacy.tracking")}</p>

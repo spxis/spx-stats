@@ -154,8 +154,6 @@ export const READBACK: Readonly<Record<string, string>> = {
     "There is only one cookie, spxn-locale. It is for remembering your language (EN, FR, Japanese) for one year. It is set only when you choose a language at the bottom of a page, and its contents are only the language code.",
   "privacy.theme":
     "When you use the light/dark switch, the setting you chose is saved in the browser's local storage (spxn-theme). It is kept only inside the device and is never sent to the site.",
-  "privacy.browserLanguage":
-    "If you have not chosen a language, we display to match your browser's language setting. Nothing is saved for that.",
   "privacy.trackingTitle": "No ads and no tracking.",
   "privacy.tracking":
     "SPXN has no ads, no access analysis, and no tracking cookies or scripts. The scripts, fonts, maps and flags that a page loads are served from the site itself.",
