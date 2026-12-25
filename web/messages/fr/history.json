@@ -11,15 +11,15 @@
     "diedWho": "{name} ({details}) meurt.",
     "diedWhoAged": "{name} ({details}) meurt à {age} ans.",
     "teamPosition": "{position}, {team}",
-    "american": "baseball américain",
-    "winner": "trophée remporté : {award}",
-    "winnerTimes": "{count} fois vainqueur : {award}",
+    "american": "joueur de baseball américain",
+    "winner": "vainqueur : {award}",
+    "winnerTimes": "{count} fois vainqueur : {award}",
     "hall": {
-      "hockey": "Temple de la renommée du hockey",
-      "baseball": "Temple de la renommée du baseball",
-      "basketball": "Temple de la renommée du basketball",
-      "football": "Temple de la renommée du football professionnel",
-      "cfl": "Temple de la renommée du football canadien"
+      "hockey": "membre du Temple de la renommée du hockey",
+      "baseball": "membre du Temple de la renommée du baseball",
+      "basketball": "membre du Temple de la renommée du basketball",
+      "football": "membre du Temple de la renommée du football professionnel",
+      "cfl": "membre du Temple de la renommée du football canadien"
     },
     "pos": {
       "catcher": "receveur",
@@ -45,7 +45,7 @@
       "offensiveTackle": "bloqueur offensif",
       "outfielder": "voltigeur",
       "pitcher": "lanceur",
-      "pointGuard": "meneur",
+      "pointGuard": "meneur de jeu",
       "powerForward": "ailier fort",
       "quarterback": "quart-arrière",
       "rightFielder": "voltigeur de droite",
@@ -59,19 +59,19 @@
       "thirdBaseman": "troisième-but",
       "wideReceiver": "receveur éloigné"
     },
-    "retired": "{team} : le numéro {number} de {player} est retiré.",
+    "retired": "{team} : {player} voit son numéro {number} retiré.",
     "gretzky": "La NHL retire le numéro 99 de Wayne Gretzky dans toute la ligue.",
-    "game": "Victoire de {winner} {score} contre {loser}.",
-    "gamePlayoffs": "Victoire de {winner} {score} contre {loser}, en séries éliminatoires.",
-    "perfect": "{player} ({team}) lance un match parfait contre {loser} : victoire {score}.",
+    "game": "{winner} : victoire de {score} contre {loser}.",
+    "gamePlayoffs": "{winner} : victoire de {score} contre {loser}, en séries éliminatoires.",
+    "perfect": "{player} ({team}) lance un match parfait contre {loser} : victoire de {score}.",
     "allStarName": "Match des étoiles de la {league}",
     "allStar": "{game}{at}.",
-    "allStarResult": "{game}{at} : {result}.",
-    "result": "victoire de {winner} {score} contre {loser}",
-    "resultOvertime": "victoire de {winner} {score} contre {loser} en prolongation",
-    "resultShootout": "victoire de {winner} {score} contre {loser} aux tirs de barrage",
-    "final": "{winner} remporte la finale {cup} {year} contre {loser}, {won} matchs à {lost} ({score} au match no {n}){at}.",
-    "finalGame": "{winner} remporte la finale {cup} {year} : {score} contre {loser}{at}.",
-    "hallTitles": "{n, plural, one {{hall}, {count} titre : {cup}} other {{hall}, {count} titres : {cup}}}"
+    "allStarResult": "{game}{at}. {result}.",
+    "result": "{winner} : victoire de {score} contre {loser}",
+    "resultOvertime": "{winner} : victoire de {score} contre {loser} en prolongation",
+    "resultShootout": "{winner} : victoire de {score} contre {loser} aux tirs de barrage",
+    "final": "{winner} : titre ({cup} {year}) contre {loser}, {won} matchs à {lost} ({score} au match no {n}){at}.",
+    "finalGame": "{winner} : titre ({cup} {year}), victoire de {score} contre {loser}{at}.",
+    "hallTitles": "{n, plural, one {{hall}, {count} titre : {cup}} other {{hall}, {count} titres : {cup}}}"
   }
 }
