@@ -135,7 +135,7 @@
       "added": "{email}を招待しました。",
       "removed": "{email}を削除しました。1分以内にアクセスできなくなります。",
       "badEmail": "メールアドレスの形式ではありません。",
-      "invited": "招待した人",
+      "invited": "招待済み",
       "admins": "管理者",
       "adminsNote": "常に入れます。ADMIN_EMAILSで指定しており、変更はここではなくそちらで行います。",
       "col": {
@@ -176,7 +176,7 @@
     "role": "権限",
     "admin": "管理者",
     "member": "一般ユーザー",
-    "notShared": "非公開",
+    "notShared": "提供なし",
     "signedInWith": "ログイン方法"
   }
 }

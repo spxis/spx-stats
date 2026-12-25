@@ -12,8 +12,8 @@
     "diedWhoAged": "{name}（{details}）が{age}歳で死去。",
     "teamPosition": "{team}の{position}",
     "american": "アメリカの野球選手",
-    "winner": "{award}受賞",
-    "winnerTimes": "{award}{count}回受賞",
+    "winner": "{award}獲得",
+    "winnerTimes": "{award}{count}回獲得",
     "hall": {
       "hockey": "ホッケー殿堂入り",
       "baseball": "野球殿堂入り",
@@ -26,7 +26,7 @@
       "center": "センター",
       "centerFielder": "中堅手",
       "cornerback": "コーナーバック",
-      "defenseman": "ディフェンス",
+      "defenseman": "ディフェンスマン",
       "defensiveBack": "ディフェンシブバック",
       "defensiveEnd": "ディフェンシブエンド",
       "defensiveLineman": "ディフェンシブラインマン",
@@ -35,7 +35,7 @@
       "firstBaseman": "一塁手",
       "forward": "フォワード",
       "fullback": "フルバック",
-      "goaltender": "ゴールキーパー",
+      "goaltender": "ゴールテンダー",
       "infielder": "内野手",
       "kicker": "キッカー",
       "leftFielder": "左翼手",
@@ -70,7 +70,7 @@
     "result": "{winner}が{loser}に{score}で勝利",
     "resultOvertime": "{winner}が{loser}に延長の末{score}で勝利",
     "resultShootout": "{winner}が{loser}にシュートアウトの末{score}で勝利",
-    "final": "{winner}が{year}年の{cup}で{loser}を{won}勝{lost}敗で下して優勝（第{n}戦は{score}）{at}。",
+    "final": "{winner}が{year}年の{cup}で{loser}を{won}勝{lost}敗で下し、優勝。第{n}戦は{score}で勝利{at}。",
     "finalGame": "{winner}が{year}年の{cup}で{loser}を{score}で下して優勝{at}。",
     "hallTitles": "{n, plural, one {{hall}、{cup}優勝{count}回} other {{hall}、{cup}優勝{count}回}}"
   }

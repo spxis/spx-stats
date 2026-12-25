@@ -10,7 +10,7 @@
     "countsTotals": "国ごとの人数は全体の合計で、ほかの絞り込みは反映されません。",
     "searchGo": "検索",
     "none": "該当する選手がいません。",
-    "pageOf": "{pages}ページ中{page}ページ",
+    "pageOf": "{pages}ページ中{page}ページ目",
     "pager": "ページ",
     "colSeasons": "出場シーズン",
     "colAwards": "表彰",
@@ -100,7 +100,7 @@
     "credit": "経歴データ：{wikidata}（CC0）。{credits}所属チームと優勝は、ロースターを保有するシーズンが対象です。",
     "mapTitle": "{name}の出生地",
     "birthplace": "出生地",
-    "pickTitle": "どの{name}ですか？",
+    "pickTitle": "{name}：どの人物ですか？",
     "pickNote": "同じ名前の選手が複数います。1人を選んでください。",
     "teamFilter": "成績をチームで絞り込む",
     "allTeams": "すべてのチーム",
@@ -114,7 +114,7 @@
     "statsSeason": "{season}シーズンを表示中です。",
     "statsAllSeasons": "全シーズン",
     "statsSeasonPage": "{season}シーズンのページ",
-    "statsView": "{name}の{season}の成績を見る",
+    "statsView": "{name}の{season}シーズンの成績を見る",
     "statsNone": "この選手の成績はまだ保有していません。",
     "statsCredit": "成績：ホッケーはNHL（api.nhle.com）、野球はLahman Baseball Database（SABR、CC BY-SA 3.0）、バスケットボールは英語版Wikipediaの各クラブのシーズン記事（CC BY-SA 4.0）、アメリカンフットボールはnflverse（CC BY 4.0）をもとにしています。バスケットボールで1試合平均のみの記載のシーズンは、合計を「1試合平均×出場試合数」で求めています。率の指標は、累積成績から算出しています。",
     "career": "通算",
@@ -165,21 +165,21 @@
       "division": "同じ地区（{name}）",
       "conference": "同じカンファレンスの他地区（{name}）",
       "other": "別のカンファレンス",
-      "league": "リーグのその他",
-      "notThen": "{season}はリーグに不在"
+      "league": "リーグの他の球団",
+      "notThen": "{season}シーズンは非加盟"
     },
     "eyebrow": "比較",
     "metaTitle": "{a}と{b}の比較 · {league}",
     "metaDesc": "{a}と{b}を並べて比較：成績、得点、ホームとビジター、順位、勝ち数と負け数の差の推移グラフ。",
-    "ledeSeason": "{season}の2球団を並べて比較します。",
-    "ledeAll": "2球団が戦った全シーズンを並べて比較します。",
+    "ledeSeason": "{season}シーズンの2球団を並べて比較します。",
+    "ledeAll": "両球団の全シーズンを通して並べて比較します。",
     "allTime": "通算",
     "range": {
       "aria": "シーズンか通算か",
       "season": "シーズン"
     },
     "vs": "対",
-    "notPlayed": "{team}は{season}に出場していないため、このシーズンは比較できません。",
+    "notPlayed": "{team}は{season}シーズンに出場していないため、このシーズンは比較できません。",
     "seeAllTime": "通算で比較する",
     "note": {
       "season": "レギュラーシーズン。勝率は引き分けを0.5勝、延長負けを1敗とします。数値が良いほうの球団を濃い色で表示します。",
@@ -188,7 +188,7 @@
     "row": {
       "seasons": "シーズン数",
       "titles": "優勝回数",
-      "against": "失点（{unit}）",
+      "against": "許した{unit}",
       "diff": "得失差（{unit}）",
       "home": "ホーム勝率",
       "road": "ビジター勝率",
@@ -199,10 +199,10 @@
       "div": "地区",
       "winStreak": "最長連勝",
       "lossStreak": "最長連敗",
-      "ended": "シーズン終了時",
+      "ended": "シーズン末の連勝・連敗",
       "champ": "優勝"
     },
-    "rank": "{of}中{place}",
+    "rank": "{of}チーム中{place}位",
     "yes": "はい",
     "chart": {
       "title": ".500より上か下か",
@@ -211,14 +211,14 @@
       "aria": "{a}と{b}の勝ち数と負け数の差"
     },
     "tip": {
-      "game": "第{n}戦",
+      "game": "{n}試合目",
       "rec": "{rec}、{diff}"
     },
     "h2h": {
-      "wins": "{team}の勝利",
-      "noteSeason": "{season}の直接対決{games}（レギュラーシーズンとプレーオフ）。",
-      "noteAll": "直接対決{games}（レギュラーシーズンとプレーオフ）。",
-      "link": "両者の全対戦",
+      "wins": "{team}の勝利数",
+      "noteSeason": "{season}シーズンの直接対決は{games}（レギュラーシーズンとプレーオフ）。",
+      "noteAll": "直接対決は{games}（レギュラーシーズンとプレーオフ）。",
+      "link": "両球団の全対戦",
       "linkAll": "全シーズン"
     }
   },
@@ -474,7 +474,7 @@
     "better": "優位",
     "radar": "リーグ内の比較",
     "radarNote": "出場したシーズンで、リーグの同じ役割の選手のうち何割を上回るかを示します。外側ほど上位です。",
-    "radarNone": "2人ともをリーグの選手の中に位置づけるには試合数が足りません。",
+    "radarNone": "試合数が足りないため、2人をリーグ内で比較できません。",
     "radarAria": "各選手のリーグ内の位置を示すレーダーチャート"
   },
   "hero": {
@@ -565,14 +565,14 @@
     "oneSeason": "1シーズン",
     "hrHead": "本塁打",
     "hrAria": "{name}のゾーン別本塁打：合計{n}本",
-    "hrLine": "本塁打{n}本。方向別（左から右へ）：左{left}、左中間{leftCentre}、中{centre}、右中間{rightCentre}、右{right}。",
+    "hrLine": "本塁打{n}本。方向別（左から右へ）：左{left}、左中間{leftCentre}、中央{centre}、右中間{rightCentre}、右{right}。",
     "hrNone": "これらのシーズンに打球位置のある本塁打はありません。",
     "hrNote": "円は外野のゾーンで、その方向のフェンスの外に置いています（深いゾーンほど外側）。面積は本塁打数に対応します。Retrosheetの打球位置に飛距離はなく、計測会社が公表する飛距離は利用できないため、この図はフィートではなく方向と深さのゾーンを示します。",
     "dirHead": "方向",
     "dirPull": "引っ張り",
     "dirCentre": "センター返し",
     "dirOppo": "流し打ち",
-    "dirNoteBat": "フェアゾーンを3分割し、{name}が各打席で立った打席側を基準にしています。右打者の引っ張りは左翼、流し打ちは右翼で、左打者は逆です。",
+    "dirNoteBat": "フェアゾーンを3分割し、{name}が各打席で左右どちらの打席に立ったかを基準にしています。右打者の引っ張りは左翼、流し打ちは右翼で、左打者は逆です。",
     "dirNotePit": "フェアゾーンを3分割し、各打者の打席側を基準にしています。右打者の引っ張りは左翼、左打者は右翼です。",
     "typesHead": "打球の種類",
     "typeG": "ゴロ",

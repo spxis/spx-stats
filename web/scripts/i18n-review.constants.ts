@@ -155,7 +155,7 @@ export const READBACK: Readonly<Record<string, string>> = {
   "privacy.theme":
     "When you use the light/dark switch, the setting you chose is saved in the browser's local storage (spxn-theme). It is kept only inside the device and is never sent to the site.",
   "privacy.language":
-    "A page is in the language of its address. If you have not chosen a language and your browser uses another language that this site has, a line at the top offers that page in that language. Nothing is saved for this.",
+    "A page is in the language of its address. If you have not chosen a language and your browser uses another language that this site has, a one-line guide to that language's version is shown at the top of the page. Nothing is saved for this.",
   "privacy.trackingTitle": "No ads and no tracking.",
   "privacy.tracking":
     "SPXN has no ads, no access analysis, and no tracking cookies or scripts. The scripts, fonts, maps and flags that a page loads are served from the site itself.",

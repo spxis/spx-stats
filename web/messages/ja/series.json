@@ -41,7 +41,7 @@
       "noteTotal": "試合の合計得点",
       "noteOne": "1試合",
       "noteGames": "{count}試合",
-      "noteGamesTied": "{count}試合（引き分け{ties}）",
+      "noteGamesTied": "{count}試合（引き分け{ties}試合）",
       "noteLive": "{bestOf}戦制 · {played}試合終了"
     },
     "side": {
@@ -68,7 +68,7 @@
       "seriesLead": "シリーズ：{team}が{a}–{b}でリード",
       "seriesTied": "シリーズは{a}–{b}の五分",
       "ifNeeded": "必要な場合のみ",
-      "foot": "各枠はビジターが先です。",
+      "foot": "各枠はビジターを先に表示しています。",
       "source": "出典："
     },
     "ot": "延長",
@@ -98,16 +98,16 @@
           "other": "シリーズ各試合の両チームの得点"
         },
         "total": {
-          "nhl": "各試合後の通算得点",
-          "mlb": "各試合後の通算得点",
-          "other": "各試合後の通算得点"
+          "nhl": "各試合後の累計得点",
+          "mlb": "各試合後の累計得点",
+          "other": "各試合後の累計得点"
         }
       },
       "none": "表示できる結果がありません。",
       "tipGame": "第{n}戦",
       "tipGameOt": "第{n}戦（延長）",
       "tied": "同点",
-      "by": "{team}が{n}点差",
+      "by": "{team}の{n}点差勝ち",
       "after": "第{n}戦終了後"
     },
     "cmp": {
