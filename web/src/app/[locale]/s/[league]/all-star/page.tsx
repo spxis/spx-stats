@@ -52,7 +52,7 @@ export default guard(async function AllStarListPage({ params }: Props) {
       {older.length ? (
         <section className="section">
           <h2>{say("allstar.older")}</h2>
-          <p className="asyears">{older.map((o) => <Link key={o.decade} href={decadePath(lg, o.decade)} title={say("allstar.olderCount", { decade: `${o.decade}s`, count: o.count })}>{o.decade}s</Link>)}</p>
+          <p className="asyears">{older.map((o) => <Link key={o.decade} href={decadePath(lg, o.decade)} title={say("allstar.olderCount", { decade: String(o.decade), count: o.count })}>{say("lineage.decadeOption", { decade: String(o.decade) })}</Link>)}</p>
         </section>
       ) : null}
       <p className="note"><Credits say={say} use={["wikipedia"]} /></p>

@@ -22,7 +22,7 @@ export const eventName = (say: Say, lg: string, short: string, year: number): st
   PRO_BOWL.has(lg) ? say("allstar.eventProBowl", { year, league: short }) : say("allstar.event", { year, league: short });
 
 export const decadeName = (say: Say, lg: string, short: string, decade: number): string =>
-  PRO_BOWL.has(lg) ? say("allstar.decadeProBowl", { decade: `${decade}s`, league: short }) : say("allstar.decade", { decade: `${decade}s`, league: short });
+  PRO_BOWL.has(lg) ? say("allstar.decadeProBowl", { decade: String(decade), league: short }) : say("allstar.decade", { decade: String(decade), league: short });
 
 export const listName = (say: Say, lg: string, short: string): string =>
   PRO_BOWL.has(lg) ? say("allstar.listProBowl", { league: short }) : say("allstar.list", { league: short });

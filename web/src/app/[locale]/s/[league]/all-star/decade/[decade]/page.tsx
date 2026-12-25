@@ -26,7 +26,7 @@ export const generateMetadata = guardMeta(async ({ params }: Props): Promise<Met
   const info = isLeague(league) ? leagueInfo(league) : null;
   if (!info || d == null) return {};
   const { say, locale } = await currentSpeaker();
-  return pageMeta({ title: decadeName(say, league, info.short, d), description: say("allstar.metaDecade", { league: info.short, decade: `${d}s` }), path: decadePath(league, d), locale });
+  return pageMeta({ title: decadeName(say, league, info.short, d), description: say("allstar.metaDecade", { league: info.short, decade: String(d) }), path: decadePath(league, d), locale });
 });
 
 /** The All-Star Games of one decade, a card each: the older decades of the league's list, which keeps the newest ones on its own page. */
