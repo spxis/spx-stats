@@ -69,7 +69,7 @@ test("the kept invite page is one per language: the address's, and for a signed-
   assert.equal(await to({ cookie: "spxn-locale=fr" }, "/me"), "/fr/s/closed");
   assert.equal(await to({ cookie: "x=1; spxn-locale=ja", "accept-language": "fr" }, "/admin/data"), "/ja/s/closed");
   assert.equal(await to({ "accept-language": "ja,en-US;q=0.9" }, "/me"), "/ja/s/closed");
-  assert.equal(await to({ cookie: "spxn-locale=xx", "accept-language": "de,es;q=0.8" }, "/me"), "/en/s/closed");
+  assert.equal(await to({ cookie: "spxn-locale=xx", "accept-language": "es,pt;q=0.8" }, "/me"), "/en/s/closed");
   // Every page address gets the same copy: nothing of the address reaches the kept page, so it cannot be drawn per address.
   for (const pathname of ["/", "/players", "/wp-login", "/closed", "/admin/data", "/me"]) assert.equal(await to({}, pathname), "/en/s/closed", pathname);
   assert.equal(closedPage("fr"), "/fr/s/closed");
