@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.183.0", date: "2026-12-24",
+    title: "The site is in German too",
+    text: "Every public page can now be read in German, at an address that starts with /de. The French and Japanese pages are complete as well: about 1,100 texts that still showed in English, among them the series pages, the champions tables, Today in history and the sign-in page, are now translated. Some notes about single seasons and finals are still in English.",
+  },
   { version: "0.182.0", date: "2026-12-24",
     title: "French and Japanese pages have addresses of their own",
     text: "Every public page now has one address per language: plain for English, /fr for French and /ja for Japanese, so a link opens in the language it was shared in. If your browser uses another of the site's languages, a line at the top offers the page in it, and nobody is sent there without asking.",
