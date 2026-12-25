@@ -5,7 +5,6 @@
  */
 import type { Tie, TiePlay } from "./bracketLayout.ts";
 import type { GameRow } from "./api/types";
-import { ECHL_KELLY_SINCE, LG, SUPER_BOWL_SINCE, type LeagueCode, playoffCup } from "./leagues.ts";
 import { bestOfFromGames, bestOfIn, roundKeys, winsNeeded, type RoundKey } from "./playoffFormat.ts";
 import { inOrder, placeOf, seriesOrder, type Order } from "./sides.ts";
 import { seasonPath, type TeamPaths } from "./slug.ts";
