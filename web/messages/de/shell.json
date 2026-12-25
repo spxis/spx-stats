@@ -1,0 +1,157 @@
+{
+  "site": {
+    "description": "Ergebnisse, Tabellen, Meister und Auszeichnungen aus NHL, PWHL, NBA, WNBA, MLB, NFL, CFL und NWSL, aus dem SPX-Archiv und offenen Quellen."
+  },
+  "sentence": {
+    "sep": ". ",
+    "end": ".",
+    "gap": " "
+  },
+  "nav": {
+    "leagues": "Ligen",
+    "crumbs": "Aktuelle Position",
+    "football": "Football",
+    "about": "Über die Daten",
+    "sources": "Quellen",
+    "quality": "Datenqualität",
+    "logos": "Logos",
+    "players": "Spieler",
+    "teams": "Teams",
+    "privacy": "Datenschutz",
+    "terms": "Nutzung",
+    "allTime": "Ewige Bilanz",
+    "aboutPage": "Über uns",
+    "scores": "Ergebnisse",
+    "venues": "Spielstätten",
+    "soccer": "Fußball",
+    "international": "International",
+    "countries": "Länder"
+  },
+  "pager": {
+    "first": "Erste Seite",
+    "last": "Letzte Seite",
+    "prev": "Vorherige Seite",
+    "next": "Nächste Seite",
+    "page": "Seite {n}",
+    "goto": "Zu Seite",
+    "of": "von {pages}",
+    "go": "Los"
+  },
+  "search": {
+    "present": "heute",
+    "results": "{n} Vorschläge"
+  },
+  "theme": {
+    "switch": "Zwischen hellem und dunklem Modus wechseln",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "footer": {
+    "language": "Sprache",
+    "archive": "Spiele und Daten von 2002 bis 2013 stammen von SPX selbst (SportsInteractive.com, 1997–2013). Die übrigen Saisons kommen aus offenen Quellen, die jeweils bei den Daten genannt sind.",
+    "retro": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at {link}.",
+    "sources": "NFL-Daten von {nflverse} (CC BY 4.0). NHL-Ergebnisse und -Tabellen außerhalb der SPX-Saisons von der NHL. Namen und Gewinner der Auszeichnungen von {wikidata} (CC0).",
+    "logos": "Teamlogos sind Marken ihrer Inhaber und dienen nur dazu, die Teams zu kennzeichnen; SPXN ist mit keinem Team und keiner Liga verbunden. {link}.",
+    "aboutLogos": "Über die Logos",
+    "unofficial": "SPXN ist ein inoffizielles Fanprojekt. Es ist weder mit der NHL, NBA, MLB, NFL, CFL noch mit einem Team oder einer Liga verbunden und wird von ihnen nicht unterstützt.",
+    "unofficialLink": "Hinweis zu den Logos",
+    "colLeagues": "Ligen",
+    "colData": "Über SPXN",
+    "colLegal": "Rechtliches",
+    "version": "Version {version}",
+    "brand": "SportsInteractive, gegründet 1997. Die SPXIS-Marken sind © SportsInteractive. {link}",
+    "brandLink": "Über die Marken",
+    "credits": "Datenquellen, Lizenzen und der Hinweis zu den Logos stehen unter {link}."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "lede": "Unter dieser Adresse gibt es nichts. Vielleicht ist es eine Saison oder ein Team, das das Archiv nicht enthält.",
+    "back": "Zur Startseite"
+  },
+  "range": {
+    "aria": "Angezeigte Jahre",
+    "start": "Von Jahr",
+    "end": "Bis Jahr",
+    "move": "Zeitraum verschieben",
+    "reset": "Zurücksetzen",
+    "presets": "Schnellauswahl",
+    "all": "Alle",
+    "last10": "Letzte 10 Jahre",
+    "since": "Seit {year}",
+    "spx": "SPX-Jahre",
+    "peak": "Beste 5"
+  },
+  "table": {
+    "sortAsc": "{label}, aufsteigend sortieren",
+    "sortDesc": "{label}, absteigend sortieren",
+    "showAll": "Alle {count} anzeigen"
+  },
+  "picker": {
+    "gamesPlayed": "Spieltage",
+    "clear": "Löschen",
+    "today": "Heute"
+  },
+  "load": {
+    "failed": "Laden derzeit nicht möglich – bitte erneut versuchen",
+    "retry": "Erneut versuchen",
+    "hint": "Vielleicht ist das Archiv gerade ausgelastet. Kurz warten und dann erneut versuchen.",
+    "loading": "Lädt…"
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "lede": "Beim Laden der Seite ist bei uns ein Fehler aufgetreten. Bitte erneut versuchen oder zur Startseite zurückkehren."
+  },
+  "menu": {
+    "admin": "Admin",
+    "adminWaiting": "Admin ({count})",
+    "dataReleases": "Datenfreigaben",
+    "dataReleasesWaiting": "Datenfreigaben ({count})",
+    "people": "Personen",
+    "runs": "Laufprotokoll und Warnungen",
+    "runsAlerts": "Laufprotokoll und Warnungen ({count})",
+    "invites": "Einladungsliste"
+  },
+  "invite": {
+    "title": "Nur mit Einladung",
+    "lede": "SPXN ist vorerst nicht öffentlich. Bitte mit dem eingeladenen Google-Konto anmelden.",
+    "denied": "Dieses Google-Konto steht nicht auf der Einladungsliste. Bitte mit einem anderen anmelden oder um eine Einladung bitten.",
+    "deniedSignedIn": "{email} steht nicht auf der Einladungsliste. Bitte abmelden und ein anderes Google-Konto verwenden oder um eine Einladung bitten.",
+    "noSignIn": "Auf diesem Server ist keine Anmeldung eingerichtet, deshalb kommt noch niemand hinein.",
+    "admin": {
+      "title": "Einladungsliste",
+      "lede": "Solange die Website geschlossen ist (SITE_ACCESS), können nur die Admins und die Adressen unten sie öffnen. Eine Adresse wird wie eingegeben in Kleinbuchstaben gelesen und muss sich mit diesem Google-Konto anmelden.",
+      "state": {
+        "closed": "Die Website ist geschlossen: Für alles ist ein angemeldetes, eingeladenes Konto nötig.",
+        "open": "Die Website ist offen: Die Zugangssperre ist aus (SITE_ACCESS=open auf diesem Server)."
+      },
+      "noTurso": "Die Einladungsliste liegt in Turso, und dieser Server hat keine TURSO_DATABASE_URL.",
+      "readOnly": "Dieser Server hat kein Token mit Schreibzugriff auf Turso (TURSO_RUNLOG_TOKEN). Die Liste kann hier gelesen, aber nicht geändert werden.",
+      "unavailable": "Die Einladungsliste konnte nicht gelesen werden: {reason}",
+      "add": "Adresse einladen",
+      "email": "E-Mail-Adresse",
+      "note": "Notiz (wer das ist)",
+      "addGo": "Einladen",
+      "remove": "Entfernen",
+      "added": "{email} eingeladen.",
+      "removed": "{email} entfernt. Der Zugang ist innerhalb einer Minute gesperrt.",
+      "badEmail": "Das ist keine E-Mail-Adresse.",
+      "invited": "Eingeladen",
+      "admins": "Admins",
+      "adminsNote": "Immer zugelassen. Sie stammen aus ADMIN_EMAILS und werden dort geändert, nicht hier.",
+      "col": {
+        "email": "Adresse",
+        "by": "Eingeladen von",
+        "at": "Eingeladen am",
+        "last": "Letzte Anmeldung",
+        "count": "Anmeldungen"
+      },
+      "never": "nie",
+      "empty": "Noch wurde niemand eingeladen.",
+      "others": "Angemeldet, nicht gelistet",
+      "othersNote": "Adressen, die sich angemeldet haben, als die Website offen war, oder nach ihrer Entfernung."
+    }
+  },
+  "language": {
+    "offer": "Diese Seite auf Deutsch lesen"
+  }
+}
