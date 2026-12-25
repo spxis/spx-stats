@@ -48,7 +48,7 @@ export function LeagueNav() {
             <IntentLink key={code} className="sub" href={`/${code}`} onClick={(e) => go(e, code)} aria-current={familyOf(current ?? "")?.primary === code ? "page" : undefined}>{codeLabel(code)}</IntentLink>
           )) : null}
           {family === "nhl" ? (
-            <IntentLink className="sub" href={MORE_HOCKEY_PATH} aria-current={current === MORE_HOCKEY_PATH.slice(1) ? "page" : undefined}>{say("hockey.more")}</IntentLink>
+            <IntentLink className="sub" href={MORE_HOCKEY_PATH} aria-current={current === MORE_HOCKEY_PATH.slice(1) ? "page" : undefined}>{say("hockey.menuLink")}</IntentLink>
           ) : null}
         </div>
       ) : null}
