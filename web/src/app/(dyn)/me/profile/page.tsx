@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth/user";
+import { currentSpeaker } from "@/lib/i18n/currentLocale";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Profile", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("auth.profile"), robots: { index: false, follow: false } };
+}
 
 export default async function ProfilePage() {
   const user = await requireUser("/me/profile");
+  const { say } = await currentSpeaker();
   return (
     <>
       <section className="head fade">
-        <h1>Profile</h1>
-        <p className="lede">What Google tells us about you. We keep none of it: it lives only in your sign-in cookie.</p>
+        <h1>{say("auth.profile")}</h1>
+        <p className="lede">{say("auth.profileLede")}</p>
       </section>
       <section className="section profile">
         {user.image ? (
@@ -19,16 +24,16 @@ export default async function ProfilePage() {
           <img src={user.image} alt="" width={96} height={96} referrerPolicy="no-referrer" className="profile-img" />
         ) : null}
         <dl>
-          <dt>Name</dt>
-          <dd>{user.name ?? "Not shared"}</dd>
-          <dt>Email</dt>
+          <dt>{say("auth.name")}</dt>
+          <dd>{user.name ?? say("auth.notShared")}</dd>
+          <dt>{say("auth.email")}</dt>
           <dd>{user.email}</dd>
-          <dt>Role</dt>
-          <dd>{user.admin ? "Admin" : "Member"}</dd>
-          <dt>Signed in with</dt>
+          <dt>{say("auth.role")}</dt>
+          <dd>{user.admin ? say("auth.admin") : say("auth.member")}</dd>
+          <dt>{say("auth.signedInWith")}</dt>
           <dd>Google</dd>
         </dl>
-        <p className="note"><Link href="/me/settings">Settings</Link></p>
+        <p className="note"><Link href="/me/settings">{say("auth.settings")}</Link></p>
       </section>
     </>
   );

@@ -153,5 +153,30 @@
   },
   "language": {
     "offer": "Lire cette page en français"
+  },
+  "auth": {
+    "signIn": "Ouvrir une session",
+    "signOut": "Fermer la session",
+    "profile": "Profil",
+    "settings": "Paramètres",
+    "version": "Version {version}",
+    "whatsNew": "Nouveautés",
+    "continueGoogle": "Continuer avec Google",
+    "openingGoogle": "Ouverture de Google…",
+    "loginLede": "Ouvrez une session avec votre compte Google pour avoir un profil et des paramètres. Tout le site reste accessible sans session.",
+    "loginError": "La connexion n’a pas abouti. Veuillez réessayer.",
+    "settingsLede": "Les préférences sont conservées dans ce navigateur (témoin et stockage local), pas sur nos serveurs.",
+    "language": "Langue",
+    "theme": "Thème",
+    "account": "Compte",
+    "signedInAs": "Session ouverte avec Google : {email}.",
+    "profileLede": "Ce que Google nous transmet à votre sujet. Nous n’en conservons rien : tout reste dans le témoin de connexion.",
+    "name": "Nom",
+    "email": "Courriel",
+    "role": "Rôle",
+    "admin": "Administration",
+    "member": "Membre",
+    "notShared": "Non communiqué",
+    "signedInWith": "Connexion avec"
   }
 }

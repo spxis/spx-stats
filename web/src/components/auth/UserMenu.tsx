@@ -16,6 +16,7 @@ export type MenuUser = { name: string | null; email: string; image: string | nul
  * once for everyone, so the page to return to is read from the browser when the link is used, not when it is drawn.
  */
 export function SignInLink() {
+  const { say } = useSpeaker();
   const router = useRouter();
   return (
     <Link
@@ -28,7 +29,7 @@ export function SignInLink() {
         router.push(`/login?next=${encodeURIComponent(path)}`);
       }}
     >
-      Sign in
+      {say("auth.signIn")}
     </Link>
   );
 }
@@ -75,8 +76,8 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
             <b>{user.name || user.email}</b>
             {user.name ? <span>{user.email}</span> : null}
           </div>
-          <Link href="/me/profile">Profile</Link>
-          <Link href="/me/settings">Settings</Link>
+          <Link href="/me/profile">{say("auth.profile")}</Link>
+          <Link href="/me/settings">{say("auth.settings")}</Link>
           <div className="usermenu-lang"><LanguagePicker /></div>
           <div className="usermenu-lang"><ThemeToggle /></div>
           {user.admin ? (
@@ -87,10 +88,10 @@ export function UserMenu({ user, version, waiting = 0, alerts = 0 }: { user: Men
             </>
           ) : null}
           <div className="usermenu-sec">
-            <span className="note">Version {version}</span>
-            {user.admin ? <Link href="/admin/board?tab=done">What is new</Link> : null}
+            <span className="note">{say("auth.version", { version })}</span>
+            {user.admin ? <Link href="/admin/board?tab=done">{say("auth.whatsNew")}</Link> : null}
           </div>
-          <button type="button" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>Sign out</button>
+          <button type="button" onClick={() => { setHint(false); void import("next-auth/react").then(({ signOut }) => signOut({ callbackUrl: "/" })); }}>{say("auth.signOut")}</button>
         </div>
       ) : null}
     </div>

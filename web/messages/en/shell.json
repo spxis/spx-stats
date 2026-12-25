@@ -153,5 +153,30 @@
   },
   "language": {
     "offer": "Read this page in English"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "settings": "Settings",
+    "version": "Version {version}",
+    "whatsNew": "What is new",
+    "continueGoogle": "Continue with Google",
+    "openingGoogle": "Opening Google…",
+    "loginLede": "Sign in with your Google account to get a profile and settings. Everything on the site stays open without signing in.",
+    "loginError": "Sign-in did not complete. Please try again.",
+    "settingsLede": "Preferences are kept in this browser (cookie and local storage), not on our servers.",
+    "language": "Language",
+    "theme": "Theme",
+    "account": "Account",
+    "signedInAs": "Signed in as {email} with Google.",
+    "profileLede": "What Google tells us about you. We keep none of it: it lives only in your sign-in cookie.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "admin": "Admin",
+    "member": "Member",
+    "notShared": "Not shared",
+    "signedInWith": "Signed in with"
   }
 }

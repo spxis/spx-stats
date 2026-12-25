@@ -153,5 +153,30 @@
   },
   "language": {
     "offer": "このページを日本語で読む"
+  },
+  "auth": {
+    "signIn": "ログイン",
+    "signOut": "ログアウト",
+    "profile": "プロフィール",
+    "settings": "設定",
+    "version": "バージョン{version}",
+    "whatsNew": "新着情報",
+    "continueGoogle": "Googleで続ける",
+    "openingGoogle": "Googleを開いています…",
+    "loginLede": "Googleアカウントでログインすると、プロフィールと設定が使えます。ログインしなくても、サイトのすべてのページを見られます。",
+    "loginError": "ログインできませんでした。もう一度お試しください。",
+    "settingsLede": "設定はこのブラウザー（クッキーとローカルストレージ）に保存され、サーバーには保存されません。",
+    "language": "言語",
+    "theme": "テーマ",
+    "account": "アカウント",
+    "signedInAs": "Googleで{email}としてログインしています。",
+    "profileLede": "Googleから提供される情報です。当サイトは保存せず、ログイン用クッキーの中だけにあります。",
+    "name": "名前",
+    "email": "メールアドレス",
+    "role": "権限",
+    "admin": "管理者",
+    "member": "一般ユーザー",
+    "notShared": "非公開",
+    "signedInWith": "ログイン方法"
   }
 }

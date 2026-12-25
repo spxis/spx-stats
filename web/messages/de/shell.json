@@ -153,5 +153,30 @@
   },
   "language": {
     "offer": "Diese Seite auf Deutsch lesen"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "profile": "Profil",
+    "settings": "Einstellungen",
+    "version": "Version {version}",
+    "whatsNew": "Neuigkeiten",
+    "continueGoogle": "Weiter mit Google",
+    "openingGoogle": "Google wird geöffnet …",
+    "loginLede": "Die Anmeldung mit dem Google-Konto bringt ein Profil und Einstellungen. Alles auf der Website bleibt auch ohne Anmeldung offen.",
+    "loginError": "Die Anmeldung wurde nicht abgeschlossen. Bitte noch einmal versuchen.",
+    "settingsLede": "Die Einstellungen werden in diesem Browser gespeichert (Cookie und lokaler Speicher), nicht auf unseren Servern.",
+    "language": "Sprache",
+    "theme": "Darstellung",
+    "account": "Konto",
+    "signedInAs": "Mit Google angemeldet als {email}.",
+    "profileLede": "Das teilt Google über das Konto mit. Wir speichern nichts davon: Es steht nur im Anmelde-Cookie.",
+    "name": "Name",
+    "email": "E-Mail",
+    "role": "Rolle",
+    "admin": "Admin",
+    "member": "Mitglied",
+    "notShared": "Nicht mitgeteilt",
+    "signedInWith": "Angemeldet über"
   }
 }
