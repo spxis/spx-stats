@@ -51,7 +51,7 @@ export function VisitEditor({ vkey, name, visit, onDone }: { vkey: string; name:
       <input
         id={`${id}-n`} type="text" value={n} maxLength={NOTE_MAX} autoComplete="off" enterKeyHint="done"
         onChange={(e) => setN(e.target.value)} onBlur={() => save(d, n)}
-        onKeyDown={(e) => { if (e.key === "Enter") { save(d, n); onDone?.(); } else if (e.key === "Escape") onDone?.(); }}
+        onKeyDown={(e) => { if (e.nativeEvent.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { save(d, n); onDone?.(); } else if (e.key === "Escape") onDone?.(); }}
       />
       {onDone ? <button type="button" onClick={() => { save(d, n); onDone(); }}>{say("visits.done")}</button> : null}
     </div>

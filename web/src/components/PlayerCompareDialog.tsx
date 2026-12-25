@@ -148,7 +148,7 @@ function Picker({ selfId, positions, onPick }: { selfId: number; positions: Comp
         aria-controls={`${uid}-list`}
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Enter" && rows?.[0]) { e.preventDefault(); onPick(rows[0].id); } }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && rows?.[0]) { e.preventDefault(); onPick(rows[0].id); } }}
       />
       {rows ? (
         <ul id={`${uid}-list`} className="pcmp-results">

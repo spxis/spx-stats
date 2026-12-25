@@ -114,6 +114,7 @@ export function H2hPicker({ lg, clubs, a, b, names, logos, kind = "h2h" }: {
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => Math.min(items.length - 1, i + 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => Math.max(0, i - 1)); }
     else if (e.key === "PageDown") { e.preventDefault(); setAt((i) => Math.min(items.length - 1, i + 8)); }

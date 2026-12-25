@@ -135,7 +135,7 @@ export function CompareMenu({ name, season: season0, clubs: clubs0, labels: labe
               enterKeyHint="go"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && items[0]) { e.preventDefault(); links()[0]?.click(); } }}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229 && items[0]) { e.preventDefault(); links()[0]?.click(); } }}
             />
             <ul id={listId} ref={list}>
               {items.map((c, i) => {

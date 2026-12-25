@@ -91,7 +91,7 @@ export function SearchBox({ kind, action, name = "q", defaultValue = "", league 
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return;
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       if (!visible) { if (list.length) setOpen(true); return; }

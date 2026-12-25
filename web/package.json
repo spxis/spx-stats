@@ -18,6 +18,7 @@
     "task": "node scripts/task.ts",
     "logos:library": "python3 ../scripts/logos/library.py",
     "test:didyoumean": "node --test scripts/didYouMean.test.ts",
+    "test:composingenter": "node --test scripts/composingEnter.test.ts",
     "test:ticketstatus": "node --test scripts/ticketStatus.test.ts",
     "test:football": "node --test scripts/football.test.ts",
     "test:earlyfootball": "node --test scripts/earlyFootball.test.ts",
