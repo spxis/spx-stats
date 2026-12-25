@@ -18,6 +18,8 @@
     "zoomIn": "Zoom avant",
     "zoomOut": "Zoom arrière",
     "zoomReset": "Voir toute la carte",
+    "logos": "Logos des équipes",
+    "legend": "Couleurs des conférences et des divisions",
     "noneMatch": "Aucune équipe ne correspond à ce filtre.",
     "hint": "Zoomez avec les boutons + et −, un pincement, ou Ctrl ou ⌘ et la molette ; glissez pour déplacer la carte une fois zoomée.",
     "wikiOpens": "{venue} sur Wikipédia (s’ouvre dans un nouvel onglet)"

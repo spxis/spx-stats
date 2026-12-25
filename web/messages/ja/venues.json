@@ -18,6 +18,8 @@
     "zoomIn": "拡大",
     "zoomOut": "縮小",
     "zoomReset": "地図全体を表示",
+    "logos": "チームのロゴ",
+    "legend": "カンファレンスと地区の色",
     "noneMatch": "この条件に合うチームはありません。",
     "hint": "＋と−のボタン、ピンチ、Ctrl（または⌘）とスクロールで拡大縮小。拡大後はドラッグで動かせます。",
     "wikiOpens": "{venue}のWikipedia（新しいタブで開きます）"
