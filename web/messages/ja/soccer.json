@@ -114,8 +114,8 @@
       "loading": "登録メンバーを読み込み中…",
       "failed": "登録メンバーを読み込めませんでした。",
       "open": "登録メンバーを開く",
-      "choose": "Choose a team to see its squad.",
-      "aria": "Squads of the {title}: choose a team",
+      "choose": "チームを選ぶと、登録メンバーが表示されます。",
+      "aria": "{title}の登録メンバー：チームを選択",
       "back": "{title}の全登録メンバー"
     },
     "map": {

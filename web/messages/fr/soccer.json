@@ -114,8 +114,8 @@
       "loading": "Chargement de l’effectif…",
       "failed": "L’effectif n’a pas pu être chargé.",
       "open": "Voir l’effectif",
-      "choose": "Choose a team to see its squad.",
-      "aria": "Squads of the {title}: choose a team",
+      "choose": "Choisissez une équipe pour voir son effectif.",
+      "aria": "Effectifs, {title} : choisir une équipe",
       "back": "Tous les effectifs de la {title}"
     },
     "map": {

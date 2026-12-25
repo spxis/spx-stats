@@ -76,29 +76,29 @@
       "action": "Créer le billet"
     },
     "ticketNote": {
-      "title": "Add this note to {number}?",
-      "body": "It is added under your name. A note cannot be changed later.",
-      "action": "Add note"
+      "title": "Ajouter cette note à {number}?",
+      "body": "Elle est ajoutée sous votre nom. Une note ne peut pas être modifiée par la suite.",
+      "action": "Ajouter la note"
     },
     "ticketDone": {
-      "title": "Mark {number} done?",
-      "body": "{number} will be marked done, shipped in “{echo}”.",
-      "action": "Mark done"
+      "title": "Marquer {number} comme terminé?",
+      "body": "{number} sera marqué comme terminé, livré dans « {echo} ».",
+      "action": "Marquer terminé"
     },
     "ticketDrop": {
-      "title": "Drop {number}?",
-      "body": "It stays on the board, marked dropped. It can be reopened.",
-      "action": "Drop it"
+      "title": "Abandonner {number}?",
+      "body": "Le billet reste au tableau, marqué abandonné. Il peut être rouvert.",
+      "action": "Abandonner"
     },
     "ticketPutBack": {
-      "title": "Put {number} back in Waiting?",
-      "body": "The hold on it ends.",
-      "action": "Put back"
+      "title": "Remettre {number} en attente?",
+      "body": "La retenue est levée.",
+      "action": "Remettre"
     },
     "ticketReopen": {
-      "title": "Reopen {number}?",
-      "body": "It goes back to Waiting.",
-      "action": "Reopen"
+      "title": "Rouvrir {number}?",
+      "body": "Le billet retourne en attente.",
+      "action": "Rouvrir"
     },
     "tick": "Cochez pour confirmer : {what}",
     "opsSnapshot": {
@@ -117,9 +117,9 @@
       "action": "Relancer"
     },
     "opsLeague": {
-      "title": "Update {title} scores now?",
-      "body": "The runner fetches the latest {title} scores within a minute and saves them if the checks pass, then prepares a daily scores release. Your request counts as the approval: if the release passes the automatic checks and nothing holds it, it goes to production without asking again.",
-      "action": "Update now"
+      "title": "Mettre à jour les pointages {title} maintenant?",
+      "body": "La tâche va chercher les derniers pointages {title} en moins d’une minute, les enregistre si les vérifications réussissent, puis prépare une version quotidienne des pointages. Votre demande vaut approbation : si la version réussit les vérifications automatiques et que rien ne la retient, elle passe en production sans autre demande.",
+      "action": "Mettre à jour"
     }
   },
   "board": {
@@ -547,7 +547,7 @@
     "logos": "Logos",
     "invites": "Invitations",
     "tickets": "Billets",
-    "ticketBoard": "Ticket board",
+    "ticketBoard": "Tableau des billets",
     "ops": "Exploitation",
     "opsMachines": "Machines",
     "sources": "Sources"
