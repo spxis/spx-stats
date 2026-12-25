@@ -149,7 +149,7 @@
     "date": "Datum",
     "note": "Notiz (das besuchte Spiel)",
     "done": "Fertig",
-    "title": "Deine Besuche",
+    "title": "Eigene Besuche",
     "empty": "Besuchte Spielstätten, auch frühere, per Häkchen in der Tabelle oder auf der Karte markieren.",
     "summary": "{seen} von {of} Spielstätten besucht",
     "summaryGone": "{seen} von {of} Spielstätten besucht, {gone} davon verschwunden",

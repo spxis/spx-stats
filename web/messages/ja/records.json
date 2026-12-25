@@ -212,6 +212,7 @@
         "years": "シーズン"
       }
     },
+    "seasonTitle": "{season}シーズンの{team}：全試合",
     "locHome": "{team}のホーム",
     "locRoad": "{team}のビジター",
     "level": "互角",

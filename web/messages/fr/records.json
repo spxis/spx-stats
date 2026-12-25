@@ -212,6 +212,7 @@
         "years": "Saisons"
       }
     },
+    "seasonTitle": "{team} en {season} : tous les matchs",
     "locHome": "{team} à domicile",
     "locRoad": "{team} à l’extérieur",
     "level": "Égalité",
