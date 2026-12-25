@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.184.0", date: "2026-12-25", href: "/players",
+    title: "A misspelled search offers the name you meant",
+    text: "When a search of the players, teams, venues or cities finds nothing, the page now offers the closest name: gretsky offers Gretzky. Pressing Enter to confirm a Japanese word no longer adds a player to a comparison or saves a note before you have finished typing.",
+  },
   { version: "0.183.0", date: "2026-12-24",
     title: "The site is in German too",
     text: "Every public page can now be read in German, at an address that starts with /de. The French and Japanese pages are complete as well: about 1,100 texts that still showed in English, among them the series pages, the champions tables, Today in history and the sign-in page, are now translated. Some notes about single seasons and finals are still in English.",
