@@ -21,8 +21,8 @@ export interface CompareFacts {
   last: number | null;
 }
 
-/** A position of a league with its name in each language: league, code, English, French, Japanese. */
-export type PositionName = [string, string, string, string, string];
+/** A position of a league with its name in each language: league, code, English, French, Japanese, German. */
+export type PositionName = [string, string, string, string, string, string];
 
 /** The answer of /api/players/<id>/compare. `board` is null for a person with no playing record (a coach). */
 /** A board with the league's figures in it: the Compare window gets both in one answer. */

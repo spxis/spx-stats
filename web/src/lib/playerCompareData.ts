@@ -8,6 +8,7 @@ import { playerPath } from "./playerPath";
 import { COACH_AWARDS, getPersonCoaching } from "./personCoaching";
 import { getPositions } from "./positionData";
 import { positionCodes } from "./positions";
+import { POSITIONS_DE } from "./positionsDe";
 
 /**
  * What the Compare window needs of one person: the facts, the statistics board's data (without the club logos, which it does not draw) and the position
@@ -26,6 +27,6 @@ export async function comparePlayer(id: number): Promise<CompareData | null> {
     facts: { born: p.birth_date, died: p.death_date, place: p.birth_place, country: p.birth_country_code ?? p.nationality_code, heightCm: p.height_cm, hof: p.hall_of_fame_year,
       positions: positionCodes(p.positions, p.position), leagues: p.leagues ?? [], first: p.first_season, last: p.last_season },
     board: board ? { ...board, clubs: {}, refs: await buildRefs(record, p.position) } : null,
-    positions: positions.filter((r) => r.league !== "soccer").map((r) => [r.league, r.code, r.name_en, r.name_fr, r.name_ja]),
+    positions: positions.filter((r) => r.league !== "soccer").map((r) => [r.league, r.code, r.name_en, r.name_fr, r.name_ja, POSITIONS_DE[r.league]?.[r.code] ?? r.name_en]),
   };
 }

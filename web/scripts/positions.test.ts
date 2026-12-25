@@ -208,3 +208,10 @@ test("scan: every page that draws a position list also draws the key", () => {
   const team = files.find((f) => f.path === "app/[locale]/q/[league]/[year]/team/[franchise]/page.tsx")?.text ?? "";
   assert.match(team, /<TeamPositionsKey /);
 });
+
+test("German names come from the list in code, by league and code", () => {
+  assert.equal(positionName("C", "nhl", list, "de"), "Center");
+  assert.equal(positionName("C", "mlb", list, "de"), "Catcher");
+  assert.equal(positionName("GK", "soccer", list, "de"), "Torwart");
+  assert.equal(positionNames(["LW", "RW"], "nhl", list, "de"), "Linker Flügel / Rechter Flügel");
+});

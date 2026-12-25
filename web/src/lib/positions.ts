@@ -1,4 +1,5 @@
-import type { Locale } from "@/lib/locale";
+import type { Locale } from "./locale.ts";
+import { POSITIONS_DE } from "./positionsDe.ts";
 
 /**
  * Positions are codes from a fixed list per league (ref.position, served by api.position): NHL C, LW, RW, F, D, G; MLB P, C, 1B, SS, ...;
@@ -62,18 +63,18 @@ export function positionsShort(positions: readonly string[] | null | undefined, 
   return positionCodes(positions, position).join(POSITION_SEP);
 }
 
-/** A language the positions table has no column for reads the English names. */
-const NAME: Partial<Record<Locale, "name_en" | "name_fr" | "name_ja">> = { en: "name_en", fr: "name_fr", ja: "name_ja" };
+/** A row's name in the reader's language: the table's column, or for German the list in code (English where it lacks the code). */
+const nameIn = (r: PositionRow, locale: Locale): string =>
+  locale === "de" ? POSITIONS_DE[r.league]?.[r.code] ?? r.name_en : locale === "fr" ? r.name_fr : locale === "ja" ? r.name_ja : r.name_en;
 
 /**
  * The names of a person's positions in the reader's language, "Pitcher / Designated hitter". The league of the page picks the list
  * (C is a centre in the NHL and a catcher in MLB); a code that list lacks is looked up in the others, and one nobody holds is shown as it is.
  */
 export function positionNames(codes: readonly string[], league: string | null, list: readonly PositionRow[], locale: Locale): string {
-  const key = NAME[locale] ?? "name_en";
   return codes.map((c) => {
     const hit = list.find((r) => r.code === c && r.league === league) ?? list.find((r) => r.code === c);
-    return hit ? hit[key] : c;
+    return hit ? nameIn(hit, locale) : c;
   }).join(" / ");
 }
 
@@ -128,7 +129,7 @@ export function resolveLeague(code: string, leagues: readonly string[], list: re
 /** The name of a code in a league's list in the reader's language; null when that list lacks it. */
 export function positionName(code: string, league: string | null, list: readonly PositionRow[], locale: Locale): string | null {
   const hit = everything(list).find((r) => r.code === code && r.league === league);
-  return hit ? hit[NAME[locale] ?? "name_en"] : null;
+  return hit ? nameIn(hit, locale) : null;
 }
 
 /** One league's part of a key: the codes that appear on the page and what they mean, in the league's own order. */
@@ -157,6 +158,6 @@ export function keyGroups(uses: readonly PositionUse[], list: readonly PositionR
     .sort(([a], [b]) => leagueRank(a) - leagueRank(b) || a.localeCompare(b))
     .map(([league, rows]) => ({
       league,
-      items: rows.sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code)).map((r) => ({ code: r.code, name: r[NAME[locale] ?? "name_en"] })),
+      items: rows.sort((a, b) => a.sort - b.sort || a.code.localeCompare(b.code)).map((r) => ({ code: r.code, name: nameIn(r, locale) })),
     }));
 }

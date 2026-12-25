@@ -111,7 +111,7 @@ function Picker({ selfId, positions, onPick }: { selfId: number; positions: Comp
     enabled: !!query && query === settled,
   });
   const rows = !query ? null : found ? found.filter((r) => r.id !== selfId) : isError ? [] : null;
-  const nameAt = (p: CompareData["positions"][number]) => (locale === "fr" ? p[3] : locale === "ja" ? p[4] : p[2]) || p[2];
+  const nameAt = (p: CompareData["positions"][number]) => (locale === "fr" ? p[3] : locale === "ja" ? p[4] : locale === "de" ? p[5] : p[2]) || p[2];
   return (
     <div className="pcmp-picker">
       <div className="pcmp-menus">
