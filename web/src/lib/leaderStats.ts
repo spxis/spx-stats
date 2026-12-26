@@ -165,17 +165,17 @@ export function seasonContext(
 }
 
 /** How far a figure is above (+) or below (−) another, to the precision of its kind. */
-export function showDelta(kind: TeamKind, v: number): string {
+export function showDelta(kind: TeamKind, v: number, fmt: (n: number, digits?: number) => string): string {
   const digits = kind === "share" ? 3 : kind === "int" ? 1 : 2;
-  const t = Math.abs(v).toFixed(digits);
-  return Number(t) === 0 ? t : `${v > 0 ? "+" : "−"}${t}`;
+  const t = fmt(Math.abs(v), digits);
+  return Math.abs(v) < 0.5 * 10 ** -digits ? t : `${v > 0 ? "+" : "−"}${t}`;
 }
 
 /** A team figure as it is written. */
-export function showTeam(kind: TeamKind, v: number | null | undefined, fmt: (n: number) => string): string {
+export function showTeam(kind: TeamKind, v: number | null | undefined, fmt: (n: number, digits?: number) => string): string {
   if (v == null || Number.isNaN(v)) return "";
   if (kind === "int") return fmt(v);
-  if (kind === "share") return v.toFixed(3);
-  if (kind === "signed") return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
-  return v.toFixed(2);
+  if (kind === "share") return fmt(v, 3);
+  if (kind === "signed") return `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), 2)}`;
+  return fmt(v, 2);
 }

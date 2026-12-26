@@ -204,7 +204,7 @@ export default guard(async function GamePage({ params }: Params) {
 
   const side = (s: (typeof sides)[number]): ShowdownSide => {
     const lines = [
-      s.going ? (s.going.number === 1 ? say("gm.firstGame") : say("gm.goingIn", { record: tally(s.going.before, otl), n: fmt(s.going.number - 1) })) : null,
+      s.going ? (s.going.number === 1 ? say("gm.firstGame") : say("gm.goingIn", { record: tally(s.going.before, otl), n: s.going.number - 1 })) : null,
       playoffs && s.going?.season ? say("gm.regularSeason", { record: tally(s.going.season, otl) }) : null,
       big?.wins ? say("big.record", { a: big.wins[s.i], b: big.wins[1 - s.i] }) : null,
     ].filter((x): x is string => !!x);
@@ -317,7 +317,7 @@ export default guard(async function GamePage({ params }: Params) {
                   {playoffs && s.going?.season ? <div><dt>{say("gm.regularSeasonHead")}</dt><dd>{tally(s.going.season, otl)}</dd></div> : null}
                   {fin ? <div><dt>{say("gm.finalRecord", { season })}</dt><dd>{fin}{s.st?.pts != null ? ` · ${say("gm.pts", { pts: fmt(s.st.pts) })}` : ""}</dd></div> : null}
                   {s.rank ? <div><dt>{say("gm.rankHead")}</dt><dd>{say("gm.rankOf", { place: fmt(s.rank.place), total: fmt(s.rank.of) })}{s.st?.division ? ` · ${s.st.division}` : s.st?.conference ? ` · ${s.st.conference}` : ""}</dd></div> : null}
-                  {s.st?.pf != null && s.st.pa != null && s.st.gp ? <div><dt>{say("gm.perGame")}</dt><dd>{say("gm.forAgainst", { f: (s.st.pf / s.st.gp).toFixed(2), a: (s.st.pa / s.st.gp).toFixed(2) })}</dd></div> : null}
+                  {s.st?.pf != null && s.st.pa != null && s.st.gp ? <div><dt>{say("gm.perGame")}</dt><dd>{say("gm.forAgainst", { f: fmt((s.st.pf / s.st.gp), 2), a: fmt((s.st.pa / s.st.gp), 2) })}</dd></div> : null}
                   {s.form.length ? (
                     <div>
                       <dt>{say("gm.form", { n: fmt(s.form.length) })}</dt>
@@ -346,7 +346,7 @@ export default guard(async function GamePage({ params }: Params) {
           {head.gp ? (
             <p className="gh2h">
               <b style={{ color: "var(--ca)" }}>{nickname(A.name)}</b> {fmt(head.a)}–{fmt(head.b)}{head.t ? `–${fmt(head.t)}` : ""} <b style={{ color: "var(--cb)" }}>{nickname(H.name)}</b>
-              {" · "}{say("gm.h2hGames", { count: fmt(head.gp), af: fmt(head.af), bf: fmt(head.bf), unit: say(lg === "nhl" ? "gm.unitNhl" : topLeague(lg) === "mlb" ? "gm.unitMlb" : "gm.unitOther") })}
+              {" · "}{say("gm.h2hGames", { count: head.gp, af: fmt(head.af), bf: fmt(head.bf), unit: say(lg === "nhl" ? "gm.unitNhl" : topLeague(lg) === "mlb" ? "gm.unitMlb" : "gm.unitOther") })}
             </p>
           ) : <p className="note">{say("gm.h2hNone")}</p>}
           {thisSeason.length > 1 ? (

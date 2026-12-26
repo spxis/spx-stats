@@ -1,15 +1,16 @@
 "use client";
 
+import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import { useState } from "react";
 import { SourcePicker } from "@/components/SourcePicker";
 import { MAIN_FIVE } from "@/lib/liveRequest";
 
 const CHOICES = [
-  { value: "all", text: "All sports" },
-  { value: "main5", text: "Main five (NHL, NBA, MLB, NFL, CFL)" },
-  { value: "league", text: "One sport" },
-  { value: "day", text: "Today's games of one sport" },
-  { value: "game", text: "One game" },
+  { value: "all", text: "panel.sports" },
+  { value: "main5", text: "panel.mainFive" },
+  { value: "league", text: "panel.oneSport" },
+  { value: "day", text: "panel.today" },
+  { value: "game", text: "panel.oneGame" },
 ] as const;
 
 /**
@@ -18,24 +19,25 @@ const CHOICES = [
  * the other choices also run the scores update that settles the permanent record, as the request always did.
  */
 export function ScopePicker() {
+  const { say } = useSpeaker();
   const [pick, setPick] = useState<string>("all");
   const live = pick === "day" || pick === "game";
   return (
     <>
       <fieldset className="src-pick">
-        <legend>What to update</legend>
+        <legend>{say("panel.update")}</legend>
         {CHOICES.map((c) => (
-          <label key={c.value}><input type="radio" name="granularity" value={c.value} checked={pick === c.value} onChange={() => setPick(c.value)} /> <span>{c.text}</span></label>
+          <label key={c.value}><input type="radio" name="granularity" value={c.value} checked={pick === c.value} onChange={() => setPick(c.value)} /> <span>{say(c.text)}</span></label>
         ))}
         {pick === "league" || pick === "day" ? (
-          <label>Sport <select name="league" defaultValue="nhl">{MAIN_FIVE.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}</select></label>
+          <label>{say("panel.sport")} <select name="league" defaultValue="nhl">{MAIN_FIVE.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}</select></label>
         ) : null}
-        {pick === "game" ? <label>Game number <input name="game" inputMode="numeric" pattern="[0-9]{1,10}" required placeholder="the number in the game's address" /></label> : null}
+        {pick === "game" ? <label>{say("panel.gameNumber")} <input name="game" inputMode="numeric" pattern="[0-9]{1,10}" required placeholder={say("panel.gameHint")} /></label> : null}
       </fieldset>
       <p className="note">
         {live
-          ? "This updates only the unofficial live scores. The permanent record follows the daily job."
-          : "The unofficial live scores are updated first, then the scores update for the permanent record, as below."}
+          ? say("panel.liveOnly")
+          : say("panel.liveFirst")}
       </p>
       <SourcePicker leagues={null} />
     </>

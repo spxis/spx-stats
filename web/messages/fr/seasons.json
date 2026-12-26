@@ -66,7 +66,7 @@
     "rivals": "Ligues rivales et devancières de la {league}, avec leurs propres fiches :"
   },
   "list": {
-    "filtered": "{title}, filtres : {filters}"
+    "filtered": "{title}, filtres : {filters}"
   },
   "titles": {
     "col": "Titres",
@@ -123,7 +123,7 @@
   },
   "heatmap": {
     "aria": "Part des matchs avec résultat, par ligue et par saison",
-    "share": "{finals} de {games} matchs de saison régulière avec résultat",
+    "share": "{finals} de {games, plural, one {# match de saison régulière} other {# matchs de saison régulière}} avec résultat",
     "none": "Aucun match disputé pour l’instant"
   },
   "history": {
@@ -157,7 +157,7 @@
     "basisSpx": "Tels que publiés par SPX",
     "basisSource": "Tels que publiés par {source}",
     "basisDerived": "Calculé à partir des pointages finaux",
-    "basisMixed": "{teams} : calculé à partir des pointages finaux, car le tableau publié omet des matchs ou diffère des matchs.",
+    "basisMixed": "{teams} : calculé à partir des pointages finaux, car le tableau publié omet des matchs ou diffère des matchs.",
     "winner": "Champion",
     "notAwarded": "Titre non décerné",
     "defending": "Champion en titre",
@@ -180,7 +180,7 @@
     "cupTitle": "Finale de la Coupe Stanley",
     "cupNote": "{team} : champion de la {league}, ce club a disputé la Coupe Stanley au printemps qui a suivi cette saison.",
     "standingsNone": "Aucun match n’a encore été joué; toutes les équipes sont à 0-0. Appuyez sur une colonne pour trier.",
-    "wildCardNote": "Cartes sauvages : les deux meilleurs clubs hors des trois premiers de chaque division, selon les points, puis les victoires, puis la différence de buts.",
+    "wildCardNote": "Cartes sauvages : les deux meilleurs clubs hors des trois premiers de chaque division, selon les points, puis les victoires, puis la différence de buts.",
     "bestHome": "Meilleure équipe à domicile",
     "bestRoad": "Meilleure équipe visiteuse",
     "mapNote": "{n} équipe(s) sur {total} placée(s), chacune à l’enceinte qu’elle utilisait en {season}. Appuyez sur un point pour ouvrir la saison de l’équipe.",
@@ -201,7 +201,7 @@
     "none": "Aucun chiffre de pointage pour cette équipe pour l’instant.",
     "aria": "Points pour moins points contre par match, par saison",
     "perGame": "{value} par match",
-    "detail": "{pf} pour, {pa} contre en {gp} matchs"
+    "detail": "{pf} pour, {pa} contre en {gp, plural, one {# match} other {# matchs}}"
   },
   "rank": {
     "one": "{n}er",
@@ -233,7 +233,7 @@
     "vs": "{res} {mine}–{theirs} contre {opp}",
     "at": "{res} {mine}–{theirs} à {opp}",
     "record": "Fiche {rec}",
-    "over": "{diff} match(s) au-dessus de ,500 · taux de victoire {share}"
+    "over": "{diff, plural, one {{diff} match} other {{diff} matchs}} au-dessus de 0,500 · taux de victoire {share}"
   },
   "split": {
     "home": "Domicile",
@@ -360,11 +360,11 @@
   },
   "donut": {
     "share": "Taux de victoire",
-    "tip": "{n} de {total} matchs ({pct})",
+    "tip": "{n} de {total, plural, one {# match} other {# matchs}} ({pct})",
     "centreOf": "sur {total} · {pct}"
   },
   "verdict": {
-    "sub": "Taux de victoire : {home} à domicile, {road} à l’extérieur.",
+    "sub": "Taux de victoire : {home} à domicile, {road} à l’extérieur.",
     "same": "Pareil à domicile et à l’extérieur",
     "betterHome": "Meilleur à domicile de {by}",
     "betterRoad": "Meilleur à l’extérieur de {by}"
@@ -391,7 +391,7 @@
     "leagueNote": "{n} enceinte(s) à domicile de la {league}, {season}. Appuyez sur un point pour voir son équipe et son enceinte.",
     "historyNote": "{n} enceinte(s) à domicile de cette équipe, avec les années d’utilisation.",
     "wikipedia": "Wikipédia",
-    "seats": "{n} places",
+    "seats": "{n, plural, =0 {# place} =1 {# place} other {# places}}",
     "opened": "ouvert en {year}",
     "roofRetractable": "toit rétractable",
     "roofDome": "avec dôme",
@@ -457,13 +457,13 @@
     "noConference": "Sans conférence",
     "timelineAria": "Période d’existence des conférences et divisions de la {league}, de {from} à {to}",
     "span": "{from} à {to}",
-    "seasonClubs": "{season} : {clubs}",
-    "movedIn": "Arrivées : {clubs}",
+    "seasonClubs": "{season} : {clubs}",
+    "movedIn": "Arrivées : {clubs}",
     "barTitle": "{label}, de {from} à {to}",
     "title": "Conférences et divisions",
     "metaTitle": "Conférences et divisions de la {league}",
-    "metaDesc": "Répartition de la {league}, saison par saison : ses conférences et divisions, les clubs qui y ont joué, et les moments où des clubs ont changé de place ou des divisions ont été créées, renommées ou fusionnées.",
-    "lede": "La {league} saison par saison : qui jouait dans quelle conférence et quelle division, et quand des divisions ont été créées, renommées ou fusionnées et des clubs ont changé de place.",
+    "metaDesc": "Répartition de la {league}, saison par saison : ses conférences et divisions, les clubs qui y ont joué, et les moments où des clubs ont changé de place ou des divisions ont été créées, renommées ou fusionnées.",
+    "lede": "La {league} saison par saison : qui jouait dans quelle conférence et quelle division, et quand des divisions ont été créées, renommées ou fusionnées et des clubs ont changé de place.",
     "ledeNone": "Aucune conférence ni division n’est encore consignée pour la {league}.",
     "throughYears": "Au fil des ans",
     "timelineNote": "Une barre par conférence et division, sur les saisons où elle a existé. Un cercle marque une saison où des clubs sont arrivés. Cliquez sur une barre pour ouvrir cette saison plus bas. Faites défiler latéralement sur un écran étroit.",
@@ -507,7 +507,7 @@
     "longestLoss": "Plus longue séquence de défaites",
     "withDates": "{label} ({dates})",
     "note": "Matchs de la saison régulière seulement.",
-    "noteBreak": "Matchs de la saison régulière seulement. Un match nul ou une défaite en prolongation ou en tirs de barrage n’est ni une victoire ni une défaite : il met fin aux séquences de victoires comme de défaites.",
+    "noteBreak": "Matchs de la saison régulière seulement. Un match nul ou une défaite en prolongation ou en tirs de barrage n’est ni une victoire ni une défaite : il met fin aux séquences de victoires comme de défaites.",
     "noteMin": "Seules les séquences d’au moins deux matchs sont affichées."
   },
   "race": {
@@ -549,11 +549,11 @@
       "person": "Personnes"
     },
     "records": "{n, plural, one {{count} enregistrement} other {{count} enregistrements}}",
-    "line": "{label} : {count}",
+    "line": "{label} : {count}",
     "checkedBy": "Vérifié par {names}",
     "band": "{from} → {to}",
     "hint": "Survolez un bloc ou une bande, touchez-le ou sélectionnez-le au clavier pour voir ses chiffres. L’activer ouvre sa page, et tout ce qui y est relié reste en surbrillance.",
-    "aria": "Parcours des données publiées : de leur source jusqu’à ce qui est publié, en passant par la deuxième vérification",
+    "aria": "Parcours des données publiées : de leur source jusqu’à ce qui est publié, en passant par la deuxième vérification",
     "noteWeights": "L’épaisseur des bandes suit la racine cubique des nombres d’enregistrements, pour que les petits flux restent visibles; tous les chiffres affichés sont exacts.",
     "noteSelf": "Une source peut figurer comme sa propre deuxième vérification lorsque deux de ses enregistrements distincts ont été comparés (pour les pointages quotidiens de Wikipédia, les pages des deux clubs).",
     "notePeople": "Les personnes n’appartiennent à aucune ligue; elles n’apparaissent donc que lorsque toutes les ligues sont affichées. Aucune n’a encore été vérifiée auprès d’une deuxième source."
@@ -572,28 +572,28 @@
   },
   "charts": {
     "bars": "Saison par saison",
-    "barsNote": "{stat} : une barre par saison, aux couleurs du club. Appuyez sur une barre pour ouvrir la saison de l’équipe.",
-    "progress": "Courbe de carrière : {stat}",
+    "barsNote": "{stat} : une barre par saison, aux couleurs du club. Appuyez sur une barre pour ouvrir la saison de l’équipe.",
+    "progress": "Courbe de carrière : {stat}",
     "progressNote": "Le cumul depuis le premier match, pour les saisons choisies. Chaque jalon apparaît à la saison où il a été atteint; le cercle pointillé marque la meilleure saison.",
     "progressRate": "{stat} est un taux et n’a pas de cumul; la courbe suit donc le total principal.",
-    "progressAria": "Courbe : cumul de {stat}, par saison",
+    "progressAria": "Courbe : cumul de {stat}, par saison",
     "carried": "{n} {stat} avant",
     "total": "total",
     "totalTip": "{n} {stat} au total",
     "added": "+{n} {stat} cette saison",
     "peak": "Meilleure saison de la période",
     "milestoneAria": "Jalon de {mark} {stat} atteint en {season}",
-    "reached": "Atteint en {season} (total : {n})",
+    "reached": "Atteint en {season} (total : {n})",
     "noMilestone": "Aucun jalon atteint pendant ces saisons.",
-    "eventsNote": "Titres : {titles}. Récompenses : {awards}.",
+    "eventsNote": "Titres : {titles}. Récompenses : {awards}.",
     "sliceTip": "{n} sur {total} ({pct})",
     "shares": "Répartition",
     "sharesAria": "Ce qu’il faut mesurer",
     "byTeam": "{stat} par équipe",
-    "byPhase": "{stat} : saison régulière et séries éliminatoires",
+    "byPhase": "{stat} : saison régulière et séries éliminatoires",
     "radar": "Face aux {who} de la ligue",
     "radarNote": "Position de ses chiffres par match parmi les {who} des mêmes saisons. Le cercle extérieur représente le meilleur résultat de la ligue, le cercle pointillé le milieu. Seules les saisons jouées comptent.",
-    "radarAria": "Graphique radar : position du joueur parmi les {who}"
+    "radarAria": "Graphique radar : position du joueur parmi les {who}"
   },
   "ppath": {
     "title": "Parcours de carrière",
@@ -605,10 +605,10 @@
     "headDeciding": "Le match décisif",
     "headLatest": "Le dernier match",
     "headGame": "Le match",
-    "park": "Lieu du match : {venue}, avec la clôture du champ extérieur dessinée à l’échelle.",
-    "venue": "Lieu du match : {venue}. La surface de jeu suit les règles de la {league} pour la saison {season}, et non le marquage propre à ce lieu.",
+    "park": "Lieu du match : {venue}, avec la clôture du champ extérieur dessinée à l’échelle.",
+    "venue": "Lieu du match : {venue}. La surface de jeu suit les règles de la {league} pour la saison {season}, et non le marquage propre à ce lieu.",
     "std": "La surface de jeu standard de la {league} pour la saison {season}, dessinée à l’échelle.",
-    "neutral": "Match disputé sur terrain neutre : la surface de jeu standard de la {league} pour la saison {season} est donc dessinée à l’échelle.",
+    "neutral": "Match disputé sur terrain neutre : la surface de jeu standard de la {league} pour la saison {season} est donc dessinée à l’échelle.",
     "stdSoccer": "Un terrain standard de 105 m sur 68 m, dessiné à l’échelle.",
     "ground": "{venue}, avec son terrain aux dimensions publiées, dessiné à l’échelle."
   }

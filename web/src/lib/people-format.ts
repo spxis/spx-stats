@@ -1,3 +1,4 @@
+import { formatsFor } from "./i18n/formats.ts";
 import { LOCALE_TAG, type Locale } from "@/lib/locale";
 import { positionsShort } from "@/lib/positions";
 import { subdivisionName } from "@/lib/soccerNames";
@@ -18,7 +19,7 @@ export function joinList(items: readonly string[], locale: Locale): string {
 /** A share (0 to 1) as the reader's language writes a percentage: "12.5%", "12,5 %". Under 10% it keeps a decimal unless `digits` says otherwise. */
 export function pctText(v: number, locale: Locale, digits?: number): string {
   const d = digits ?? (Math.abs(v) < 0.1 ? 1 : 0);
-  try { return new Intl.NumberFormat(LOCALE_TAG[locale], { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch { return `${(v * 100).toFixed(d)}%`; }
+  try { return new Intl.NumberFormat(LOCALE_TAG[locale], { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(v); } catch { return `${formatsFor(locale).fmt(v * 100, d)}%`; }
 }
 
 /** A country's name in the reader's language from its ISO code. */

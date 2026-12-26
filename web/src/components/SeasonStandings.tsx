@@ -6,7 +6,6 @@ import { useSpeaker } from "./i18n/LocaleProvider";
 import { usePaths } from "./SlugProvider";
 import { SortTable } from "./SortTable";
 import { TeamLabel } from "./TeamLabel";
-import { fmt3 } from "@/lib/format";
 import type { PhraseKey } from "@/lib/i18n/phrases.constants";
 import type { SeasonStandFlags, SeasonStandLine } from "@/lib/seasonStandLines";
 import { recShare, tableOf, type ColumnSpec, type SortKey } from "@/lib/sort";
@@ -24,7 +23,7 @@ export function SeasonStandings({ lg, year, lines, flags, words, groups, def, in
   groups?: { id: string; title: string; sub?: string }[]; def: string; initial: SortKey[];
   head?: number; perGroup?: boolean; allHref?: string;
 }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
   const paths = usePaths();
   const { place, nhl, showT, showO, showP, showHome, showRoad, maxPct, logos } = flags;
   const table = useMemo(() => {
@@ -72,6 +71,6 @@ export function SeasonStandings({ lg, year, lines, flags, words, groups, def, in
     const t = tableOf(lines, cols, (r) => r.id, (r) => r.cl || undefined);
     if (groups) lines.forEach((r, i) => { t.rows[i].group = r.gr; });
     return t;
-  }, [lines, say, fmt, paths, lg, year, words, place, nhl, showT, showO, showP, showHome, showRoad, maxPct, logos, groups]);
+  }, [lines, say, fmt, fmt3, paths, lg, year, words, place, nhl, showT, showO, showP, showHome, showRoad, maxPct, logos, groups]);
   return <SortTable {...table} def={def} initial={initial} groups={groups} limit={perGroup ? undefined : head} groupLimit={perGroup ? head : undefined} allHref={allHref} />;
 }

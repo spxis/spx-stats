@@ -74,8 +74,8 @@ export function HarvesterSection({ s, h, at, history, requests, query }: { s: Sp
       <ul className="ops-facts">
         {h.last_beat_at ? <li>{sayT(s, "ops.harvester.heartbeat", { time: time(h.last_beat_at), ago: before(s, h.last_beat_at, at) })}</li> : null}
         {h.run ? <li>{sayT(s, "ops.harvester.run", { id: h.run.id ?? "?", time: time(h.run.started_at), sha: h.run.sha ?? "?" })}</li> : null}
-        <li>{s.say("ops.harvester.hour", { requests: s.fmt(h.hour.requests), pages: s.fmt(h.hour.archived), size: bytesLabel(h.hour.bytes) })}</li>
-        <li>{s.say("ops.harvester.today", { requests: s.fmt(h.today.requests), pages: s.fmt(h.today.archived), size: bytesLabel(h.today.bytes) })}</li>
+        <li>{s.say("ops.harvester.hour", { requests: s.fmt(h.hour.requests), pages: s.fmt(h.hour.archived), size: bytesLabel(h.hour.bytes, s.fmt) })}</li>
+        <li>{s.say("ops.harvester.today", { requests: s.fmt(h.today.requests), pages: s.fmt(h.today.archived), size: bytesLabel(h.today.bytes, s.fmt) })}</li>
         <li>{s.say("ops.harvester.archive", { n: s.fmt(h.archive_rows) })}</li>
         <li>
           {h.last_error
@@ -135,12 +135,12 @@ export function BackupSection({ s, b, at }: { s: Speaker; b: Section<Backup>; at
       <p className="note">{s.say("ops.backup.intro")}</p>
       <p><span className={`tk-badge ${tone}`}>{phrase(s, `ops.verdict.${verdict}`)}</span></p>
       <ul className="ops-facts">
-        <li>{s.say("ops.backup.archive", { rows: s.fmt(b.archive_rows), size: bytesLabel(b.archive_bytes) })}</li>
+        <li>{s.say("ops.backup.archive", { rows: s.fmt(b.archive_rows), size: bytesLabel(b.archive_bytes, s.fmt) })}</li>
         {e === null ? <li>{s.say("ops.backup.never")}</li> : isFailed(e) ? <li>{s.say("ops.backup.missing")}</li> : (
           <li>
             {sayT(s, "ops.backup.last", {
               time: time(e.at), ago: before(s, e.at, at), checked: s.fmt(e.checked), copied: s.fmt(e.copied), present: s.fmt(e.present), failed: s.fmt(e.failed),
-              size: bytesLabel(e.bytes), seconds: e.seconds ?? "?",
+              size: bytesLabel(e.bytes, s.fmt), seconds: e.seconds ?? "?",
             })}
           </li>
         )}

@@ -107,7 +107,7 @@
     "winNoteRoad": "Gefüllte Punkte sind Meistersaisons. Ein Klick öffnet die Saison. Nur Auswärtsspiele gezählt."
   },
   "tseason": {
-    "metaDesc": "Alle Spiele der {league}-Saison {season}, {name}: {games} Spiele, {record}, mit Ergebnissen, laufender Bilanz und einem Kalender der Siege und Niederlagen.",
+    "metaDesc": "Alle Spiele der {league}-Saison {season}, {name}: {games, plural, =1 {# Spiele} other {# Spiele}}, {record}, mit Ergebnissen, laufender Bilanz und einem Kalender der Siege und Niederlagen.",
     "none": "Keine Spiele für dieses Team in dieser Saison.",
     "back": "Zurück zur Saison",
     "otherSeasons": "Weitere Saisons dieses Teams",

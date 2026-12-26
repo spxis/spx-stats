@@ -8,7 +8,7 @@
       "title": "{a} gegen {b}: die Serie Spiel für Spiel",
       "totalScore": "Gesamtergebnis",
       "oneGame": "ein Spiel",
-      "games": "{count} Spiele",
+      "games": "{count, plural, =1 {# Spiele} other {# Spiele}}",
       "notSettled": " · nicht entschieden",
       "live": " · läuft"
     },
@@ -37,11 +37,11 @@
       "total": "Sieg für {team} nach Gesamtergebnis",
       "one": "Sieg für {team}",
       "sweep": "Sweep für {team}",
-      "inN": "Sieg für {team} in {count} Spielen",
+      "inN": "Sieg für {team} in {count, plural, =1 {# Spiel} other {# Spielen}}",
       "noteTotal": "Gesamtergebnis der Spiele",
       "noteOne": "ein Spiel",
-      "noteGames": "{count} Spiele",
-      "noteGamesTied": "{count} Spiele, {ties} unentschieden",
+      "noteGames": "{count, plural, =1 {# Spiele} other {# Spiele}}",
+      "noteGamesTied": "{count, plural, =1 {# Spiele} other {# Spiele}}, {ties} unentschieden",
       "noteLive": "Best of {bestOf} · {played} gespielt"
     },
     "side": {

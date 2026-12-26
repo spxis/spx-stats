@@ -94,7 +94,7 @@
     "t": {
       "all": "Toutes les Coupes du monde",
       "lede": "Pays d’accueil : {hosts}. {dates}.",
-      "metaDesc": "{title} : champion {champion}, {matches} matchs et {goals} buts. Groupes, rondes à élimination directe, matchs, marqueurs et effectifs.",
+      "metaDesc": "{title} : champion {champion}, {matches, plural, one {# match} other {# matchs}} et {goals, plural, one {# but} other {# buts}}. Groupes, rondes à élimination directe, matchs, marqueurs et effectifs.",
       "result": "Résultat",
       "perMatch": "Buts par match",
       "groups": "Groupes",
@@ -110,7 +110,7 @@
       "road": "Le chemin vers la finale"
     },
     "squad": {
-      "page": "{team} à la {title} : effectif",
+      "page": "{team} à la {title} : effectif",
       "loading": "Chargement de l’effectif…",
       "failed": "L’effectif n’a pas pu être chargé.",
       "open": "Voir l’effectif",
@@ -125,13 +125,13 @@
       "caption": "Étape atteinte, par pays",
       "legend": "Étape atteinte",
       "press": "Appuyez sur un pays pour aller à son effectif.",
-      "go": "Aller à l’effectif : {team}",
-      "off": "Absentes de la carte : {list}.",
+      "go": "Aller à l’effectif : {team}",
+      "off": "Absentes de la carte : {list}.",
       "record": "{matches} · {w} V – {d} N – {l} D, buts {gf}–{ga}"
     },
     "strip": {
-      "aria": "Équipes de la {title} : choisissez-en une pour aller à son effectif",
-      "team": "{team} : {stage}"
+      "aria": "Équipes de la {title} : choisissez-en une pour aller à son effectif",
+      "team": "{team} : {stage}"
     },
     "m": {
       "metaDesc": "{title}, {stage}, Coupe du monde {year} : buts, formations, cartons et remplacements.",
@@ -214,7 +214,7 @@
       "groups": "Phase de groupes",
       "groupsMulti": "Phases de groupes",
       "pens": "{a}–{b} t.a.b.",
-      "aria": "Le chemin vers la finale de la {title} : {a} et {b}, ronde par ronde. Un tableau de tous les matchs suit.",
+      "aria": "Le chemin vers la finale de la {title} : {a} et {b}, ronde par ronde. Un tableau de tous les matchs suit.",
       "noFinal": "Il n’y a pas eu de finale en {year}. Le dernier match de la ronde finale a décidé du titre. Il est présenté ici comme la finale.",
       "table": "Tous les matchs sous forme de tableau",
       "opponent": "Adversaire"
@@ -268,7 +268,7 @@
     "credit": "Données de la MLS : articles de saison et de club de {wikipedia} ({licence}), modifiés par SPXN : tableaux et fiches de match intégrés à cette archive et rattachés aux clubs. Résultats de 2005 à 2025 et seconde vérification : {openfootball} (CC0). Identifiants d’éléments : {wikidata} (CC0). Aucun logo de la ligue ni des clubs n’est utilisé.",
     "season": "Saison {year} de la MLS",
     "s": {
-      "metaDesc": "{title} : champion {champion}, Bouclier des partisans {shield}, {matches} matchs, avec les classements par conférence, les séries éliminatoires, les résultats et les meneurs.",
+      "metaDesc": "{title} : champion {champion}, Bouclier des partisans {shield}, {matches, plural, one {# match} other {# matchs}}, avec les classements par conférence, les séries éliminatoires, les résultats et les meneurs.",
       "lede": "{teams} clubs, {dates}. Les classements par conférence et le classement général, les rondes éliminatoires, tous les résultats dont nous disposons et les meneurs de la saison.",
       "all": "Toutes les saisons et tous les clubs",
       "tables": "Classements",

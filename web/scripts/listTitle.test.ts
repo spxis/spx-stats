@@ -42,12 +42,12 @@ test("teams: league, conference or division, status, in the order a reader narro
 test("a screen reader hears one sentence, and the bare word when nothing is filtered", () => {
   assert.equal(listLabel(en, "Players", ["NHL", "from Russia"]), "Players, filtered: NHL, from Russia");
   assert.equal(listLabel(en, "Teams", []), "Teams");
-  assert.equal(listLabel(fr, "Joueurs", ["NHL", "Pays : Russie"]), "Joueurs, filtres : NHL, Pays : Russie");
+  assert.equal(listLabel(fr, "Joueurs", ["NHL", "Pays : Russie"]), "Joueurs, filtres : NHL, Pays : Russie");
   assert.equal(listLabel(ja, "選手", ["NHL", "ロシア出身"]), "選手、絞り込み：NHL, ロシア出身");
 });
 
 test("French and Japanese say the same choices in their own words, with no placeholder left over", () => {
-  assert.deepEqual(playersFilters(fr, { league: "NHL", country: "Russie" }), ["NHL", "Pays : Russie"]);
+  assert.deepEqual(playersFilters(fr, { league: "NHL", country: "Russie" }), ["NHL", "Pays : Russie"]);
   assert.deepEqual(teamsFilters(fr, { league: "NHL", status: "active" }), ["NHL", "Actives"]);
   assert.deepEqual(playersFilters(ja, { league: "NHL", country: "ロシア" }), ["NHL", "ロシア出身"]);
   assert.deepEqual(teamsFilters(ja, { league: "NHL", status: "defunct" }), ["NHL", "消滅"]);

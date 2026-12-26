@@ -2,7 +2,6 @@
 
 import Link from "@/components/Link";
 import { useDeferredValue, useEffect, useId, useMemo, useState } from "react";
-import { fmt3 } from "@/lib/format";
 import { fold } from "@/lib/fold";
 import { winShare } from "@/lib/cityModel";
 import { tableOf } from "@/lib/sort";
@@ -52,7 +51,7 @@ function count(c: CityListRow, from: number, to: number): Counted {
  * (?q=&from=&to=) and read once the page is on screen.
  */
 export function CityExplorer({ cities, min, max, flags }: { cities: CityListRow[]; min: number; max: number; flags: Record<string, true> }) {
-  const { say, fmt, plural, locale } = useSpeaker();
+  const { say, fmt3, fmt, plural, locale } = useSpeaker();
   const uid = useId();
   const [q, setQ] = useState("");
   const [range, setRange] = useState({ from: min, to: max });

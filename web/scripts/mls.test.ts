@@ -9,7 +9,7 @@ const MLS_EN = Object.fromEntries(Object.entries(PHRASES).filter(([k]) => /^mls\
 const MLS_FR = FR, MLS_JA = JA;
 
 /** Run in web/: pnpm test:mls */
-const placeholdersIn = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+import { placeholders as placeholdersIn } from "./i18n-sheet.ts";
 const say = (key: keyof typeof PHRASES, vars?: Record<string, string | number>) =>
   PHRASES[key].replace(/\{(\w+)\}/g, (w, n: string) => (vars && n in vars ? String(vars[n]) : w));
 

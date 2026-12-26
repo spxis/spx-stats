@@ -3,7 +3,6 @@
 import { useRouter } from "@/i18n/navigation";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import Link from "@/components/Link";
-import { fmt3 } from "@/lib/format";
 import { LG, seasonLabel, seasonSeg, type LeagueCode } from "@/lib/leagues";
 import {
   MIN_GAMES, buildGrid, choiceQuery, defaultDir, readChoice, sortRows, winShare,
@@ -46,7 +45,7 @@ const cellKey = (key: number, y: number) => `${key}:${y}`;
  * leagues) and the least games against an opponent are chosen above the chart and kept in the address.
  */
 export function OpponentHeat({ view }: { view: OpponentHeatView }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
   const router = useRouter();
   const card = useHeatCard();
   const box = useRef<HTMLDivElement | null>(null);
@@ -86,7 +85,7 @@ export function OpponentHeat({ view }: { view: OpponentHeatView }) {
         say("opheat.card.score", { pf: fmt(r.pf), pa: fmt(r.pa), diff: `${diff > 0 ? "+" : diff < 0 ? "−" : ""}${fmt(Math.abs(diff))}` }),
       ].filter((l): l is string => !!l),
     };
-  }, [c.phase, say, fmt, fallback]);
+  }, [c.phase, say, fmt, fmt3, fallback]);
   // The words each square says to a screen reader, worked out when the data or the part of the season changes, not on every sort.
   const labels = useMemo(() => {
     const m = new Map<string, string>();

@@ -13,7 +13,6 @@ import { brandFor, logoFor, teamAccent } from "@/lib/brand";
 import { getCityData, getCityPins } from "@/lib/cityData";
 import { MIN_RANKED_SEASONS, rankOf, totalsOf, unitOf, unitTotals, type CityRef, type Rank, type RankKey, type Stay } from "@/lib/cityModel";
 import { getAbbrs, getBrands } from "@/lib/data";
-import { fmt3 } from "@/lib/format";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { LG } from "@/lib/leagues";
 import { guard, guardMeta } from "@/lib/loadGuard";
@@ -49,7 +48,7 @@ export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale
 
 export default guard(async function CityPage({ params }: PageProps<"/[locale]/s/city/[slug]">) {
   const { slug } = await params;
-  const { say, plural, fmt, locale } = await currentSpeaker();
+  const { say, fmt3, plural, fmt, locale } = await currentSpeaker();
   const data = await getCityData();
   const city = data.byslug.get(slug);
   if (!city) notFound();
@@ -72,7 +71,7 @@ export default guard(async function CityPage({ params }: PageProps<"/[locale]/s/
   const ranks = (all: Map<string, typeof total>, key: string) => Object.fromEntries(RANKS.map((r) => [r, rankOf(all, key, r)])) as Record<RankKey, Rank | null>;
   const cityRanks = ranks(perCity, slug);
   const metroRanks = city.metro ? ranks(perUnit, unit) : null;
-  const rankValue = (k: RankKey, v: number) => (k === "titles" ? fmt(v) : k === "rate" ? v.toFixed(1) : fmt3(v));
+  const rankValue = (k: RankKey, v: number) => (k === "titles" ? fmt(v) : k === "rate" ? fmt(v, 1) : fmt3(v));
   const rankCell = (r: Rank | null, k: RankKey) => r ? <><b>{say("city.rankOf", { rank: fmt(r.rank), of: fmt(r.of) })}</b><span className="sub">{rankValue(k, r.value ?? 0)}</span></> : <span className="sub">{say("city.rankNone", { n: fmt(MIN_RANKED_SEASONS) })}</span>;
 
   const accent = (f: number) => teamAccent(brandFor(brands, f));

@@ -536,9 +536,9 @@
   "adminNav": {
     "aria": "管理の各セクション",
     "data": "データ",
-    "pending": "保留中",
+    "pending": "承認待ち",
     "history": "履歴",
-    "drift": "差分",
+    "drift": "差異",
     "settings": "設定",
     "runs": "実行と警告",
     "people": "人物とロゴ",

@@ -20,7 +20,8 @@ export interface DateFormats {
 }
 
 export interface Formats {
-  fmt: (n: number) => string;
+  fmt: (n: number, digits?: number) => string;
+  fmt3: (n: number) => string;
   dt: DateFormats;
 }
 
@@ -32,10 +33,21 @@ const dateFmt = (tag: string, o: Intl.DateTimeFormatOptions) => {
 function build(locale: Locale): Formats {
   const tag = LOCALE_TAG[locale];
   const num = new Intl.NumberFormat(tag, { maximumFractionDigits: 20 });
+  const decimals = new Map<number, Intl.NumberFormat>();
+  const fmt = (n: number, digits?: number) => {
+    if (digits == null) return num.format(n);
+    let fixed = decimals.get(digits);
+    if (!fixed) {
+      fixed = new Intl.NumberFormat(tag, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      decimals.set(digits, fixed);
+    }
+    return fixed.format(n);
+  };
   const wd = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: UTC });
   const wdl = new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: UTC });
   return {
-    fmt: (n) => num.format(n),
+    fmt,
+    fmt3: (n) => fmt(n, 3),
     dt: {
       monthDay: dateFmt(tag, { month: "long", day: "numeric" }),
       dayName: dateFmt(tag, { weekday: "short", month: "short", day: "numeric" }),

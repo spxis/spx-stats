@@ -1,3 +1,4 @@
+import type { Speaker } from "./i18n/i18n";
 import { LIVE_SCOPES, MAIN_FIVE, type LiveScope, type MainLeague, isMainLeague } from "./liveScope.ts";
 import { inLiveWindow } from "./liveScores.ts";
 import { SOURCE_REGISTRY, type SourceRow } from "./liveSources.ts";
@@ -62,11 +63,11 @@ export function whyGreyed(s: SourceRow): string {
  * Check a request that came from a form or a fetch. Everything is checked as if it were forged: the scope, the league, the day (inside the days the live
  * layer keeps), the game id, and each source against the registry (only green or grey, only ones with a parser). `today` is YYYY-MM-DD in UTC.
  */
-export function parseLiveRequest(raw: unknown, today: string): Parsed {
-  if (typeof raw !== "object" || raw === null) return bad("That request was not valid.");
+export function parseLiveRequest(raw: unknown, today: string, say?: Speaker["say"]): Parsed {
+  if (typeof raw !== "object" || raw === null) return bad(say?.("ops.msg.invalid") ?? "That request was not valid.");
   const r = raw as Record<string, unknown>;
   const scope = r.scope;
-  if (typeof scope !== "string" || !(LIVE_SCOPES as readonly string[]).includes(scope)) return bad("Choose what to refresh.");
+  if (typeof scope !== "string" || !(LIVE_SCOPES as readonly string[]).includes(scope)) return bad(say?.("panel.pickRefresh") ?? "Choose what to refresh.");
   const settle = r.settle === true;
   let league: MainLeague | null = null;
   let day: string | null = null;
@@ -74,26 +75,26 @@ export function parseLiveRequest(raw: unknown, today: string): Parsed {
 
   if (scope === "game") {
     const n = typeof r.game === "number" ? r.game : typeof r.game === "string" && /^\d{1,10}$/.test(r.game.trim()) ? Number(r.game.trim()) : NaN;
-    if (!Number.isInteger(n) || n < 1 || n > 2_147_483_647) return bad("Give the game number (the number in the game's address).");
+    if (!Number.isInteger(n) || n < 1 || n > 2_147_483_647) return bad(say?.("panel.pickGame") ?? "Give the game number (the number in the game's address).");
     game = n;
   } else if (scope === "day" || scope === "league") {
-    if (!isMainLeague(r.league)) return bad("Choose a league.");
+    if (!isMainLeague(r.league)) return bad(say?.("panel.pickLeague") ?? "Choose a league.");
     league = r.league;
     if (scope === "day") {
-      if (typeof r.day !== "string" || !validDay(r.day)) return bad("Choose a day.");
-      if (!inLiveWindow(r.day, today)) return bad("Only the last week and tomorrow can be refreshed.");
+      if (typeof r.day !== "string" || !validDay(r.day)) return bad(say?.("panel.pickDay") ?? "Choose a day.");
+      if (!inLiveWindow(r.day, today)) return bad(say?.("panel.window") ?? "Only the last week and tomorrow can be refreshed.");
       day = r.day;
     }
-  } else if (r.league != null && r.league !== "") return bad("That request was not valid.");
+  } else if (r.league != null && r.league !== "") return bad(say?.("ops.msg.invalid") ?? "That request was not valid.");
 
-  if (settle && (scope === "game" || scope === "day")) return bad("The permanent record is updated a whole league at a time: choose a league, the main five or all sports.");
+  if (settle && (scope === "game" || scope === "day")) return bad(say?.("panel.leagueOnly") ?? "The permanent record is updated a whole league at a time: choose a league, the main five or all sports.");
 
   const ticked = Array.isArray(r.sources) ? r.sources : null;
-  if (ticked === null || ticked.length === 0 || ticked.length > 8) return bad("Tick at least one source.");
+  if (ticked === null || ticked.length === 0 || ticked.length > 8) return bad(say?.("panel.pickSources") ?? "Tick at least one source.");
   const ids = [...new Set(ticked)];
   let confirms = 0;
   for (const id of ids) {
-    if (typeof id !== "string" || !/^[a-z0-9_]{2,30}$/.test(id)) return bad("That request was not valid.");
+    if (typeof id !== "string" || !/^[a-z0-9_]{2,30}$/.test(id)) return bad(say?.("ops.msg.invalid") ?? "That request was not valid.");
     const s = sourceRow(id);
     if (!s) return bad(`${id} is not a source this site knows.`);
     if (isClickConfirm(s)) {
@@ -104,7 +105,7 @@ export function parseLiveRequest(raw: unknown, today: string): Parsed {
     }
     if (!isTickable(s)) return bad(`${s.name} cannot be ticked: ${whyGreyed(s)}`);
   }
-  if (confirms > 0 && confirms === ids.length) return bad("Tick at least one score source to compare the confirm-only source with.");
+  if (confirms > 0 && confirms === ids.length) return bad(say?.("panel.pickCompare") ?? "Tick at least one score source to compare the confirm-only source with.");
   return { ok: true, value: { scope: scope as LiveScope, league, day, game, sources: (ids as string[]).sort(), settle } };
 }
 
@@ -166,7 +167,15 @@ export function estimate(req: Pick<LiveRequest, "scope" | "league" | "sources">,
 }
 
 /** One sentence for the dialog: the slowest source decides, and the runner looks for requests once a minute. */
-export function estimateText(costs: Cost[]): string {
+export function estimateText(costs: Cost[], say?: Speaker["say"]): string {
+  if (say) {
+    if (!costs.length) return say("panel.noCost");
+    const lines = costs.map(({ name, min, max, spacing }) => say("panel.cost", {
+      name, range: min === max ? String(min) : say("panel.range", { min, max }), count: max, seconds: spacing,
+    }));
+    const minutes = Math.max(1, Math.ceil(Math.max(...costs.map((c) => c.seconds)) / 60));
+    return lines.join("; ") + ". " + say("panel.estimate", { minutes });
+  }
   if (costs.length === 0) return "No request to any source is expected.";
   const slowest = Math.max(...costs.map((c) => c.seconds));
   const lines = costs.map((c) => `${c.name}: ${c.min === c.max ? c.min : `${c.min} to ${c.max}`} request${c.max === 1 ? "" : "s"}, ${c.spacing} s apart`);

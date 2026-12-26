@@ -2,7 +2,7 @@
 
 import { area, bisector, curveStepAfter, extent, line, pointer, scaleLinear } from "d3";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { fmt3, atUtc } from "@/lib/format";
+import { atUtc } from "@/lib/format";
 import { RESULT_KEY } from "@/lib/i18n/keys";
 import { playedInOrder, type TeamGame } from "@/lib/teamSeason";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -19,7 +19,7 @@ interface Point { n: number; diff: number; share: number; g: TeamGame }
  * The arrow keys walk the points, Enter pins, Escape lets go.
  */
 export function RunningLine({ games, link }: { games: TeamGame[]; link?: RowLink }) {
-  const { say, dt } = useSpeaker();
+  const { say, fmt3, dt } = useSpeaker();
   const [ref, W] = useChartWidth(300, 300);
   const tip = useTooltip(ref);
   const l = link ?? idleLink;
@@ -74,7 +74,7 @@ export function RunningLine({ games, link }: { games: TeamGame[]; link?: RowLink
   const lines = (p: Point) => [
     say(p.g.loc === "Home" ? "running.vs" : "running.at", { res: say(RESULT_KEY[p.g.res as keyof typeof RESULT_KEY]), mine: p.g.mine ?? "", theirs: p.g.theirs ?? "", opp: p.g.oppName ?? "—" }),
     say("running.record", { rec: p.g.rec }),
-    say("running.over", { diff: (p.diff > 0 ? "+" : "") + p.diff, share: fmt3(p.share) }),
+    say("running.over", { diff: p.diff > 0 ? "+" + p.diff : p.diff, share: fmt3(p.share) }),
   ];
   const title = (p: Point) => say("running.game", { n: p.n, date: dt.monthDayShort(atUtc(p.g.date)) });
   const tipFor = (p: Point) => <TipLines title={title(p)} lines={lines(p)} />;

@@ -80,8 +80,8 @@ export function PlayerBars({ view, g, metric }: { view: BoardView; g: GroupView;
           <div key={p.ts} className="tipclub"><TeamLogo url={clubOf(p)?.logo} size={14} />{p.team ?? say("team.fallback", { id: p.f })}{s.parts.length > 1 ? ` · ${fmt(metric.get(p.stats) ?? 0)}` : ""}</div>
         ))}
         <div>{say(metric.title as PhraseKey)}: <b className="tipv">{showStat(metric.kind, b.total, fmt)}</b>{g.def.games(s.stats) != null ? ` · ${plural("board.gamesIn", g.def.games(s.stats) ?? 0)}` : ""}</div>
-        {hasPer && b.per != null ? <div>{say(metric.per!.unit === "nine" ? "hero.perNine" : "hero.perGame", { n: b.per.toFixed(2) })}</div> : null}
-        {b.avg != null ? <div>{say("bars.leagueAvg", { n: metric.kind === "rate3" ? showStat("rate3", b.avg, fmt) : b.avg.toFixed(2) })}</div> : null}
+        {hasPer && b.per != null ? <div>{say(metric.per!.unit === "nine" ? "hero.perNine" : "hero.perGame", { n: fmt(b.per, 2) })}</div> : null}
+        {b.avg != null ? <div>{say("bars.leagueAvg", { n: metric.kind === "rate3" ? showStat("rate3", b.avg, fmt) : fmt(b.avg, 2) })}</div> : null}
         {rank != null ? <div>{say("bars.rank", { rank: fmt(rank) })}</div> : null}
         {titleYears.has(b.year) ? <div>{say("bars.title")}</div> : playoffYears.has(b.year) && phase === "regular" ? <div>{say("bars.playoffs")}</div> : null}
         <div className="tiphint">{say("bars.open")}</div>
@@ -107,7 +107,7 @@ export function PlayerBars({ view, g, metric }: { view: BoardView; g: GroupView;
           <g>{y.ticks(4).map((t) => (
             <g key={t}><line x1={m.l} x2={W - m.r} y1={y(t)} y2={y(t)} stroke="var(--rule)" /><text x={m.l - 6} y={y(t)} dy="0.32em" textAnchor="end">{metric.kind === "rate3" ? showStat("rate3", t, fmt) : fmt(t)}</text></g>
           ))}</g>
-          {secondary ? <g>{y2.ticks(4).map((t) => <text key={t} x={W - m.r + 6} y={y2(t)} dy="0.32em">{Number.isInteger(t) ? fmt(t) : t.toFixed(1)}</text>)}</g> : null}
+          {secondary ? <g>{y2.ticks(4).map((t) => <text key={t} x={W - m.r + 6} y={y2(t)} dy="0.32em">{Number.isInteger(t) ? fmt(t) : fmt(t, 1)}</text>)}</g> : null}
           <g>{bars.map((b) => {
             const s = b.s;
             if (!s || b.total == null) return null;

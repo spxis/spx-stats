@@ -1,3 +1,5 @@
+import { trophyNote } from "@/lib/archiveNotes";
+import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { ApiError } from "@/lib/api/client";
 import { codeOfSlug, trophyHead, trophyLines, TROPHY_HEAD } from "@/lib/awardTrophy";
 import { logoFor } from "@/lib/brand";
@@ -8,7 +10,7 @@ import { getLeagueTrophyRows } from "@/lib/trophyData";
 
 // The older winners of one trophy as JSON (/nhl/trophy/hart/rows): what "Show all" under the winners table of the trophy's page loads (components/TrophyWinners.tsx),
 // so the page itself carries only the newest. `logos` is the whole list the lines point into. Kept like the page (drawn on its first request, then a day).
-// Nothing in it depends on the language. No query is read.
+// The notes use the same language as the first page. No query is read.
 export const revalidate = 86400;
 export const dynamicParams = true;
 export const generateStaticParams = () => [];
@@ -24,7 +26,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     const [rows, brands, player] = await Promise.all([getLeagueTrophyRows(lg), getBrands(), getPlayerPaths()]);
     const mine = rows.filter((r) => r.award_code === code);
     if (!mine.length) return missing();
-    const all = trophyLines(mine, { player: (id, name) => player(id, name, lg), logo: (f, y) => logoFor(brands, f, y) });
+    const sp = await currentSpeaker();
+    const all = trophyLines(mine, { note: (text) => trophyNote(sp, text), player: (id, name) => player(id, name, lg), logo: (f, y) => logoFor(brands, f, y) });
     const head = trophyHead(all, TROPHY_HEAD);
     return new Response(JSON.stringify({ lines: all.lines.slice(head.lines.length), logos: all.logos }), { headers: JSON_HEADERS });
   } catch (e) {

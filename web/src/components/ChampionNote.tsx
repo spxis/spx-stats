@@ -1,3 +1,4 @@
+import { archiveNote } from "@/lib/archiveNotes";
 import Link from "@/components/Link";
 import { Rich } from "@/components/i18n/Rich";
 import { TeamLabel } from "@/components/TeamLabel";
@@ -28,7 +29,7 @@ export const ChampionNote = guard(async function ChampionNote({ lg, year, champ,
     return <>{say(named ? "ncaaf.champWon" : "ncaaf.champWonTitle", { game })}{isVacated(text) ? ` ${say("post.vacated")}` : ""}</>;
   }
   const p = parseChampionNote(text);
-  if (!p) return <>{text}</>;
+  if (!p) return <>{archiveNote(sp, text)}</>;
   const words = champWords(p, sp);
   const plain = <Rich text={words.t} parts={{ score: words.s, team: p.opp }} />;
   if (champ == null) return plain;

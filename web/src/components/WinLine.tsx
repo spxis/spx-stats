@@ -1,8 +1,7 @@
 "use client";
 
-import { extent, format, line, scaleLinear } from "d3";
+import { extent, line, scaleLinear } from "d3";
 import { useRouter } from "@/i18n/navigation";
-import { fmt3 } from "@/lib/format";
 import { seasonLabel } from "@/lib/leagues";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { NO_SEASON_KEY, type NoSeasonKind } from "./ui";
@@ -16,7 +15,7 @@ export type WinSeason = [number, number, number | null, number | null, number | 
 /** A franchise's winning share, season by season; filled dots are championship seasons. */
 export function WinLine({ seasons, titles, lg, idle = [] }: { seasons: WinSeason[]; titles: number[]; lg: string; idle?: [number, NoSeasonKind][] }) {
   const router = useRouter();
-  const { say } = useSpeaker();
+  const { say, fmt3 } = useSpeaker();
   const [ref, W] = useChartWidth(1180, 300);
   const tip = useTooltip(ref);
   const pts = seasons
@@ -35,7 +34,7 @@ export function WinLine({ seasons, titles, lg, idle = [] }: { seasons: WinSeason
     <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say("winline.aria")}>
         <g>{rules.map((v) => <line key={v} x1={m.l} x2={W - m.r} y1={y(v)} y2={y(v)} stroke={v === 0.5 ? "var(--muted)" : "var(--rule)"} strokeDasharray={v === 0.5 ? "4 3" : undefined} />)}</g>
-        <g>{rules.map((v) => <text key={v} x={m.l - 6} y={y(v)} dy="0.32em" textAnchor="end">{format(".3f")(v)}</text>)}</g>
+        <g>{rules.map((v) => <text key={v} x={m.l - 6} y={y(v)} dy="0.32em" textAnchor="end">{fmt3(v)}</text>)}</g>
         <g>{x.ticks(Math.min(8, pts.length)).filter(Number.isInteger).map((v) => <text key={v} x={x(v)} y={H - 6} textAnchor="middle">{v}</text>)}</g>
         <g>{idle.filter(([v]) => v >= a && v <= b).map(([v, k]) => (
           <rect key={v} x={x(v) - slot / 2} width={slot} y={m.t} height={H - m.b - m.t} fill="var(--soft)" stroke="var(--rule)" strokeDasharray="3 2"

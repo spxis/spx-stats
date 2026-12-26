@@ -3,14 +3,14 @@
     "maps": "Carte : {chizu}, d’après {naturalEarth}.",
     "flags": "Drapeaux : {hata}, dessins de {commons}.",
     "wwc2023": "Les matchs de la Coupe du monde féminine 2023 proviennent des articles de {wikipedia} sur les groupes, les rondes à élimination directe et la finale ({licence}).",
-    "logos": "Certains logos historiques : {sportslogos}, montrés en petit pour identifier l’équipe ({link}).",
+    "logos": "Certains logos historiques : {sportslogos}, montrés en petit pour identifier l’équipe ({link}).",
     "logosLink": "à propos des logos",
     "wikipediaLink": "Wikipédia en anglais",
     "wikipedia": "Les données biographiques et autres proviennent de {reuse} et sont utilisées sous la licence {licence}.",
     "surfaces": "Surfaces de jeu : {kyogijo}.",
     "emblems": "Trophées et médailles : {dougu}.",
-    "brackets": "Disposition du tableau : {taisen}.",
-    "jerseys": "Bannières de numéros retirés : {senshu}."
+    "brackets": "Disposition du tableau : {taisen}.",
+    "jerseys": "Bannières de numéros retirés : {senshu}."
   },
   "sources": {
     "title": "Sources",
@@ -50,7 +50,7 @@
     "sourceTitle": "D’où ils viennent",
     "source": "Les logos proviennent de Wikimedia Commons, par l’entremise de la fiche Wikidata de chaque équipe, et sont affichés depuis les serveurs mêmes de Commons. Chaque logo conserve la licence que lui attribue sa page de fichier. Certains logos simplement textuels sont du domaine public sur le plan du droit d’auteur, mais demeurent des marques de commerce.",
     "pdTitle": "Marques du domaine public",
-    "pd": "Lorsque Wikimedia Commons détient une marque que sa page de fichier déclare du domaine public (en raison de son ancienneté, ou parce qu’elle n’est faite que de lettres et de formes simples), nous montrons ce fichier tel quel, avec la licence que donne la page. Le domaine public relève du droit d’auteur : un nom ou une marque peut rester une marque de commerce.",
+    "pd": "Lorsque Wikimedia Commons détient une marque que sa page de fichier déclare du domaine public (en raison de son ancienneté, ou parce qu’elle n’est faite que de lettres et de formes simples), nous montrons ce fichier tel quel, avec la licence que donne la page. Le domaine public relève du droit d’auteur : un nom ou une marque peut rester une marque de commerce.",
     "slTitle": "Logos de SportsLogos.Net",
     "sl": "Quelques marques historiques que Wikimedia Commons ne détient pas viennent de {link}. SportsLogos.Net ne possède pas les logos et ne peut accorder aucun droit sur eux ; nous les utilisons comme il le demande, à titre de référence historique, avec mention de la source et un lien, et jamais à des fins commerciales. Chaque logo a été téléchargé une seule fois, est affiché en petit format et exactement tel que reçu (sans agrandissement ni redessinage), et est diffusé depuis nos propres fichiers, non chargé depuis leur serveur.",
     "slLink": "SportsLogos.Net",
@@ -68,25 +68,25 @@
     "brandLink": "Voir les marques"
   },
   "legal": {
-    "updated": "Dernière mise à jour : {date}"
+    "updated": "Dernière mise à jour : {date}"
   },
   "about": {
     "eyebrow": "SPX Network",
     "title": "À propos de SPXN",
     "metaDesc": "Ce qu’est SPXN, d’où viennent ses données et qui l’exploite.",
-    "lede": "SPXN est la mémoire historique de la NHL, de la NBA, de la MLB, de la NFL et de la CFL : pointages, classements, champions et récompenses.",
+    "lede": "SPXN est la mémoire historique de la NHL, de la NBA, de la MLB, de la NFL et de la CFL : pointages, classements, champions et récompenses.",
     "whatTitle": "Ce que c’est",
     "what": "SPXN (SPX Network) permet de parcourir l’histoire de cinq ligues par saison, équipe, match et joueur. Il n’y a ni compte ni inscription.",
     "dataTitle": "D’où viennent les données",
     "base": "La base est l’archive de SPX (SportsInteractive.com, 1997–2013). Quand SPX a une valeur, c’est la valeur de SPX qui l’emporte.",
-    "gaps": "Les lacunes sont comblées à l’aide de sources ouvertes qui le permettent, en partant des saisons de SPX et en s’éloignant peu à peu : Retrosheet, Lahman, nflverse, la NHL, Wikipédia et Wikidata. Les logos viennent de Wikimedia Commons.",
+    "gaps": "Les lacunes sont comblées à l’aide de sources ouvertes qui le permettent, en partant des saisons de SPX et en s’éloignant peu à peu : Retrosheet, Lahman, nflverse, la NHL, Wikipédia et Wikidata. Les logos viennent de Wikimedia Commons.",
     "checks": "Quand une deuxième source concorde avec SPX, la valeur est marquée comme confirmée. Quand elle diffère, l’écart est consigné et la valeur de SPX est conservée.",
     "holes": "Il manque des matchs et des saisons. Là où les données ont un trou, le site le laisse vide plutôt que de deviner.",
     "more": "Consultez les pages {sources} (licence et crédit de chaque source), {quality} (vérifications et problèmes connus) et {logos} (pourquoi les logos d’équipes sont affichés).",
     "ownerTitle": "Qui l’exploite",
     "owner": "SPXN appartient à John Morris. Il n’est affilié à aucune équipe ni ligue.",
     "contactTitle": "Vous avez trouvé une erreur?",
-    "contact": "Dites-le-nous en ouvrant un ticket (issue) sur GitHub : {link}. Le code du site y est public.",
+    "contact": "Dites-le-nous en ouvrant un ticket (issue) sur GitHub : {link}. Le code du site y est public.",
     "contactLink": "github.com/spxis/spx-stats",
     "wiki": "Certains pointages récents manquent encore. Si vous voulez améliorer Wikipédia, consultez {link}.",
     "wikiLink": "Aider à compléter Wikipédia"
@@ -114,7 +114,7 @@
     "how1": "Connectez-vous à Wikipédia avec votre propre compte gratuit. Chaque modification est la vôtre, faite sous votre nom.",
     "how2": "Ouvrez la page officielle de la ligue pour ce match et lisez-y le résultat.",
     "how3": "Ouvrez l’un des articles de saison du club avec son lien de modification et repérez le match dans le calendrier ou le journal des matchs.",
-    "how4": "Ajoutez le résultat et citez la page officielle. La citation ci-dessous est un point de départ : vérifiez son titre par rapport à la page.",
+    "how4": "Ajoutez le résultat et citez la page officielle. La citation ci-dessous est un point de départ : vérifiez son titre par rapport à la page.",
     "how5": "Un match par modification, avec un bref résumé de modification. Suivez les règles de Wikipédia et, en cas de doute, posez la question sur la page de discussion de l’article.",
     "neutral": "Cette page ne fait que lister les lacunes. Elle ne modifie pas Wikipédia, ne propose aucun pointage et ne demande aucun crédit ; ce site n’est pas une source à citer.",
     "listTitle": "Matchs en attente d’un pointage",
@@ -151,7 +151,7 @@
     "star": "L’étoile",
     "swSport": "Sur les pages d’une ligue, le centre prend la couleur de cette ligue, une par sport. L’accueil et les pages qui ne sont d’aucun sport gardent le rouge.",
     "shieldTitle": "Le blason comme contenant",
-    "shieldText": "Le blason vide peut contenir le logo ou l’abréviation d’une équipe, aux couleurs de l’équipe ou en bleu marine SPXN. Ceci est un aperçu : aucune page ne l’utilise encore.",
+    "shieldText": "Le blason vide peut contenir le logo ou l’abréviation d’une équipe, aux couleurs de l’équipe ou en bleu marine SPXN. Ceci est un aperçu : aucune page ne l’utilise encore.",
     "exLogoTeam": "Logo, couleurs de l’équipe",
     "exAbbrTeam": "Abréviation, couleurs de l’équipe",
     "exLogoNavy": "Logo, bleu marine SPXN",
@@ -168,7 +168,7 @@
     "bots": "Les moteurs de recherche sont les bienvenus. Le fichier robots.txt du site demande aux robots d’entraînement d’IA et aux aspirateurs de données de rester à l’écart. Veuillez ne pas copier le site en masse avec des outils automatisés.",
     "asisTitle": "Fourni tel quel, sans garantie",
     "asis": "SPXN est fourni tel quel, sans promesse qu’il soit complet, exact ou à jour. Les anciens relevés ont des lacunes, les sources ne s’accordent pas toujours et des erreurs peuvent se glisser. Les problèmes connus sont consignés à la page {quality}. Utilisez-le à vos propres risques. Dans la mesure permise par la loi, le propriétaire n’est pas responsable des pertes qui découlent de son utilisation.",
-    "errors": "Pour signaler une erreur, demander à réutiliser du contenu ou demander le retrait d’un logo, ouvrez un ticket sur GitHub : {link}.",
+    "errors": "Pour signaler une erreur, demander à réutiliser du contenu ou demander le retrait d’un logo, ouvrez un ticket sur GitHub : {link}.",
     "unofficialTitle": "Site non officiel",
     "marks": "Les noms, logos et autres marques des équipes et des ligues appartiennent à leurs propriétaires. Ils ne figurent ici que pour indiquer l’équipe ou la ligue dont les données parlent.",
     "creditsTitle": "Sources des données et crédits",
@@ -176,9 +176,9 @@
     "wikipedia": "Les notes sur les saisons écourtées sont adaptées de Wikipédia (CC BY-SA 4.0). Chaque note renvoie à son article Wikipédia.",
     "fullList": "La liste complète des sources, avec la licence et le crédit de chacune, se trouve à la page {sources}.",
     "wikiTitle": "Texte tiré de Wikipédia",
-    "wikiShare": "Une partie du texte du site est adaptée de Wikipédia en anglais : les notes sur les saisons écourtées ou annulées, les notes sur les récompenses non décernées, les entraîneurs-chefs, les faits sur les lieux de jeu (surface, toit et dimensions du terrain), les statistiques des joueurs de basketball et le lieu de naissance de certains joueurs. Ce texte garde la licence {licence}, qui demande à quiconque le réutilise de citer Wikipédia et de le partager sous la même licence. Lorsque Wikipédia a un article sur le sujet, la note renvoie à cet article.",
+    "wikiShare": "Une partie du texte du site est adaptée de Wikipédia en anglais : les notes sur les saisons écourtées ou annulées, les notes sur les récompenses non décernées, les entraîneurs-chefs, les faits sur les lieux de jeu (surface, toit et dimensions du terrain), les statistiques des joueurs de basketball et le lieu de naissance de certains joueurs. Ce texte garde la licence {licence}, qui demande à quiconque le réutilise de citer Wikipédia et de le partager sous la même licence. Lorsque Wikipédia a un article sur le sujet, la note renvoie à cet article.",
     "logosTitle": "Logos et noms",
-    "logosRemoval": "Si vous détenez un logo affiché ici et souhaitez qu’il soit retiré, ouvrez un ticket et il sera retiré rapidement : {link}.",
+    "logosRemoval": "Si vous détenez un logo affiché ici et souhaitez qu’il soit retiré, ouvrez un ticket et il sera retiré rapidement : {link}.",
     "ownerTitle": "Propriétaire",
     "owner": "SPXN appartient à John Morris.",
     "notLegal": "Cette page est un résumé en langage simple, et non un avis juridique."
@@ -187,7 +187,7 @@
     "eyebrow": "SPX Network",
     "title": "Confidentialité",
     "metaDesc": "Ce que SPXN enregistre sur votre appareil, ce qu’il ne recueille pas et qui d’autre voit votre visite.",
-    "lede": "En bref : SPXN n’a ni compte, ni publicité, ni suivi. Cette page dit exactement ce que fait le site.",
+    "lede": "En bref : SPXN n’a ni compte, ni publicité, ni suivi. Cette page dit exactement ce que fait le site.",
     "accountsTitle": "Aucun compte",
     "accounts": "Vous ne vous connectez jamais, et le site ne vous demande ni nom, ni adresse courriel, ni autres renseignements. Il ne recueille aucune donnée de membres (comptes, paris, forums ou sondages) et ne recueille ni n’affiche de données personnelles sensibles, comme l’origine ethnique, la religion, la santé, la famille ou les opinions politiques.",
     "cookiesTitle": "Témoins et choix enregistrés",
@@ -205,7 +205,7 @@
     "hostLink": "la politique de confidentialité de Vercel",
     "database": "Les matchs, les classements et les récompenses sont conservés dans une base de données sur Supabase. Le serveur de SPXN la lit avec une clé en lecture seule, et elle ne contient que des données sportives. Votre navigateur ne s’y connecte jamais, et rien à votre sujet n’y est envoyé.",
     "questionsTitle": "Questions",
-    "questions": "Posez-les en ouvrant un ticket sur GitHub : {link}. Si cette page change, la date ci-dessous change.",
+    "questions": "Posez-les en ouvrant un ticket sur GitHub : {link}. Si cette page change, la date ci-dessous change.",
     "notLegal": "Cette page est une description en langage simple, et non un avis juridique."
   }
 }

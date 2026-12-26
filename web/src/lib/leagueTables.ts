@@ -1,4 +1,5 @@
 import "server-only";
+import { archiveNote } from "./archiveNotes";
 import { ApiError } from "./api/client";
 import { mayFallBack } from "./api/failure";
 import { buildAwardGrid, type AwardGrid } from "./awardGrid";
@@ -41,6 +42,7 @@ export async function leagueChampLines(lg: string, speaker: Speaker): Promise<Ch
   const byYear = new Map<number, typeof games>();
   for (const g of games) { const l = byYear.get(g.year); if (l) l.push(g); else byYear.set(g.year, [g]); }
   const list = buildChampLines(lg === "ncaaf" ? champs.map((x) => ({ ...x, champion_note: ncaafChampNote(x.champion_note, speaker) })) : champs, {
+    plain: (text) => archiveNote(speaker, text),
     words: (p) => champWords(p, speaker),
     logo: (f, year) => logoFor(brands, f, year),
     final: (year, champ, opponent) => {

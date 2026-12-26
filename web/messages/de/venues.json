@@ -70,7 +70,7 @@
     "titlesHead": "Meisterschaften",
     "titlesBySport": "Meisterschaften nach Liga",
     "shareHead": "Siegquote nach Klub",
-    "shareNote": "Die Hauptrundenbilanz jedes Klubs in seiner Zeit in dieser Stadt. Balken gehen von .500 aus nach rechts, wenn darüber, und nach links, wenn darunter; Klubs, die nicht mehr hier spielen, sind blasser.",
+    "shareNote": "Die Hauptrundenbilanz jedes Klubs in seiner Zeit in dieser Stadt. Balken gehen von 0,500 aus nach rechts, wenn darüber, und nach links, wenn darunter; Klubs, die nicht mehr hier spielen, sind blasser.",
     "shareMore": "Alle {n} Klubs anzeigen",
     "aroundHead": "Weitere Orte im Ballungsraum {name}",
     "teamLink": "Stadtseite von {name}"
@@ -216,7 +216,7 @@
     "matchesList": "Alle hier gespielten Partien",
     "wcNote": "Jede Partie hat eine eigene Seite, jedes Turnier ebenso. Ein Finale ist durch den Balken links markiert.",
     "mlsHead": "Major League Soccer an diesem Ort",
-    "mlsLede": "{matches} in {seasons}, davon {playoffs} Playoff-Spiele.",
+    "mlsLede": "{matches} in {seasons}, davon {playoffs, plural, =1 {# Playoff-Spiel} other {# Playoff-Spiele}}.",
     "mlsClubs": "Klubs mit Heimspielen hier",
     "mlsFinals": "MLS-Cup-Finals an diesem Ort",
     "mlsNote": "Spiele von {first} bis {last}. Ein Klub ist mit den Jahren seiner Heimspiele hier aufgeführt; das MLS-Cup-Finale findet auf neutralem Platz statt und zählt nicht als Heimspiel.",
@@ -235,7 +235,7 @@
     "colLastGame": "Letztes Spiel",
     "seasonsHead": "Spiele nach Saison",
     "finalsHead": "Hier ausgetragene Finals",
-    "finalsNote": "{n} Finalspiele wurden hier ausgetragen; die jüngsten sind aufgeführt. Ein Datum öffnet die Spielseite.",
+    "finalsNote": "{n, plural, =1 {# Finalspiel wurde} other {# Finalspiele wurden}} hier ausgetragen; die jüngsten sind aufgeführt. Ein Datum öffnet die Spielseite.",
     "gamesNote": "Gezählt sind die erfassten Spiele mit bekannter Spielstätte. Bei einigen Spielen älterer Saisons ist keine Spielstätte erfasst; sie werden nicht mitgezählt."
   }
 }

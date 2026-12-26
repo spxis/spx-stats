@@ -3,7 +3,6 @@
 import Link from "@/components/Link";
 import { useMemo } from "react";
 import { recShare, tableOf } from "@/lib/sort";
-import { fmt3 } from "@/lib/format";
 import { seasonLabel } from "@/lib/leagues";
 import { seasonPath } from "@/lib/slug";
 import { standPagePath, standRestPath, type StandFlags, type StandLine } from "@/lib/standLines";
@@ -21,7 +20,7 @@ import { useMoreLines } from "./useMoreLines";
  * sorted another way. Without script the button is a link to the full list as a page of its own.
  */
 export function StandingsTable({ lg, f, teamPath, head, total, flags }: { lg: string; f: number; teamPath: string; head: StandLine[]; total: number; flags: StandFlags }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
   const paths = usePaths();
   const more = useMoreLines<StandLine>(standRestPath(teamPath), head);
   const { showT, showO, showP, maxPct, logos } = flags;
@@ -61,7 +60,7 @@ export function StandingsTable({ lg, f, teamPath, head, total, flags }: { lg: st
         </>
       ),
     },
-  ], (r) => r.y, (r) => (r.idle ? "idlerow" : undefined)), [more.lines, say, fmt, paths, lg, f, showT, showO, showP, maxPct, logos]);
+  ], (r) => r.y, (r) => (r.idle ? "idlerow" : undefined)), [more.lines, say, fmt, fmt3, paths, lg, f, showT, showO, showP, maxPct, logos]);
   return (
     <SortTable {...table} def="season.desc"
       partial={{ total, loaded: more.state === "done" || more.lines.length >= total, state: more.state, load: more.load, href: standPagePath(teamPath) }} />

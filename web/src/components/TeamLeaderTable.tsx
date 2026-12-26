@@ -36,7 +36,7 @@ export function TeamLeaderTable({ lg, year, lines, kind, label, title, mean, bes
       key: "value", label, num: true, title, get: (r) => r[5],
       cell: (r) => <span className="lval"><span className="lbar" aria-hidden="true"><i style={{ width: `${Math.round(leaderShare(r[5], best, last) * 100)}%` }} /></span><b>{showTeam(kind, r[5], fmt)}</b></span>,
     },
-    { key: "vs", label: say("leaders.col.vsAvg"), num: true, title: say("leaders.col.vsAvgTitle"), get: (r) => r[5] - mean, cell: (r) => <span className="dim">{showDelta(kind, r[5] - mean)}</span> },
+    { key: "vs", label: say("leaders.col.vsAvg"), num: true, title: say("leaders.col.vsAvgTitle"), get: (r) => r[5] - mean, cell: (r) => <span className="dim">{showDelta(kind, r[5] - mean, fmt)}</span> },
     { key: "gp", label: say("col.gp"), num: true, title: say("col.gpTeamTitle"), get: (r) => r[6] },
     { key: "rec", label: say("col.record"), get: (r) => r[7], cell: (r) => recordText({ w: r[7], l: r[8], t: r[9], otl: r[10] }) },
     { key: "ever", label: say("leaders.col.ever"), num: true, title: say("leaders.col.everTitle", { count: fmt(everCount) }), get: (r) => r[12], cell: (r) => <span className="dim">{`#${fmt(r[12])}`}</span> },

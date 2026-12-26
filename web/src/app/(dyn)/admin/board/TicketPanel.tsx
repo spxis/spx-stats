@@ -1,13 +1,15 @@
+import { boardLabel } from "@/lib/board/labels";
+import type { Speaker } from "@/lib/i18n/i18n";
 import Link from "next/link";
 import { CopyId } from "@/components/auth/CopyId";
 import { LocalTime } from "@/components/LocalTime";
 import type { readTicket } from "@/lib/board/server";
-import { holdLabel } from "@/lib/board/holdLabel";
-import { KIND_LABEL, NOTES_SHOWN, ticketState } from "@/lib/board/tickets";
+import { NOTES_SHOWN, ticketState } from "@/lib/board/tickets";
 import { TicketActions } from "./BoardForms";
 import { PlainText } from "./PlainText";
 
-export function TicketPanel({ opened: { ticket, notes }, shown, earlierHref }: {
+export function TicketPanel({ say, opened: { ticket, notes }, shown, earlierHref }: {
+  say: Speaker["say"];
   opened: NonNullable<Awaited<ReturnType<typeof readTicket>>>;
   shown: number;
   earlierHref: string;
@@ -20,26 +22,26 @@ export function TicketPanel({ opened: { ticket, notes }, shown, earlierHref }: {
       <CopyId id={id} />
       <h2 className="bd-title">{ticket.title}</h2>
       <p className="bd-actions">
-        <span className={`tk-badge ${state.tone}`}>{state.label}</span>
-        <span className={`tk-badge kind-${ticket.kind}`}>{KIND_LABEL[ticket.kind]}</span>
-        {ticket.priority ? <span className={`tk-badge pri-${ticket.priority}`}>Priority: {ticket.priority}</span> : null}
-        {ticket.effort ? <span className="tk-badge">Effort: {ticket.effort}</span> : null}
+        <span className={`tk-badge ${state.tone}`}>{boardLabel(say, state.tone)}</span>
+        <span className={`tk-badge kind-${ticket.kind}`}>{boardLabel(say, ticket.kind)}</span>
+        {ticket.priority ? <span className={`tk-badge pri-${ticket.priority}`}>{say("panel.field", { label: say("panel.priority"), value: boardLabel(say, ticket.priority) })}</span> : null}
+        {ticket.effort ? <span className="tk-badge">{say("panel.field", { label: say("panel.effort"), value: boardLabel(say, ticket.effort) })}</span> : null}
       </p>
       <dl className="bd-facts">
-        <dt>Held by</dt><dd>{ticket.claimedBy && ticket.status !== "done" ? holdLabel(ticket) : "Nobody"}</dd>
-        <dt>Asked by</dt><dd>{ticket.askedBy ?? "Not recorded"}</dd>
-        <dt>Added</dt><dd><LocalTime iso={ticket.createdAt} /></dd>
-        <dt>Last changed</dt><dd><LocalTime iso={ticket.movedAt} /></dd>
-        {ticket.releasedIn ? <><dt>Shipped in</dt><dd>{ticket.releasedIn}</dd></> : null}
+        <dt>{say("panel.heldBy")}</dt><dd>{ticket.claimedBy && ticket.status !== "done" ? say(state.tone === "stale" ? "panel.expired" : "panel.holder", { who: ticket.claimedBy }) : say("panel.nobody")}</dd>
+        <dt>{say("panel.askedBy")}</dt><dd>{ticket.askedBy ?? say("panel.unknownPerson")}</dd>
+        <dt>{say("panel.added")}</dt><dd><LocalTime iso={ticket.createdAt} /></dd>
+        <dt>{say("panel.lastChanged")}</dt><dd><LocalTime iso={ticket.movedAt} /></dd>
+        {ticket.releasedIn ? <><dt>{say("panel.shipped")}</dt><dd>{ticket.releasedIn}</dd></> : null}
       </dl>
-      {ticket.detail ? <PlainText>{ticket.detail}</PlainText> : <p className="note">No detail.</p>}
-      <h3 className="bd-notes-head">Notes ({notes.length})</h3>
-      {earlier > 0 ? <p><Link prefetch={false} href={earlierHref}>Show earlier notes ({earlier} more)</Link></p> : null}
-      {notes.length === 0 ? <p className="note">No notes yet.</p> : (
+      {ticket.detail ? <PlainText>{ticket.detail}</PlainText> : <p className="note">{say("panel.noDetail")}</p>}
+      <h3 className="bd-notes-head">{say("panel.notes", { count: notes.length })}</h3>
+      {earlier > 0 ? <p><Link prefetch={false} href={earlierHref}>{say("panel.earlier", { count: earlier })}</Link></p> : null}
+      {notes.length === 0 ? <p className="note">{say("panel.noNotes")}</p> : (
         <ul className="bd-notes">
           {notes.slice(-shown).map((note) => (
             <li key={note.id}>
-              <p className="note">{note.by ?? "Unknown"}, <LocalTime iso={note.createdAt} /></p>
+              <p className="note">{note.by ?? say("panel.unknown")}, <LocalTime iso={note.createdAt} /></p>
               <PlainText>{note.body}</PlainText>
             </li>
           ))}

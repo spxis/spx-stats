@@ -1,3 +1,4 @@
+import type { Speaker } from "../i18n/i18n";
 import { mark } from "../localTime.ts";
 
 /** Pure helpers for the /admin/data page: no network, no server-only, so they can be reasoned about on their own. */
@@ -40,13 +41,13 @@ export function driftState(sync: SyncRow[], releases: FinishedRelease[] = [], no
   };
 }
 
-export function bytesLabel(n: number | null | undefined): string {
+export function bytesLabel(n: number | null | undefined, fmt: (n: number, digits?: number) => string): string {
   if (n == null || Number.isNaN(n)) return "–";
   const sign = n < 0 ? "-" : "";
   const v = Math.abs(n);
   if (v < 1024) return `${sign}${v} B`;
-  if (v < 1024 * 1024) return `${sign}${(v / 1024).toFixed(0)} KB`;
-  return `${sign}${(v / 1024 / 1024).toFixed(1)} MB`;
+  if (v < 1024 * 1024) return `${sign}${fmt(v / 1024, 0)} KB`;
+  return `${sign}${fmt(v / 1024 / 1024, 1)} MB`;
 }
 
 export function stamp(iso: string | null | undefined): string | null {
@@ -104,12 +105,14 @@ type RequestLike = { id: number; status: string; requested_at: string; finished_
  * Why a new request of this kind (scores or drift) cannot be made now, or null when it can: one open request at a time
  * whatever its kind (a live refresh is apart: it neither waits for nor blocks the others), then a cooldown after the last one of the same kind ends.
  */
-export function requestBlock(requests: RequestLike[], now: number = Date.now(), cooldownMinutes: number = REQUEST_COOLDOWN_MINUTES, kind: string = "scores"): string | null {
+export function requestBlock(requests: RequestLike[], now: number = Date.now(), cooldownMinutes: number = REQUEST_COOLDOWN_MINUTES, kind: string = "scores", say?: Speaker["say"]): string | null {
   const open = requests.find((r) => (r.status === "queued" || r.status === "running") && (r.kind === "live") === (kind === "live"));
+  if (open && say) return say("panel.openRequest", { id: open.id, status: say(open.status === "queued" ? "panel.queued" : "panel.running") });
   if (open) return `Request #${open.id} is ${open.status}. Wait for it to finish.`;
   // the all-leagues request has its own cooldown: one for a single league (migration 150) does not count against it
   const last = Math.max(0, ...requests.filter((r) => (r.kind ?? "scores") === kind && (r.league ?? null) === null).map((r) => Date.parse(r.finished_at ?? r.requested_at)).filter((t) => !Number.isNaN(t)));
   const until = last + cooldownMinutes * 60_000;
+  if (say && last > 0 && until > now) return say("panel.cooldown", { at: mark(new Date(until).toISOString(), "clock") });
   return last > 0 && until > now ? `The last request ended recently. You can ask again at ${mark(new Date(until).toISOString(), "clock")}.` : null;
 }
 
@@ -159,8 +162,21 @@ export type HealthLine = { kind: "none" | "down" | "past"; text: string };
  * The "API health" line of /admin/data (its times are marks: draw it with <Stamped>), from the runner watchdog's incident list (newest first). "down" is an incident the watchdog has
  * not seen end; "past" is the latest one that has. The watchdog records an incident only after 5 failed probes in a row, so a blip leaves no row.
  */
-export function healthLine(events: HealthEvent[]): HealthLine {
+export function healthLine(events: HealthEvent[], say?: Speaker["say"]): HealthLine {
   const e = events[0];
+  if (say) {
+    if (!e) return { kind: "none", text: say("panel.noOutage") };
+    const actions = [
+      e.reload_at && say("panel.reload", { at: mark(e.reload_at, "clock") }),
+      e.restart_at && say("panel.restart", { at: mark(e.restart_at, "clock") }),
+    ].filter(Boolean);
+    const did = actions.length ? say("panel.watchdog", { actions: actions.join(", ") }) : say("panel.noWatchdog");
+    const start = mark(e.failing_since);
+    if (!e.recovered_at) return { kind: "down", text: say("panel.down", { at: start }) + " " + did };
+    const minutes = Math.max(0, Math.round((Date.parse(e.recovered_at) - Date.parse(e.failing_since)) / 60000));
+    const rest = events.length > 1 ? " " + say("panel.outages", { count: events.length }) : "";
+    return { kind: "past", text: say("panel.outage", { start, end: mark(e.recovered_at, "clock"), minutes }) + " " + did + rest };
+  }
   if (!e) return { kind: "none", text: "No outage of the public API recorded." };
   const actions = [e.reload_at ? `schema reload ${mark(e.reload_at, "clock")}` : null, e.restart_at ? `project restart ${mark(e.restart_at, "clock")}` : null].filter(Boolean);
   const did = actions.length ? ` The watchdog did: ${actions.join(", ")}.` : " The watchdog has not acted yet.";

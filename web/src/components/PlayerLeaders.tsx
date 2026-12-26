@@ -157,7 +157,7 @@ export async function PlayerLeaders({ lg, year, teams, sp, brands, abbrs }: {
             <span className="sub">
               {[
                 lead.player.clubs.map((c) => clubName(c.f)).join(" / "),
-                say("leaders.player.games", { count: fmt(workload(lead.player)) }),
+                say("leaders.player.games", { count: workload(lead.player) }),
                 margin != null && !chosen.rate ? say(chosen.better === "high" ? "leaders.clearBy" : "leaders.clearByLow", { gap: show(chosen, margin) }) : "",
               ].filter(Boolean).join(" · ")}
             </span>

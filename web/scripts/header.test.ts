@@ -107,3 +107,32 @@ for (const locale of LOCALES) {
     }
   });
 }
+
+test("trophy cards fit the phone viewport in each language", async (t) => {
+  const got = await browserOrReason();
+  if (!got.browser) return t.skip(got.reason);
+  try {
+    for (const locale of LOCALES) {
+      const page = await got.browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      try {
+        const response = await page.goto(`${BASE}${localePath(locale, "/trophies")}`);
+        assert.ok(response?.ok(), locale);
+        await page.locator(".trophycard").first().waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        const overflow = await page.evaluate(() => {
+          const width = document.documentElement.clientWidth;
+          return {
+            page: document.documentElement.scrollWidth - width,
+            cards: [...document.querySelectorAll(".trophycard")].filter((card) => card.scrollWidth > card.clientWidth + 1).map((card) => card.querySelector("h3")?.textContent),
+          };
+        });
+        assert.equal(overflow.page, 0, `${locale}: ${overflow.page}px of sideways scrolling`);
+        assert.deepEqual(overflow.cards, [], locale);
+      } finally {
+        await page.close();
+      }
+    }
+  } finally {
+    await got.browser.close();
+  }
+});

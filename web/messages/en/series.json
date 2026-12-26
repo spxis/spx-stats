@@ -8,7 +8,7 @@
       "title": "{a} against {b}: the series, game by game",
       "totalScore": "total score",
       "oneGame": "one game",
-      "games": "{count} games",
+      "games": "{count, plural, =1 {# game} other {# games}}",
       "notSettled": " · not settled",
       "live": " · in progress"
     },
@@ -28,7 +28,7 @@
       "metaLevel": "{a} and {b} are level at {x}–{y} in the {season} {round}: every game played so far and still to come, with scores and charts."
     },
     "score": {
-      "gamesTo": "{a} games to {b}",
+      "gamesTo": "{a, plural, =1 {# game} other {# games}} to {b}",
       "onTotal": "{a}–{b} on total score",
       "aria": "Series score {a} to {b}"
     },
@@ -40,8 +40,8 @@
       "inN": "{team} win in {count}",
       "noteTotal": "total score of the games",
       "noteOne": "one game",
-      "noteGames": "{count} games",
-      "noteGamesTied": "{count} games, {ties} tied",
+      "noteGames": "{count, plural, =1 {# game} other {# games}}",
+      "noteGamesTied": "{count, plural, =1 {# game} other {# games}}, {ties} tied",
       "noteLive": "Best of {bestOf} · {played} played"
     },
     "side": {

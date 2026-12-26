@@ -19,7 +19,6 @@ import { titleHolders } from "@/lib/champions";
 import { brandFor, logoFor } from "@/lib/brand";
 import { compareHref, parseCompareQuery, rankIn, runOf, sameConference, sameDivision, streaksOf, type Streaks } from "@/lib/compare";
 import { getAbbrs, getBrands, getSeasonStandings, getSummary, getTeam, getTeamGames, getTeamStandings, type TeamData } from "@/lib/data";
-import { fmt3 } from "@/lib/format";
 import { h2hGames, pairPath, tally } from "@/lib/h2h";
 import { getPairHistory } from "@/lib/h2hData";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
@@ -77,7 +76,7 @@ export default guard(async function ComparePage({ params, searchParams }: PagePr
   }
   const { a, b } = at;
   const path = at.path;
-  const { say, plural, fmt } = await currentSpeaker();
+  const { say, fmt3, plural, fmt } = await currentSpeaker();
   const eyebrow = <span className="eyebrow"><Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}{say("compare.eyebrow")}</span>;
   const failed = <><AccentStyle league={lg} /><section className="head fade">{eyebrow}<h1>{say("compare.eyebrow")}</h1></section><LoadNote /></>;
 

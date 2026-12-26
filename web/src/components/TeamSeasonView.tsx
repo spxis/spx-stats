@@ -82,7 +82,7 @@ const PHASE_NAME = { p: "phase.playoffs", s: "phase.preseason", a: "phase.allSta
  * the sortable table of games, and the calendar of wins and losses. The selection and the sort live in the address.
  */
 export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, tie, teams: teamList, record, initial, initialSort, initialLoc, initialResult, seasonNav, today, teamPath, head, allHref }: Props) {
-  const { say, plural, fmt, dt } = useSpeaker();
+  const { say, plural, fmt, fmt3, dt } = useSpeaker();
   const teams = useMemo(() => new Map(teamList.map((t) => [t.id, t])), [teamList]);
   const games = useMemo(() => teamGamesFromLines(lines, { f, teams, otl, tie }), [lines, f, teams, otl, tie]);
   const logos = useMemo(() => new Map(teamList.map((t) => [t.f, t.logo])), [teamList]);
@@ -173,7 +173,7 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
   });
   const parts: RecordPart[] = recordParts(loc === "all" ? record : counted(locRows.filter((g) => g.ph === "r")));
   const side = (l: "Home" | "Away") => { const r = counted(phaseRows.filter((g) => g.loc === l)); const n = r.w + r.l + r.t + r.otl; return n ? (r.w + r.t / 2) / n : null; };
-  const verdict = verdictOf(side("Home"), side("Away"), say);
+  const verdict = verdictOf(side("Home"), side("Away"), { say, fmt3 });
   const recordKey = loc === "home" ? "glance.recordHome" : loc === "road" ? "glance.recordRoad" : "glance.record";
   const heatGames = useMemo(() => heatGamesFromTeam(games, year, teams.get(meId)?.name ?? null), [games, year, teams, meId]);
   return (

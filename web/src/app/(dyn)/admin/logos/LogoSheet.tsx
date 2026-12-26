@@ -1,15 +1,16 @@
+import type { Speaker } from "@/lib/i18n/i18n";
+import { Rich } from "@/components/i18n/Rich";
 import { TeamLogo } from "@/components/TeamLogo";
 import { fitOf, type Fit } from "@/lib/logoFit";
 import { wornYears, type SheetLogo } from "@/lib/logoSheet";
 import "./logosheet.css";
 
-const STATUS_LABEL: Record<string, string> = { proposed: "Needs your OK", approved: "Approved", rejected: "Rejected" };
 
-function sourceOf(l: SheetLogo): string {
+function sourceOf(say: Speaker["say"], l: SheetLogo): string {
   if (l.file.startsWith("sl:")) return "SportsLogos.Net";
   if (l.file.startsWith("commons:")) return "Wikimedia Commons";
-  if (l.file.startsWith("en:")) return "English Wikipedia";
-  return "Other";
+  if (l.file.startsWith("en:")) return say("panel.englishWiki");
+  return say("panel.other");
 }
 
 /** The logo large on a light and a dark page, with the same logo as a circle and a table-size mark. */
@@ -25,7 +26,7 @@ function Panels({ url, fit, label }: { url: string; fit: Fit | null; label: stri
   );
 }
 
-export function LogoSheet({ logos }: { logos: SheetLogo[] }) {
+export function LogoSheet({ say, logos }: { say: Speaker["say"]; logos: SheetLogo[] }) {
   return (
     <div className="lc-grid">
       {logos.map((l) => {
@@ -36,27 +37,27 @@ export function LogoSheet({ logos }: { logos: SheetLogo[] }) {
           <article className={`lc-card${status === "proposed" ? " lc-wait" : ""}`} key={l.file} id={l.file.replace(/[^A-Za-z0-9_.-]+/g, "-")}>
             <header className="lc-top">
               <div>
-                <h3>{name}{l.teams.length > 1 ? <span className="note"> + {l.teams.length - 1} more</span> : null}</h3>
-                <div className="lc-meta">{l.league.toUpperCase()} &middot; {wornYears(l.from, l.to)}</div>
+                <h3>{name}{l.teams.length > 1 ? <span className="note"> {say("panel.more", { count: l.teams.length - 1 })}</span> : null}</h3>
+                <div className="lc-meta">{l.league.toUpperCase()} &middot; {wornYears(l.from, l.to, say)}</div>
               </div>
-              <span className={`ls-status ls-${status ?? "none"}`}>{status ? STATUS_LABEL[status] : "No fit yet"}</span>
+              <span className={`ls-status ls-${status ?? "none"}`}>{status ? say(status === "proposed" ? "panel.waitingYou" : status === "approved" ? "panel.approved" : "panel.rejected") : say("panel.noFit")}</span>
             </header>
-            <Panels url={l.url} fit={null} label={fit ? "Now (as the site shows it)" : "As the site shows it"} />
-            {fit ? <Panels url={l.url} fit={fit} label={status === "approved" ? "With the approved fit" : "With the proposed fit"} /> : null}
+            <Panels url={l.url} fit={null} label={fit ? say("panel.now") : say("panel.shown")} />
+            {fit ? <Panels url={l.url} fit={fit} label={status === "approved" ? say("panel.approvedFit") : say("panel.proposedFit")} /> : null}
             {l.fit?.note ? <p className="lc-note">{l.fit.note}</p> : null}
             {status === "proposed" ? (
               <p className="lc-ask">
-                <b>Your call:</b> if the second row looks better, tell an agent <i>&ldquo;approve the {name} logo&rdquo;</i>. If not, say <i>&ldquo;reject {name}&rdquo;</i>.
+                {say("panel.logoDecision", { name })}
               </p>
             ) : null}
             <dl className="lc-facts">
-              <dt>Source</dt><dd><a href={l.page ?? l.url} target="_blank" rel="noreferrer" title={l.file}>{sourceOf(l)}</a></dd>
-              <dt>Licence</dt><dd>{l.licence ?? "not recorded"}</dd>
+              <dt>{say("panel.source")}</dt><dd><a href={l.page ?? l.url} target="_blank" rel="noreferrer" title={l.file}>{sourceOf(say, l)}</a></dd>
+              <dt>{say("panel.licence")}</dt><dd>{l.licence ?? say("panel.unknownPerson")}</dd>
               {l.fit ? (
                 <>
-                  <dt>Fit</dt>
-                  <dd title={`scale ${l.fit.scale}, move ${l.fit.dx}/${l.fit.dy}, tile ${l.fit.bg}`}>
-                    {l.fit.mark_url ? <>own mark (<a href={l.fit.mark_page ?? l.fit.mark_url} target="_blank" rel="noreferrer">file</a>)</> : l.fit.wordmark ? "wordmark" : "resized"}
+                  <dt>{say("panel.fit")}</dt>
+                  <dd title={say("panel.scale", { scale: l.fit.scale, x: l.fit.dx, y: l.fit.dy, bg: l.fit.bg })}>
+                    {l.fit.mark_url ? <Rich text={say("panel.mark")} parts={{ file: <a href={l.fit.mark_page ?? l.fit.mark_url} target="_blank" rel="noreferrer">{say("panel.file")}</a> }} /> : l.fit.wordmark ? say("panel.wordmark") : say("panel.resized")}
                   </dd>
                 </>
               ) : null}

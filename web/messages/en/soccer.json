@@ -94,7 +94,7 @@
     "t": {
       "all": "All World Cups",
       "lede": "Hosted by {hosts}. {dates}.",
-      "metaDesc": "{title}: champion {champion}, {matches} matches and {goals} goals. Groups, knockout rounds, matches, scorers and squads.",
+      "metaDesc": "{title}: champion {champion}, {matches, plural, =1 {# match} other {# matches}} and {goals, plural, =1 {# goal} other {# goals}}. Groups, knockout rounds, matches, scorers and squads.",
       "result": "Result",
       "perMatch": "Goals per match",
       "groups": "Groups",
@@ -268,7 +268,7 @@
     "credit": "MLS data: {wikipedia} season and club-season articles ({licence}), modified by SPXN: tables and match boxes read into this archive and matched to clubs. Results for 2005–2025 and the second check: {openfootball} (CC0). Item ids: {wikidata} (CC0). No league or club logos are used.",
     "season": "{year} MLS season",
     "s": {
-      "metaDesc": "{title}: champion {champion}, Supporters’ Shield {shield}, {matches} matches, with conference tables, playoffs, results and leaders.",
+      "metaDesc": "{title}: champion {champion}, Supporters’ Shield {shield}, {matches, plural, =1 {# match} other {# matches}}, with conference tables, playoffs, results and leaders.",
       "lede": "{teams} clubs, {dates}. The conference and overall tables, the playoff rounds, every result we hold, and the season’s leaders.",
       "all": "All seasons and clubs",
       "tables": "Tables",

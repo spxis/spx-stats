@@ -3,7 +3,6 @@
 import Link from "@/components/Link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { clipStay, titlesByDecade, totalsOf, type Stay } from "@/lib/cityModel";
-import { fmt3 } from "@/lib/format";
 import { LEAGUE_CODES, LG, seasonLabel } from "@/lib/leagues";
 import { seasonPath } from "@/lib/slug";
 import { tableOf } from "@/lib/sort";
@@ -53,7 +52,7 @@ function subscribe(cb: () => void) {
  * drawn by the server and stay as they are (the city's standing among the others, and the win share bars, are all-time).
  */
 export function CityBoard({ stays, rank, children }: { stays: BoardStay[]; rank: ReactNode; children?: ReactNode }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
   const min = useMemo(() => Math.min(...stays.map((s) => s.first)), [stays]);
   const max = useMemo(() => Math.max(...stays.map((s) => s.last)), [stays]);
   const raw = useSyncExternalStore(subscribe, readRaw, () => "");

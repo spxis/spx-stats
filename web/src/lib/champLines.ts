@@ -14,7 +14,7 @@ export interface ChampLine {
   lo?: number;
   /** The source of the champion (a code, drawn as a badge). */
   src?: string;
-  /** The final as a plain note: one that does not read "Won the final 4 games to 3 against X" is shown as the database writes it. */
+  /** The final as a plain note: one that does not read "Won the final 4 games to 3 against X" uses the reader’s translation where available. */
   note?: string;
   /** The final as links: the reader's sentence with {score} and {team} standing, the score, the address of its series page and the opponent (name, franchise, logo). */
   fin?: { t: string; s: string; h: string; o: string; of: number; ol?: number };
@@ -40,6 +40,7 @@ export interface ChampSeason { year: number; champion: string | null; champion_f
 /** What the builder asks of the server: a club's logo that season, and a final found among the playoff games (null where the games do not hold it). */
 export interface ChampLookup {
   /** The reader's sentence for a parsed note, with {score} and {team} standing, and the score (lib/roundNames.ts champWords). */
+  plain?: (text: string) => string;
   words: (p: ParsedNote) => { t: string; s: string };
   logo: (franchise: number | null | undefined, year: number) => string | null | undefined;
   final: (year: number, champ: number, opponent: string) => { opp: number; href: string } | null;
@@ -71,7 +72,7 @@ export function buildChampLines(seasons: readonly ChampSeason[], look: ChampLook
       const ol = place(look.logo(found.opp, x.year));
       l.fin = { t: words.t, s: words.s, h: found.href, o: p.opp, of: found.opp, ...(ol != null ? { ol } : {}) };
     } else if (p && words) l.note = finalSentence(words.t, words.s, p.opp);
-    else if (text) l.note = text;
+    else if (text) l.note = look.plain?.(text) ?? text;
     return l;
   });
   return { lines, logos };

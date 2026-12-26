@@ -6,7 +6,10 @@ import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { SITE_RELEASES } from "@/lib/siteReleases";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Releases", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("releases.title"), robots: { index: false, follow: false } };
+}
 
 const SHOWN = 50;
 

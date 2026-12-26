@@ -340,7 +340,7 @@
       "dailyNever": "Der tägliche Ergebnisjob hat keinen Lauf erfasst.",
       "scoresStale": "Die {league}-Ergebnisse sind fehlgeschlagen und wurden seit {hours} Stunden nicht erfolgreich geladen.",
       "scoresStaleNever": "Die {league}-Ergebnisse sind fehlgeschlagen und wurden in den letzten 30 Tagen nie erfolgreich geladen.",
-      "scoresOverdue": "{league}: {count} Spiele begannen vor mehr als {hours} Stunden und haben noch kein Ergebnis.",
+      "scoresOverdue": "{league}: {count, plural, =1 {# Spiel begann} other {# Spiele begannen}} vor mehr als {hours} Stunden {count, plural, =1 {und hat} other {und haben}} noch kein Ergebnis.",
       "scoresNoRun": "Der tägliche Ergebnisjob hat seit {hours} Stunden keinen Lauf gestartet. Er sollte zweimal täglich laufen.",
       "watchdogOpen": "Die Produktions-API ist ausgefallen: {probes} fehlgeschlagene Prüfungen in diesem Vorfall.",
       "watchdogSilent": "Der Watchdog hat seit {minutes} Minuten nicht geprüft.",

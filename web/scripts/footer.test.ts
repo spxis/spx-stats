@@ -40,7 +40,7 @@ test("every public and signed-in page, and the error and not-found pages, are dr
     assert.ok(existsSync(new URL(`../src/${page}`, import.meta.url)), page);
     assert.doesNotMatch(read(page), /<html/, `${page} sits inside the layout`);
   }
-  assert.match(read("app/global-error.tsx"), new RegExp(SENTENCE.replace(/[.,]/g, "\\$&")), "the one page without the shell says it too");
+  assert.match(read("app/global-error.tsx"), /words\.footer\.unofficial/, "the one page without the shell uses the same message");
 });
 
 test("the footer reads nothing from the request, so kept pages stay kept", () => {

@@ -94,7 +94,7 @@
     "t": {
       "all": "Alle Weltmeisterschaften",
       "lede": "Gastgeber: {hosts}. {dates}.",
-      "metaDesc": "{title}: Weltmeister {champion}, {matches} Spiele und {goals} Tore. Gruppen, K.-o.-Runden, Spiele, Torschützen und Kader.",
+      "metaDesc": "{title}: Weltmeister {champion}, {matches, plural, =1 {# Spiel} other {# Spiele}} und {goals, plural, =1 {# Tor} other {# Tore}}. Gruppen, K.-o.-Runden, Spiele, Torschützen und Kader.",
       "result": "Ergebnis",
       "perMatch": "Tore pro Spiel",
       "groups": "Gruppen",
@@ -268,7 +268,7 @@
     "credit": "MLS-Daten: Artikel zu Saisons und Klubsaisons in der {wikipedia} ({licence}), von SPXN bearbeitet: Tabellen und Spielboxen in dieses Archiv eingelesen und Klubs zugeordnet. Ergebnisse 2005–2025 und die zweite Prüfung: {openfootball} (CC0). Objekt-IDs: {wikidata} (CC0). Es werden keine Liga- oder Klublogos verwendet.",
     "season": "MLS-Saison {year}",
     "s": {
-      "metaDesc": "{title}: Meister {champion}, Supporters’ Shield {shield}, {matches} Spiele, mit Conference-Tabellen, Playoffs, Ergebnissen und Bestenlisten.",
+      "metaDesc": "{title}: Meister {champion}, Supporters’ Shield {shield}, {matches, plural, =1 {# Spiel} other {# Spiele}}, mit Conference-Tabellen, Playoffs, Ergebnissen und Bestenlisten.",
       "lede": "{teams} Klubs, {dates}. Conference- und Gesamttabellen, Playoff-Runden, alle vorliegenden Ergebnisse und die Bestenlisten der Saison.",
       "all": "Alle Saisons und Klubs",
       "tables": "Tabellen",

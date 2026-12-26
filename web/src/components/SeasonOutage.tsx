@@ -7,7 +7,8 @@ import type { SeasonOutageRow, SeasonSummaryRow } from "@/lib/api/types";
 import { abbrFor, type AbbrMap } from "@/lib/abbr";
 import { logoFor, type BrandMap } from "@/lib/brand";
 import { getAbbrs, getBrands, getSeasonStandings } from "@/lib/data";
-import { atUtc, fmt3 } from "@/lib/format";
+import { archiveNote } from "@/lib/archiveNotes";
+import { atUtc } from "@/lib/format";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { LG, seasonLabel } from "@/lib/leagues";
 import {
@@ -22,7 +23,6 @@ import { getPaths } from "@/lib/teamSlugs";
 import "@/components/outage.css";
 
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
-const share = (n: number) => fmt3(Math.abs(n)).replace(/^0/, "");
 
 /**
  * The page of a season the league did not play: why, then the season before set against the season after (clubs, standings, who
@@ -48,7 +48,7 @@ const KIND = { lockout: "outage.kind.lockout", strike: "outage.kind.strike", pan
 async function Article({ outage }: { outage: SeasonOutageRow | null }) {
   const { say, fmt, dt, locale } = await currentSpeaker();
   if (!outage) return null;
-  const translated = locale === "fr" ? outage.note_fr : locale === "ja" ? outage.note_ja : null;
+  const text = archiveNote({ say, locale }, outage.note_en, outage.note_fr, outage.note_ja);
   const facts: [string, string][] = [];
   if (outage.stopped_on) facts.push([say("outage.stopped"), dt.ymd(atUtc(outage.stopped_on))]);
   if (outage.cancelled_on) facts.push([say("outage.cancelled"), dt.ymd(atUtc(outage.cancelled_on))]);
@@ -58,7 +58,7 @@ async function Article({ outage }: { outage: SeasonOutageRow | null }) {
   return (
     <section className="section outage-article">
       <h2>{say("outage.what")}{kind ? <span className="defending">{say(kind)}</span> : null}</h2>
-      <p className="outage-text" lang={translated || locale === "en" ? undefined : "en"}>{translated ?? outage.note_en}</p>
+      <p className="outage-text" lang={text === outage.note_en ? "en" : undefined}>{text}</p>
       {facts.length ? (
         <dl className="outfacts">
           {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -83,7 +83,8 @@ interface BAProps {
 }
 
 async function BeforeAfter({ lg, before, after, brands, abbrs, paths, player }: BAProps) {
-  const { say, fmt } = await currentSpeaker();
+  const { say, fmt3, fmt } = await currentSpeaker();
+  const share = (n: number) => fmt3(Math.abs(n));
   const [stB, stA, idB, idA, rosB, rosA, coB, coA] = await Promise.all([
     getSeasonStandings(lg, before.year), getSeasonStandings(lg, after.year),
     getIdentities(lg, before.year), getIdentities(lg, after.year),
@@ -143,7 +144,7 @@ async function BeforeAfter({ lg, before, after, brands, abbrs, paths, player }: 
               </p>
               <dl className="bafig">
                 <div><dt>{say("outage.clubs")}</dt><dd>{fmt(f.clubs)}</dd></div>
-                {f.scoring != null ? <div><dt>{say("outage.scoring")}</dt><dd>{f.scoring.toFixed(2)}</dd></div> : null}
+                {f.scoring != null ? <div><dt>{say("outage.scoring")}</dt><dd>{fmt(f.scoring, 2)}</dd></div> : null}
                 {f.best?.strength != null ? <div><dt>{say("outage.best")}</dt><dd>{team(f.best.f, s.year, f.best.name)} <span className="meta">{share(f.best.strength)}</span></dd></div> : null}
                 {f.worst?.strength != null ? <div><dt>{say("outage.worst")}</dt><dd>{team(f.worst.f, s.year, f.worst.name)} <span className="meta">{share(f.worst.strength)}</span></dd></div> : null}
                 {f.spread != null ? <div><dt>{say("outage.spread", { metric })}</dt><dd>{share(f.spread)}</dd></div> : null}

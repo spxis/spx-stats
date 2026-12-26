@@ -31,6 +31,7 @@ const STUBS: Record<string, string> = {
   "next-auth": "export const getServerSession = async () => globalThis.__board.session;",
   "@/lib/auth/config": "export const authEnabled = () => true; export const authOptions = {};",
   "@/components/i18n/LocaleProvider": `import { speaker } from "@/lib/i18n/speaker"; export const useSpeaker = () => speaker("en");`,
+  "@/lib/i18n/actionSpeaker": `import { speaker } from "@/lib/i18n/speaker"; export const actionSpeaker = async () => speaker("en");`,
   "@/lib/i18n/currentLocale": `import { speaker } from "@/lib/i18n/speaker"; export const currentSpeaker = async () => speaker("en");`,
 };
 const src = new URL("../src/", import.meta.url);

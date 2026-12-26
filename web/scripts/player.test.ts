@@ -1,3 +1,4 @@
+import { formatsFor } from "../src/lib/i18n/formats.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -256,8 +257,16 @@ test("football: passer rating, yards per carry and combined tackles are worked o
   assert.equal(def.find((c) => c.key === "cmb")!.get({ tkl: 60, ast: 25 }), 85);
   assert.equal(def.find((c) => c.key === "cmb")!.get({ sck: 2 }), null); // tackles not recorded: no figure
   assert.equal(kick.find((c) => c.key === "fg50")!.get({ fg50: 4, fg60: 1 }), 5);
-  assert.equal(showStat("pct", 0.6836, String), "68.4");
-  assert.equal(showStat("rate1", 8.315, String), "8.3");
+  assert.equal(showStat("pct", 0.6836, formatsFor("en").fmt), "68.4");
+  assert.equal(showStat("rate1", 8.315, formatsFor("en").fmt), "8.3");
+  for (const locale of ["fr", "de"] as const) {
+    const { fmt, fmt3 } = formatsFor(locale);
+    assert.equal(fmt3(0.634), "0,634");
+    assert.equal(showStat("rate3", 0.634, fmt), "0,634");
+    assert.equal(showStat("rate2", 2.1, fmt), "2,10");
+    assert.equal(showStat("pct", 0.6836, fmt), "68,4");
+    assert.equal(showStat("ip", 370, fmt), "123,1");
+  }
   // a defender's page lists defense first, a quarterback's passing
   const stats = (group: string): StatRow => ({ league: "nfl", year: 2007, ts: 1, f: 1, team: "Patriots", phase: "regular", group, stats: { gp: 16, att: 5 } });
   const all = [stats("rushing"), stats("passing"), stats("defense")];

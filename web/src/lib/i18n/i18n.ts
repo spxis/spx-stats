@@ -12,7 +12,8 @@ export interface Speaker {
   say(key: PhraseKey, vars?: Vars): string;
   /** A counted message, by the language's own plural rule; `{count}` is filled with `n` formatted. */
   plural(base: PluralBase, n: number, vars?: Vars): string;
-  fmt(n: number): string;
+  fmt(n: number, digits?: number): string;
+  fmt3(n: number): string;
   dt: DateFormats;
 }
 
@@ -43,12 +44,13 @@ export function speakerWith(locale: Locale, translator: Translator): Speaker {
     if (typeof raw === "string") for (const m of raw.matchAll(/\{(\w+)[,}]/g)) values[m[1] as string] = `{${m[1]}}`;
     return t(key, Object.assign(values, vars));
   };
-  const { fmt, dt } = formatsFor(locale);
+  const { fmt, fmt3, dt } = formatsFor(locale);
   return {
     locale,
     say,
     plural: (base, n, vars) => say(base as string as PhraseKey, { count: fmt(n), ...vars, n }),
     fmt,
+    fmt3,
     dt,
   };
 }

@@ -86,5 +86,5 @@ export function scoreWords(s: Series, say: Speaker["say"]): string {
 export function champWords(p: ParsedNote, { locale, say }: Pick<Speaker, "locale" | "say">): { t: string; s: string } {
   const kind = /title game/i.test(p.lead) ? "title" : /championship/i.test(p.lead) ? "championship" : "final";
   const games = locale === "en" ? null : /^(\d+) games? to (\d+)$/i.exec(p.score);
-  return { t: say(`champs.won.${kind}`), s: games ? say("series.score.gamesTo", { a: games[1]!, b: games[2]! }) : p.score.replace(/\s*-\s*/, "–") };
+  return { t: say(`champs.won.${kind}`), s: games ? say("series.score.gamesTo", { a: Number(games[1]), b: Number(games[2]) }) : p.score.replace(/\s*-\s*/, "–") };
 }

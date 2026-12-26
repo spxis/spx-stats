@@ -125,7 +125,7 @@
     },
     "chart": {
       "share": "Siegquote",
-      "shareNote": "Franchises mit mindestens {n} Saisons, die besten zuerst. Die Balken gehen von .500 aus: nach rechts, wenn ein Klub öfter gewonnen als verloren hat.",
+      "shareNote": "Franchises mit mindestens {n} Saisons, die besten zuerst. Die Balken gehen von 0,500 aus: nach rechts, wenn ein Klub öfter gewonnen als verloren hat.",
       "titles": "Meisterschaften",
       "titlesNote": "Alle Franchises mit Titel, die meisten zuerst. Einen Balken überfahren für die Saisons.",
       "playoffs": "Playoff-Teilnahmen",
@@ -147,9 +147,9 @@
     "legend": {
       "active": "Aktiv",
       "defunct": "Aufgelöst",
-      "above": "Über .500",
-      "even": ".500",
-      "below": "Unter .500",
+      "above": "Über 0,500",
+      "even": "0,500",
+      "below": "Unter 0,500",
       "title": "Meisterschaft"
     },
     "tip": {
@@ -161,7 +161,7 @@
       "playoffs": "Saisons, in denen der Klub ein Playoff-Spiel bestritt",
       "best": "Höchste Siegquote einer Saison und deren Wert",
       "worst": "Niedrigste Siegquote einer Saison und deren Wert",
-      "trend": "Siegquote Saison für Saison, von alt nach neu; die gestrichelte Linie ist .500. Sortiert nach den letzten zehn Saisons."
+      "trend": "Siegquote Saison für Saison, von alt nach neu; die gestrichelte Linie ist 0,500. Sortiert nach den letzten zehn Saisons."
     }
   },
   "h2h": {
@@ -580,7 +580,7 @@
     "tied": "Gleichauf",
     "player": {
       "fallback": "Spieler {id}",
-      "games": "{count} Spiele"
+      "games": "{count, plural, =1 {# Spiele} other {# Spiele}}"
     },
     "topTen": "Top Ten, {stat}",
     "inProgress": "Läuft",
@@ -744,14 +744,14 @@
     "decadeProBowl": "{league} Pro Bowls der {decade}er",
     "metaDecade": "Alle {league} All-Star Games der {decade}er: Ergebnis, Teams, Gastgeber und wertvollster Spieler.",
     "older": "Frühere Jahre",
-    "olderCount": "{decade}er: {count} Spiele",
+    "olderCount": "{decade}er: {count, plural, =1 {# Spiele} other {# Spiele}}",
     "label": "All-Star Game",
     "labelProBowl": "Pro Bowl",
     "aggregate": "im Gesamtergebnis",
     "line": {
-      "tournament": "Turnier mit {n} Spielen",
-      "series": "Serie mit {n} Spielen",
-      "games": "{n} Spiele"
+      "tournament": "Turnier mit {n, plural, =1 {# Spiele} other {# Spielen}}",
+      "series": "Serie mit {n, plural, =1 {# Spiele} other {# Spielen}}",
+      "games": "{n, plural, =1 {# Spiele} other {# Spiele}}"
     },
     "head": {
       "tournament": "Das Turnier",
@@ -826,7 +826,7 @@
     "ledeSeasonPair": "Die Spiele dieser Saison und alle Spiele des Klubs.",
     "span": "{from} – {to}",
     "empty": "Keine Spiele in diesem Zeitraum.",
-    "aria": "Ergebnisse, {n} Spiele, {label}",
+    "aria": "Ergebnisse, {n, plural, =1 {# Spiele} other {# Spiele}}, {label}",
     "slider": "Saison",
     "all": "Ewig",
     "yearAria": "Ergebnisse {year}",

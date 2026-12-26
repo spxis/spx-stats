@@ -340,7 +340,7 @@
       "dailyNever": "The daily scores job has not recorded a run.",
       "scoresStale": "{league} scores have failed and had no good load for {hours} hours.",
       "scoresStaleNever": "{league} scores have failed and have had no good load in the last 30 days.",
-      "scoresOverdue": "{league}: {count} games started more than {hours} hours ago and still have no score.",
+      "scoresOverdue": "{league}: {count, plural, =1 {# game started} other {# games started}} more than {hours} hours ago {count, plural, =1 {and still has} other {and still have}} no score.",
       "scoresNoRun": "The daily scores job has not started a run for {hours} hours. It should run twice a day.",
       "watchdogOpen": "The production API is down: {probes} failed probes in this incident.",
       "watchdogSilent": "The watchdog has not probed for {minutes} minutes.",

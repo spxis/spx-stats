@@ -215,7 +215,7 @@ export const TROPHY_HEAD = 30;
 export interface TrophyLines { lines: TrophyLine[]; logos: string[] }
 
 /** The lines of a trophy's winners, newest first, with the logos they point into (numbered in the order the lines meet them, so the head uses the first of the list). */
-export function trophyLines(list: readonly TrophyRow[], look: { player: (id: number, name: string) => string; logo: (franchise: number, year: number) => string | null | undefined }): TrophyLines {
+export function trophyLines(list: readonly TrophyRow[], look: { note?: (text: string) => string; player: (id: number, name: string) => string; logo: (franchise: number, year: number) => string | null | undefined }): TrophyLines {
   const logos: string[] = [];
   const lines = dedupe(list).map((r): TrophyLine => {
     const l: TrophyLine = { y: r.year };
@@ -233,7 +233,7 @@ export function trophyLines(list: readonly TrophyRow[], look: { player: (id: num
       }
     }
     const note = cleanNote(r.note, r.franchise_id != null && r.person_id != null);
-    if (note) l.n = note;
+    if (note) l.n = look.note?.(note) ?? note;
     return l;
   });
   return { lines, logos };

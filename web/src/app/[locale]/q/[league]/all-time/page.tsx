@@ -19,7 +19,6 @@ import { AT_HEAD, atKeys, atSort, lineAt as lineAtRow, pickAt, resolveAt, shownA
 import { getBrands } from "@/lib/data";
 import { share, lineOf, type Franchise } from "@/lib/allTime";
 import { getAllTime, getAllTimeList } from "@/lib/allTimeData";
-import { fmt3 } from "@/lib/format";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { isLeague, LG, seasonLabel } from "@/lib/leagues";
 import { pageMeta } from "@/lib/meta";
@@ -54,7 +53,7 @@ export default async function AllTimePage({ params, searchParams }: PageProps<"/
   if (!isLeague(lg)) notFound();
   const sp = await searchParams;
   const { view, phase, active } = query.parse({ view: one(sp.view), phase: one(sp.phase), active: one(sp.active) });
-  const { say, plural, fmt } = await currentSpeaker();
+  const { say, fmt3, plural, fmt } = await currentSpeaker();
   const path = `/${lg}/all-time`;
   const head = (
     <section className="head fade">

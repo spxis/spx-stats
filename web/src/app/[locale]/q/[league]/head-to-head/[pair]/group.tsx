@@ -10,7 +10,6 @@ import "@/components/h2h.css";
 import { getAlignment } from "@/lib/alignmentData";
 import { logoFor } from "@/lib/brand";
 import { getBrands } from "@/lib/data";
-import { fmt3 } from "@/lib/format";
 import { pairPath, parseH2hQuery, tally } from "@/lib/h2h";
 import { getTeamHistory } from "@/lib/h2hData";
 import { GROUP_IDS, groupGames, groupPath, memberTallies, placeIndex, seasonTallies, type GroupId } from "@/lib/h2hGroup";
@@ -44,7 +43,7 @@ export async function groupMeta(lg: string, f: number, group: GroupId, path: str
 
 /** A club against its division, the rest of its conference, the other conferences or the whole league. */
 export async function GroupPage({ lg, f, group, path, sp }: { lg: LeagueCode; f: number; group: GroupId; path: string; sp: Record<string, string | string[] | undefined> }) {
-  const { say, plural, fmt } = await currentSpeaker();
+  const { say, fmt3, plural, fmt } = await currentSpeaker();
   const eyebrow = <span className="eyebrow"><Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}{say("h2h.eyebrow")}</span>;
   let d: Awaited<ReturnType<typeof load>>;
   try {

@@ -107,7 +107,7 @@ export const SeasonPlayoffs = guard(async function SeasonPlayoffs({ lg, year, co
     <section className="section" id="playoffs">
       <h2>{say("series.bracket.title")}</h2>
       <p className="note">{sp.say("playoffs.note", { count: sp.fmt(series.length) })}</p>
-      {b.robin.length ? <p className="note"><Link href={roundPath(lg, year, 0)} prefetch={false}>{sp.say("playoffs.robinLink", { count: sp.fmt(b.robin.length) })}</Link></p> : null}
+      {b.robin.length ? <p className="note"><Link href={roundPath(lg, year, 0)} prefetch={false}>{sp.say("playoffs.robinLink", { count: b.robin.length })}</Link></p> : null}
       <BracketFocus marks={marks} asked={dateSchema.parse(query.date)} today={sp.say("bracket.today")} todayTitle={sp.say("bracket.todayTitle")}>
       {choices.length ? (
         <nav className="seg views" aria-label={sp.say("playoffs.sideAria")}>

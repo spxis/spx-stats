@@ -6,9 +6,10 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { sameOrigin } from "@/lib/auth/origin";
 import { requireAdminWrite } from "@/lib/auth/user";
-import { NOT_CONNECTED, boardFailure, connectBoard } from "@/lib/board/server";
+import { boardFailure, connectBoard } from "@/lib/board/server";
 import { boardActor, boardHref, isTicketId } from "@/lib/board/tickets";
-import { NOT_CONFIRMED, isConfirmed } from "@/lib/confirm";
+import { actionSpeaker } from "@/lib/i18n/actionSpeaker";
+import { isConfirmed } from "@/lib/confirm";
 
 export type BoardState = { ok: boolean; message: string } | null;
 
@@ -22,11 +23,12 @@ const words = (form: FormData, name: string) => {
 /** Every action asks again who is writing (anyone else gets the 404), from where, and whether it was confirmed. */
 async function writer(form: FormData): Promise<{ refused: string } | { board: Board; actor: string }> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { refused: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { refused: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { refused: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { refused: say("ops.msg.notConfirmed") };
   try {
     const board = connectBoard();
-    return board ? { board, actor: boardActor(user.name) } : { refused: NOT_CONNECTED };
+    return board ? { board, actor: boardActor(user.name) } : { refused: say("panel.unconnected") };
   } catch (error) {
     return { refused: boardFailure(error, "written") };
   }
@@ -36,6 +38,7 @@ const refusal = ({ problems }: Refusal) => fail(problems.join(" "));
 
 export async function fileTicket(_previous: BoardState, form: FormData): Promise<BoardState> {
   const who = await writer(form);
+  const { say } = await actionSpeaker();
   if ("refused" in who) return fail(who.refused);
   const { board, actor } = who;
   const title = words(form, "title");
@@ -43,7 +46,7 @@ export async function fileTicket(_previous: BoardState, form: FormData): Promise
   const kind = TICKET_KINDS.find((k) => k === form.get("kind"));
   const priority = TICKET_PRIORITIES.find((p) => p === form.get("priority"));
   const problems = ticketProblems({ title, detail, askedBy: actor });
-  if (!kind) problems.push("Pick a kind.");
+  if (!kind) problems.push(say("panel.chooseKind"));
   if (problems.length > 0 || !kind) return fail(problems.join(" "));
 
   let id: string;
@@ -62,10 +65,11 @@ export async function fileTicket(_previous: BoardState, form: FormData): Promise
 
 export async function addNote(_previous: BoardState, form: FormData): Promise<BoardState> {
   const who = await writer(form);
+  const { say } = await actionSpeaker();
   if ("refused" in who) return fail(who.refused);
   const id = form.get("id");
   const body = words(form, "body");
-  if (!isTicketId(id)) return fail("No such ticket on the board.");
+  if (!isTicketId(id)) return fail(say("panel.missingTicket"));
   const problems = noteProblems(body);
   if (problems.length > 0) return fail(problems.join(" "));
   try {
@@ -75,16 +79,17 @@ export async function addNote(_previous: BoardState, form: FormData): Promise<Bo
     return fail(boardFailure(error, "written"));
   }
   revalidatePath("/admin/board");
-  return { ok: true, message: "Note added." };
+  return { ok: true, message: say("panel.noteAdded") };
 }
 
 export async function moveTicket(_previous: BoardState, form: FormData): Promise<BoardState> {
   const who = await writer(form);
+  const { say } = await actionSpeaker();
   if ("refused" in who) return fail(who.refused);
   const id = form.get("id");
   const to = (["done", "dropped", "open"] as const).find((t) => t === form.get("to"));
   const version = words(form, "version");
-  if (!isTicketId(id) || !to) return fail("That is not a move on a ticket of this board.");
+  if (!isTicketId(id) || !to) return fail(say("panel.badMove"));
   if (to === "done" && (!version || version.length > TICKET_LIMITS.releasedIn)) {
     return fail(`Say what it shipped in, in at most ${TICKET_LIMITS.releasedIn} characters.`);
   }
@@ -95,5 +100,5 @@ export async function moveTicket(_previous: BoardState, form: FormData): Promise
     return fail(boardFailure(error, "written"));
   }
   revalidatePath("/admin/board");
-  return { ok: true, message: "Saved." };
+  return { ok: true, message: say("panel.saved") };
 }

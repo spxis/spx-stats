@@ -1,6 +1,6 @@
 "use client";
 
-import { format, max, scaleBand, scaleLinear } from "d3";
+import { max, scaleBand, scaleLinear } from "d3";
 import { useRouter } from "@/i18n/navigation";
 import { usePaths } from "./SlugProvider";
 import { seasonLabel } from "@/lib/leagues";
@@ -25,7 +25,7 @@ export function MarginBars({ rows, lg, f }: { rows: MarginSeason[]; lg: string; 
   const y = scaleLinear([-ext, ext], [H - m.b, m.t]).nice();
   const ticks = y.ticks(4);
   const step = Math.ceil(list.length / Math.max(1, Math.floor((W - m.l) / 42)));
-  const g1 = format(".2f"), tick = format("~g");
+  const g1 = (v: number) => fmt(v, 2), tick = (v: number) => fmt(v);
   return (
     <div className="chart" ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={say("margin.aria")}>

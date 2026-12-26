@@ -72,6 +72,34 @@
     "resultShootout": "{winner}が{loser}にシュートアウトの末{score}で勝利",
     "final": "{winner}が{year}年の{cup}で{loser}を{won}勝{lost}敗で下し、優勝。第{n}戦は{score}で勝利{at}。",
     "finalGame": "{winner}が{year}年の{cup}で{loser}を{score}で下して優勝{at}。",
-    "hallTitles": "{n, plural, one {{hall}、{cup}優勝{count}回} other {{hall}、{cup}優勝{count}回}}"
+    "hallTitles": "{n, plural, one {{hall}、{cup}優勝{count}回} other {{hall}、{cup}優勝{count}回}}",
+    "award": {
+      "larry": "ラリー・オブライエン・トロフィー",
+      "superBowl": "スーパーボウル",
+      "roLaids": "ロレイズ・リリーフマン賞",
+      "goldGlove": "ローリングス・ゴールドグラブ賞",
+      "cyYoung": "サイ・ヤング賞",
+      "silverSlugger": "シルバースラッガー賞",
+      "sixthMan": "NBAシックスマン賞",
+      "coach": "NBA最優秀コーチ賞",
+      "rookie": "NBA新人王",
+      "improved": "NBA最優秀躍進選手賞",
+      "defence": "NBA最優秀守備選手賞",
+      "stukus": "アニス・ストゥーカス・トロフィー",
+      "nflMvp": "AP通信NFL最優秀選手賞",
+      "lineman": "CFL最優秀ラインマン賞",
+      "nflDefence": "AP通信NFL最優秀守備選手賞",
+      "norris": "ジェームズ・ノリス記念トロフィー",
+      "calder": "カルダー記念トロフィー",
+      "byng": "レディ・ビング記念トロフィー",
+      "adams": "ジャック・アダムス賞",
+      "masterton": "ビル・マスタートン記念トロフィー",
+      "vezina": "ヴェジーナ・トロフィー",
+      "hart": "ハート記念トロフィー",
+      "mlbMvp": "MLB最優秀選手賞",
+      "mlbRookie": "MLB新人王",
+      "mlbManager": "MLB最優秀監督賞",
+      "proBowl": "プロボウル"
+    }
   }
 }

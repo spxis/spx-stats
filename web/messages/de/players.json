@@ -49,7 +49,7 @@
   },
   "bars": {
     "aria": "Spiele und Ergebnisse je Saison",
-    "tip": "{games} Spiele, {finals} mit Ergebnis",
+    "tip": "{games, plural, =1 {# Spiele} other {# Spiele}}, {finals} mit Ergebnis",
     "leagueAvg": "Ligaschnitt: {n}",
     "rank": "Rang in der Liga: {rank}",
     "title": "Titel gewonnen",
@@ -205,8 +205,8 @@
     "rank": "{place} von {of}",
     "yes": "Ja",
     "chart": {
-      "title": "Über oder unter .500",
-      "noteGame": "Siege minus Niederlagen nach jedem Hauptrundenspiel. Über der Linie steht ein Klub über .500, darunter unter .500.",
+      "title": "Über oder unter 0,500",
+      "noteGame": "Siege minus Niederlagen nach jedem Hauptrundenspiel. Über der Linie steht ein Klub über 0,500, darunter unter 0,500.",
       "noteSeason": "Siege minus Niederlagen, Saison für Saison addiert.",
       "aria": "Siege minus Niederlagen von {a} und {b}"
     },
@@ -231,7 +231,7 @@
     "same": "Gleich",
     "betterHome": "Daheim besser",
     "betterRoad": "Auswärts besser",
-    "dashed": "Gestrichelte Linie: .500",
+    "dashed": "Gestrichelte Linie: 0,500",
     "title": "Heim oder auswärts?",
     "note": "Die Siegquote jeder Saison daheim und auswärts nebeneinander. Ein Paar anklicken, um die Saison zu öffnen."
   },
@@ -565,7 +565,7 @@
     "oneSeason": "1 Saison",
     "hrHead": "Home Runs",
     "hrAria": "Home Runs von {name} nach Feldzone: insgesamt {n}",
-    "hrLine": "{n} Home Runs. Nach Richtung, von links nach rechts: {left} links, {leftCentre} links-mitte, {centre} Mitte, {rightCentre} rechts-mitte, {right} rechts.",
+    "hrLine": "{n, plural, =1 {# Home Run} other {# Home Runs}}. Nach Richtung, von links nach rechts: {left} links, {leftCentre} links-mitte, {centre} Mitte, {rightCentre} rechts-mitte, {right} rechts.",
     "hrNone": "In diesen Saisons gibt es keine Home Runs mit Trefferort.",
     "hrNote": "Eine Scheibe ist eine Outfield-Zone, hinter den Zaun in ihre Richtung gesetzt (tiefere Zonen liegen weiter außen); ihre Fläche entspricht der Zahl der Home Runs. Die Trefferorte von Retrosheet enthalten keine Weiten, und die Weiten der Tracking-Anbieter dürfen wir nicht verwenden; die Grafik zeigt daher Richtung und Tiefenzone, keine Fuß.",
     "dirHead": "Richtung",

@@ -1,9 +1,9 @@
 {
   "sched": {
-    "fewer": "Für die Teams waren {games} Spiele angesetzt statt der üblichen {usual}.",
-    "teamPlayed": "{played} von {games} Spielen absolviert: {team}.",
-    "teamUsual": "{played} der üblichen {games} Spiele absolviert: {team}.",
-    "range": "Die Teams spielten {min} bis {max} Spiele; angesetzt waren {games}.",
+    "fewer": "Für die Teams waren {games, plural, =1 {# Spiele} other {# Spiele}} angesetzt statt der üblichen {usual}.",
+    "teamPlayed": "{played} von {games, plural, =1 {# Spiele} other {# Spielen}} absolviert: {team}.",
+    "teamUsual": "{played} der üblichen {games, plural, =1 {# Spiele} other {# Spiele}} absolviert: {team}.",
+    "range": "Die Teams spielten {min} bis {max, plural, =1 {# Spiele} other {# Spiele}}; angesetzt waren {games}.",
     "fewTeams": "{n, plural, one {{count} Team spielte weniger als die üblichen {usual} Spiele (mindestens {min}).} other {{count} Teams spielten weniger als die üblichen {usual} Spiele (mindestens {min}).}}",
     "source": "Quelle: Wikipedia"
   },
@@ -59,7 +59,7 @@
   "playoffs": {
     "note": "{count} Serien, aus den Playoff-Spielen errechnet. Eine Runde anklicken für alle ihre Duelle oder ein Kästchen für die Serie, Spiel für Spiel.",
     "robin": "Jeder gegen jeden",
-    "robinLink": "Setzrunde jeder gegen jeden: {count} Spiele",
+    "robinLink": "Setzrunde jeder gegen jeden: {count, plural, =1 {# Spiele} other {# Spiele}}",
     "other": "Weitere Serien",
     "playIn": "Play-in",
     "playInNote": "Das Play-in: Die auf den Plätzen sieben bis zehn gesetzten Klubs jeder Conference spielen um die letzten beiden Plätze. Aus den Spielen unmittelbar vor den Playoffs errechnet.",
@@ -221,7 +221,7 @@
     "vs": "gegen {team}",
     "at": "bei {team}",
     "firstGame": "Erstes erfasstes Spiel dieser Saison",
-    "goingIn": "Vor dem Spiel: {record} nach {n} Spielen",
+    "goingIn": "Vor dem Spiel: {record} nach {n, plural, =1 {# Spiele} other {# Spielen}}",
     "regularSeason": "Hauptrunde: {record}",
     "standing": "Tabelle: Platz {place} von {total} in der {league}",
     "teamSeasonTitle": "{team} in der Saison {season}",
@@ -257,7 +257,7 @@
     "noGame": "Keines erfasst",
     "h2hHead": "Direkter Vergleich",
     "h2hAllTime": "{a} und {b}, alle erfassten Hauptrunden- und Playoff-Spiele:",
-    "h2hGames": "{count} Spiele, {af} zu {bf} {unit}",
+    "h2hGames": "{count, plural, =1 {# Spiele} other {# Spiele}}, {af} zu {bf} {unit}",
     "unitNhl": "Tore",
     "unitMlb": "Runs",
     "unitOther": "Punkte",

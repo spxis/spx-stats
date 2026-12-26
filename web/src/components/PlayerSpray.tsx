@@ -108,7 +108,7 @@ export function PlayerSpray({ id, name, position, from, to }: { id: number; name
                   <figcaption className="pspray-cap">{say("spray.hrHead")}</figcaption>
                   <div className="pspray-stage">
                     <RoadArt className="fplay-art" src={src} ratio={ratio} />
-                    <svg className="pspray-marks" viewBox={VIEW_BOX} role="img" aria-label={say("spray.hrAria", { name, n: fmt(lanes.total) })}>
+                    <svg className="pspray-marks" viewBox={VIEW_BOX} role="img" aria-label={say("spray.hrAria", { name, n: lanes.total })}>
                       {bubbles.map((b) => (
                         <g key={b.zone}>
                           <circle cx={b.x} cy={b.y} r={b.r} fill="#e0289c" fillOpacity={0.88} />
@@ -117,7 +117,7 @@ export function PlayerSpray({ id, name, position, from, to }: { id: number; name
                       ))}
                     </svg>
                   </div>
-                  <p className="note pspray-hr">{lanes.total ? say("spray.hrLine", { n: fmt(lanes.total), left: fmt(lanes.left), leftCentre: fmt(lanes.leftCentre), centre: fmt(lanes.centre), rightCentre: fmt(lanes.rightCentre), right: fmt(lanes.right) }) : say("spray.hrNone")}</p>
+                  <p className="note pspray-hr">{lanes.total ? say("spray.hrLine", { n: lanes.total, left: fmt(lanes.left), leftCentre: fmt(lanes.leftCentre), centre: fmt(lanes.centre), rightCentre: fmt(lanes.rightCentre), right: fmt(lanes.right) }) : say("spray.hrNone")}</p>
                   <p className="note">{say("spray.hrNote")}</p>
                 </figure>
               </div>

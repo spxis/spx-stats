@@ -19,7 +19,7 @@ import "@/components/game.css";
 import { abbrFor } from "@/lib/abbr";
 import { brandFor, logoFor } from "@/lib/brand";
 import { getAbbrs, getBrands, getTeam } from "@/lib/data";
-import { fmt3, atUtc } from "@/lib/format";
+import { atUtc } from "@/lib/format";
 import { gamePath } from "@/lib/gamePath";
 import {
   biggestWin, bySeason, h2hGames, parseH2hQuery, playoffMeetings, runByGame, runBySeason, streak, tally,
@@ -101,7 +101,7 @@ export default guard(async function HeadToHeadPage({ params, searchParams }: Pag
     permanentRedirect(await readerPath(withQuery(at.path, q.year != null && !q.canonicalSeason ? { ...sp, season: seasonSeg(lg, q.year) } : sp)));
   }
   const { a, b } = at;
-  const { say, plural, fmt, dt } = await currentSpeaker();
+  const { say, fmt3, plural, fmt, dt } = await currentSpeaker();
   const path = at.path;
   const eyebrow = <span className="eyebrow"><Link href={`/${lg}`}>{LG[lg]}</Link>{" · "}{say("h2h.eyebrow")}</span>;
 
@@ -302,7 +302,7 @@ export default guard(async function HeadToHeadPage({ params, searchParams }: Pag
     { label: say("fig.wins"), a: t.a.w, b: t.b.w, text: (v) => fmt(v) },
     { label: say("fig.share"), a: shareA, b: shareB, text: fmt3, ta: recA, tb: recB },
     { label: say("h2h.cmp.for", { unit: unit.toLowerCase() }), a: t.af, b: t.bf, text: (v) => fmt(v) },
-    { label: say("h2h.cmp.perGame", { unit: unit.toLowerCase() }), a: per(t.af), b: per(t.bf), text: (v) => v.toFixed(2) },
+    { label: say("h2h.cmp.perGame", { unit: unit.toLowerCase() }), a: per(t.af), b: per(t.bf), text: (v) => fmt(v, 2) },
   ];
   if (gp(homeA.a) && gp(homeB.b)) metrics.push({ label: say("h2h.cmp.home"), a: share(homeA.a), b: share(homeB.b), text: fmt3, ta: recordText(homeA.a), tb: recordText(homeB.b) });
 

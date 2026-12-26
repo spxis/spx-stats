@@ -10,6 +10,7 @@ import { SeasonPostseason } from "@/components/SeasonPostseason";
 import { getRounds } from "@/lib/gameRounds";
 import { TeamCup } from "@/components/TeamCup";
 import { getCupHistory } from "@/lib/cupHistory";
+import { archiveNote } from "@/lib/archiveNotes";
 import { championFinal } from "@/lib/cupRows";
 import { AllStarBanner } from "@/components/AllStar";
 import { SeasonBar } from "@/components/SeasonBar";
@@ -79,7 +80,7 @@ export const generateMetadata = guardMeta(async ({ params }: PageProps<"/[locale
   if (!s && isGapYear(seasons, league, y)) {
     const { say, locale } = await currentSpeaker();
     const outage = await getOutage(league, y);
-    const text = (locale === "fr" ? outage?.note_fr : locale === "ja" ? outage?.note_ja : null) ?? outage?.note_en;
+    const text = outage && archiveNote({ say, locale }, outage.note_en, outage.note_fr, outage.note_ja);
     const lead = text ? text.split(/(?<=[.。])\s*/)[0] : "";
     return pageMeta({ title: say("outage.metaTitle", { label: seasonLabel(league, y), league: LG[league] }), description: lead || say("outage.metaDesc", { label: seasonLabel(league, y), league: LG[league] }), path: seasonPath(league, y), locale });
   }
@@ -313,7 +314,7 @@ export default guard(async function SeasonPage({ params, searchParams }: PagePro
               <div className="award" key={i}>
                 <span className="name"><Link href={trophyPath(a.award_code)} prefetch={false}>{a.award}</Link></span>
                 <span className="winner">{a.person_id != null ? <Link href={player(a.person_id, a.winner ?? "", lg)} prefetch={false}>{a.winner}</Link> : <TeamLabel lg={lg} f={a.franchise_id} name={a.winner} year={d.teams.some((t) => t.f === a.franchise_id && played.has(t.id)) ? y : undefined} logo={logoFor(brands, a.franchise_id, y)} />}</span>
-                <span className="note">{a.note || ""} <Badge src={a.source} /></span>
+                <span className="note">{a.note && archiveNote({ say, locale }, a.note)} <Badge src={a.source} /></span>
               </div>
             ))}
           </div>

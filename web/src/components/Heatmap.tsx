@@ -124,7 +124,7 @@ export function HeatRows({ seasons, leagues, years, labels = false, linkFor, gro
   const cardOf = (lg: string, s: HeatSeason) => ({
     title: `${codeLabel(lg, internationalWord)} ${s.label}`,
     lines: [
-      s.games ? say("heatmap.share", { finals: fmt(s.finals), games: fmt(s.games) }) : s.champion ? say("noseason.awards") : say("noseason.league"),
+      s.games ? say("heatmap.share", { finals: fmt(s.finals), games: s.games }) : s.champion ? say("noseason.awards") : say("noseason.league"),
       s.champion ? say("tip.champion", { team: s.champion }) : null,
     ].filter((l): l is string => !!l),
   });

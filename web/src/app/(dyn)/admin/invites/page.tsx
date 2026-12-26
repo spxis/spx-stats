@@ -15,7 +15,10 @@ import { inviteAddress, removeAddress } from "./actions";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Invite list", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("invite.admin.title"), robots: { index: false, follow: false } };
+}
 
 type Query = { done?: string; email?: string };
 

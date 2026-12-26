@@ -1,9 +1,9 @@
 {
   "sched": {
-    "fewer": "Teams were scheduled for {games} games instead of the usual {usual}.",
-    "teamPlayed": "{team} played {played} of {games} games.",
-    "teamUsual": "{team} played {played} of the usual {games} games.",
-    "range": "Teams played {min} to {max} games; the season was scheduled for {games}.",
+    "fewer": "Teams were scheduled for {games, plural, =1 {# game} other {# games}} instead of the usual {usual}.",
+    "teamPlayed": "{team} played {played} of {games, plural, =1 {# game} other {# games}}.",
+    "teamUsual": "{team} played {played} of the usual {games, plural, =1 {# game} other {# games}}.",
+    "range": "Teams played {min} to {max, plural, =1 {# game} other {# games}}; the season was scheduled for {games}.",
     "fewTeams": "{n, plural, one {{count} team played fewer than the usual {usual} games (as few as {min}).} other {{count} teams played fewer than the usual {usual} games (as few as {min}).}}",
     "source": "Source: Wikipedia"
   },
@@ -59,7 +59,7 @@
   "playoffs": {
     "note": "{count} series, worked out from the playoff games. Press a round to see all its matchups, or a box for the series, game by game.",
     "robin": "Round robin",
-    "robinLink": "Seeding round robin: {count} games",
+    "robinLink": "Seeding round robin: {count, plural, =1 {# game} other {# games}}",
     "other": "Other series",
     "playIn": "Play-in",
     "playInNote": "The play-in: the clubs seeded seventh to tenth in each conference play for the last two places. Worked out from the games played just before the playoffs.",
@@ -221,7 +221,7 @@
     "vs": "vs {team}",
     "at": "at {team}",
     "firstGame": "First game on record this season",
-    "goingIn": "Going in: {record} after {n} games",
+    "goingIn": "Going in: {record} after {n, plural, =1 {# game} other {# games}}",
     "regularSeason": "Regular season: {record}",
     "standing": "Standing: {place} of {total} in the {league}",
     "teamSeasonTitle": "{team} in {season}",
@@ -257,7 +257,7 @@
     "noGame": "None on record",
     "h2hHead": "Head to head",
     "h2hAllTime": "{a} and {b}, every regular-season and playoff game on record:",
-    "h2hGames": "{count} games, {af} {unit} to {bf}",
+    "h2hGames": "{count, plural, =1 {# game} other {# games}}, {af} {unit} to {bf}",
     "unitNhl": "goals",
     "unitMlb": "runs",
     "unitOther": "points",

@@ -2,20 +2,19 @@
 
 import { arc, pie, sum, type PieArcDatum } from "d3";
 import { useRef } from "react";
-import { fmt3 } from "@/lib/format";
 import type { RecordKey, RecordPart } from "@/lib/record";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { DonutCentre } from "./DonutCentre";
 import { TipLines, useTooltip } from "./Tooltip";
 import { useDonutLive } from "./useDonutLive";
 
-const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 const LABEL = { w: "record.wins", l: "record.losses", t: "record.ties", o: "record.otLosses" } as const satisfies Record<RecordKey, string>;
 
 /** A donut of wins, losses, ties and overtime losses, with the win share (a tie counts half) in the middle; while a slice is under the pointer or the focus, the middle shows its own figures. */
 export function Donut({ title, sub, parts: all }: { title: string; sub: string; parts: RecordPart[] }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
+  const pct1 = (v: number) => `${fmt(v * 100, 1)}%`;
   const box = useRef<HTMLDivElement | null>(null);
   const tip = useTooltip(box);
   const live = useDonutLive();
@@ -37,7 +36,7 @@ export function Donut({ title, sub, parts: all }: { title: string; sub: string; 
               {slices.map((d) => (
                 <path key={d.data.k} className={`seg-${d.data.k}`} d={slice(d) ?? undefined} role="img" tabIndex={0}
                   aria-label={`${say(LABEL[d.data.k])}: ${fmt(d.data.n)} · ${pct1(d.data.n / total)}`} {...live.bind(d.data.k)}
-                  onMouseMove={(ev) => tip.show(ev, <TipLines title={say(LABEL[d.data.k])} lines={[say("donut.tip", { n: fmt(d.data.n), total: fmt(total), pct: pct1(d.data.n / total) })]} />)}
+                  onMouseMove={(ev) => tip.show(ev, <TipLines title={say(LABEL[d.data.k])} lines={[say("donut.tip", { n: fmt(d.data.n), total, pct: pct1(d.data.n / total) })]} />)}
                   onMouseLeave={tip.hide} />
               ))}
             </g>

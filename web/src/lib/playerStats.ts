@@ -148,15 +148,15 @@ export const STAT_GROUPS: Record<string, StatGroup> = {
 export const STAT_GROUP_ORDER = ["skater", "goalie", "batting", "pitching"] as const;
 
 /** A value as it is written in a table: .298, 2.87, 123.1 (innings: whole, then the thirds as 1 or 2), or a grouped whole number. */
-export function showStat(kind: StatKind, v: number | null, fmtInt: (n: number) => string): string {
+export function showStat(kind: StatKind, v: number | null, fmt: (n: number, digits?: number) => string): string {
   if (v == null || Number.isNaN(v)) return "";
-  if (kind === "int") return fmtInt(v);
-  if (kind === "rate2") return v.toFixed(2);
-  if (kind === "rate1") return v.toFixed(1);
-  if (kind === "pct") return (v * 100).toFixed(1);
-  if (kind === "ip") return `${Math.floor(v / 3)}.${v % 3}`;
-  const t = v.toFixed(3);
-  return v < 1 ? t.slice(1) : t;
+  if (kind === "int") return fmt(v);
+  if (kind === "rate2") return fmt(v, 2);
+  if (kind === "rate1") return fmt(v, 1);
+  if (kind === "pct") return fmt(v * 100, 1);
+  if (kind === "ip") return fmt(Math.floor(v / 3) + (v % 3) / 10, 1);
+  const t = fmt(v, 3);
+  return t.replace(/^0\./, ".");
 }
 
 /** The value a column sorts by: innings sort by outs. */

@@ -1,3 +1,4 @@
+import type { Speaker } from "./i18n/i18n";
 import { type Progress, type ProgressStatus, isFinished, showLiveControls } from "./liveScope.ts";
 import { type LiveRequest, parseLiveRequest } from "./liveRequest.ts";
 
@@ -17,12 +18,12 @@ export interface Reply { status: number; body: unknown }
 const NOT_FOUND: Reply = { status: 404, body: { error: "Not found." } };
 
 /** Why the database refused a request, in words for the admin. `detail` is the message of the function (migration 156). */
-export function refusalText(detail: string | undefined): string {
+export function refusalText(detail: string | undefined, say?: Speaker["say"]): string {
   const d = (detail ?? "").toLowerCase();
-  if (d.includes("already open")) return "A request is already running. Wait for it to finish.";
-  if (d.includes("30 seconds")) return "That was just asked for. Try again in about 30 seconds.";
-  if (d.includes("10 minutes")) return "The last update of this kind ended recently. Try again in about 10 minutes.";
-  return "The database refused the request.";
+  if (d.includes("already open")) return say?.("panel.alreadyOpen") ?? "A request is already running. Wait for it to finish.";
+  if (d.includes("30 seconds")) return say?.("panel.tooSoon") ?? "That was just asked for. Try again in about 30 seconds.";
+  if (d.includes("10 minutes")) return say?.("panel.recentUpdate") ?? "The last update of this kind ended recently. Try again in about 10 minutes.";
+  return say?.("panel.refused") ?? "The database refused the request.";
 }
 
 export class RefusedError extends Error {

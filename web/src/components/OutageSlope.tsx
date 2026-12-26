@@ -1,9 +1,9 @@
 "use client";
 
+import { useSpeaker } from "./i18n/LocaleProvider";
 import { extent, scaleLinear } from "d3";
 import { useRouter } from "@/i18n/navigation";
 import { useState } from "react";
-import { fmt3 } from "@/lib/format";
 import { TipLines, useTooltip } from "./Tooltip";
 import { useChartWidth } from "./useChartWidth";
 import "./outage.css";
@@ -47,6 +47,7 @@ export function spread(ys: number[], gap: number, lo: number, hi: number): numbe
  * where it fell. Names sit at both ends; pressing a line or a name opens the club's page.
  */
 export function OutageSlope({ items, labelA, labelB, hrefA, hrefB, aria, note }: Props) {
+  const { fmt3 } = useSpeaker();
   const router = useRouter();
   const [ref, W] = useChartWidth(720, 300);
   const tip = useTooltip(ref);
@@ -64,7 +65,7 @@ export function OutageSlope({ items, labelA, labelB, hrefA, hrefB, aria, note }:
   const ry = spread(right.map((i) => y(i.b!)), gap, m.t, H - m.b);
   const short = W < 480;
   const colour = (i: SlopeItem) => (i.a == null || i.b == null ? "var(--rule)" : i.b - i.a > 0.01 ? "var(--ok)" : i.b - i.a < -0.01 ? "var(--bad)" : "var(--muted)");
-  const text = (i: SlopeItem, v: number | null) => `${short ? "" : `${i.abbr} `}${v != null ? fmt3(v).replace(/^0/, "") : ""}`;
+  const text = (i: SlopeItem, v: number | null) => `${short ? "" : `${i.abbr} `}${v != null ? fmt3(v) : ""}`;
   return (
     <div className="chart outslope" ref={ref}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>

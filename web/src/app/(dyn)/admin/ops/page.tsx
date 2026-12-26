@@ -23,7 +23,10 @@ import { agoText, BackupSection, DailySection, HarvesterSection, ReleasesSection
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Ops", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("panel.ops"), robots: { index: false, follow: false } };
+}
 
 type Query = Record<string, string | string[] | undefined>;
 
@@ -37,7 +40,7 @@ export default async function AdminOpsPage({ searchParams }: { searchParams: Pro
   try {
     data = await opsDashboard();
   } catch (error) {
-    problem = error instanceof ReleaseError ? error.message : "The ops data is not available.";
+    problem = error instanceof ReleaseError ? error.message : s.say("panel.opsUnavailable");
   }
   const latest = data?.latest ?? null;
   const when = data && latest ? asOf(latest.taken_at, data.server_now) : null;

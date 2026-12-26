@@ -1,3 +1,4 @@
+import type { Speaker } from "./i18n/i18n";
 /**
  * The small, dependency-free part of the admin refresh: scopes, the main five, words for a request, the progress shape and the rule for who sees the
  * controls. The scoreboard's shell imports only this file, so a visitor's page does not carry the source registry (lib/liveSources.ts) or the rules
@@ -18,7 +19,15 @@ export const PROGRESS_POLL_MS = 15_000;
 export const PROGRESS_GIVE_UP_MS = 20 * 60_000;
 
 /** Words for a request, in the progress line and the run log. */
-export function describe(req: { scope: LiveScope; league: MainLeague | null; day: string | null; game: number | null }): string {
+export function describe(req: { scope: LiveScope; league: MainLeague | null; day: string | null; game: number | null }, say?: Speaker["say"]): string {
+  if (say) {
+    switch (req.scope) {
+      case "game": return say("panel.gameNumber") + " " + req.game;
+      case "day": return say("panel.dayLabel", { league: (req.league ?? "").toUpperCase(), day: req.day ?? "" });
+      case "main5": return say("panel.mainFive");
+      case "all": return say("panel.sports");
+    }
+  }
   switch (req.scope) {
     case "game": return `game ${req.game}`;
     case "day": return `${(req.league ?? "").toUpperCase()} games on ${req.day}`;
@@ -29,10 +38,10 @@ export function describe(req: { scope: LiveScope; league: MainLeague | null; day
 }
 
 /** Words for a request row of the dashboard (scope, league, day or game as the database holds them). */
-export function describeRow(q: { scope?: string | null; league?: string | null; game_day?: string | null; game_id?: number | null }): string {
+export function describeRow(q: { scope?: string | null; league?: string | null; game_day?: string | null; game_id?: number | null }, say?: Speaker["say"]): string {
   const scope = (LIVE_SCOPES as readonly string[]).includes(q.scope ?? "") ? (q.scope as LiveScope) : null;
-  if (!scope) return q.league ? q.league.toUpperCase() : "all leagues";
-  return describe({ scope, league: isMainLeague(q.league) ? q.league : null, day: q.game_day ?? null, game: q.game_id ?? null });
+  if (!scope) return q.league ? q.league.toUpperCase() : say?.("panel.allLeagues") ?? "all leagues";
+  return describe({ scope, league: isMainLeague(q.league) ? q.league : null, day: q.game_day ?? null, game: q.game_id ?? null }, say);
 }
 
 /** Whether the controls are shown at all: only to a signed-in admin. The pages are kept and drawn once for everyone, so this is decided in the browser, from /api/me. */

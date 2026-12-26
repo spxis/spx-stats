@@ -3,19 +3,22 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { sameOrigin } from "@/lib/auth/origin";
-import { NOT_CONFIRMED, isConfirmed } from "@/lib/confirm";
+import { actionSpeaker } from "@/lib/i18n/actionSpeaker";
+import type { Speaker } from "@/lib/i18n/i18n";
+import { isConfirmed } from "@/lib/confirm";
 import { requireAdminWrite } from "@/lib/auth/user";
 import { ReleaseError, decideRelease, holdRelease, pauseAutoApprovals, releaseDashboard, releaseStatus, requestDriftCheck, requestLive, requestScoreUpdate, resumeAutoApprovals } from "@/lib/releases/client";
 import { refusalText } from "@/lib/liveAdmin";
 import { parseLiveRequest, rawFromForm } from "@/lib/liveRequest";
 import { todayUtc } from "@/lib/scores";
+import { statusLabel } from "@/lib/releases/statusLabel";
 import { alreadyDecided, requestBlock } from "@/lib/releases/rules";
 
 export type DecideState = { ok: boolean; message: string } | null;
 
-const success = (number: string, approve: boolean): DecideState => ({
+const success = (say: Speaker["say"], number: string, approve: boolean): DecideState => ({
   ok: true,
-  message: approve ? `Approved ${number}. The runner applies it within a minute.` : `Rejected ${number}.`,
+  message: say(approve ? "panel.approveDone" : "panel.rejectDone", { number }),
 });
 
 /**
@@ -26,13 +29,14 @@ const success = (number: string, approve: boolean): DecideState => ({
  */
 export async function decide(_previous: DecideState, form: FormData): Promise<DecideState> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { ok: false, message: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { ok: false, message: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { ok: false, message: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { ok: false, message: say("ops.msg.notConfirmed") };
 
   const rawId = form.get("id");
   const decision = form.get("decision");
   const id = typeof rawId === "string" && /^[0-9]{1,15}$/.test(rawId) ? Number(rawId) : 0;
-  if (id < 1 || (decision !== "approve" && decision !== "reject")) return { ok: false, message: "That request was not valid." };
+  if (id < 1 || (decision !== "approve" && decision !== "reject")) return { ok: false, message: say("ops.msg.invalid") };
   const approve = decision === "approve";
 
   let refused = false;
@@ -46,15 +50,15 @@ export async function decide(_previous: DecideState, form: FormData): Promise<De
   try {
     current = await releaseStatus(id);
   } catch {
-    if (refused) return { ok: false, message: "The database did not answer, so I cannot tell if it worked. Reload the page to see the release's status." };
+    if (refused) return { ok: false, message: say("panel.dbUnknownRelease") };
   }
 
   updateTag("admin-bar");
-  if (!refused) return success(current?.number ?? `release ${id}`, approve);
-  if (!current) return { ok: false, message: `Release ${id} was not found.` };
-  if (alreadyDecided(current.status, approve)) return success(current.number, approve);
-  if (current.status === "pending") return { ok: false, message: `${current.number} was not ${approve ? "approved" : "rejected"}. It is still waiting and may have blockers.` };
-  return { ok: false, message: `${current.number} is ${current.status}, so it cannot be ${approve ? "approved" : "rejected"} now.` };
+  if (!refused) return success(say, current?.number ?? String(id), approve);
+  if (!current) return { ok: false, message: say("panel.notFound", { number: id }) };
+  if (alreadyDecided(current.status, approve)) return success(say, current.number, approve);
+  if (current.status === "pending") return { ok: false, message: say("panel.decisionFailed", { number: current.number }) };
+  return { ok: false, message: say("panel.decisionClosed", { number: current.number, status: statusLabel(say, current.status) }) };
 }
 
 /**
@@ -63,11 +67,12 @@ export async function decide(_previous: DecideState, form: FormData): Promise<De
  */
 export async function hold(_previous: DecideState, form: FormData): Promise<DecideState> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { ok: false, message: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { ok: false, message: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { ok: false, message: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { ok: false, message: say("ops.msg.notConfirmed") };
   const rawId = form.get("id");
   const id = typeof rawId === "string" && /^[0-9]{1,15}$/.test(rawId) ? Number(rawId) : 0;
-  if (id < 1) return { ok: false, message: "That request was not valid." };
+  if (id < 1) return { ok: false, message: say("ops.msg.invalid") };
 
   let refused = false;
   try {
@@ -79,37 +84,38 @@ export async function hold(_previous: DecideState, form: FormData): Promise<Deci
   try {
     current = await releaseStatus(id);
   } catch {
-    if (refused) return { ok: false, message: "The database did not answer, so I cannot tell if it worked. Reload the page to see the release's status." };
+    if (refused) return { ok: false, message: say("panel.dbUnknownRelease") };
   }
-  const number = current?.number ?? `release ${id}`;
+  const number = current?.number ?? String(id);
   updateTag("admin-bar");
-  if (!refused) return { ok: true, message: `Held ${number}. It stays pending until you decide.` };
-  return { ok: false, message: `${number} could not be held${current ? ` (it is ${current.status}, or it was held already)` : ""}.` };
+  if (!refused) return { ok: true, message: say("panel.heldDone", { number }) };
+  return { ok: false, message: current ? say("panel.heldAlready", { number, status: statusLabel(say, current.status) }) : say("panel.holdFailed", { number }) };
 }
 
 /** Pause or resume every automatic approval. Admin and Origin are checked; a pause needs a short reason. */
 export async function setAutoPause(_previous: DecideState, form: FormData): Promise<DecideState> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { ok: false, message: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { ok: false, message: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { ok: false, message: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { ok: false, message: say("ops.msg.notConfirmed") };
   const decision = form.get("decision");
   try {
     if (decision === "pause") {
       const reason = String(form.get("reason") ?? "").trim();
-      if (reason.length < 1 || reason.length > 300) return { ok: false, message: "Give a reason of 1 to 300 characters." };
+      if (reason.length < 1 || reason.length > 300) return { ok: false, message: say("panel.reasonLength") };
       await pauseAutoApprovals(user.email, reason);
       updateTag("admin-bar");
-      return { ok: true, message: "Automatic approvals are paused. Releases are still prepared but wait for you. Reload to see the banner." };
+      return { ok: true, message: say("panel.pausedDone") };
     }
     if (decision === "resume") {
       await resumeAutoApprovals(user.email);
       updateTag("admin-bar");
-      return { ok: true, message: "Automatic approvals resumed. The runner re-checks and approves the eligible queue within a minute. Reload to see the banner." };
+      return { ok: true, message: say("panel.resumedDone") };
     }
   } catch {
-    return { ok: false, message: "The database refused the request. Reload the page and try again." };
+    return { ok: false, message: say("panel.dbRefused") };
   }
-  return { ok: false, message: "That request was not valid." };
+  return { ok: false, message: say("ops.msg.invalid") };
 }
 
 /**
@@ -119,53 +125,55 @@ export async function setAutoPause(_previous: DecideState, form: FormData): Prom
  */
 export async function requestUpdate(_previous: DecideState, form: FormData): Promise<DecideState> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { ok: false, message: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { ok: false, message: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { ok: false, message: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { ok: false, message: say("ops.msg.notConfirmed") };
   const raw = rawFromForm(form, todayUtc());
   if (raw !== null) {
-    const parsed = parseLiveRequest(raw, todayUtc());
+    const parsed = parseLiveRequest(raw, todayUtc(), say);
     if (!parsed.ok) return { ok: false, message: parsed.error };
     try {
       await requestLive(user.email, parsed.value);
     } catch (e) {
-      return { ok: false, message: e instanceof ReleaseError && e.detail !== undefined ? refusalText(e.detail) : "The database refused the request. Reload the page and try again." };
+      return { ok: false, message: e instanceof ReleaseError && e.detail !== undefined ? refusalText(e.detail, say) : say("panel.dbRefused") };
     }
     updateTag("admin-bar");
-    return { ok: true, message: parsed.value.settle ? "Requested. The runner updates the unofficial scores, then the scores update; it picks it up within a minute. Reload to see the status." : "Requested. The runner updates the unofficial scores within a minute or two; reload to see the status." };
+    return { ok: true, message: parsed.value.settle ? say("panel.requestedBoth") : say("panel.requestedLive") };
   }
   try {
     await requestScoreUpdate(user.email);
   } catch {
     try {
       const data = await releaseDashboard();
-      const why = requestBlock(data.requests, data.server_now ? Date.parse(data.server_now) : undefined, data.request_cooldown_minutes);
+      const why = requestBlock(data.requests, data.server_now ? Date.parse(data.server_now) : undefined, data.request_cooldown_minutes, "scores", say);
       if (why) return { ok: false, message: why };
     } catch {
-      return { ok: false, message: "The database did not answer. Reload the page to see whether the request was made." };
+      return { ok: false, message: say("panel.dbUnknown") };
     }
-    return { ok: false, message: "The database refused the request. Reload the page and try again." };
+    return { ok: false, message: say("panel.dbRefused") };
   }
   updateTag("admin-bar");
-  return { ok: true, message: "Requested. The runner picks it up within a minute; reload to see the status." };
+  return { ok: true, message: say("panel.requested") };
 }
 
 /** "Check now" on the Drift tab: queues one drift check for the runner. Same checks and the same one-at-a-time rule as requestUpdate. */
 export async function requestDrift(_previous: DecideState, form: FormData): Promise<DecideState> {
   const user = await requireAdminWrite();
-  if (!sameOrigin(await headers())) return { ok: false, message: "Request refused: it did not come from this site." };
-  if (!isConfirmed(form)) return { ok: false, message: NOT_CONFIRMED };
+  const { say } = await actionSpeaker();
+  if (!sameOrigin(await headers())) return { ok: false, message: say("ops.msg.origin") };
+  if (!isConfirmed(form)) return { ok: false, message: say("ops.msg.notConfirmed") };
   try {
     await requestDriftCheck(user.email);
   } catch {
     try {
       const data = await releaseDashboard();
-      const why = requestBlock(data.requests, data.server_now ? Date.parse(data.server_now) : undefined, data.request_cooldown_minutes, "drift");
+      const why = requestBlock(data.requests, data.server_now ? Date.parse(data.server_now) : undefined, data.request_cooldown_minutes, "drift", say);
       if (why) return { ok: false, message: why };
     } catch {
-      return { ok: false, message: "The database did not answer. Reload the page to see whether the request was made." };
+      return { ok: false, message: say("panel.dbUnknown") };
     }
-    return { ok: false, message: "The database refused the request. Reload the page and try again." };
+    return { ok: false, message: say("panel.dbRefused") };
   }
   updateTag("admin-bar");
-  return { ok: true, message: "Requested. The runner compares DS1 and production within a minute or two; reload to see the result." };
+  return { ok: true, message: say("panel.requestedDrift") };
 }

@@ -130,7 +130,7 @@ export function ResultHeat({ lg, games, compact = false, lock, fill = true }: Re
   const labels = marks.map((m) => (
     <text key={`m${m.col}`} className="lab" x={LEFT + m.col * step} y={10}>{seasonLabel(lg, m.year)}</text>
   ));
-  const aria = say("rheat.aria", { n: String(grid.games), label });
+  const aria = say("rheat.aria", { n: grid.games, label });
   const dense = grid.games > HEAT_DENSE_FROM;
 
   return (

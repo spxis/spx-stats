@@ -84,7 +84,7 @@ const wikiTitle = (name: string) => encodeURIComponent(name.replace(/ /g, "_"));
 export function factsText(f: { capacity: number | null; opened: number | null; surface: string | null; roof: string | null; owner?: string | null; state?: VenueState | null }, say: Say): string | null {
   const surface = surfaceWord(f.surface, say);
   const parts = [
-    f.capacity != null ? say("venues.seats", { n: f.capacity.toLocaleString("en-US") }) : null,
+    f.capacity != null ? say("venues.seats", { n: f.capacity }) : null,
     f.opened != null ? say("venues.opened", { year: f.opened }) : null,
     surface ? surface.toLocaleLowerCase() : null,
     f.roof === "retractable" ? say("venues.roofRetractable") : f.roof === "dome" ? say("venues.roofDome") : null,

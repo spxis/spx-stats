@@ -19,9 +19,10 @@ and `src/lib/sportNames.ts`.
   charts, which are written in the dative plural.
 - **German position names** are a list in code (`lib/positionsDe.ts`); the database's list has no German column. Where German sport uses
   the English word it is kept (Point Guard, Running Back, Pitcher).
-- **English still shown in the other languages.** Season, outage, champion and not-awarded notes from the database (German has no column;
-  champion notes that do not read "Won the final X against Y" have none in any language), the page shown when the whole site fails
-  (`app/global-error.tsx`), the sign-in of the local preview, and words inside drawings that the drawing packages hold themselves.
+- **Archive notes and admin panels.** The four catalogues include the fixed archive texts in `messages/<language>/archive.json`.
+  The English text must match the stored note exactly. The seed checks cover all season, outage and unawarded-title rows.
+  New or corrected notes fall back to the supplied translation or the original text. Review French and Japanese before publication.
+  German remains unreviewed. The local preview sign-in and words inside drawings are supplied separately.
 
 ## Choices I was unsure of
 

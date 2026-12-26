@@ -56,7 +56,7 @@ function Cards({ view, g }: { view: BoardView; g: GroupView }) {
           <div key={h.id} className="hcard" title={say(m.title as PhraseKey)}>
             <span className="hl">{say(m.label as PhraseKey)}</span>
             <b className="hv">{showStat(m.kind, f.value, fmt)}</b>
-            {f.per != null ? <span className="hs">{say(m.per!.unit === "nine" ? "hero.perNine" : "hero.perGame", { n: f.per.toFixed(2) })}</span> : null}
+            {f.per != null ? <span className="hs">{say(m.per!.unit === "nine" ? "hero.perNine" : "hero.perGame", { n: fmt(f.per, 2) })}</span> : null}
             {pt ? <span className="hp">{pt}</span> : null}
             {finishes && finishes.led > 0 ? <span className="hr">{plural("hero.led", finishes.led)}</span>
               : finishes && finishes.top10 > 0 ? <span className="hr">{plural("hero.top10", finishes.top10)}</span> : null}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { type LiveScope, type MainLeague, estimate, estimateText, leaguesOf, sourceRow } from "@/lib/liveRequest";
@@ -18,11 +19,12 @@ export interface RefreshTarget {
 }
 
 /**
- * The dialog behind every "Refresh" button: the sources to read (one checkbox each, defaults ticked, forbidden ones greyed out with their terms), what
+ * The dialog behind every say("panel.refresh") button: the sources to read (one checkbox each, defaults ticked, forbidden ones greyed out with their terms), what
  * the request is expected to cost each source before the click, and the button. It sends one POST to /api/admin/live, which only records the request;
  * the runner next to DS1 does the fetching. Loaded when first opened, so visitors never download it.
  */
 export default function LiveRefreshDialog({ target, onQueued, onClose }: { target: RefreshTarget; onQueued: (id: number) => void; onClose: () => void }) {
+  const { say } = useSpeaker();
   const dialog = useRef<HTMLDialogElement>(null);
   const leagues = useMemo(() => (target.scope === "game" ? (target.league ? [target.league] : null) : leaguesOf(target.league, target.scope)), [target]);
   const [ticked, setTicked] = useState<string[]>(() => defaultSources(leagues));
@@ -41,7 +43,7 @@ export default function LiveRefreshDialog({ target, onQueued, onClose }: { targe
           body: JSON.stringify({ scope: target.scope, league: target.league, day: target.day, game: target.game, sources, settle: false }),
         });
       } catch {
-        throw new Error("The request did not go through. Try again.");
+        throw new Error(say("panel.requestFailed"));
       }
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: number; error?: string };
       if (!res.ok || !body.ok || typeof body.id !== "number") throw new Error(body.error ?? "The request was refused.");
@@ -69,16 +71,15 @@ export default function LiveRefreshDialog({ target, onQueued, onClose }: { targe
       <form className="cf-body" onSubmit={send}>
         <h2 id="live-refresh-title" className="cf-title">{target.title}</h2>
         <p>
-          Asks the runner next to DS1 to read the sources you tick and update the unofficial scores (it looks for requests once a minute). The permanent
-          record is not changed; the daily job settles it later.
+          {say("panel.refreshNote")}
         </p>
         <SourcePicker leagues={leagues} checked={ticked} onChange={setTicked} confirm={target.scope === "game" || target.scope === "day"} />
-        <p className="note">{estimateText(costs)}</p>
-        <p className="note">The NHL and CFL can only be as fresh as the Wikipedia edits. A confirm-only source is read only when you tick it under Confirm only (one game or one day): a manual request, nothing from it is saved.</p>
+        <p className="note">{estimateText(costs, say)}</p>
+        <p className="note">{say("panel.freshness")}</p>
         {refresh.error ? <p className="dr-alert" role="alert">{refresh.error.message}</p> : null}
         <div className="cf-actions">
-          <button type="button" className="signin-btn cf-cancel" onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="signin-btn cf-go" disabled={refresh.isPending || ticked.every((id) => sourceRow(id)?.confirmOnly)}>{refresh.isPending ? "Working…" : "Refresh"}</button>
+          <button type="button" className="signin-btn cf-cancel" onClick={() => dialog.current?.close()}>{say("panel.cancel")}</button>
+          <button type="submit" className="signin-btn cf-go" disabled={refresh.isPending || ticked.every((id) => sourceRow(id)?.confirmOnly)}>{refresh.isPending ? say("panel.working") : say("panel.refresh")}</button>
         </div>
       </form>
     </dialog>

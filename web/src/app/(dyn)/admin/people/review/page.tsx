@@ -1,3 +1,4 @@
+import type { Speaker } from "@/lib/i18n/i18n";
 import { DbChip } from "@/components/admin/DbChip";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,40 +18,44 @@ import { parseSort, type SortColumn, type SortRow } from "@/lib/sort";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "People to check", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("panel.reviewTitle"), robots: { index: false, follow: false } };
+}
 
+const leanText = (say: Speaker["say"], lean: ReviewPair["lean"]) => say(lean === "unknown" ? "panel.unknown" : lean === "possibly one person" ? "panel.possibly" : "panel.probably");
 const LEANS: ReviewPair["lean"][] = ["possibly one person", "unknown", "probably two people"];
-const COLUMNS: SortColumn[] = [
-  { key: "lean", label: "Looks like" },
-  { key: "a", label: "Record A" },
-  { key: "b", label: "Record B" },
-  { key: "why", label: "Why unsure" },
+const columns = (say: Speaker["say"]): SortColumn[] => [
+  { key: "lean", label: say("panel.looks") },
+  { key: "a", label: say("panel.recordA") },
+  { key: "b", label: say("panel.recordB") },
+  { key: "why", label: say("panel.uncertain") },
 ];
-const KEYS = COLUMNS.map((c) => c.key);
+const KEYS = ["lean", "a", "b", "why"];
 
 type Query = { lean?: string; q?: string; sort?: string };
 
-function years(s: ReviewSide): string {
-  if (s.from === null) return "no seasons";
+function years(say: Speaker["say"], s: ReviewSide): string {
+  if (s.from === null) return say("panel.noSeasons");
   return s.from === s.to || s.to === null ? String(s.from) : `${s.from}–${s.to}`;
 }
 
-function Side({ s }: { s: ReviewSide }) {
+function Side({ say, s }: { say: Speaker["say"]; s: ReviewSide }) {
   return (
     <div>
       <Link href={playerPath(s.league, s.id, s.name)}>{s.name}</Link> <span className="note">#{s.id}, {s.kind}, {s.league.toUpperCase()}</span>
-      <div className="note">{years(s)}{s.born ? `, born ${s.born}` : ""}</div>
+      <div className="note">{years(say, s)}{s.born ? ", " + say("panel.born", { year: s.born }) : ""}</div>
       {s.clubs ? <div className="note">{s.clubs}</div> : null}
       <div className="note">{s.sources}</div>
     </div>
   );
 }
 
-function rowOf(p: ReviewPair, i: number): SortRow {
+function rowOf(say: Speaker["say"], p: ReviewPair, i: number): SortRow {
   return {
     id: `${p.a.id}-${p.b.id}`,
     sort: { lean: LEANS.indexOf(p.lean), a: p.a.name.toLowerCase(), b: p.b.name.toLowerCase(), why: i },
-    cells: { lean: p.lean, a: <Side s={p.a} />, b: <Side s={p.b} />, why: <span className="note">{p.why}</span> },
+    cells: { lean: leanText(say, p.lean), a: <Side say={say} s={p.a} />, b: <Side say={say} s={p.b} />, why: <span className="note">{p.why}</span> },
   };
 }
 
@@ -80,10 +85,10 @@ export default async function AdminPeopleReviewPage({ searchParams }: { searchPa
         <h1>{say("peopleAdmin.reviewTitle")} <DbChip db="snapshot" /></h1>
         <p className="lede">{say("peopleAdmin.reviewLede")}</p>
         <nav className="tk-chips" aria-label={say("peopleAdmin.reviewFilter")}>
-          <Link prefetch={false} className={lean ? undefined : "on"} href={href({ lean: undefined })}>All <span>{PERSON_REVIEW.filter((p) => matches(p, true)).length}</span></Link>
+          <Link prefetch={false} className={lean ? undefined : "on"} href={href({ lean: undefined })}>{say("panel.all")} <span>{PERSON_REVIEW.filter((p) => matches(p, true)).length}</span></Link>
           {LEANS.map((l) => (
             <Link prefetch={false} key={l} className={lean === l ? "on" : undefined} href={href({ lean: l })}>
-              {l} <span>{PERSON_REVIEW.filter((p) => p.lean === l && matches(p, true)).length}</span>
+              {leanText(say, l)} <span>{PERSON_REVIEW.filter((p) => p.lean === l && matches(p, true)).length}</span>
             </Link>
           ))}
         </nav>
@@ -100,7 +105,7 @@ export default async function AdminPeopleReviewPage({ searchParams }: { searchPa
         {shown.length === 0 ? (
           <p className="note">{say("peopleAdmin.reviewNone")}</p>
         ) : (
-          <div className="scroll"><SortTable columns={COLUMNS} rows={shown.map(rowOf)} def="lean.asc" initial={sort} label={say("peopleAdmin.reviewTable")} /></div>
+          <div className="scroll"><SortTable columns={columns(say)} rows={shown.map((p, i) => rowOf(say, p, i))} def="lean.asc" initial={sort} label={say("peopleAdmin.reviewTable")} /></div>
         )}
       </section>
     </>

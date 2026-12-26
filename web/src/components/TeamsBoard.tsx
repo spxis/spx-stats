@@ -1,7 +1,6 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
-import { fmt3 } from "@/lib/format";
 import { ALL_LEAGUES, isMoreHockey, LEAGUES, LG } from "@/lib/leagues";
 import { listTitle, teamsFilters } from "@/lib/listTitle";
 import { formatSort, parseSort, sortRows, tableOf, type SortKey } from "@/lib/sort";
@@ -67,7 +66,7 @@ interface Props {
  */
 export function TeamsBoard({ wire, groups, countries, head }: Props) {
   const { teams, logos } = useMemo(() => unpackTeams(wire), [wire]);
-  const { say, fmt, plural } = useSpeaker();
+  const { say, fmt3, fmt, plural } = useSpeaker();
   const uid = useId();
   const snap = useSyncExternalStore(subscribe, snapshot, () => SPLIT);
   const [search, saved] = snap.split(SPLIT);

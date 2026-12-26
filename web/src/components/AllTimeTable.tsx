@@ -4,7 +4,6 @@ import Link from "@/components/Link";
 import { useMemo, useSyncExternalStore } from "react";
 import type { AllTimePhase } from "@/lib/allTime";
 import { allTimeRestPath, atPoints, atSort, shownAt, UNIT, lineAt, shareAt, type AtList, type AtRow } from "@/lib/allTimeLines";
-import { fmt3 } from "@/lib/format";
 import { seasonLabel } from "@/lib/leagues";
 import { tableOf, type SortKey } from "@/lib/sort";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -39,7 +38,7 @@ export interface AtFlags { showT: boolean; showO: boolean; maxShare: number }
 export function AllTimeTable({ lg, head, total, phase, active, initial, flags, full, hrefAll, label }: {
   lg: string; head: AtList; total: number; phase: AllTimePhase; active: boolean; initial?: SortKey[]; flags: AtFlags; full: boolean; hrefAll: string; label: string;
 }) {
-  const { say, fmt } = useSpeaker();
+  const { say, fmt3, fmt } = useSpeaker();
   const paths = usePaths();
   const more = useAllTime(allTimeRestPath(lg), head);
   const { showT, showO, maxShare } = flags;
@@ -95,7 +94,7 @@ export function AllTimeTable({ lg, head, total, phase, active, initial, flags, f
         ),
       },
     ], (t) => t.f, (t) => (t.on ? undefined : "gone"));
-  }, [rows, say, fmt, paths, lg, phase, showT, showO, maxShare, unit]);
+  }, [rows, say, fmt, fmt3, paths, lg, phase, showT, showO, maxShare, unit]);
   return (
     <SortTable {...table} def="w.desc" initial={initial} label={label}
       partial={full ? undefined : { total, loaded: more.state === "done" || rows.length >= total, state: more.state, load: more.load, href: hrefAll }} />

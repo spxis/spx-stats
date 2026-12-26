@@ -29,7 +29,7 @@ function Donut({ title, sub, parts, centre, fmtValue, aria }: { title: string; s
   const under = parts.find((p) => p.key === live.key);
   const slice = arc<PieArcDatum<Part>>().innerRadius(R.inner).outerRadius(R.outer).padAngle(parts.length > 1 ? 0.014 : 0).cornerRadius(2);
   const slices = pie<Part>().sort(null).value((p) => p.value)(parts);
-  const pct = (v: number) => `${(v / total * 100).toFixed(v / total < 0.1 ? 1 : 0)}%`;
+  const pct = (v: number) => `${fmt(v / total * 100, v / total < 0.1 ? 1 : 0)}%`;
   return (
     <div className="donutbox pdonut">
       <h3>{title}</h3>
@@ -57,7 +57,7 @@ function Donut({ title, sub, parts, centre, fmtValue, aria }: { title: string; s
             })}
           </g>
           <DonutCentre rest={{ big: centre.big, sub: centre.small }} item={under ? { label: under.label, n: under.value } : null} total={total} fmtValue={fmtValue}
-            pct={(v) => `${(v * 100).toFixed(v < 0.1 ? 1 : 0)}%`} y={102} />
+            pct={(v) => `${fmt(v * 100, v < 0.1 ? 1 : 0)}%`} y={102} />
         </svg>
         {card.element}
       </div>

@@ -5,11 +5,11 @@ import { useSpeaker } from "./i18n/LocaleProvider";
 import { TipLines, useTooltip } from "./Tooltip";
 import { useChartWidth } from "./useChartWidth";
 
-const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 /** Home and road records as two stacked bars of wins, ties and losses (an overtime loss is a loss here). */
 export function SplitBars({ games }: { games: TeamGame[] }) {
   const { say, fmt } = useSpeaker();
+  const pct1 = (v: number) => `${fmt(v * 100, 1)}%`;
   const [ref, W] = useChartWidth(300, 220);
   const tip = useTooltip(ref);
   const rows = (["Home", "Away"] as const).map((loc) => {
@@ -34,7 +34,7 @@ export function SplitBars({ games }: { games: TeamGame[] }) {
                 return (
                   <g key={k}>
                     <rect className={`seg-${k} bar-wide`} x={at} y={0} width={wpx} height={bh} rx={2} style={{ transformOrigin: `${at}px 0px` }}
-                      onMouseMove={(ev) => tip.show(ev, <TipLines title={`${r.label} ${name.toLowerCase()}`} lines={[say("donut.tip", { n: fmt(n), total: fmt(tot), pct: pct1(n / tot) })]} />)}
+                      onMouseMove={(ev) => tip.show(ev, <TipLines title={`${r.label} ${name.toLowerCase()}`} lines={[say("donut.tip", { n: fmt(n), total: tot, pct: pct1(n / tot) })]} />)}
                       onMouseLeave={tip.hide} />
                     {wpx > 22 ? (
                       <text x={at + wpx / 2} y={bh / 2 + 4} textAnchor="middle" style={{ fill: k === "t" ? "var(--ink)" : "var(--paper)", fontWeight: 600, pointerEvents: "none" }}>{n}</text>

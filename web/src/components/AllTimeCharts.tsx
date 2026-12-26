@@ -2,7 +2,6 @@
 
 import { max, scaleLinear } from "d3";
 import { useRouter } from "@/i18n/navigation";
-import { fmt3 } from "@/lib/format";
 import { seasonLabel } from "@/lib/leagues";
 import { useSpeaker } from "./i18n/LocaleProvider";
 import { teamVars } from "./RankBars";
@@ -33,7 +32,7 @@ const taken = (boxes: { x0: number; x1: number; y0: number; y1: number }[], b: {
 /** Wins against losses, a dot a franchise: above the dashed line it has won more than it has lost; bigger dots have more titles. */
 export function WinLossScatter({ teams }: { teams: ChartTeam[] }) {
   const router = useRouter();
-  const { say, fmt, plural } = useSpeaker();
+  const { say, fmt3, fmt, plural } = useSpeaker();
   const [ref, W] = useChartWidth(560, 300);
   const tip = useTooltip(ref);
   const list = teams.filter((t) => t.w + t.l + t.otl > 0);
@@ -94,7 +93,7 @@ const cellFill = (s: number) => (s >= 0.5
 export function SeasonGrid({ lg, teams, first, last }: { lg: string; teams: ChartTeam[]; first: number; last: number }) {
   const router = useRouter();
   const paths = usePaths();
-  const { say, plural } = useSpeaker();
+  const { say, fmt3, plural } = useSpeaker();
   const [ref, W] = useChartWidth(1180, 620);
   const tip = useTooltip(ref);
   const rows = [...teams].filter((t) => t.grid.length).sort((a, b) => a.grid[0][0] - b.grid[0][0] || a.name.localeCompare(b.name));

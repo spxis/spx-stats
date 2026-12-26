@@ -924,7 +924,7 @@ export function releaseDay(r: SiteRelease): Date {
 }
 
 /** Newest versions the /releases page sends; the rest are on /releases/older (about 300 KB of HTML is the page budget). */
-export const SITE_RELEASE_HEAD = 60;
+export const SITE_RELEASE_HEAD = 125;
 
 export function siteReleaseHead(): readonly SiteRelease[] {
   return SITE_RELEASES.slice(0, SITE_RELEASE_HEAD);

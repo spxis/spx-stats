@@ -49,7 +49,7 @@
   },
   "bars": {
     "aria": "Games and results per season",
-    "tip": "{games} games, {finals} with a result",
+    "tip": "{games, plural, =1 {# game} other {# games}}, {finals} with a result",
     "leagueAvg": "League average: {n}",
     "rank": "League rank: {rank}",
     "title": "Won the title",
@@ -565,7 +565,7 @@
     "oneSeason": "1 season",
     "hrHead": "Home runs",
     "hrAria": "Home runs of {name} by zone of the field: {n} in all",
-    "hrLine": "{n} home runs. By direction, left to right: {left} left, {leftCentre} left-centre, {centre} centre, {rightCentre} right-centre, {right} right.",
+    "hrLine": "{n, plural, =1 {# home run} other {# home runs}}. By direction, left to right: {left} left, {leftCentre} left-centre, {centre} centre, {rightCentre} right-centre, {right} right.",
     "hrNone": "No home runs with a hit location in these seasons.",
     "hrNote": "A disc is a zone of the outfield, set past the fence along its direction (deeper zones lie further out); its area follows the number of home runs. Retrosheet's hit locations carry no distances, and the distances the trackers publish are not ours to use, so the chart shows direction and depth zone, not feet.",
     "dirHead": "Direction",

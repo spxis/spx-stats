@@ -1,7 +1,8 @@
 "use client";
 
+import { useSpeaker } from "@/components/i18n/LocaleProvider";
 import type { ChangeEvent } from "react";
-import { sourceChoices, whyGreyed, covers } from "@/lib/liveRequest";
+import { sourceChoices, covers } from "@/lib/liveRequest";
 
 /**
  * The sources an admin can read scores from, one checkbox each: the ones with a score parser and a green or grey registry tier are ticked or not as
@@ -18,6 +19,7 @@ export function SourcePicker({ leagues = null, checked, onChange, name = "source
   name?: string;
   confirm?: boolean;
 }) {
+  const { say } = useSpeaker();
   const { tickable, confirmable, greyed } = sourceChoices();
   const reads = (id: string) => {
     const s = tickable.find((x) => x.id === id);
@@ -29,7 +31,7 @@ export function SourcePicker({ leagues = null, checked, onChange, name = "source
   };
   return (
     <fieldset className="src-pick">
-      <legend>Sources to read</legend>
+      <legend>{say("panel.sources")}</legend>
       {tickable.map((s) => {
         const ok = reads(s.id);
         return (
@@ -39,13 +41,13 @@ export function SourcePicker({ leagues = null, checked, onChange, name = "source
               {...(checked ? { checked: ok && checked.includes(s.id), onChange: (e: ChangeEvent<HTMLInputElement>) => toggle(s.id, e.target.checked) } : { defaultChecked: ok && s.default })}
             />{" "}
             <span>{s.name}</span>
-            <small className="note"> {s.spacing ? `${s.spacing} s between requests` : null}{s.leagues.length ? `${s.spacing ? ", " : ""}reads ${s.leagues.map((l) => l.toUpperCase()).join(", ")}` : null}{ok ? "" : ", not for this request"}</small>
+            <small className="note"> {[s.spacing && say("panel.spacing", { seconds: s.spacing }), s.leagues.length && say("panel.reads", { leagues: s.leagues.map((l) => l.toUpperCase()).join(", ") }), !ok && say("panel.excluded")].filter(Boolean).join(", ")}</small>
           </label>
         );
       })}
       {confirm && confirmable.length > 0 ? (
         <div className="src-confirm" data-testid="confirm-sources">
-          <p className="note">Confirm only: a manual request, nothing is saved. The answer is compared with the scores above in memory and thrown away; only agrees, differs or unavailable is kept.</p>
+          <p className="note">{say("panel.confirmNote")}</p>
           {confirmable.map((s) => {
             const ok = leagues === null || leagues.some((l) => covers(s, l));
             return (
@@ -55,19 +57,19 @@ export function SourcePicker({ leagues = null, checked, onChange, name = "source
                   {...(checked ? { checked: ok && checked.includes(s.id), onChange: (e: ChangeEvent<HTMLInputElement>) => toggle(s.id, e.target.checked) } : { defaultChecked: false })}
                 />{" "}
                 <span>{s.name}</span>
-                <small className="note"> confirm only{s.spacing ? `, ${s.spacing} s between requests` : ""}{ok ? "" : ", not for this request"}</small>
+                <small className="note"> {[say("panel.confirmOnly"), s.spacing && say("panel.spacing", { seconds: s.spacing }), !ok && say("panel.excluded")].filter(Boolean).join(", ")}</small>
               </label>
             );
           })}
         </div>
       ) : null}
       <details className="src-greyed">
-        <summary>Not available ({greyed.length})</summary>
+        <summary>{say("panel.unavailable", { count: greyed.length })}</summary>
         <ul>
           {greyed.map((s) => (
             <li key={s.id} className="src-off">
               <label><input type="checkbox" disabled /> <span>{s.name}</span></label>
-              <small className="note"> {s.tier === "red-confirm" ? "confirm-only" : s.tier === "red" ? "not allowed" : s.tier}. {whyGreyed(s)}</small>
+              <small className="note"> {s.tier === "red-confirm" ? say("panel.confirmOnly") : s.tier === "red" ? say("panel.notAllowed") : s.tier}. {s.tier === "red" || s.tier === "red-confirm" ? s.reason : s.notes || say("panel.noParser")}</small>
             </li>
           ))}
         </ul>

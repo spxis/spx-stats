@@ -2,7 +2,7 @@ import Link from "@/components/Link";
 import { TeamLogo } from "@/components/TeamLogo";
 import type { StandingRow } from "@/lib/api/types";
 import { logoFor, type BrandMap } from "@/lib/brand";
-import { atUtc, fmt3 } from "@/lib/format";
+import { atUtc } from "@/lib/format";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import type { GameTuple } from "@/lib/season";
 import { bestSide, longestOfSeason } from "@/lib/seasonBoxes";
@@ -31,7 +31,7 @@ interface Card {
 export async function SeasonStreaks({ year, games, standings, champion, brands, href }: {
   year: number; games: GameTuple[]; standings: StandingRow[]; champion: boolean; brands: BrandMap; href: (franchise: number) => string;
 }) {
-  const { say, fmt, dt } = await currentSpeaker();
+  const { say, fmt3, fmt, dt } = await currentSpeaker();
   const open = regularSeasonOpen(games.map((g) => ({ regular: g[5] === "r", scheduled: g[6] === "s" })), champion);
   const countsOtl = standings.some((r) => r.otl != null);
   const results = resultsByTeam(playedGames(games), countsOtl);

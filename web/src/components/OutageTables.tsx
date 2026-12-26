@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import Link from "@/components/Link";
-import { fmt3 } from "@/lib/format";
 import type { OutageClubLine, OutageCoachLine, OutagePerson, OutagePersonLine, OutageRosterLine } from "@/lib/outageLines";
 import { tableOf, type ColumnSpec } from "@/lib/sort";
 import { useSpeaker } from "./i18n/LocaleProvider";
@@ -12,7 +11,6 @@ import { usePaths } from "./SlugProvider";
 import "./outage.css";
 
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±");
-const share = (n: number) => fmt3(Math.abs(n)).replace(/^0/, "");
 const rec = (w: number, l: number, t: number, otl: number) => `${w}-${l}${t ? `-${t}` : ""}${otl ? `-${otl}` : ""}`;
 
 /**
@@ -22,7 +20,7 @@ const rec = (w: number, l: number, t: number, otl: number) => `${w}-${l}${t ? `-
 export function OutageClubsTable({ lg, lines, sideB, sideA, points: [ptsB, ptsA], metric }: {
   lg: string; lines: OutageClubLine[]; sideB: { year: number; label: string }; sideA: { year: number; label: string }; points: [boolean, boolean]; metric: string;
 }) {
-  const { say } = useSpeaker();
+  const { say, fmt3 } = useSpeaker();
   const paths = usePaths();
   const nameOf = useOutageNames();
   const table = useMemo(() => {
@@ -35,10 +33,10 @@ export function OutageClubsTable({ lg, lines, sideB, sideA, points: [ptsB, ptsA]
       { key: "reca", label: say("col.record"), title: sideA.label, get: (l) => l[3]?.[1] ?? null, cell: (l) => (l[3] ? <Link href={paths.teamSeason(lg, l[0], sideA.year)} prefetch={false}>{rec(l[3][2], l[3][3], l[3][4], l[3][5])}</Link> : "") },
       ...(ptsA ? [{ key: "ptsa", label: say("col.pts"), title: sideA.label, num: true, get: (l: OutageClubLine) => l[3]?.[6] ?? null } as ColumnSpec<OutageClubLine>] : []),
       { key: "places", label: say("outage.colPlaces"), num: true, title: say("outage.colPlacesTitle"), get: (l) => l[4], cell: (l) => (l[4] == null ? "" : <span className={l[4] > 0 ? "up" : l[4] < 0 ? "down" : undefined}>{sign(l[4])}{Math.abs(l[4])}</span>) },
-      { key: "chg", label: say("outage.colChange", { metric }), num: true, get: (l) => l[5], cell: (l) => (l[5] == null ? "" : <span className={l[5] > 0.005 ? "up" : l[5] < -0.005 ? "down" : undefined}>{sign(l[5])}{share(l[5])}</span>) },
+      { key: "chg", label: say("outage.colChange", { metric }), num: true, get: (l) => l[5], cell: (l) => (l[5] == null ? "" : <span className={l[5] > 0.005 ? "up" : l[5] < -0.005 ? "down" : undefined}>{sign(l[5])}{fmt3(Math.abs(l[5]))}</span>) },
     ];
     return tableOf(lines, cols, (l) => l[0]);
-  }, [lines, say, paths, lg, sideB, sideA, ptsB, ptsA, metric, nameOf]);
+  }, [lines, say, fmt3, paths, lg, sideB, sideA, ptsB, ptsA, metric, nameOf]);
   return <SortTable {...table} param="sort_clubs" def="ra.asc" />;
 }
 

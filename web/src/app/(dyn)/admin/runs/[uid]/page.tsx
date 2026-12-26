@@ -15,7 +15,10 @@ import { tursoConfigured } from "@/lib/turso/client";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Run", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("panel.run"), robots: { index: false, follow: false } };
+}
 
 const MAX_DETAIL = 20_000;
 const pretty = (v: unknown): string => {

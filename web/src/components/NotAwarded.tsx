@@ -1,3 +1,4 @@
+import { archiveNote } from "@/lib/archiveNotes";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import type { TitleNotAwardedRow } from "@/lib/api/types";
 
@@ -8,13 +9,13 @@ import type { TitleNotAwardedRow } from "@/lib/api/types";
  */
 export async function NotAwarded({ row }: { row: TitleNotAwardedRow }) {
   const { say, locale } = await currentSpeaker();
-  const translated = locale === "fr" ? row.reason_fr : locale === "ja" ? row.reason_ja : null;
+  const text = archiveNote({ say, locale }, row.reason_en, row.reason_fr, row.reason_ja);
   return (
     <section className="banner">
       <span className="cup">{row.award}</span>
       <span className="who">{say("season.notAwarded")}</span>
       <span className="how">
-        <span lang={translated || locale === "en" ? undefined : "en"}>{translated ?? row.reason_en}</span>
+        <span lang={text === row.reason_en ? "en" : undefined}>{text}</span>
         <span className="note">
           {" "}{say("outage.credit")}
           {row.source_url ? <>{" "}<a href={row.source_url} rel="noopener noreferrer">{say("sched.source")}</a></> : null}

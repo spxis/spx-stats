@@ -18,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   let answer = historyDay(league, day, locale);
   if (answer && locale !== "en") {
     const { say } = speaker(locale as Locale);
-    answer = { ...answer, facts: answer.facts.map((f) => ({ ...f, t: factWords(f, say) ?? f.t })) };
+    answer = { ...answer, facts: answer.facts.map((f) => ({ ...f, t: factWords(f, say, locale as Locale) ?? f.t })) };
   }
   return new Response(JSON.stringify({ day: answer }), { headers: JSON_HEADERS });
 }

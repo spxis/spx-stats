@@ -1,3 +1,4 @@
+import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { DbChip } from "@/components/admin/DbChip";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -13,12 +14,14 @@ import { LogoSheet } from "./LogoSheet";
  * Logo approvals, for an admin: a top line says how many logo fits wait for approval (db/seed/logo_fit.csv, api.logo_fit, status proposed),
  * tabs split them by status, and each logo is a card drawn large on a light and a dark page, plain and with its fit. Proposed fits are drawn
  * here and nowhere else; only approved ones reach the public pages. Admin is checked on the server for every request and anyone else gets a 404.
- * English only.
  */
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Logo approvals", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("panel.logoTitle"), robots: { index: false, follow: false } };
+}
 
 const LEAGUES = ["nhl", "nba", "mlb", "nfl", "cfl"];
 const SHOW = ["proposed", "approved", "rejected", "plain", "all"] as const;
@@ -30,6 +33,7 @@ const nameRow = z.object({ league: z.string(), franchise_id: z.number(), name: z
 
 export default async function AdminLogosPage({ searchParams }: { searchParams: Promise<Query> }) {
   await requireAdmin();
+  const { say } = await currentSpeaker();
   const query = await searchParams;
   const [brands, fits, names] = await Promise.all([
     getBrands(),
@@ -58,36 +62,34 @@ export default async function AdminLogosPage({ searchParams }: { searchParams: P
     const qs = params.toString();
     return qs ? `/admin/logos?${qs}` : "/admin/logos";
   };
-  const TAB_LABEL: Record<Show, string> = { proposed: "Waiting for you", approved: "Approved", rejected: "Rejected", plain: "No fit yet", all: "All" };
+  const TAB_LABEL: Record<Show, string> = { proposed: say("panel.waitingYou"), approved: say("panel.approved"), rejected: say("panel.rejected"), plain: say("panel.noFit"), all: say("panel.all") };
 
   return (
     <>
       <section className="head fade">
-        <h1>Logo approvals <DbChip db="production" /></h1>
+        <h1>{say("panel.logoTitle")} <DbChip db="production" /></h1>
         <div className={`lc-banner ${waiting ? "lc-banner-wait" : "lc-banner-ok"}`} role="status">
           <div>
-            <b>{waiting ? `${waiting} logo${waiting === 1 ? "" : "s"} waiting for your approval` : "Nothing is waiting for your approval"}</b>
-            <p>{waiting ? "Look at each card below and say yes or no." : "Every proposed logo fit has been decided."}</p>
+            <b>{waiting ? say("panel.logoWaiting", { count: waiting }) : say("panel.logoNone")}</b>
+            <p>{waiting ? say("panel.logoCheck") : say("panel.logoDone")}</p>
           </div>
-          {waiting && show !== "proposed" ? <Link prefetch={false} className="signin-btn lc-jump" href={href({ show: "proposed", page: undefined })}>Show them</Link> : null}
+          {waiting && show !== "proposed" ? <Link prefetch={false} className="signin-btn lc-jump" href={href({ show: "proposed", page: undefined })}>{say("panel.showLogos")}</Link> : null}
         </div>
         <details className="lc-help">
-          <summary>How approving works</summary>
+          <summary>{say("panel.how")}</summary>
           <p>
-            Each card shows the logo large on a light and a dark page. The first row is how the site draws it now; the second row is the proposed fit. If the second row looks better, tell an agent
-            &ldquo;approve the (team) logo&rdquo;; if not, &ldquo;reject (team)&rdquo;. For many at once: &ldquo;approve all waiting NHL logos&rdquo;. The agent changes the <code>status</code> column in{" "}
-            <code>db/seed/logo_fit.csv</code>; approved fits go live after the next data release. This page cannot change anything itself.
+            {say("panel.logoHelp")}
           </p>
         </details>
-        <nav className="tk-chips lc-tabs" aria-label="Tabs">
+        <nav className="tk-chips lc-tabs" aria-label={say("panel.tabs")}>
           {SHOW.map((s) => (
             <Link prefetch={false} key={s} className={show === s ? "on" : undefined} href={href({ show: s, page: undefined })}>
               {TAB_LABEL[s]} <span>{all.filter((l) => (!league || l.league === league) && inTab(l, s)).length}</span>
             </Link>
           ))}
         </nav>
-        <nav className="tk-chips lc-tabs" aria-label="Filter by league">
-          <Link prefetch={false} className={league ? undefined : "on"} href={href({ league: undefined, page: undefined })}>All leagues</Link>
+        <nav className="tk-chips lc-tabs" aria-label={say("panel.leagueFilter")}>
+          <Link prefetch={false} className={league ? undefined : "on"} href={href({ league: undefined, page: undefined })}>{say("panel.allLeagues")}</Link>
           {LEAGUES.map((l) => (
             <Link prefetch={false} key={l} className={league === l ? "on" : undefined} href={href({ league: l, page: undefined })}>{l.toUpperCase()}</Link>
           ))}
@@ -95,26 +97,26 @@ export default async function AdminLogosPage({ searchParams }: { searchParams: P
         <form className="tk-filters" method="get" action="/admin/logos">
           {league ? <input type="hidden" name="league" value={league} /> : null}
           <input type="hidden" name="show" value={show} />
-          <input type="search" name="q" defaultValue={text} placeholder="Search a team" aria-label="Search logos" />
-          <button type="submit" className="signin-btn">Search</button>
-          {league || text ? <Link prefetch={false} href={href({ league: undefined, q: undefined, page: undefined })}>Clear</Link> : null}
+          <input type="search" name="q" defaultValue={text} placeholder={say("panel.searchTeam")} aria-label={say("panel.searchLogos")} />
+          <button type="submit" className="signin-btn">{say("panel.search")}</button>
+          {league || text ? <Link prefetch={false} href={href({ league: undefined, q: undefined, page: undefined })}>{say("panel.clear")}</Link> : null}
         </form>
-        {fits.length === 0 ? <p className="note">No fit data is loaded yet (api.logo_fit is empty or missing).</p> : null}
+        {fits.length === 0 ? <p className="note">{say("panel.noFits")}</p> : null}
       </section>
       <section className="section">
-        {shown.length === 0 ? <p className="note">No logos in this tab.</p> : <LogoSheet logos={shown} />}
+        {shown.length === 0 ? <p className="note">{say("panel.noLogos")}</p> : <LogoSheet say={say} logos={shown} />}
         {pages > 1 ? (
-          <nav className="lc-pager" aria-label="Pages">
-            {page > 1 ? <Link prefetch={false} href={href({ page: String(page - 1) })}>&larr; Previous</Link> : null}
-            <span>Page {page} of {pages} ({list.length} logos)</span>
-            {page < pages ? <Link prefetch={false} href={href({ page: String(page + 1) })}>Next &rarr;</Link> : null}
+          <nav className="lc-pager" aria-label={say("panel.pages")}>
+            {page > 1 ? <Link prefetch={false} href={href({ page: String(page - 1) })}>{say("panel.previous")}</Link> : null}
+            <span>{say("panel.logoPage", { page, pages, count: list.length })}</span>
+            {page < pages ? <Link prefetch={false} href={href({ page: String(page + 1) })}>{say("panel.next")}</Link> : null}
           </nav>
         ) : null}
       </section>
       <section className="section">
         <details className="lc-help">
-          <summary>Shield container (preview, not on the public site)</summary>
-          <BrandShieldExamples labels={{ logoTeam: "Logo, team colours", abbrTeam: "Abbreviation, team colours", logoNavy: "Logo, SPXN navy", abbrNavy: "Abbreviation, SPXN navy, league in the band" }} />
+          <summary>{say("panel.shield")}</summary>
+          <BrandShieldExamples labels={{ logoTeam: say("panel.logoTeam"), abbrTeam: say("panel.abbrTeam"), logoNavy: say("panel.logoNavy"), abbrNavy: say("panel.abbrNavy") }} />
         </details>
       </section>
     </>

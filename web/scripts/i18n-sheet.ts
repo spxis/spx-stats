@@ -68,7 +68,7 @@ export function scopedKeys(): { found: Found[]; unreadable: string[] } {
 }
 
 export function placeholders(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as string))].sort();
+  return [...new Set([...text.matchAll(/(?<!\b(?:one|other) )\{(\w+)(?:\}|,\s*plural,)/g)].map((m) => m[1] as string))].sort();
 }
 
 const english = PHRASES as Readonly<Record<string, string>>;

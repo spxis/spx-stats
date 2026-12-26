@@ -1,6 +1,5 @@
 import type { AllTimePhase } from "./allTime.ts";
 import { lineAt, seasonsAt, shareAt, shownAt, type AtRow } from "./allTimeLines.ts";
-import { fmt3 } from "./format.ts";
 import { seasonLabel } from "./leagues.ts";
 import type { TeamPaths } from "./slug.ts";
 
@@ -31,7 +30,7 @@ export interface BarCtx {
   phase: AllTimePhase;
   active: boolean;
   paths: TeamPaths;
-  fmt: (n: number) => string;
+  fmt: (n: number, digits?: number) => string;
   plural: (key: "count.seasons", n: number) => string;
 }
 
@@ -52,7 +51,7 @@ export function barRows(kind: BarKind, rows: readonly AtRow[], phase: AllTimePha
 
 export function barItem(kind: BarKind, t: AtRow, c: BarCtx): BarItem {
   const base = { key: t.f, name: t.name, abbr: t.ab, href: c.paths.team(c.lg, t.f), logo: t.logo, tl: t.tl ?? null, td: t.td ?? null, gone: !t.on };
-  if (kind === "share") return { ...base, value: shareAt(t, c.phase)!, text: fmt3(shareAt(t, c.phase)!), tip: `${t.name}: ${recText(lineAt(t, c.phase))}` };
+  if (kind === "share") return { ...base, value: shareAt(t, c.phase)!, text: c.fmt(shareAt(t, c.phase)!, 3), tip: `${t.name}: ${recText(lineAt(t, c.phase))}` };
   if (kind === "titles") return { ...base, value: t.ti!.length, text: c.fmt(t.ti!.length), tip: `${t.name}: ${t.ti!.map((y) => seasonLabel(c.lg, y)).join(", ")}` };
   return { ...base, value: t.po, text: c.fmt(t.po), tip: `${t.name}: ${c.plural("count.seasons", t.po)}` };
 }

@@ -123,7 +123,7 @@
   },
   "heatmap": {
     "aria": "Anteil der Spiele mit Ergebnis, nach Liga und Saison",
-    "share": "{finals} von {games} Hauptrundenspielen mit Ergebnis",
+    "share": "{finals} von {games, plural, =1 {# Hauptrundenspiel} other {# Hauptrundenspielen}} mit Ergebnis",
     "none": "Noch keine Spiele ausgetragen"
   },
   "history": {
@@ -201,7 +201,7 @@
     "none": "Für dieses Team gibt es noch keine Punktezahlen.",
     "aria": "Erzielte minus kassierte Punkte pro Spiel, nach Saison",
     "perGame": "{value} pro Spiel",
-    "detail": "{pf} erzielt, {pa} kassiert in {gp} Spielen"
+    "detail": "{pf} erzielt, {pa} kassiert in {gp, plural, =1 {# Spiele} other {# Spielen}}"
   },
   "rank": {
     "one": "{n}.",
@@ -233,7 +233,7 @@
     "vs": "{res} {mine}–{theirs} gegen {opp}",
     "at": "{res} {mine}–{theirs} bei {opp}",
     "record": "Bilanz {rec}",
-    "over": "{diff} Spiele über .500 · Siegquote {share}"
+    "over": "{diff, plural, =1 {{diff} Spiel} other {{diff} Spiele}} über 0,500 · Siegquote {share}"
   },
   "split": {
     "home": "Heim",
@@ -360,7 +360,7 @@
   },
   "donut": {
     "share": "Siegquote",
-    "tip": "{n} von {total} Spielen ({pct})",
+    "tip": "{n} von {total, plural, =1 {# Spiele} other {# Spielen}} ({pct})",
     "centreOf": "von {total} · {pct}"
   },
   "verdict": {
@@ -391,7 +391,7 @@
     "leagueNote": "{n} Heimspielstätten der {league}, {season}. Ein Punkt zeigt Team und Spielstätte.",
     "historyNote": "{n} Heimspielstätten dieses Teams mit den Nutzungsjahren.",
     "wikipedia": "Wikipedia",
-    "seats": "{n} Plätze",
+    "seats": "{n, plural, =1 {# Platz} other {# Plätze}}",
     "opened": "eröffnet {year}",
     "roofRetractable": "verschließbares Dach",
     "roofDome": "Kuppeldach",

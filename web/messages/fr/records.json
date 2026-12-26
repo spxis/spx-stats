@@ -29,7 +29,7 @@
     "latest": "Dernier champion",
     "final": "Dernier champion",
     "turnHint": "Faites glisser ou utilisez les flèches pour faire tourner le trophée. La barre d’espace lance ou arrête la rotation.",
-    "mostTitles": "Plus grand nombre de titres : {team}, {count}"
+    "mostTitles": "Plus grand nombre de titres : {team}, {count}"
   },
   "trophies": {
     "title": "Trophées",
@@ -86,8 +86,8 @@
   "allTime": {
     "title": "Dossier historique",
     "metaTitle": "Dossier historique de la {league}",
-    "metaDesc": "Chaque concession de la {league} selon son dossier historique : matchs, victoires et défaites, pourcentage de victoires, pointage, championnats et présences en séries, avec graphiques.",
-    "lede": "{franchises} sur {seasons} ({first} à {last}) : victoires, défaites, pointage, titres et participations aux séries de chaque club, sous son nom le plus récent.",
+    "metaDesc": "Chaque concession de la {league} selon son dossier historique : matchs, victoires et défaites, pourcentage de victoires, pointage, championnats et présences en séries, avec graphiques.",
+    "lede": "{franchises} sur {seasons} ({first} à {last}) : victoires, défaites, pointage, titres et participations aux séries de chaque club, sous son nom le plus récent.",
     "link": "Dossier historique de chaque concession",
     "view": {
       "aria": "Vue du dossier historique",
@@ -102,11 +102,11 @@
     "present": "aujourd’hui",
     "defunct": "Disparue",
     "spark": {
-      "aria": "{team} : pourcentage de victoires par saison"
+      "aria": "{team} : pourcentage de victoires par saison"
     },
     "showAll": "Tout afficher ({count})",
     "note": {
-      "r": "Saison régulière seulement : les matchs éliminatoires ne sont pas dans ces totaux.",
+      "r": "Saison régulière seulement : les matchs éliminatoires ne sont pas dans ces totaux.",
       "p": "Matchs éliminatoires seulement, d’après les matchs connus; une concession qui n’en a jamais joué est omise. Les saisons, la meilleure et la pire saison restent des chiffres de saison régulière.",
       "all": "Saison régulière et séries éliminatoires additionnées. Les saisons, la meilleure et la pire saison restent des chiffres de saison régulière.",
       "common": "Le pourcentage de victoires compte un match nul comme une demi-victoire et une défaite en prolongation comme une défaite. Une concession occupe une seule ligne, même si elle a déménagé ou changé de nom. La meilleure et la pire saison sont celles dont le pourcentage est le plus haut et le plus bas, parmi les saisons où le club a joué au moins la moitié du calendrier le plus long de la ligue cette année-là."
@@ -121,11 +121,11 @@
       "titles": "Le plus de championnats",
       "wins": "Le plus de victoires",
       "playoffs": "Le plus de présences en séries",
-      "last": "Dernier : {season}"
+      "last": "Dernier : {season}"
     },
     "chart": {
       "share": "Pourcentage de victoires",
-      "shareNote": "Concessions d’au moins {n} saisons, les meilleures d’abord. Les barres partent de .500 : à droite, le club a plus gagné que perdu.",
+      "shareNote": "Concessions d’au moins {n} saisons, les meilleures d’abord. Les barres partent de 0,500 : à droite, le club a plus gagné que perdu.",
       "titles": "Titres de champion",
       "titlesNote": "Chaque concession titrée, la plus titrée d’abord. Survolez une barre pour voir les saisons.",
       "playoffs": "Présences en séries",
@@ -147,21 +147,21 @@
     "legend": {
       "active": "Active",
       "defunct": "Disparue",
-      "above": "Au-dessus de .500",
-      "even": ".500",
-      "below": "Sous .500",
+      "above": "Au-dessus de 0,500",
+      "even": "0,500",
+      "below": "Sous 0,500",
       "title": "Championnat"
     },
     "tip": {
       "years": "Première et dernière saison (l’année où elle commence)",
-      "share": "Pourcentage de victoires : victoires plus la moitié des nuls, sur tous les matchs décidés",
+      "share": "Pourcentage de victoires : victoires plus la moitié des nuls, sur tous les matchs décidés",
       "pf": "{unit} pour",
       "pa": "{unit} contre",
       "diff": "{unit} pour moins contre",
       "playoffs": "Saisons où le club a joué un match de séries",
       "best": "Plus haut pourcentage de victoires sur une saison, et ce pourcentage",
       "worst": "Plus bas pourcentage de victoires sur une saison, et ce pourcentage",
-      "trend": "Pourcentage de victoires saison par saison, de la plus ancienne à la plus récente; la ligne pointillée est .500. Le tri suit les dix dernières saisons."
+      "trend": "Pourcentage de victoires saison par saison, de la plus ancienne à la plus récente; la ligne pointillée est 0,500. Le tri suit les dix dernières saisons."
     }
   },
   "h2h": {
@@ -170,9 +170,9 @@
     "linkTitle": "Tous les matchs entre ces deux équipes, cette saison et toutes saisons confondues",
     "eyebrow": "Face-à-face",
     "title": "{a} c. {b}",
-    "metaTitle": "{a} c. {b} : face-à-face en {league}",
+    "metaTitle": "{a} c. {b} : face-à-face en {league}",
     "metaNever": "{a} et {b} ne se sont jamais affrontés dans les matchs au dossier.",
-    "metaDesc": "{a} contre {b}, {games} de {first} à {last} ({x} victoires à {y}) : le dossier saison par saison, un graphique de l’avance et tous les matchs.",
+    "metaDesc": "{a} contre {b}, {games} de {first} à {last} ({x} victoires à {y}) : le dossier saison par saison, un graphique de l’avance et tous les matchs.",
     "never": "{a} et {b} ne se sont jamais affrontés dans les archives.",
     "neverNote": "Aucun match de saison régulière ou de séries entre ces deux concessions n’est au dossier.",
     "ledeAll": "{games} entre les deux concessions, de {first} à {last}. Une équipe renommée reste la même ; chaque match indique le nom porté cette saison-là.",
@@ -216,7 +216,7 @@
     "locHome": "{team} à domicile",
     "locRoad": "{team} à l’extérieur",
     "level": "Égalité",
-    "leads": "{team} mène",
+    "leads": "{team} mènent",
     "noteTies": "{games}, dont {ties} nul(s)",
     "tie": "Nul",
     "side": {
@@ -253,7 +253,7 @@
     },
     "tip": {
       "level": "Égalité",
-      "lead": "{team} mène par {n}",
+      "lead": "{team} mènent par {n}",
       "game": "Match {n}, {date}",
       "score": "{a} {as}, {b} {bs}",
       "season": "{a} {aw}, {b} {bw}",
@@ -286,17 +286,17 @@
       "of": "{shown} sur {games}.",
       "all": "Tout afficher ({count})"
     },
-    "seriesLink": "{a} et {b} : toutes les rencontres, au total et par saison",
+    "seriesLink": "{a} et {b} : toutes les rencontres, au total et par saison",
     "pick": {
       "label": "Changer d’équipe",
-      "button": "Changer d’équipe : {team}",
+      "button": "Changer d’équipe : {team}",
       "search": "Chercher une équipe",
       "active": "Équipes actuelles",
       "former": "Anciennes équipes",
       "none": "Aucune équipe trouvée",
       "results": "{n} équipe(s)",
       "never": "Jamais affrontées",
-      "neverTitle": "Aucune saison en commun : ces deux équipes ne se sont jamais affrontées",
+      "neverTitle": "Aucune saison en commun : ces deux équipes ne se sont jamais affrontées",
       "formerly": "anciennement {name}",
       "since": "depuis {year}",
       "current": "Affichée"
@@ -311,7 +311,7 @@
     "total": "Total",
     "players": "joueurs",
     "mapShow": "Voir les joueurs : {name}",
-    "otherOpen": "Autres pays ({n} joueurs) : afficher la liste des pays",
+    "otherOpen": "Autres pays ({n} joueurs) : afficher la liste des pays",
     "otherHas": "comprend {name}",
     "mapNoPlayers": "Aucun joueur de ce pays.",
     "mapPress": "Touchez un pays pour voir ses joueurs.",
@@ -347,7 +347,7 @@
     "rankNoteAll": "Les joueurs de chaque pays avec le club sont additionnés sur toutes ses saisons, puis les taux sont calculés à partir des totaux : un joueur qui a peu joué pèse donc peu. Seuls les pays comptant au moins {n} joueurs et assez de matchs sont classés. Le meilleur résultat de chaque colonne est en gras.",
     "rankNone": "Aucun pays ne compte {n} joueurs avec assez de matchs pour être classé.",
     "rankTitle": "Classement des pays",
-    "rankSmall": "{countries} ({players} au total) ne sont pas classés : moins de {n} joueurs ou trop peu de matchs.",
+    "rankSmall": "{countries} ({players} au total) ne sont pas classés : moins de {n} joueurs ou trop peu de matchs.",
     "colPlayers": "Joueurs",
     "noteSource": "Le pays d’un joueur est son pays de naissance, sinon sa nationalité ; quand aucun des deux n’est connu, il est compté comme inconnu, jamais deviné.",
     "unknownNote": "{n} sans pays au dossier (absents de la carte).",
@@ -488,7 +488,7 @@
     "metaDescTeams": "Meneurs des équipes de la saison {label} de la {league} (victoires, pourcentage de victoires, pointage), comparés aux meneurs de toutes les autres saisons.",
     "lede": "Qui a mené la {league} cette saison, et comment cela se compare à toutes les saisons connues. Choisissez une statistique pour voir son meneur, l’évolution de la meilleure valeur au fil des ans et le classement complet.",
     "ledeTeams": "Quelles équipes de la {league} ont mené cette saison, et comment cela se compare à toutes les saisons connues. Choisissez une statistique pour voir son meneur, l’évolution de la meilleure valeur au fil des ans et toutes les équipes classées.",
-    "viewAria": "Meneurs :",
+    "viewAria": "Meneurs :",
     "teams": "Équipes",
     "players": "Joueurs",
     "toStandings": "Page de la saison {label}",
@@ -522,8 +522,8 @@
     "rankOf": "n° {rank} sur {count} saisons",
     "record": "Fiche",
     "topPct": "Meilleurs {pct} %",
-    "heroKicker": "Meneur : {stat}",
-    "heroKickerTied": "Meneurs : {stat} (égalité)",
+    "heroKicker": "Meneur : {stat}",
+    "heroKickerTied": "Meneurs : {stat} (égalité)",
     "clearBy": "{gap} d’avance sur le suivant",
     "clearByLow": "{gap} de mieux que le suivant",
     "tiedNote": "Partagé par {count}",
@@ -533,7 +533,7 @@
       "rank": "Rang parmi les meneurs de la {league} de toutes les saisons",
       "ahead": "Des meneurs des autres saisons dépassés",
       "team": "Rang parmi toutes les équipes-saisons de la {league}",
-      "record": "Meilleur de tous les temps :",
+      "record": "Meilleur de tous les temps :",
       "leagueAvg": "Moyenne de la {league} cette saison",
       "margin": "D’avance sur le suivant",
       "marginLow": "De mieux que le suivant",
@@ -544,9 +544,9 @@
       "title": "{stat}, saison après saison",
       "note": "La ligne montre la meilleure équipe de chaque saison; la zone ombrée descend jusqu’à la plus faible. La ligne pointillée est la moyenne de la ligue. Survolez une saison, ou appuyez dessus pour ouvrir ses meneurs.",
       "noteLow": "La ligne montre la meilleure équipe de chaque saison, soit la valeur la plus basse; la zone ombrée monte jusqu’à la plus faible. La ligne pointillée est la moyenne de la ligue. Survolez une saison, ou appuyez dessus pour ouvrir ses meneurs.",
-      "aria": "Graphique linéaire : la meilleure valeur de {stat} à chaque saison",
-      "avg": "Moyenne de la ligue : {value}",
-      "last": "Équipe la plus faible : {value}",
+      "aria": "Graphique linéaire : la meilleure valeur de {stat} à chaque saison",
+      "avg": "Moyenne de la ligue : {value}",
+      "last": "Équipe la plus faible : {value}",
       "open": "Appuyez pour ouvrir cette saison",
       "record": "Record",
       "leader": "Meneur de chaque saison",
@@ -555,9 +555,9 @@
       "thisSeason": "Cette saison"
     },
     "allTeams": "Toutes les équipes, {label}",
-    "teamNotes": "Le meneur d’une saison est sa meilleure équipe dans cette statistique. Le pourcentage de victoires compte un match nul comme une demi-victoire. Le pointage et le différentiel sont par match, ce qui permet de comparer des saisons de longueurs différentes; les victoires et les points sont des totaux de saison et favorisent un calendrier plus long. « n° 2 sur 105 saisons » signifie qu’un meneur d’une autre saison a fait mieux; le pourcentage est la part des meneurs des autres saisons qu’il a dépassés. Le rang équipe-saison compare avec toutes les équipes de toutes les saisons.",
+    "teamNotes": "Le meneur d’une saison est sa meilleure équipe dans cette statistique. Le pourcentage de victoires compte un match nul comme une demi-victoire. Le pointage et le différentiel sont par match, ce qui permet de comparer des saisons de longueurs différentes; les victoires et les points sont des totaux de saison et favorisent un calendrier plus long. « n° 2 sur 105 saisons » signifie qu’un meneur d’une autre saison a fait mieux; le pourcentage est la part des meneurs des autres saisons qu’il a dépassés. Le rang équipe-saison compare avec toutes les équipes de toutes les saisons.",
     "teamNotesNhl": "Les défaites en prolongation et en tirs de barrage comptent comme des défaites dans le pourcentage de victoires; la colonne des points les compte pour un point.",
-    "playerNotes": "Les totaux d’un joueur qui a joué pour plus d’un club sont additionnés. Les rangs « de tous les temps » comparent le total d’un meneur à celui de chaque club-saison de l’histoire de la ligue, en saison régulière seulement.",
+    "playerNotes": "Les totaux d’un joueur qui a joué pour plus d’un club sont additionnés. Les rangs « de tous les temps » comparent le total d’un meneur à celui de chaque club-saison de l’histoire de la ligue, en saison régulière seulement.",
     "qual": {
       "batting": "Les taux au bâton (moyenne, présence sur les sentiers, puissance) exigent 3,1 présences au bâton par match joué par le club.",
       "pitching": "Les taux des lanceurs (MPM, WHIP) exigent une manche lancée par match joué par le club.",
@@ -576,13 +576,13 @@
       "rank": "n° {rank} de tous les temps",
       "fact": "Rang parmi tous les totaux d’une saison de l’histoire de la {league}"
     },
-    "leagueAvg": "Ligue : {value}",
+    "leagueAvg": "Ligue : {value}",
     "tied": "Égalité",
     "player": {
       "fallback": "Joueur {id}",
-      "games": "{count} match(s)"
+      "games": "{count, plural, one {# match} other {# matchs}}"
     },
-    "topTen": "Les 10 meilleurs : {stat}",
+    "topTen": "Les 10 meilleurs : {stat}",
     "inProgress": "En cours",
     "inProgressNote": "Cette saison est en cours; ses meneurs ne sont donc pas classés par rapport aux saisons terminées.",
     "gaps": "Incomplet",
@@ -615,7 +615,7 @@
     "across": "Avant et après",
     "mapTitle": "Où jouaient les équipes",
     "mapLede": "Les équipes de la saison {season}, la dernière disputée avant cette interruption, chacune dans l’enceinte qu’elle utilisait alors. Appuyez sur un point pour ouvrir la saison de cette équipe.",
-    "mapNote": "Équipes placées : {n} sur {total}",
+    "mapNote": "Équipes placées : {n} sur {total}",
     "before": "Avant : {season}",
     "after": "Après : {season}",
     "clubs": "Équipes",
@@ -626,7 +626,7 @@
     "playersCount": "Joueurs ayant joué",
     "slopeTitle": "L’évolution de chaque équipe",
     "slopeAria": "Le {metric} de chaque équipe avant et après l’interruption",
-    "slopeNote": "Chaque ligne relie le {metric} d’une équipe avant l’interruption à son {metric} après : en vert, la hausse; en rouge, la baisse. Touchez une ligne ou un nom pour ouvrir l’équipe.",
+    "slopeNote": "Chaque ligne relie le {metric} d’une équipe avant l’interruption à son {metric} après : en vert, la hausse; en rouge, la baisse. Touchez une ligne ou un nom pour ouvrir l’équipe.",
     "risers": "Les plus fortes hausses",
     "fallers": "Les plus fortes baisses",
     "moverLine": "du rang {a} au rang {b} ({delta})",
@@ -744,14 +744,14 @@
     "decadeProBowl": "Matchs du Pro Bowl de la {league} des années {decade}",
     "metaDecade": "Tous les matchs des étoiles de la {league} des années {decade} : le pointage, les camps, l’hôte et le joueur le plus utile.",
     "older": "Années antérieures",
-    "olderCount": "Années {decade} : {count} matchs",
+    "olderCount": "Années {decade} : {count, plural, one {# match} other {# matchs}}",
     "label": "Match des étoiles",
     "labelProBowl": "Pro Bowl",
     "aggregate": "au total des buts",
     "line": {
-      "tournament": "Un tournoi de {n} matchs",
-      "series": "Une série de {n} matchs",
-      "games": "{n} matchs"
+      "tournament": "Un tournoi de {n, plural, one {# match} other {# matchs}}",
+      "series": "Une série de {n, plural, one {# match} other {# matchs}}",
+      "games": "{n, plural, =0 {# match} =1 {# match} other {# matchs}}"
     },
     "head": {
       "tournament": "Le tournoi",
@@ -807,9 +807,9 @@
     "card": {
       "season": "{name}, {season}",
       "all": "{name}, toutes les saisons",
-      "record": "Bilan : {record}",
-      "games": "Matchs : {games}",
-      "share": "Pourcentage de victoires : {pct}",
+      "record": "Bilan : {record}",
+      "games": "Matchs : {games}",
+      "share": "Pourcentage de victoires : {pct}",
       "score": "{pf} marqués, {pa} accordés ({diff})",
       "hint": "Cliquez pour ouvrir ces matchs",
       "hintTouch": "Touchez de nouveau pour ouvrir ces matchs"
@@ -826,7 +826,7 @@
     "ledeSeasonPair": "Les matchs de cette saison, et tous les matchs du club.",
     "span": "{from} – {to}",
     "empty": "Aucun match dans cette période.",
-    "aria": "Résultats, {n} matchs, {label}",
+    "aria": "Résultats, {n, plural, one {# match} other {# matchs}}, {label}",
     "slider": "Saison",
     "all": "Tous les matchs",
     "yearAria": "Résultats en {year}",

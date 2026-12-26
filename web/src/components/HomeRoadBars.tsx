@@ -3,7 +3,6 @@
 import { scaleBand, scaleLinear } from "d3";
 import { useRouter } from "@/i18n/navigation";
 import { usePaths } from "./SlugProvider";
-import { fmt3 } from "@/lib/format";
 import type { Speaker } from "@/lib/i18n/i18n";
 import { seasonLabel } from "@/lib/leagues";
 import { addRec, EMPTY, recordAt, share, type ChartRow } from "@/lib/loc";
@@ -14,7 +13,7 @@ import { useChartWidth } from "./useChartWidth";
 import "./team.css";
 
 /** What the split says in a sentence: the better side and by how much. Pure, so the team and team-season pages word it alike. */
-export function verdictOf(home: number | null, road: number | null, say: Speaker["say"]): { head: string; sub: string } | null {
+export function verdictOf(home: number | null, road: number | null, { say, fmt3 }: Pick<Speaker, "say" | "fmt3">): { head: string; sub: string } | null {
   if (home == null || road == null) return null;
   const d = home - road;
   const sub = say("verdict.sub", { home: fmt3(home), road: fmt3(road) });
@@ -26,7 +25,7 @@ export function verdictOf(home: number | null, road: number | null, say: Speaker
 export function HomeRoadBars({ rows, lg, f, idle = [] }: { rows: ChartRow[]; lg: string; f: number; idle?: [number, NoSeasonKind][] }) {
   const router = useRouter();
   const paths = usePaths();
-  const { say } = useSpeaker();
+  const { say, fmt3 } = useSpeaker();
   const [ref, W] = useChartWidth(1180, 300);
   const tip = useTooltip(ref);
   const list = rows
@@ -36,7 +35,7 @@ export function HomeRoadBars({ rows, lg, f, idle = [] }: { rows: ChartRow[]; lg:
   const kinds = new Map(idle);
   const years = [...new Set([...list.map((r) => r.year), ...idle.map(([v]) => v)])].sort((a, b) => a - b);
   const tot = (loc: "home" | "road") => share(rows.reduce((a, r) => addRec(a, recordAt(r, loc)), EMPTY));
-  const v = verdictOf(tot("home"), tot("road"), say);
+  const v = verdictOf(tot("home"), tot("road"), { say, fmt3 });
   if (!list.length) return <div className="chart" ref={ref}><p className="note">{say("hr.none")}</p></div>;
   const H = 220, m = { t: 10, r: 6, b: 24, l: 40 };
   const x = scaleBand<number>(years, [m.l, W - m.r]).padding(0.14);

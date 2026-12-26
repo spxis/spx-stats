@@ -214,7 +214,7 @@ export default guard(async function VenuePage({ params }: PageProps<"/[locale]/s
                   );
                 })}
               </ul>
-              <p className="note">{say("venue.finalsNote", { n: fmt(held.games.finals) })}</p>
+              <p className="note">{say("venue.finalsNote", { n: held.games.finals })}</p>
             </>
           ) : null}
           <p className="note">{say("venue.gamesNote")}</p>

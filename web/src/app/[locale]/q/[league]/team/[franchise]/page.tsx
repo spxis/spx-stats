@@ -38,7 +38,6 @@ import { placeFor } from "@/lib/venue";
 import { titleHolders, titleStreak } from "@/lib/champions";
 import { getOutageYears } from "@/lib/outageData";
 import { getAbbrs, getBrands, getSummary, getTeam, getTeamStandings, type TeamData } from "@/lib/data";
-import { fmt3 } from "@/lib/format";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { isLeague, isMoreHockey, LG, PARENT, RELATED_LEAGUES, seasonLabel, topLeague, type LeagueCode } from "@/lib/leagues";
 import { ClubAffiliationHistory, ClubAffiliationLine, FarmClubs } from "@/components/Affiliation";
@@ -91,7 +90,7 @@ function sum(rows: StandingRow[], k: "w" | "l" | "t" | "otl" | "gp") {
 }
 
 async function Lifetime({ lg, f, rows }: { lg: string; f: number; rows: StandingRow[] }) {
-  const { say } = await currentSpeaker();
+  const { say, fmt3 } = await currentSpeaker();
   const awards = await getTeamAwards(lg, f);
   const w = sum(rows, "w"), l = sum(rows, "l"), t = sum(rows, "t"), o = sum(rows, "otl"), gp = sum(rows, "gp");
   const pct = w + l + t + o ? (w + t / 2) / (w + l + t + o) : null;
@@ -220,7 +219,7 @@ export default guard(async function TeamPage({ params, searchParams }: PageProps
         const address = placeAddress(at, at?.wid ? venueFacts.get(at.wid) : undefined, v.latitude, v.longitude, say);
         const href = venueMapsUrl(address, v.latitude, v.longitude);
         const lines = address?.lines.map((l) => <Fragment key={l}>{l}<br /></Fragment>);
-        return <>{href && address ? <AddressLink href={href} label={say("address.openMap", { address: address.text })}>{lines}</AddressLink> : lines}<span className="seasoncell">{`${Math.abs(v.latitude).toFixed(2)}°${v.latitude < 0 ? "S" : "N"} ${Math.abs(v.longitude).toFixed(2)}°${v.longitude < 0 ? "W" : "E"}`}</span></>;
+        return <>{href && address ? <AddressLink href={href} label={say("address.openMap", { address: address.text })}>{lines}</AddressLink> : lines}<span className="seasoncell">{`${fmt(Math.abs(v.latitude), 2)}°${v.latitude < 0 ? "S" : "N"} ${fmt(Math.abs(v.longitude), 2)}°${v.longitude < 0 ? "W" : "E"}`}</span></>;
       },
     },
   ], (r, i) => `${i}|${r.shown}`);

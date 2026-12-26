@@ -18,7 +18,7 @@ import { brandFor, logoFor } from "@/lib/brand";
 import { titleHolders } from "@/lib/champions";
 import { getAbbrs, getBrands, getSummary } from "@/lib/data";
 import { abbrFor } from "@/lib/abbr";
-import { atUtc, fmt3 } from "@/lib/format";
+import { atUtc } from "@/lib/format";
 import { gamePath } from "@/lib/gamePath";
 import { pairPath, pairSeasonPath } from "@/lib/h2h";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
@@ -96,8 +96,8 @@ const perGame = (v: number | null | undefined, gp: number | null | undefined) =>
 interface Metric { label: string; a: number | null; b: number | null; text: (v: number) => string; low?: boolean; ta?: string | null; tb?: string | null }
 
 /** The two teams' regular seasons as rows of paired bars. */
-function metrics(say: Speaker["say"], sport: ReturnType<typeof sportOf>, ra: StandingRow | undefined, rb: StandingRow | undefined): Metric[] {
-  const g1 = (v: number) => v.toFixed(2);
+function metrics({ say, fmt, fmt3 }: Speaker, sport: ReturnType<typeof sportOf>, ra: StandingRow | undefined, rb: StandingRow | undefined): Metric[] {
+  const g1 = (v: number) => fmt(v, 2);
   const out: Metric[] = [];
   if (ra?.pct != null && rb?.pct != null) out.push({ label: say("series.cmp.share"), a: ra.pct, b: rb.pct, text: fmt3, ta: tally(ra), tb: tally(rb) });
   if (ra?.pts != null && rb?.pts != null) out.push({ label: say("series.cmp.points"), a: ra.pts, b: rb.pts, text: (v) => String(v) });
@@ -184,7 +184,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
     : !settled ? say("series.verdict.unsettled")
       : s.basis === "goals" ? say("series.verdict.total", { team: na })
         : single ? say("series.verdict.one", { team: na })
-          : B.wins === 0 ? say("series.verdict.sweep", { team: na }) : say("series.verdict.inN", { team: na, count: fmt(n) });
+          : B.wins === 0 ? say("series.verdict.sweep", { team: na }) : say("series.verdict.inN", { team: na, count: n });
   const lede = s.live
     ? say(level ? "series.page.ledeLevel" : "series.page.ledeLive", { a: A.name, b: B.name, x: fmt(A.wins), y: fmt(B.wins), season, round: roundTitle, date: dt.full(atUtc(s.next!)) })
     : !settled
@@ -235,7 +235,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
     { key: "winner", label: sp.say("past.winner"), cls: "team", get: (m: PastMeeting) => (m.s.winner == null ? "" : m.s.sides[0].name), cell: (m: PastMeeting) => (m.s.winner == null ? (m.s.live ? sp.say("past.inProgress") : "–") : <span className="won"><TeamLabel lg={lg} f={m.s.sides[0].f} name={m.s.sides[0].name} year={m.year} logo={logoFor(d.brands, m.s.sides[0].f, m.year)} /></span>) },
     { key: "result", label: sp.say("past.result"), num: true, get: (m: PastMeeting) => m.s.sides[0].wins - m.s.sides[1].wins, cell: (m: PastMeeting) => <Link href={seriesPath(paths, lg, m.year, m.s)} prefetch={false}>{scoreText(m.s)}</Link> },
   ], (m) => `${m.year}-${m.s.meeting}`);
-  const mets = metrics(say, sport, order[0] === 0 ? ra : rb, order[0] === 0 ? rb : ra);
+  const mets = metrics(sp, sport, order[0] === 0 ? ra : rb, order[0] === 0 ? rb : ra);
   const side = (i: 0 | 1): ShowdownSide => {
     const t = s.sides[i], r = i === 0 ? ra : rb, rk = rankText(t.f);
     const logo = logoFor(d.brands, t.f, y);
@@ -274,7 +274,7 @@ export default guard(async function SeriesPage({ params }: PageProps<"/[locale]/
         label={say("series.page.aria", { a: left.name, b: right.name })} a={side(order[0])} b={side(order[1])} winner={s.winner == null ? null : place(s.winner)}
         score={[shownLeft, shownRight]} scoreLabel={say("series.score.aria", { a: shownLeft, b: shownRight })}
         verdict={<>{s.winner != null ? <TeamLogo url={logoFor(d.brands, s.sides[s.winner].f, y)} size={36} shape="circle" /> : null}{verdict}</>}
-        notes={[s.live ? say("series.verdict.noteLive", { bestOf: fmt(s.bestOf), played: fmt(played) }) : s.basis === "goals" ? say("series.verdict.noteTotal") : single ? say("series.verdict.noteOne") : s.ties ? say("series.verdict.noteGamesTied", { count: fmt(n), ties: fmt(s.ties) }) : say("series.verdict.noteGames", { count: fmt(n) })]}
+        notes={[s.live ? say("series.verdict.noteLive", { bestOf: fmt(s.bestOf), played: fmt(played) }) : s.basis === "goals" ? say("series.verdict.noteTotal") : single ? say("series.verdict.noteOne") : s.ties ? say("series.verdict.noteGamesTied", { count: n, ties: fmt(s.ties) }) : say("series.verdict.noteGames", { count: n })]}
       />
 
       {drawnGame && last ? (

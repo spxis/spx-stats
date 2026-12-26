@@ -26,7 +26,7 @@ import { abbrsForYear } from "@/lib/abbr";
 import { countryAt } from "@/lib/country";
 import { titleHolders } from "@/lib/champions";
 import { getAbbrs, getBrands, getSeason, getSeasonNotes, getSeasonStandings, getTeam, getTeamGames, getTeamStandings, getSummary } from "@/lib/data";
-import { atUtc, fmt3 } from "@/lib/format";
+import { atUtc } from "@/lib/format";
 import { trophyPhrase } from "@/lib/trophies";
 import { seasonStartDay } from "@/lib/idleTeams";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
@@ -101,7 +101,7 @@ export default guard(async function TeamSeasonPage({ params, searchParams }: Pag
   if (at.path !== `/${lg}/${year}/team/${franchise}`) permanentRedirect(await readerPath(withQuery(at.path, sp)));
   const f = at.f;
   const paths = await getPaths();
-  const { say, plural, fmt, dt, locale } = await currentSpeaker();
+  const { say, fmt3, plural, fmt, dt, locale } = await currentSpeaker();
   const sort = parseSort(sp.sort, TEAM_GAME_SORT_KEYS, "date.asc");
   const dateSort = sort.find((s) => s.key === "date");
   const [d, t, summary, leagueSt, notes, venuePlaces] = await Promise.all([load(lg, y, f, dateSort?.dir ?? "asc"), getTeam(lg, f), getSummary(), getSeasonStandings(lg, y), getSeasonNotes(lg, y), getVenuePlaces(lg)]);

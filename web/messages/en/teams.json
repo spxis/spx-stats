@@ -107,7 +107,7 @@
     "winNoteRoad": "Filled dots are championship seasons. Click a season to open it. Counting only games on the road."
   },
   "tseason": {
-    "metaDesc": "Every game of the {name} {season} {league} season: {games} games, {record}, with scores, running record and a calendar of wins and losses.",
+    "metaDesc": "Every game of the {name} {season} {league} season: {games, plural, =1 {# game} other {# games}}, {record}, with scores, running record and a calendar of wins and losses.",
     "none": "No games for that team in that season.",
     "back": "Back to the season",
     "otherSeasons": "Other seasons of this team",

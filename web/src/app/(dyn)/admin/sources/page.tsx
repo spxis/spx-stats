@@ -17,7 +17,10 @@ import type { PhraseKey } from "@/lib/i18n/phrases.constants";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Sources", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("sources.title"), robots: { index: false, follow: false } };
+}
 
 export default async function SourcesPage() {
   await requireAdmin();

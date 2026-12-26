@@ -123,7 +123,7 @@
   },
   "heatmap": {
     "aria": "Share of games with a result, by league and season",
-    "share": "{finals} of {games} regular-season games with a result",
+    "share": "{finals} of {games, plural, =1 {# regular-season game} other {# regular-season games}} with a result",
     "none": "No games held yet"
   },
   "history": {
@@ -201,7 +201,7 @@
     "none": "No scoring figures for this team yet.",
     "aria": "Points for minus points against per game, by season",
     "perGame": "{value} per game",
-    "detail": "{pf} for, {pa} against in {gp} games"
+    "detail": "{pf} for, {pa} against in {gp, plural, =1 {# game} other {# games}}"
   },
   "rank": {
     "one": "{n}st",
@@ -233,7 +233,7 @@
     "vs": "{res} {mine}–{theirs} vs {opp}",
     "at": "{res} {mine}–{theirs} at {opp}",
     "record": "Record {rec}",
-    "over": "{diff} games over .500 · win share {share}"
+    "over": "{diff, plural, =1 {{diff} game} other {{diff} games}} over .500 · win share {share}"
   },
   "split": {
     "home": "Home",
@@ -360,7 +360,7 @@
   },
   "donut": {
     "share": "Win share",
-    "tip": "{n} of {total} games ({pct})",
+    "tip": "{n} of {total, plural, =1 {# game} other {# games}} ({pct})",
     "centreOf": "of {total} · {pct}"
   },
   "verdict": {
@@ -391,7 +391,7 @@
     "leagueNote": "{n} {league} home venues, {season}. Press a dot to see its team and venue.",
     "historyNote": "{n} home venues of this team, with the years used.",
     "wikipedia": "Wikipedia",
-    "seats": "{n} seats",
+    "seats": "{n, plural, =1 {# seat} other {# seats}}",
     "opened": "opened {year}",
     "roofRetractable": "retractable roof",
     "roofDome": "domed",

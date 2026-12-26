@@ -8,6 +8,7 @@ import { codeOfSlug, factsOf, trophiesPath, trophyHead, trophyLines, trophyPath,
 import { logoFor } from "@/lib/brand";
 import { trophyArt, trophyBigSvg } from "@/lib/cups";
 import { getBrands } from "@/lib/data";
+import { trophyNote } from "@/lib/archiveNotes";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { isLeague, leagueInfo, seasonLabel } from "@/lib/leagues";
 import { guard, guardMeta } from "@/lib/loadGuard";
@@ -55,11 +56,12 @@ export default guard(async function TrophyPage({ params }: Props) {
   if (!got) notFound();
   const { league: lg, info, rows, list } = got;
   const league = leagueInfo(lg)!;
-  const { say, plural } = await currentSpeaker();
+  const sp = await currentSpeaker();
+  const { say, plural } = sp;
   const [brands, player] = await Promise.all([getBrands(), getPlayerPaths()]);
   const art = trophyArt(info.code, info.kind);
   const facts = factsOf(rows);
-  const all = trophyLines(rows, { player: (id, name) => player(id, name, lg), logo: (f, y) => logoFor(brands, f, y) });
+  const all = trophyLines(rows, { note: (text) => trophyNote(sp, text), player: (id, name) => player(id, name, lg), logo: (f, y) => logoFor(brands, f, y) });
   const head = trophyHead(all, TROPHY_HEAD);
   const team = info.kind !== "person_award";
   const others = orderTrophies(list.filter((t) => t.league === lg && t.code !== info.code));

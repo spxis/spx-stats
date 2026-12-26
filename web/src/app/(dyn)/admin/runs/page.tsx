@@ -20,7 +20,10 @@ import { countsLine, dayOf, durationSeconds, EXPECTED, expectedLines, filterQuer
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
-export const metadata: Metadata = { title: "Run log", robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { say } = await currentSpeaker();
+  return { title: say("runs.title"), robots: { index: false, follow: false } };
+}
 
 type Query = Record<string, string | string[] | undefined>;
 const say = (s: Speaker, key: string, vars?: Record<string, string | number>) => s.say(key as PhraseKey, vars);

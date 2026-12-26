@@ -1,3 +1,4 @@
+import type { Speaker } from "./i18n/i18n";
 import type { BrandMap } from "./brand.ts";
 import { logoKey, type LogoFit } from "./logoFit.ts";
 
@@ -41,11 +42,11 @@ export function sheetLogos(brands: BrandMap, names: Map<string, string>, fits: L
 }
 
 /** "1967–1999", "since 1999", "to 1967" or "all years" for the years a logo was worn. */
-export function wornYears(from: string | null, to: string | null): string {
+export function wornYears(from: string | null, to: string | null, say?: Speaker["say"]): string {
   const y = (d: string | null) => (d ? d.slice(0, 4) : null);
   const a = y(from), b = y(to);
   if (a && b) return `${a}–${b}`;
-  if (a) return `since ${a}`;
-  if (b) return `to ${b}`;
-  return "all years";
+  if (a) return say?.("panel.since", { year: a }) ?? `since ${a}`;
+  if (b) return say?.("panel.until", { year: b }) ?? `to ${b}`;
+  return say?.("panel.years") ?? "all years";
 }

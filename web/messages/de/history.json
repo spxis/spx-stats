@@ -72,6 +72,34 @@
     "resultShootout": "Sieg für {winner}, {score} gegen {loser} im Penaltyschießen",
     "final": "{cup} {year}: Sieg für {winner} mit {won}:{lost} Siegen gegen {loser}, {score} in Spiel {n}{at}.",
     "finalGame": "{cup} {year}: Sieg für {winner} mit {score} gegen {loser}{at}.",
-    "hallTitles": "{n, plural, one {{hall}, {count} Titel: {cup}} other {{hall}, {count} Titel: {cup}}}"
+    "hallTitles": "{n, plural, one {{hall}, {count} Titel: {cup}} other {{hall}, {count} Titel: {cup}}}",
+    "award": {
+      "larry": "Larry O'Brien Championship Trophy",
+      "superBowl": "Super Bowl",
+      "roLaids": "Rolaids Relief Man Award",
+      "goldGlove": "Rawlings Gold Glove Award",
+      "cyYoung": "Cy Young Award",
+      "silverSlugger": "Silver Slugger Award",
+      "sixthMan": "NBA Sixth Man of the Year Award",
+      "coach": "NBA Coach of the Year Award",
+      "rookie": "NBA Rookie of the Year Award",
+      "improved": "NBA Most Improved Player Award",
+      "defence": "NBA Defensive Player of the Year Award",
+      "stukus": "Annis Stukus Trophy",
+      "nflMvp": "AP NFL Most Valuable Player Award",
+      "lineman": "CFL's Most Outstanding Lineman Award",
+      "nflDefence": "AP NFL Defensive Player of the Year Award",
+      "norris": "James Norris Memorial Trophy",
+      "calder": "Calder Memorial Trophy",
+      "byng": "Lady Byng Memorial Trophy",
+      "adams": "Jack Adams Award",
+      "masterton": "Bill Masterton Memorial Trophy",
+      "vezina": "Vezina Trophy",
+      "hart": "Hart Memorial Trophy",
+      "mlbMvp": "Major League Baseball Most Valuable Player Award",
+      "mlbRookie": "Major League Baseball Rookie of the Year Award",
+      "mlbManager": "Major League Baseball Manager of the Year Award",
+      "proBowl": "Pro Bowl"
+    }
   }
 }

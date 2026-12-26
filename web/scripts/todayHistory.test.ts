@@ -314,8 +314,9 @@ test("every fact of the data can be said in the other languages, a person's name
       return text.replace(/\{(\w+)\}/g, (_, k) => String(vars[k]));
     }) as Speaker["say"];
     for (const f of facts) {
-      const said = factWords(f, say);
+      const said = factWords(f, say, words === JA ? "ja" : undefined);
       assert.ok(said, f.t);
+      if (words === JA) assert.doesNotMatch(said, /Stanley Cup|NBA Finals|World Series|Super Bowl|NFL Championship|Grey Cup|Pro Bowl|[A-Za-z] (?:Award|Trophy)\b/, f.t);
       assert.doesNotMatch(said, /\{\w+\}|undefined/, said);
       if (f.p && f.n) {
         const name = f.t.slice(0, f.n);

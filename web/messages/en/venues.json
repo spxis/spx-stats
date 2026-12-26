@@ -216,7 +216,7 @@
     "matchesList": "Every match played here",
     "wcNote": "Each match opens its own page, and each tournament its own. A final is marked by the bar at its left.",
     "mlsHead": "Major League Soccer here",
-    "mlsLede": "{matches} in {seasons}, {playoffs} of them playoff matches.",
+    "mlsLede": "{matches} in {seasons}, {playoffs, plural, =1 {# of them a playoff match} other {# of them playoff matches}}.",
     "mlsClubs": "Clubs that played home matches here",
     "mlsFinals": "MLS Cup finals held here",
     "mlsNote": "Matches from {first} to {last}. A club is listed with the years of its home matches here; the MLS Cup final is played at a neutral ground and is not counted as a home match.",
@@ -235,7 +235,7 @@
     "colLastGame": "Last game",
     "seasonsHead": "Games by season",
     "finalsHead": "Finals held here",
-    "finalsNote": "{n} games of a final were played here; the most recent are listed. A date opens that game’s page.",
+    "finalsNote": "{n, plural, =1 {# game of a final was} other {# games of a final were}} played here; the most recent are listed. A date opens that game’s page.",
     "gamesNote": "Counts are the games on record where this venue is known. A few games of the older seasons have no venue on record and are not counted."
   }
 }

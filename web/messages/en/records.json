@@ -580,7 +580,7 @@
     "tied": "Tied",
     "player": {
       "fallback": "Player {id}",
-      "games": "{count} games"
+      "games": "{count, plural, =1 {# game} other {# games}}"
     },
     "topTen": "Top ten, {stat}",
     "inProgress": "In progress",
@@ -744,14 +744,14 @@
     "decadeProBowl": "{decade}s {league} Pro Bowl games",
     "metaDecade": "Every {league} All-Star Game of the {decade}s: the score, the sides, the host and the Most Valuable Player.",
     "older": "Earlier years",
-    "olderCount": "{decade}s: {count} games",
+    "olderCount": "{decade}s: {count, plural, =1 {# game} other {# games}}",
     "label": "All-Star Game",
     "labelProBowl": "Pro Bowl",
     "aggregate": "on aggregate",
     "line": {
-      "tournament": "A tournament of {n} games",
-      "series": "A series of {n} games",
-      "games": "{n} games"
+      "tournament": "A tournament of {n, plural, =1 {# game} other {# games}}",
+      "series": "A series of {n, plural, =1 {# game} other {# games}}",
+      "games": "{n, plural, =1 {# game} other {# games}}"
     },
     "head": {
       "tournament": "The tournament",
@@ -826,7 +826,7 @@
     "ledeSeasonPair": "This season’s games, and every game the club has played.",
     "span": "{from} – {to}",
     "empty": "No games in this span.",
-    "aria": "Results, {n} games, {label}",
+    "aria": "Results, {n, plural, =1 {# game} other {# games}}, {label}",
     "slider": "Season",
     "all": "All-time",
     "yearAria": "Results in {year}",

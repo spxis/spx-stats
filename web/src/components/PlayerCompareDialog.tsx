@@ -239,7 +239,7 @@ function Sides({ a, b, sa, sb, phase, setPhase, common, group, setGroup }: {
               {lines_.flatMap((l) => {
                 const name = say(l.title as PhraseKey);
                 const rows = [<Row key={l.id} label={name} a={l.a == null ? dash : showStat(l.kind, l.a, fmt)} b={l.b == null ? dash : showStat(l.kind, l.b, fmt)} win={l.win} />];
-                if (l.per) rows.push(<Row key={`${l.id}-per`} sub label={say(l.per.unit === "nine" ? "pcmp.perNine" : "pcmp.perGame", { stat: name })} a={l.per.a == null ? dash : l.per.a.toFixed(2)} b={l.per.b == null ? dash : l.per.b.toFixed(2)} win={l.per.win} />);
+                if (l.per) rows.push(<Row key={`${l.id}-per`} sub label={say(l.per.unit === "nine" ? "pcmp.perNine" : "pcmp.perGame", { stat: name })} a={l.per.a == null ? dash : fmt(l.per.a, 2)} b={l.per.b == null ? dash : fmt(l.per.b, 2)} win={l.per.win} />);
                 return rows;
               })}
               {peak ? <Row label={`${say("pcmp.row.peak")}: ${say(peak.title as PhraseKey)}`} a={peakCell(peak.a, leagueOf(sa))} b={peakCell(peak.b, leagueOf(sb))} win={peak.win} /> : null}
