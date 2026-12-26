@@ -1,5 +1,6 @@
 import { trophyNote } from "@/lib/archiveNotes";
-import { currentSpeaker } from "@/lib/i18n/currentLocale";
+import { speaker } from "@/lib/i18n/speaker";
+import type { Locale } from "@/lib/locale";
 import { ApiError } from "@/lib/api/client";
 import { codeOfSlug, trophyHead, trophyLines, TROPHY_HEAD } from "@/lib/awardTrophy";
 import { logoFor } from "@/lib/brand";
@@ -19,14 +20,14 @@ const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "X-Con
 const missing = () => new Response('{"lines":null}', { status: 404, headers: { ...JSON_HEADERS, "Cache-Control": "no-store" } });
 
 export async function GET(_req: Request, { params }: { params: Promise<{ locale: string; league: string; slug: string }> }) {
-  const { league: lg, slug } = await params;
+  const { locale, league: lg, slug } = await params;
   const code = isLeague(lg) ? codeOfSlug(lg, slug) : null;
   if (!code) return missing();
   try {
     const [rows, brands, player] = await Promise.all([getLeagueTrophyRows(lg), getBrands(), getPlayerPaths()]);
     const mine = rows.filter((r) => r.award_code === code);
     if (!mine.length) return missing();
-    const sp = await currentSpeaker();
+    const sp = speaker(locale as Locale);
     const all = trophyLines(mine, { note: (text) => trophyNote(sp, text), player: (id, name) => player(id, name, lg), logo: (f, y) => logoFor(brands, f, y) });
     const head = trophyHead(all, TROPHY_HEAD);
     return new Response(JSON.stringify({ lines: all.lines.slice(head.lines.length), logos: all.logos }), { headers: JSON_HEADERS });
