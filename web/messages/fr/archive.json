@@ -143,6 +143,8 @@
     },
     "champion": {
       "leagueTable": "Champion selon le tableau des saisons de l’article sur la ligue",
+      "leagueTableSeattle": "Champion selon le tableau des saisons de l’article sur la ligue (l’encadré de la saison indique les Metropolitans de Seattle)",
+      "leagueTableVancouver": "Champion selon le tableau des saisons de l’article sur la ligue (l’encadré de la saison indique les Millionaires de Vancouver)",
       "infobox": "Champion selon l’encadré de l’article sur la saison",
       "seasonList": "Champion selon la liste des saisons de la ligue",
       "playoffs": "Champion selon le résultat de la dernière série éliminatoire",

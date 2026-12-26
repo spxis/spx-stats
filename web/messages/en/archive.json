@@ -143,6 +143,8 @@
     },
     "champion": {
       "leagueTable": "Champion per the league article's table of seasons",
+      "leagueTableSeattle": "Champion per the league article's table of seasons (the season's infobox says Seattle Metropolitans)",
+      "leagueTableVancouver": "Champion per the league article's table of seasons (the season's infobox says Vancouver Millionaires)",
       "infobox": "Champion per the season article's infobox",
       "seasonList": "Champion per the league's list of seasons",
       "playoffs": "Champion per the winner of the last playoff series",

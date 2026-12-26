@@ -143,6 +143,8 @@
     },
     "champion": {
       "leagueTable": "Meister laut Saisontabelle im Ligaartikel",
+      "leagueTableSeattle": "Meister laut Saisontabelle im Ligaartikel (die Infobox der Saison nennt Seattle Metropolitans)",
+      "leagueTableVancouver": "Meister laut Saisontabelle im Ligaartikel (die Infobox der Saison nennt Vancouver Millionaires)",
       "infobox": "Meister laut Infobox des Saisonartikels",
       "seasonList": "Meister laut Saisonliste der Liga",
       "playoffs": "Meister laut Ergebnis der letzten Playoff-Serie",
