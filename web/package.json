@@ -1,6 +1,6 @@
 {
   "name": "spxn-web",
-  "version": "0.184.0",
+  "version": "0.185.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.34.10",

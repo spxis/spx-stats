@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.185.0", date: "2026-12-26", href: "/trophies",
+    title: "The archive's notes follow the page's language",
+    text: "The notes about single seasons, champions, finals and titles that were not awarded can now be read in French, Japanese and German as well as English. The signed-in pages for running the site are translated too. On the trophy pages, a winner's position and the line that describes each trophy are still in English.",
+  },
   { version: "0.184.0", date: "2026-12-25", href: "/players",
     title: "A misspelled search offers the name you meant",
     text: "When a search of the players, teams, venues or cities finds nothing, the page now offers the closest name: gretsky offers Gretzky. Pressing Enter to confirm a Japanese word no longer adds a player to a comparison or saves a note before you have finished typing.",
