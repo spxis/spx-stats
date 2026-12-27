@@ -4,18 +4,19 @@ import { notFound } from "next/navigation";
 import { AccentStyle } from "@/components/AccentStyle";
 import { TrophyBoards, orderTrophies } from "@/components/TrophyBlocks";
 import { TrophyWinners } from "@/components/TrophyWinners";
-import { codeOfSlug, factsOf, trophiesPath, trophyHead, trophyLines, trophyPath, TROPHY_HEAD } from "@/lib/awardTrophy";
+import { factsOf, trophiesPath, trophyHead, trophyLines, trophyPath, TROPHY_HEAD } from "@/lib/awardTrophy";
 import { logoFor } from "@/lib/brand";
 import { trophyArt, trophyBigSvg } from "@/lib/cups";
 import { getBrands } from "@/lib/data";
-import { trophyNote } from "@/lib/archiveNotes";
+import { archiveNote, trophyNote } from "@/lib/archiveNotes";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
-import { isLeague, leagueInfo, seasonLabel } from "@/lib/leagues";
+import { leagueLabel } from "@/lib/leagueFamilies";
+import { seasonLabel } from "@/lib/leagues";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { pageMeta } from "@/lib/meta";
 import { getPlayerPaths } from "@/lib/playerLinks";
 import { seasonPath } from "@/lib/slug";
-import { getLeagueTrophyRows, getTrophyList } from "@/lib/trophyData";
+import { getTrophy, trophyLeagueTitle } from "@/lib/trophyData";
 import "@/components/trophies.css";
 
 export const revalidate = 86400;
@@ -25,39 +26,32 @@ export const generateStaticParams = () => [];
 
 type Props = PageProps<"/[locale]/s/[league]/trophy/[slug]">;
 
-async function load(params: Props["params"]) {
-  const { league, slug } = await params;
-  const code = isLeague(league) ? codeOfSlug(league, slug) : null;
-  if (!code) return null;
-  const list = await getTrophyList();
-  const info = list.find((t) => t.code === code);
-  if (!info) return null;
-  const rows = (await getLeagueTrophyRows(league)).filter((r) => r.award_code === code);
-  return { league, info, rows, list };
-}
-
 /** One trophy: its drawing, what it honours, when it was first given, who won it each season (a person or a team, linked), who won it most and its longest runs. */
 export const generateMetadata = guardMeta(async ({ params }: Props): Promise<Metadata> => {
-  const got = await load(params);
+  const { league, slug } = await params;
+  const got = await getTrophy(league, slug);
   if (!got) return {};
-  const { say, plural, locale } = await currentSpeaker();
-  const lg = leagueInfo(got.league)!;
+  const sp = await currentSpeaker();
+  const { say, plural, locale } = sp;
+  const label = leagueLabel(got.info.league, say);
   const facts = factsOf(got.rows);
-  const first = facts.first != null ? say("trophies.firstAwarded", { season: seasonLabel(got.league, facts.first) }) : "";
+  const first = facts.first != null ? say("trophies.firstAwarded", { season: seasonLabel(got.info.league, facts.first) }) : "";
   return pageMeta({
-    title: `${got.info.name} · ${lg.short}`,
-    description: [got.info.description, first, plural("count.winners", facts.given)].filter(Boolean).join(" "),
+    title: `${got.info.name} · ${label}`,
+    description: [got.info.description && archiveNote(sp, got.info.description), first, plural("count.winners", facts.given)].filter(Boolean).join(" "),
     path: trophyPath(got.info.code), locale,
   });
 });
 
 export default guard(async function TrophyPage({ params }: Props) {
-  const got = await load(params);
+  const { league, slug } = await params;
+  const got = await getTrophy(league, slug);
   if (!got) notFound();
-  const { league: lg, info, rows, list } = got;
-  const league = leagueInfo(lg)!;
+  const { info, rows, list } = got;
+  const lg = info.league;
   const sp = await currentSpeaker();
   const { say, plural } = sp;
+  const label = leagueLabel(lg, say);
   const [brands, player] = await Promise.all([getBrands(), getPlayerPaths()]);
   const art = trophyArt(info.code, info.kind);
   const facts = factsOf(rows);
@@ -70,9 +64,9 @@ export default guard(async function TrophyPage({ params }: Props) {
     <>
       <AccentStyle league={lg as Parameters<typeof AccentStyle>[0]["league"]} />
       <section className="head fade">
-        <span className="eyebrow"><Link href={`/${lg}`}>{league.short}</Link> · <Link href={trophiesPath(lg)}>{say("trophies.leagueTitle", { league: league.short })}</Link></span>
+        <span className="eyebrow"><Link href={`/${lg}`}>{label}</Link> · <Link href={trophiesPath(lg)}>{trophyLeagueTitle(lg, say)}</Link></span>
         <h1>{info.name}</h1>
-        {info.description ? <p className="lede">{info.description}</p> : null}
+        {info.description ? <p className="lede">{archiveNote(sp, info.description)}</p> : null}
         <div className="trophyhero">
           <figure className="bigtrophy" role="img" aria-label={info.name} dangerouslySetInnerHTML={{ __html: trophyBigSvg(art, info.name) }} />
           <dl className="trophyfacts" aria-label={say("trophies.facts")}>
@@ -98,11 +92,11 @@ export default guard(async function TrophyPage({ params }: Props) {
       <TrophyBoards rows={rows} trophy={info} />
       {others.length ? (
         <section className="section" aria-labelledby="tw-others">
-          <h2 id="tw-others">{say("trophies.otherOf", { league: league.short })}</h2>
+          <h2 id="tw-others">{say("trophies.otherOf", { league: label })}</h2>
           <ul className="trophychips">
             {others.map((t) => <li key={t.code}><Link href={trophyPath(t.code)} prefetch={false}>{t.name}</Link></li>)}
           </ul>
-          <p className="note"><Link href={trophiesPath(lg)}>{say("trophies.back", { league: league.short })}</Link></p>
+          <p className="note"><Link href={trophiesPath(lg)}>{say("trophies.back", { league: label })}</Link></p>
         </section>
       ) : null}
     </>

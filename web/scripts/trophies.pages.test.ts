@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { archiveNote, trophyNote } from "../src/lib/archiveNotes.ts";
+import { speaker } from "../src/lib/i18n/speaker.ts";
+import { leagueLabel } from "../src/lib/leagueFamilies.ts";
+import texts from "./trophyTexts.json" with { type: "json" };
 import {
   bigSeasons, cleanNote, CHAMPIONSHIP_CODE, codeOfSlug, dedupe, factsOf, holders, leagueOfCode, playedFor, streaks, tally, trophiesPath, trophyHead, trophyLines, trophyPath,
   trophyRowsPath, trophySlug, TROPHY_HEAD, type TrophyRow,
@@ -11,6 +15,59 @@ import { ALWAYS_STATIC } from "../src/lib/routing.ts";
 /** Run in web/: pnpm test:trophypages */
 
 const row = (over: Partial<TrophyRow>): TrophyRow => ({ year: 2020, award_code: "nhl_hart", award: "Hart Memorial Trophy", kind: "person_award", winner: "A", note: null, franchise_id: null, person_id: 1, ...over });
+
+// The German position key uses these loanwords. A hockey centre is also spelled Centre in French.
+const sameSpelling: Record<"fr" | "ja" | "de", string[]> = {
+  fr: ["Centre"],
+  ja: [],
+  de: ["Catcher", "Center", "Forward", "Guard", "Linebacker", "Outfielder", "Pitcher", "Quarterback", "Safety", "Shortstop"],
+};
+
+const parts = new Set(texts.notes.flatMap(note => note.split("; ")));
+for (const locale of ["fr", "ja", "de"] as const) {
+  const sp = speaker(locale);
+  test(`every saved trophy description and detail has a ${locale} reading`, () => {
+    for (const text of texts.descriptions) assert.notEqual(archiveNote(sp, text), text, text);
+    for (const part of parts) {
+      const translated = trophyNote(sp, part);
+      if (texts.codes.includes(part) || sameSpelling[locale].includes(part)) {
+        assert.equal(translated, part);
+      } else {
+        assert.notEqual(translated, part, part);
+      }
+      if (part.startsWith("Played for ")) assert.ok(translated.includes(part.slice("Played for ".length)), part);
+    }
+    for (const note of texts.notes) {
+      assert.equal(trophyNote(sp, note), note.split("; ").map(part => trophyNote(sp, part)).join(locale === "ja" ? "／" : "; "), note);
+    }
+    assert.notEqual(leagueLabel("ncaaf", sp.say), "College football");
+    assert.equal(leagueLabel("nhl", sp.say), "NHL");
+  });
+}
+
+test("the English archive stays verbatim and a correction or unknown part keeps its own words", () => {
+  const en = speaker("en");
+  for (const text of texts.descriptions) assert.equal(archiveNote(en, text), text);
+  for (const note of texts.notes) assert.equal(trophyNote(en, note), note);
+  const fr = speaker("fr");
+  assert.equal(archiveNote(fr, "Most valuable player in 2024."), "Most valuable player in 2024.");
+  assert.equal(trophyNote(fr, "Quarterback; New role; LW"), "Quart-arrière; New role; LW");
+  assert.equal(trophyNote(fr, "Outfielder, designated hitter"), "Voltigeur, frappeur désigné");
+  assert.equal(trophyNote(fr, "Center/forward"), "Pivot/ailier");
+  assert.equal(trophyNote(speaker("ja"), "Outfielder, designated hitter; American League"), "外野手、指名打者／アメリカンリーグ");
+  assert.equal(trophyNote(fr, "F/G; American League"), "F/G; Ligue américaine");
+});
+
+test("a team in its own column stays a name and the same note without a club link keeps its translated phrase", () => {
+  const sp = speaker("ja");
+  const note = "Played for New York Islanders; Right wing";
+  const { lines } = trophyLines([row({ note, franchise_id: 1 }), row({ note, person_id: 2, year: 2019 })], {
+    note: text => trophyNote(sp, text), player: () => "", logo: () => null,
+  });
+  assert.equal(lines[0].t, "New York Islanders");
+  assert.equal(lines[0].n, sp.say("fact.pos.rightWing"));
+  assert.equal(lines[1].n, `${sp.say("trophies.detail.playedFor", { team: "New York Islanders" })}／${lines[0].n}`);
+});
 
 test("the address of a trophy is made from its award code and back", () => {
   assert.equal(leagueOfCode("nhl_stanley_cup"), "nhl");
@@ -27,6 +84,21 @@ test("the address of a trophy is made from its award code and back", () => {
   // A trophy lives under the league its code starts with: the National Association (league na) wins mlb_pennant_na, at /mlb/trophy/pennant-na.
   for (const code of Object.values(CHAMPIONSHIP_CODE)) assert.equal(codeOfSlug(leagueOfCode(code), trophySlug(code)), code, code);
   assert.equal(trophyPath(CHAMPIONSHIP_CODE.na), "/mlb/trophy/pennant-na");
+});
+
+test("the National Association pennant under MLB shows the same champions on the page and its rows route", {
+  skip: !process.env.PAGES_URL && "set PAGES_URL to the local build",
+}, async () => {
+  const path = `${process.env.PAGES_URL}/fr${trophyPath(CHAMPIONSHIP_CODE.na)}`;
+  const page = await fetch(path);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /href="\/fr\/na\/1871"/);
+  assert.ok(html.includes(speaker("fr").say("archiveNote.trophy.nationalAssociation")));
+  assert.equal(html.match(/<tbody>(.*?)<\/tbody>/s)?.[1].match(/<tr\b/g)?.length, 5);
+  const older = await fetch(path + "/rows");
+  assert.equal(older.status, 200);
+  assert.deepEqual((await older.json()).lines, []);
 });
 
 test("two sources naming the same winner are one winner, and the note and team of either are kept", () => {

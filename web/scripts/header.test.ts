@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { localePath } from "../src/lib/locale.ts";
+import { localePath, LOCALES } from "../src/lib/locale.ts";
+import { speaker } from "../src/lib/i18n/speaker.ts";
 /**
  * The header at every width: the open sport's links (Scores, All-time, More hockey) share one line, no two items overlap or run off the page, the page
  * does not scroll sideways, and the header is as tall signed in as signed out. Opens real pages in Chromium, in English, French, German and Japanese (the words
@@ -15,7 +16,6 @@ import { localePath } from "../src/lib/locale.ts";
 const BASE = process.env.PAGES_URL;
 const WIDTHS = [320, 390, 768, 870, 1024, 1280, 1440, 1920];
 const PATHS = ["/nhl", "/nba", "/nfl", "/football", "/"];
-const LOCALES = ["en", "fr", "de", "ja"];
 
 async function browserOrReason() {
   if (!BASE) return { reason: "set PAGES_URL to a running site (pnpm build && pnpm start) to measure the header" };
@@ -76,7 +76,8 @@ for (const locale of LOCALES) {
               assert.deepEqual(m.current.main, [locale === "en" ? "Football" : m.current.main[0]], `${where}: Football is the lit entry of the menu`);
               assert.equal(m.current.main.length, 1, `${where}: exactly one menu entry is lit`);
               if (path === "/nfl") assert.deepEqual(m.current.sub, ["NFL"], `${where}: the NFL is the lit league of the second line`);
-              assert.deepEqual(m.sub.map((b) => b.text).filter((x) => ["NFL", "College football", "CFL"].includes(x)), ["NFL", "College football", "CFL"], `${where}: the three leagues are reachable`);
+              const football = ["NFL", speaker(locale).say("nav.collegeFootball"), "CFL"];
+              assert.deepEqual(m.sub.map((b) => b.text).filter((x) => football.includes(x)), football, `${where}: the three leagues are reachable`);
             }
             assert.ok(m.scrollWidth <= m.clientWidth, `${where}: the page scrolls sideways (${m.scrollWidth} > ${m.clientWidth})`);
             for (const b of m.items) assert.ok(b.left >= -0.5 && b.right <= width + 0.5, `${where}: "${b.text}" runs off the page (${Math.round(b.left)} to ${Math.round(b.right)})`);
@@ -118,6 +119,8 @@ test("trophy cards fit the phone viewport in each language", async (t) => {
         const response = await page.goto(`${BASE}${localePath(locale, "/trophies")}`);
         assert.ok(response?.ok(), locale);
         await page.locator(".trophycard").first().waitFor();
+        const college = page.locator('.quicklinks a[href$="/ncaaf/trophies"]');
+        assert.equal(await college.innerText(), speaker(locale).say("nav.collegeFootball"));
         await page.evaluate(() => document.fonts.ready);
         const overflow = await page.evaluate(() => {
           const width = document.documentElement.clientWidth;

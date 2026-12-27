@@ -1,4 +1,5 @@
 import { isMoreHockey, LG, leagueInfo, type LeagueCode } from "./leagues.ts";
+import type { Speaker } from "./i18n/i18n.ts";
 import { MLS_PATH, mlsSeasonPath } from "./mlsPath.ts";
 import { SOCCER_PATH, tournamentPath, WORLDCUP_PATH } from "./soccerPath.ts";
 import { seasonPath } from "./slug.ts";
@@ -48,6 +49,11 @@ export function codeLabel(code: string, internationalWord = "International"): st
   if (code === "soccer") return internationalWord;
   if (code === "mls") return "MLS";
   return LG[code as LeagueCode] ?? code.toUpperCase();
+}
+
+/** A league in the header and on the trophy pages. College football has a name in place of a code. */
+export function leagueLabel(code: string, say: Speaker["say"]): string {
+  return code === "ncaaf" ? say("nav.collegeFootball") : codeLabel(code);
 }
 
 /** NHL+, Soccer+, CFL, College football. */
@@ -106,7 +112,7 @@ export const CATEGORIES: readonly Category[] = [
 ];
 
 /** The words a category takes from the dictionary, so one place spells its name. */
-export interface CategoryWords { soccer?: string; football?: string }
+export interface CategoryWords { soccer?: string; football?: string; collegeFootball?: string }
 
 /** NHL+, NBA+, MLB+, Football, Soccer: the one name of a category for the header, the kicker, the chart and the cards. */
 export function categoryLabel(c: Pick<Category, "id" | "primary" | "plus">, words: CategoryWords = {}): string {
@@ -152,7 +158,9 @@ export function allTimeLinks(words: CategoryWords = {}): { href: string; label: 
   return CATEGORIES.flatMap((c) => c.families.flatMap((id) => {
     const f = familyById(id);
     if (f.id === "soccer") return [];
-    return [{ href: `/${f.primary}/all-time`, label: c.families.length === 1 ? categoryLabel(c, words) : familyTitle(f) }];
+    const label = f.id === "ncaaf" && words.collegeFootball ? words.collegeFootball
+      : c.families.length === 1 ? categoryLabel(c, words) : familyTitle(f);
+    return [{ href: `/${f.primary}/all-time`, label }];
   }));
 }
 

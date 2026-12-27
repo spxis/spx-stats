@@ -11,6 +11,7 @@
     "leagues": "Ligen",
     "crumbs": "Aktuelle Position",
     "football": "Football",
+    "collegeFootball": "College Football",
     "about": "Über die Daten",
     "sources": "Quellen",
     "quality": "Datenqualität",
@@ -60,6 +61,7 @@
     "colData": "Über SPXN",
     "colLegal": "Rechtliches",
     "version": "Version {version}",
+    "dataVersion": "Daten {version}",
     "brand": "SportsInteractive, gegründet 1997. Die SPXIS-Marken sind © SportsInteractive. {link}",
     "brandLink": "Über die Marken",
     "credits": "Datenquellen, Lizenzen und der Hinweis zu den Logos stehen unter {link}."

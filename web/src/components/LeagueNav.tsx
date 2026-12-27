@@ -4,7 +4,7 @@ import IntentLink from "@/components/IntentLink";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import type { MouseEvent } from "react";
-import { codeLabel, familyOf, FOOTBALL_LEAGUES, menuEntries, menuFamilyOf, MORE_HOCKEY_PATH } from "@/lib/leagueFamilies";
+import { familyOf, FOOTBALL_LEAGUES, leagueLabel, menuEntries, menuFamilyOf, MORE_HOCKEY_PATH } from "@/lib/leagueFamilies";
 import { isLeague, isMoreHockey } from "@/lib/leagues";
 import { useSpeaker } from "./i18n/LocaleProvider";
 
@@ -45,7 +45,7 @@ export function LeagueNav() {
             </>
           ) : null}
           {family === "football" ? FOOTBALL_LEAGUES.map((code) => (
-            <IntentLink key={code} className="sub" href={`/${code}`} onClick={(e) => go(e, code)} aria-current={familyOf(current ?? "")?.primary === code ? "page" : undefined}>{codeLabel(code)}</IntentLink>
+            <IntentLink key={code} className="sub" href={`/${code}`} onClick={(e) => go(e, code)} aria-current={familyOf(current ?? "")?.primary === code ? "page" : undefined}>{leagueLabel(code, say)}</IntentLink>
           )) : null}
           {family === "nhl" ? (
             <IntentLink className="sub" href={MORE_HOCKEY_PATH} aria-current={current === MORE_HOCKEY_PATH.slice(1) ? "page" : undefined}>{say("hockey.menuLink")}</IntentLink>

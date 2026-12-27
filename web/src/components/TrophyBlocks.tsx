@@ -2,13 +2,15 @@ import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { TeamLabel } from "@/components/TeamLabel";
 import { TrophySprite } from "@/components/TrophySprite";
+import { archiveNote } from "@/lib/archiveNotes";
 import { logoFor, type BrandMap } from "@/lib/brand";
-import { bigSeasons, factsOf, holders, leagueOfCode, streaks, tally, trophyPath, type TrophyInfo, type TrophyRow } from "@/lib/awardTrophy";
+import { bigSeasons, factsOf, holders, streaks, tally, trophyPath, type TrophyInfo, type TrophyRow } from "@/lib/awardTrophy";
 import { trophyArt } from "@/lib/cups";
 import { TROPHY_SPRITE } from "@/lib/trophySprite";
 import { getBrands } from "@/lib/data";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
-import { leagueInfo, seasonLabel } from "@/lib/leagues";
+import { leagueLabel } from "@/lib/leagueFamilies";
+import { seasonLabel } from "@/lib/leagues";
 import { getPlayerPaths } from "@/lib/playerLinks";
 import { seasonPath } from "@/lib/slug";
 import "@/components/trophies.css";
@@ -33,7 +35,8 @@ function Winner({ r, look, league }: { r: Pick<TrophyRow, "person_id" | "franchi
 
 /** The cards of some trophies (with `spriteFile` their drawings are named by address in the all-trophies sprite file, else the page carries them: `sprite`): its drawing, name, what it honours, when it was first given and who holds it (the winners of its latest season). */
 export async function TrophyCards({ infos, rows, sprite = true, spriteFile = false }: { infos: readonly TrophyInfo[]; rows: readonly TrophyRow[]; sprite?: boolean; spriteFile?: boolean }) {
-  const { say, plural } = await currentSpeaker();
+  const sp = await currentSpeaker();
+  const { say, plural } = sp;
   const [brands, player] = await Promise.all([getBrands(), getPlayerPaths()]);
   const look: Look = { brands, player };
   const byCode = new Map<string, TrophyRow[]>();
@@ -48,7 +51,7 @@ export async function TrophyCards({ infos, rows, sprite = true, spriteFile = fal
         {list.map((t, i) => {
           const facts = factsOf(byCode.get(t.code) ?? []);
           const now = held.get(t.code);
-          const lg = leagueOfCode(t.code);
+          const lg = t.league;
           const shownNow = now ? now.rows.slice(0, 3) : [];
           return (
             <li key={t.code} className="trophycard">
@@ -60,7 +63,7 @@ export async function TrophyCards({ infos, rows, sprite = true, spriteFile = fal
                   {facts.first != null ? ` · ${say("trophies.firstAwarded", { season: seasonLabel(lg, facts.first) })}` : ""}
                   {facts.given ? ` · ${plural("count.winners", facts.given)}` : ""}
                 </p>
-                {t.description ? <p className="trophydesc">{t.description}</p> : null}
+                {t.description ? <p className="trophydesc">{archiveNote(sp, t.description)}</p> : null}
                 {now ? (
                   <p className="holder">
                     <span className="note">{say("trophies.latest", { season: seasonLabel(lg, now.year) })}: </span>
@@ -107,11 +110,10 @@ export async function TrophyBoards({ rows, trophy, size = 10, parts = ["people",
   const winsOfTrophy = trophy ? tally(rows).slice(0, size) : [];
   const runs = streaks(rows).slice(0, size);
   const big = bigSeasons(rows).slice(0, size);
-  const lgOf = (code: string) => leagueOfCode(code);
   const out: ReactNode[] = [];
 
   if (trophy && winsOfTrophy.length && winsOfTrophy[0].n > 1) {
-    const lg = lgOf(trophy.code);
+    const lg = trophy.league;
     out.push(
       <Board key="wins" id="tb-wins" title={say("trophies.mostWins")}
         head={<tr><th scope="col">{say(isTeam ? "col.team" : "trophies.col.who")}</th><th scope="col" className="num">{say("trophies.col.wins")}</th><th scope="col">{say("trophies.col.span")}</th></tr>}>
@@ -147,7 +149,7 @@ export async function TrophyBoards({ rows, trophy, size = 10, parts = ["people",
         {clubs.map((t) => (
           <tr key={t.key}>
             <td className="team"><Winner r={{ person_id: null, franchise_id: t.franchise_id, winner: t.name, year: t.last }} look={look} league={t.league} /></td>
-            <td>{leagueInfo(t.league)?.short ?? t.league.toUpperCase()}</td>
+            <td>{leagueLabel(t.league, say)}</td>
             <td className="num">{t.n}</td>
             <td>{span(t.league, t.first, t.last)}</td>
           </tr>
@@ -177,7 +179,7 @@ export async function TrophyBoards({ rows, trophy, size = 10, parts = ["people",
         {big.slice(0, size).map((b) => (
           <tr key={`${b.person_id}|${b.league}|${b.year}`}>
             <td className="team"><Winner r={{ person_id: b.person_id, franchise_id: null, winner: b.name, year: b.year }} look={look} league={b.league} /></td>
-            <td><Link href={seasonPath(b.league, b.year)} prefetch={false}>{leagueInfo(b.league)?.short ?? b.league.toUpperCase()} {seasonLabel(b.league, b.year)}</Link></td>
+            <td><Link href={seasonPath(b.league, b.year)} prefetch={false}>{leagueLabel(b.league, say)} {seasonLabel(b.league, b.year)}</Link></td>
             <td className="num">{b.codes.length}</td>
             <td>{b.codes.map((c, j) => <span key={c}>{j ? ", " : ""}<Link href={trophyPath(c)} prefetch={false}>{b.awards[j]}</Link></span>)}</td>
           </tr>

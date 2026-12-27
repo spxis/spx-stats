@@ -38,7 +38,7 @@ export async function SiteHeader() {
 export async function SiteFooter() {
   const [{ say }, dataVersion] = await Promise.all([currentSpeaker(), latestDataVersion()]);
   const sha = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7);
-  const words = { soccer: say("nav.soccer"), football: say("nav.football") };
+  const words = { soccer: say("nav.soccer"), football: say("nav.football"), collegeFootball: say("nav.collegeFootball") };
   const menu = menuEntries(words.soccer, words.football);
   return (
     <footer className="foot">
@@ -89,7 +89,7 @@ export async function SiteFooter() {
         <FooterLanguage />
         <p className="ver">
           <FooterVersion text={say("footer.version", { version: sha ? `${pkg.version} (${sha})` : pkg.version })} />
-          {dataVersion ? ` · Data ${dataVersion}` : null}
+          {dataVersion ? ` · ${say("footer.dataVersion", { version: dataVersion })}` : null}
         </p>
       </div>
     </footer>

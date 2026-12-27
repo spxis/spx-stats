@@ -32,6 +32,19 @@
     "mostTitles": "最多優勝：{team}（{count}）"
   },
   "trophies": {
+    "collegeTitle": "カレッジフットボールのトロフィー",
+    "collegeLede": "アーカイブにあるカレッジフットボールの全表彰：{trophies}、{winners}。開くと、シーズンごとの受賞者が見られます。",
+    "collegeMetaDesc": "カレッジフットボールのトロフィー：{trophies}と{winners}。シーズンごとの受賞者、最多受賞者、最長の連続受賞を掲載しています。",
+    "detail": {
+      "playedFor": "所属：{team}",
+      "americanLeague": "アメリカンリーグ",
+      "nationalLeague": "ナショナルリーグ",
+      "guard": "ガード",
+      "forward": "フォワード",
+      "center": "センター",
+      "startingPitcher": "先発投手",
+      "reliefPitcher": "救援投手"
+    },
     "title": "トロフィー",
     "leagueTitle": "{league}のトロフィー",
     "lede": "アーカイブにある全表彰を、それぞれを象徴するカップとともに掲載しています：{trophies}、{winners}。開くと、シーズンごとの受賞者、最多受賞者、最長の連続受賞が見られます。",

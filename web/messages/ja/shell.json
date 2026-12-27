@@ -11,6 +11,7 @@
     "leagues": "リーグ",
     "crumbs": "現在位置",
     "football": "アメリカンフットボール",
+    "collegeFootball": "カレッジフットボール",
     "about": "データについて",
     "sources": "情報源",
     "quality": "データの品質",
@@ -60,6 +61,7 @@
     "colData": "SPXNについて",
     "colLegal": "規約・プライバシー",
     "version": "バージョン {version}",
+    "dataVersion": "データ {version}",
     "brand": "SportsInteractive、1997年設立。SPXISのマークは© SportsInteractiveです。{link}",
     "brandLink": "マークについて",
     "credits": "データの出典、ライセンス、ロゴに関するお知らせは{link}に載せています。"

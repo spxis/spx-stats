@@ -7,6 +7,7 @@ export const READBACK: Readonly<Record<string, string>> = {
   "nav.teams": "Teams.",
   "nav.soccer": "Soccer (the sport).",
   "nav.football": "American football.",
+  "nav.collegeFootball": "University football.",
   "nav.players": "Players (the word for an athlete).",
   "nav.venues": "Home grounds (the word for the place a team is based and plays).",
   "nav.countries": "By country (the word for the countries players come from).",
@@ -23,6 +24,7 @@ export const READBACK: Readonly<Record<string, string>> = {
   "footer.colData": "About SPXN.",
   "footer.colLegal": "Rules and privacy.",
   "footer.version": "Version {version}",
+  "footer.dataVersion": "Data {version}",
   "footer.archive":
     "The games and odds from 2002 to 2013 are SPX's own data (SportsInteractive.com, 1997 to 2013). The other seasons come from open data sources, and the source is written beside each piece of data.",
   "footer.retro":

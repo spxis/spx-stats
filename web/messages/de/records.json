@@ -32,6 +32,19 @@
     "mostTitles": "Meiste Titel: {team}, {count}"
   },
   "trophies": {
+    "collegeTitle": "Trophäen im College Football",
+    "collegeLede": "Alle Auszeichnungen im College Football im Archiv: {trophies}, {winners}. Eine öffnen für die Gewinner Saison für Saison.",
+    "collegeMetaDesc": "Trophäen im College Football: {trophies} und {winners}, mit den Gewinnern jeder Saison, den Rekordgewinnern und den längsten Serien.",
+    "detail": {
+      "playedFor": "Spielte für {team}",
+      "americanLeague": "Amerikanische Liga",
+      "nationalLeague": "Nationale Liga",
+      "guard": "Guard",
+      "forward": "Forward",
+      "center": "Center",
+      "startingPitcher": "Starting Pitcher",
+      "reliefPitcher": "Relief Pitcher"
+    },
     "title": "Trophäen",
     "leagueTitle": "Trophäen der {league}",
     "lede": "Alle Auszeichnungen im Archiv mit dem Pokal, der für sie steht: {trophies}, {winners}. Eine öffnen für die Gewinner Saison für Saison, die Rekordgewinner und die längsten Serien.",

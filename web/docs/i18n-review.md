@@ -17,7 +17,7 @@ reviewed legal copy.
 Not translated on purpose: team, player and venue names, league codes (NHL, NBA, MLB, NFL, CFL), and the names
 SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia Commons, Vercel, Supabase and GitHub.
 
-## 1. About, Terms, Privacy and the footer (132)
+## 1. About, Terms, Privacy and the footer (134)
 
 | Where a reader meets it | English on the site | French | Japanese | What the Japanese says back | Correction |
 | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia 
 | Every page: header and footer | About | À propos | **このサイトについて** | About this site. |  |
 | Every page: header and footer; About page, /about (the SPXIS marks) | Soccer | Soccer | **サッカー** | Soccer (the sport). |  |
 | Every page: header and footer | Football | Football | **アメリカンフットボール** | American football. |  |
+| Every page: header and footer | College football | Football universitaire | **カレッジフットボール** | University football. |  |
 | Every page: header and footer | Leagues | Ligues | **リーグ** | Leagues. |  |
 | Every page: header and footer | All-time | Historique | **通算** | Total / cumulative (through all years). |  |
 | Every page: header and footer | About SPXN | À propos de SPXN | **SPXNについて** | About SPXN. |  |
@@ -47,6 +48,7 @@ SPX Network, SPXN, Retrosheet, Lahman, nflverse, Wikipedia, Wikidata, Wikimedia 
 | Every page: header and footer | SportsInteractive, established 1997. The SPXIS marks are © SportsInteractive. {link} | SportsInteractive, fondé en 1997. Les marques SPXIS sont © SportsInteractive. {link} | **SportsInteractive、1997年設立。SPXISのマークは© SportsInteractiveです。{link}** | SportsInteractive, established 1997. SPXIS's marks are © SportsInteractive. {link} |  |
 | Every page: header and footer | About the marks | À propos des marques | **マークについて** | About the marks. |  |
 | Every page: header and footer | Version {version} | Version {version} | **バージョン {version}** | Version {version} |  |
+| Every page: header and footer | Data {version} | Données {version} | **データ {version}** | Data {version} |  |
 | Every page: footer | Language | Langue | **言語** | Language. |  |
 | About page, /about | SPX Network | SPX Network | **SPX Network** | SPX Network (a name; not translated). |  |
 | About page, /about; About page, /about (tab title and search result) | About SPXN | À propos de SPXN | **SPXNについて** | About SPXN. |  |

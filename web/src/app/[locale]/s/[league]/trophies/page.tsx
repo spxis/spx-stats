@@ -5,10 +5,11 @@ import { AccentStyle } from "@/components/AccentStyle";
 import { TrophyBoards, TrophyCards } from "@/components/TrophyBlocks";
 import { trophiesPath } from "@/lib/awardTrophy";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
+import { leagueLabel } from "@/lib/leagueFamilies";
 import { isLeague, leagueInfo } from "@/lib/leagues";
 import { guard, guardMeta } from "@/lib/loadGuard";
 import { pageMeta } from "@/lib/meta";
-import { getLeagueTrophyRows, getTrophyList } from "@/lib/trophyData";
+import { getLeagueTrophyRows, getTrophyList, trophyLeagueTitle } from "@/lib/trophyData";
 
 export const revalidate = 86400;
 
@@ -24,10 +25,10 @@ export const generateMetadata = guardMeta(async ({ params }: Props): Promise<Met
   if (!info) return {};
   const { say, plural, locale } = await currentSpeaker();
   const [list, rows] = await Promise.all([getTrophyList(), getLeagueTrophyRows(league)]);
-  const n = list.filter((t) => t.league === league).length;
+  const counts = { trophies: plural("count.trophies", list.filter((t) => t.league === league).length), winners: plural("count.winners", rows.length) };
   return pageMeta({
-    title: say("trophies.leagueTitle", { league: info.short }),
-    description: say("trophies.leagueMetaDesc", { league: info.short, trophies: plural("count.trophies", n), winners: plural("count.winners", rows.length) }),
+    title: trophyLeagueTitle(league, say),
+    description: league === "ncaaf" ? say("trophies.collegeMetaDesc", counts) : say("trophies.leagueMetaDesc", { league: leagueLabel(league, say), ...counts }),
     path: trophiesPath(league), locale,
   });
 });
@@ -36,18 +37,21 @@ export default guard(async function LeagueTrophiesPage({ params }: Props) {
   const { league: lg } = await params;
   if (!isLeague(lg)) notFound();
   const info = leagueInfo(lg)!;
-  const { say, plural } = await currentSpeaker();
+  const { say, plural, locale } = await currentSpeaker();
+  const label = leagueLabel(lg, say);
+  const name = locale === "en" ? info.name : label;
   const [list, rows] = await Promise.all([getTrophyList(), getLeagueTrophyRows(lg)]);
   const mine = list.filter((t) => t.league === lg);
   if (!mine.length) notFound();
+  const counts = { trophies: plural("count.trophies", mine.length), winners: plural("count.winners", rows.length) };
   return (
     <>
       <AccentStyle league={lg} />
       <section className="head fade">
-        <span className="eyebrow"><Link href={`/${lg}`}>{info.short}</Link></span>
-        <h1>{say("trophies.leagueTitle", { league: info.short })}</h1>
-        <p className="lede">{say("trophies.leagueLede", { league: info.name, trophies: plural("count.trophies", mine.length), winners: plural("count.winners", rows.length) })}</p>
-        <p className="note"><Link href={`/${lg}`}>{say("team.backToTeam", { name: info.name })}</Link> · <Link href={trophiesPath()}>{say("trophies.allLink")}</Link></p>
+        <span className="eyebrow"><Link href={`/${lg}`}>{label}</Link></span>
+        <h1>{trophyLeagueTitle(lg, say)}</h1>
+        <p className="lede">{lg === "ncaaf" ? say("trophies.collegeLede", counts) : say("trophies.leagueLede", { league: name, ...counts })}</p>
+        <p className="note"><Link href={`/${lg}`}>{say("team.backToTeam", { name })}</Link> · <Link href={trophiesPath()}>{say("trophies.allLink")}</Link></p>
       </section>
       <section className="section">
         <TrophyCards infos={mine} rows={rows} />

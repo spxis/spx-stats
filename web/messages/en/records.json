@@ -32,6 +32,19 @@
     "mostTitles": "Most titles: {team}, {count}"
   },
   "trophies": {
+    "collegeTitle": "College football trophies",
+    "collegeLede": "Every College football award the archive holds: {trophies}, {winners}. Open one for its winners season by season.",
+    "collegeMetaDesc": "College football trophies: {trophies} and {winners}, with who won each season, who won the most and the longest runs.",
+    "detail": {
+      "playedFor": "Played for {team}",
+      "americanLeague": "American League",
+      "nationalLeague": "National League",
+      "guard": "Guard",
+      "forward": "Forward",
+      "center": "Center",
+      "startingPitcher": "Starting pitcher",
+      "reliefPitcher": "Relief pitcher"
+    },
     "title": "Trophies",
     "leagueTitle": "{league} trophies",
     "lede": "Every award the archive holds, with the cup that stands for it: {trophies}, {winners}. Open one for its winners season by season, who won it most and its longest runs.",

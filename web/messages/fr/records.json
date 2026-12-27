@@ -32,6 +32,19 @@
     "mostTitles": "Plus grand nombre de titres : {team}, {count}"
   },
   "trophies": {
+    "collegeTitle": "Trophées du football universitaire",
+    "collegeLede": "Toutes les récompenses du football universitaire dans les archives : {trophies}, {winners}. Ouvrez-en une pour ses lauréats saison par saison.",
+    "collegeMetaDesc": "Trophées du football universitaire : {trophies} et {winners}, avec le lauréat de chaque saison, ceux qui en ont remporté le plus et les plus longues séquences.",
+    "detail": {
+      "playedFor": "Équipe : {team}",
+      "americanLeague": "Ligue américaine",
+      "nationalLeague": "Ligue nationale",
+      "guard": "Garde",
+      "forward": "Ailier",
+      "center": "Pivot",
+      "startingPitcher": "Lanceur partant",
+      "reliefPitcher": "Lanceur de relève"
+    },
     "title": "Trophées",
     "leagueTitle": "Trophées de la {league}",
     "lede": "Toutes les récompenses des archives, avec la coupe qui les représente : {trophies}, {winners}. Ouvrez-en une pour ses lauréats saison par saison, ceux qui l’ont le plus remportée et ses plus longues séquences.",

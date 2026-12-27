@@ -1,4 +1,4 @@
-import { holders, streaks, tally, leagueOfCode, type TrophyInfo, type TrophyRow } from "./awardTrophy.ts";
+import { holders, streaks, tally, type TrophyInfo, type TrophyRow } from "./awardTrophy.ts";
 import { logoFor, type BrandMap } from "./brand.ts";
 import { logoKey } from "./logoFit.ts";
 
@@ -17,7 +17,7 @@ export function trophyTeams(infos: readonly TrophyInfo[], rows: readonly TrophyR
     if (key) logos.add(key);
   };
   const held = holders(rows);
-  for (const t of infos) for (const r of (held.get(t.code)?.rows ?? []).slice(0, 3)) if (r.person_id == null) add(leagueOfCode(t.code), r.franchise_id, r.year);
+  for (const t of infos) for (const r of (held.get(t.code)?.rows ?? []).slice(0, 3)) if (r.person_id == null) add(t.league, r.franchise_id, r.year);
   for (const c of tally(rows.filter((r) => r.kind === "championship" && r.franchise_id != null)).slice(0, size)) add(c.league, c.franchise_id, c.last);
   for (const s of streaks(rows).slice(0, size)) if (s.person_id == null) add(s.league, s.franchise_id, s.to);
   return { teams, logos };
