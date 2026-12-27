@@ -17,6 +17,10 @@ export type SiteRelease = {
 };
 
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.186.0", date: "2026-12-27", href: "/trophies",
+    title: "The trophy pages are in every language",
+    text: "The line that describes each trophy, a winner's position, league and team, and the name of college football can now be read in French, Japanese and German. The pages for five early baseball pennants, which showed no winners, now list their champions.",
+  },
   { version: "0.185.0", date: "2026-12-26", href: "/trophies",
     title: "The archive's notes follow the page's language",
     text: "The notes about single seasons, champions, finals and titles that were not awarded can now be read in French, Japanese and German as well as English. The signed-in pages for running the site are translated too. On the trophy pages, a winner's position and the line that describes each trophy are still in English.",
