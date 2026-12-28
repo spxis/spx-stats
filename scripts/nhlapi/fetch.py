@@ -16,7 +16,7 @@ Default order grows outward from SPX's best seasons: 2001-02, 2011-12, 2012-13, 
 """
 import argparse, datetime, json, os, ssl, sys, time, urllib.error, urllib.request
 
-REFUSAL = "NHL endpoints are not used for new requests: AGENTS.md section 3 (John, 2026-10-14). Loaded data stays; use load.py on files already in raw/nhlapi."
+REFUSAL = "NHL endpoints are not used for new requests: AGENTS.md section 3. Loaded data stays; use load.py on files already in raw/nhlapi."
 
 BASE = "https://api-web.nhle.com/v1"
 UA = "spx-stats/0.1 (https://github.com/spxis/spx-stats)"

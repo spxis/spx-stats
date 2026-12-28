@@ -149,7 +149,7 @@ export async function decideRelease(id: number, approve: boolean, actor: string)
   await rpc("approve_release", { p_secret: secret(), p_id: id, p_approve: approve, p_actor: actor });
 }
 
-/** Put an automatically approvable release back to pending for John (migration 047). Throws when it cannot be held now. */
+/** Put an automatically approvable release back to pending for the owner (migration 047). Throws when it cannot be held now. */
 export async function holdRelease(id: number, actor: string): Promise<void> {
   await rpc("hold_release", { p_secret: secret(), p_id: id, p_actor: actor });
 }

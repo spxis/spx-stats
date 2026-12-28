@@ -1,4 +1,4 @@
--- what: an MLB game from SPX whose date is not Retrosheet's (John, 2026-11-02/03: where Retrosheet disagrees on a date, Retrosheet wins); a suspended game that Retrosheet says was completed on SPX's date may differ; step 140 moves the rest in place
+-- what: an MLB game from SPX whose date is not Retrosheet's (where Retrosheet disagrees on a date, Retrosheet wins); a suspended game that Retrosheet says was completed on SPX's date may differ; step 140 moves the rest in place
 -- baseline: 0
 -- needs db/build/140 on DS1 (it reads legacy_retrosheet).
 select g.game_id, g.source_key, g.game_date as spx_date, l.game_date as retrosheet_date, e.external_key

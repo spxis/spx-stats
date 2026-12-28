@@ -5,7 +5,7 @@
     python3 -I scripts/release/watchdog.py --loop     # probe every WATCHDOG_INTERVAL seconds (default 60), forever
 
 On 2026-10-14 production PostgREST stalled (statement timeouts, then PGRST002 "could not query the database for the schema
-cache", 503 on every uncached page) for about 90 minutes until John restarted the project by hand. The state machine here does
+cache", 503 on every uncached page) for about 90 minutes until the owner restarted the project by hand. The state machine here does
 what he did, in order, but only after the API has been down for a while:
 
   1. every probe is ONE cheap read through the public URL (api.games, one league and year, limit 1), 8 s timeout;

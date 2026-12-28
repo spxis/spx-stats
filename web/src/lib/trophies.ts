@@ -1,4 +1,4 @@
-/* The phrase that names each league's championship trophy. The drawings are in lib/cups.ts, from John's package @johnmorrisdotca/dougu-sports (MIT):
+/* The phrase that names each league's championship trophy. The drawings are in lib/cups.ts, from the owner's package @johnmorrisdotca/dougu-sports (MIT):
    its generic cups, which suggest the trophy rather than reproduce it. Credited on /terms. */
 import type { PhraseKey } from "./i18n/phrases.constants.ts";
 import { SUPER_BOWL_SINCE } from "./leagues.ts";

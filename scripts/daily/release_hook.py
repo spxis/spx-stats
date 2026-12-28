@@ -10,10 +10,10 @@ goes to one place; the nightly drift check proposes a separate Turso release for
           `prepare --kind <DAILY_RELEASE_KIND> --title "Daily scores <date>" --notes ...`, NO --tables (the kind's own default applies).
           The runner approves it by policy after a hold (status, score, overtime, shootout and the scheduled start only; scripts/release/README.md).
   review  anything else (a new season, team seasons, external ids, sources ... or no DAILY_RELEASE_KIND): a normal publish release,
-          `prepare --title "Daily scores <date> (needs review)" --tables <ALL the tables the run wrote to>`. It waits for John.
+          `prepare --title "Daily scores <date> (needs review)" --tables <ALL the tables the run wrote to>`. It waits for the owner.
 
 OFF unless DAILY_PREPARE_RELEASE=1. When it is off, or cannot run (no SUPABASE_ACCESS_TOKEN / DS1 settings), it logs why and returns:
-the nightly drift check on the NAS proposes the same change and John approves it there.
+the nightly drift check on the NAS proposes the same change and the owner approves it there.
 
   DAILY_PREPARE_RELEASE=1       switch the hook on
   DAILY_RELEASE_KIND=<kind>     the auto route's kind; set it to `daily_scores`. Unset -> every run takes the review route.

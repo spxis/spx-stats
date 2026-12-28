@@ -1,9 +1,9 @@
-"""Archive the keep-only files of John's SportsInteractive folder as raw bytes (ticket SPX-602, option A of docs/spx-extras-inventory.md).
+"""Archive the keep-only files of the owner's SportsInteractive folder as raw bytes (ticket SPX-602, option A of docs/spx-extras-inventory.md).
 
 What it does: copies the exact bytes of every ALLOWED file into legacy_files.raw_archive (name `spx-extras/<day>/<path under the folder>`),
 and builds nothing: no legacy_spx_extras load, no core rows. The Dropbox copy is `dropbox_put.py --from-archive --source spx-extras`.
 
-Selection is by an ALLOW list (ALLOW_DIRS, ALLOW_FILES below, from the inventory's keep-only areas and John's option A). A file that is not on it is
+Selection is by an ALLOW list (ALLOW_DIRS, ALLOW_FILES below, from the inventory's keep-only areas and the owner's option A). A file that is not on it is
 never stat-ed, opened or copied: it is only counted. Inside an allowed area a file whose path suggests member data, credentials, GeoIP or a database
 backup (REFUSE_NAME, REFUSE_EXT) is REFUSED: listed by name, never opened. Zips and rars are archived as they are, never opened.
 A file that is online-only in Dropbox (dataless, or a size that reads back differently), empty, a link, or changed while being read is skipped and
@@ -26,7 +26,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 SOURCE = "spx-extras"
 SF_DATALESS = 0x40000000   # macOS: the file's bytes are not on this disk (Dropbox online-only)
 
-# Keep-only areas (docs/spx-extras-inventory.md) and the ESPN, BBC and other third-party pages SPX saved (John, 2026-10-28, option A: raw bytes).
+# Keep-only areas (docs/spx-extras-inventory.md) and the ESPN, BBC and other third-party pages SPX saved (option A: raw bytes).
 # Everything else, including Data/GeoIP, Images, Backup, Apps, SPX4, SQL Scripts and the rest of Miscellaneous, is not on the list.
 ALLOW_DIRS = [
     "Data/cbb", "Data/cbl", "Data/cfb", "Data/cfl", "Data/efl", "Data/fifa", "Data/games", "Data/gaming",

@@ -2,7 +2,7 @@
 """Numbered, validated, logged data releases. DS1 is the only place data is written; production changes only here.
 
   prepare   check DS1, compare DS1 with production, write a pending release (with a preview) on both sides
-  run       (the NAS runner calls this every minute) apply the releases John approved at /admin/data, and the two kinds
+  run       (the NAS runner calls this every minute) apply the releases the owner approved at /admin/data, and the two kinds
             that approve themselves (daily scores, and the record-keeping copy in Turso)
   rollback  prepare a release that restores the snapshot of an earlier one (it needs approval like any other)
   withdraw  take a pending release off the approval list (shown as rejected, with the reason)
@@ -100,7 +100,7 @@ RELEASE_FIELDS = ("id", "number", "kind", "title", "notes", "ticket", "tables", 
 
 
 class Refused(Exception):
-    """The release must not go ahead (a guardrail, a failed check, something changed). The message is for John."""
+    """The release must not go ahead (a guardrail, a failed check, something changed). The message is for the owner."""
 
 
 class AfterCommit(RuntimeError):
@@ -526,9 +526,9 @@ def prepare_publish(ctx, title, names, notes=None, ticket=None, replace=False, c
 
 
 def withdraw_release(ctx, number, reason, by=None):
-    """Take a pending release off John's list: status 'rejected' (a status the site, the runner and the dashboard already know, so no
+    """Take a pending release off the owner's list: status 'rejected' (a status the site, the runner and the dashboard already know, so no
     migration), no approver, the reason and who in error (which /admin/data shows under the title) and in result.withdrawn. Production
-    first, because that is where John approves: a release approved there in the meantime is refused here and nothing changes on DS1."""
+    first, because that is where the owner approves: a release approved there in the meantime is refused here and nothing changes on DS1."""
     by = (by or ctx.by or "").strip()
     reason = (reason or "").strip()
     if not reason:
@@ -550,7 +550,7 @@ def withdraw_release(ctx, number, reason, by=None):
 
 def supersede_older(ctx, row):
     """A new publish release withdraws the older pending ones of the same tables and kind prepared by the same actor (and not held),
-    so stale ones never sit on John's list. Never an approved or running one. Returns the numbers withdrawn."""
+    so stale ones never sit on the owner's list. Never an approved or running one. Returns the numbers withdrawn."""
     a = text_array(row["tables"])
     older = ctx.ds1.run("select number from meta.data_release r where status = 'pending' and id < %d and kind = %s and created_by = %s "
                         "and tables @> %s and tables <@ %s and (to_jsonb(r) ->> 'held_at') is null order by id"
@@ -1267,7 +1267,7 @@ def same_release(p, mine):
 
 def auto_pass(ctx):
     """Approve, as AUTO_ACTOR, the oldest pending daily_scores release that meets the policy now, is flagged eligible, was
-    not held by John, is older than the hold, and while automatic approvals are not paused. One release per run: the next
+    not held by the owner, is older than the hold, and while automatic approvals are not paused. One release per run: the next
     one is checked against the data after the first has been applied. The site never does this."""
     flag = read_flag(ctx)
     mirror_flag(ctx, flag)

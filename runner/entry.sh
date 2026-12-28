@@ -1,5 +1,5 @@
 #!/bin/bash
-# The release runner: every 60 seconds apply the releases John approved; once a night run the drift check.
+# The release runner: every 60 seconds apply the releases the owner approved; once a night run the drift check.
 # One job at a time (this loop is sequential, and release.py run also takes a lock). Logs go to stdout.
 # The code is the public repo, fetched read-only from GitHub and checked out at RELEASE_REF (default origin/main;
 # set it to a commit sha to pin the runner to that commit).

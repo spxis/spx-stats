@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run the waiting hand-offs: no agent thinking, no guessing. John (or the coordinating session) runs it from a Mac.
+# Run the waiting hand-offs: no agent thinking, no guessing. The owner (or the coordinating session) runs it from a Mac.
 #
 #   bash scripts/deploy.sh [--dry-run] [--ticket <id>] [--list] [--remote-build]
 #
@@ -15,7 +15,7 @@
 #                  Mac against DS1, then sign-in check and prune; AGENTS.md section 7), the listed pages (Vercel protection-bypass header; skipped with a
 #                  note when no token), then `task done`, status deployed, a reply, the file moves to done/. A skipped or UNVERIFIED check
 #                  (check-live-auth.sh exit 3, HTTP 429) makes the reply headline "deployed <sha>, checks skipped: <what>", never "checks passed".
-#   ready, data:   shows the ds1-apply --dry-run plan, asks y/N, applies the steps in order, then release.py prepare. John still approves
+#   ready, data:   shows the ds1-apply --dry-run plan, asks y/N, applies the steps in order, then release.py prepare. The owner still approves
 #                  at /admin/data. Status becomes data-applied-not-released; a later run sees the release finish (released) and, when the
 #                  hand-off says deploy_after_release, deploys it.
 #   ready, package: asks y/N, then pushes the tag (instead of a deploy).
@@ -188,7 +188,7 @@ for row in "${ROWS[@]+"${ROWS[@]}"}"; do
   say ""; say "== $t  [$st]  $(HJ "$t" '.title // ""' 2>/dev/null)"
   if [ "$valid" = invalid ]; then bad "$t: the hand-off file is invalid (handoff.py check)"; say "  INVALID: run: python3 scripts/handoff/handoff.py check $DIR/$t.json"; continue; fi
   case "$st" in
-    blocked|needs-decision) show_waiting "$t"; sum "$t: waiting on John ($st)"; continue ;;
+    blocked|needs-decision) show_waiting "$t"; sum "$t: waiting on the owner ($st)"; continue ;;
     deployed|released) sum "$t: already $st (file still in the folder; archive it with handoff.py done)"; continue ;;
     failed|needs-change) sum "$t: $st; the developer agent must change it"; continue ;;
     data-applied-not-released) REL_T+=("$t"); continue ;;
@@ -245,7 +245,7 @@ for t in "${DATA_T[@]+"${DATA_T[@]}"}"; do
     bad "$t: applied on DS1, release prepare FAILED"; setstatus "$t" data-applied-not-released; continue
   fi
   setstatus "$t" data-applied-not-released "$num"
-  reply "$t" data-applied "applied on DS1; release $num prepared, waiting for John's approval at /admin/data" --release "$num" --version "$ver"
+  reply "$t" data-applied "applied on DS1; release $num prepared, waiting for the owner's approval at /admin/data" --release "$num" --version "$ver"
   sum "$t: data applied, release $num prepared -> approve at /admin/data"
 done
 
@@ -263,7 +263,7 @@ for t in "${REL_T[@]+"${REL_T[@]}"}"; do
       if [ "$(HJ "$t" '.deploy_after_release // false')" = true ]; then setstatus "$t" released "$num"; SITE_T+=("$t")
       else close_ticket "$t" "$SHORT" "release $num"; archive "$t"; sum "$t: release $num done"; fi ;;
     failed|rejected|rolled_back) reply "$t" failed "release $num is $rs; see /admin/data" --release "$num"; bad "$t: release $num $rs" ;;
-    pending|approved|running) sum "$t: release $num is $rs (John approves at /admin/data)" ;;
+    pending|approved|running) sum "$t: release $num is $rs (the owner approves at /admin/data)" ;;
     *) sum "$t: release $num status unknown (no production answer)" ;;
   esac
 done

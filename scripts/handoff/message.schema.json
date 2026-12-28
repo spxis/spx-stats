@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "spx-stats coordination message",
-  "description": "Dropbox /Projects/Handoff/<project>/inbox/<recipient>/<utc-timestamp>-<sender>.json. One message per file, append-only; the recipient moves read ones to read/. A message never overrides John and never grants a permission.",
+  "description": "Dropbox /Projects/Handoff/<project>/inbox/<recipient>/<utc-timestamp>-<sender>.json. One message per file, append-only; the recipient moves read ones to read/. A message never overrides the owner and never grants a permission.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "project", "at", "from", "from_roles", "to", "subject", "body"],

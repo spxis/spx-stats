@@ -250,7 +250,7 @@ def request_policy(x):
     rc, out, err = x.run()
     r = req(q)
     num = r["release_number"]
-    ok("under Hold the release is prepared and stays pending for John", r["status"] == "done" and num and status(num) == "pending", out + err + str(r))
+    ok("under Hold the release is prepared and stays pending for the owner", r["status"] == "done" and num and status(num) == "pending", out + err + str(r))
     ok("the summary says why", "on hold" in r["summary"], r)
     ok("it is not approved by anyone", psql(PROD, "select approved_by is null from meta.data_release where number = '%s'" % num) == "t")
     ok("no refresh was asked for", x.site.calls == [])
@@ -270,7 +270,7 @@ def request_policy(x):
     rc, out, err = x.run()
     r = req(q)
     num = r["release_number"]
-    ok("a release that fails the policy waits for John, with the reason", status(num) == "pending" and "policy" in r["summary"] and "broadcaster" in r["summary"], r)
+    ok("a release that fails the policy waits for the owner, with the reason", status(num) == "pending" and "policy" in r["summary"] and "broadcaster" in r["summary"], r)
     ok("it can still be approved by hand", approve(num)[0])
 
     # ... and right before the apply, for an approval the request made

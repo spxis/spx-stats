@@ -3,7 +3,7 @@
 
 A fetcher built on this never sends a request that the registry (scripts/daily/sources.py) or the limiter (scripts/daily/limiter.py) would refuse:
   - the URL goes through sources.guard_url (a red or unknown host, the PWHL feed, a grey source used for anything but the daily job or a manual request),
-  - a source in HOLDS is refused until a person removes it (its terms need John's decision),
+  - a source in HOLDS is refused until a person removes it (its terms need the owner's decision),
   - the request takes a slot of the shared limiter (one at a time, `spacing` seconds apart, a queue when two jobs meet),
   - a grey source stops at its `daily_cap` requests a day (counted in a small file in the cache folder),
   - an identified User-Agent, a back-off on 429 and 5xx, and never a second try after a 403 or 404 (a blocked request is not worked around).
@@ -20,12 +20,12 @@ UA = os.environ.get("SPX_GREY_UA", "spx-stats/1.0 (https://spxn.com; https://git
 _ca = os.environ.get("SSL_CERT_FILE")
 CTX = ssl.create_default_context(cafile=_ca) if _ca and os.path.exists(_ca) else ssl.create_default_context()
 
-# Sources whose own terms (read 2026-10-25) may bar what we would do; the fetcher refuses until John decides and this entry is removed.
+# Sources whose own terms (read 2026-10-25) may bar what we would do; the fetcher refuses until the owner decides and this entry is removed.
 HOLDS = {
-    "fangraphs": "The FanGraphs Terms of Service (section 17) bar access other than through their own interface. John decides whether it is red.",
-    "transfermarkt": "Its terms page is unread (bot challenge); a second-hand quote of section 11.1 bars bots, spiders and screen scraping. A person reads them and John decides before any request.",
-    "cfl_api": "The API's public licence is non-commercial and share-alike, its key is for individuals, and the host does not resolve (2026-10-30). John decides whether it is red.",
-    "ncaa_stats": "The NCAA.org terms (sections 4 and 9) bar robots, scraping and harvesting; stats.ncaa.org answers 403 to a plain request. John decides whether it is red.",
+    "fangraphs": "The FanGraphs Terms of Service (section 17) bar access other than through their own interface. The owner decides whether it is red.",
+    "transfermarkt": "Its terms page is unread (bot challenge); a second-hand quote of section 11.1 bars bots, spiders and screen scraping. A person reads them and the owner decides before any request.",
+    "cfl_api": "The API's public licence is non-commercial and share-alike, its key is for individuals, and the host does not resolve (2026-10-30). The owner decides whether it is red.",
+    "ncaa_stats": "The NCAA.org terms (sections 4 and 9) bar robots, scraping and harvesting; stats.ncaa.org answers 403 to a plain request. The owner decides whether it is red.",
 }
 
 

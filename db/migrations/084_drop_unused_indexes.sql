@@ -1,4 +1,4 @@
--- PRODUCTION ONLY. Never run this on DS1 or a working copy. John approved dropping unused indexes on 2026-10-14.
+-- PRODUCTION ONLY. Never run this on DS1 or a working copy. The owner approved dropping unused indexes on 2026-10-14.
 --
 -- Three unique constraints on production that nothing reads. releases write core.game, meta.verification and core.betting_line by
 -- primary key (release.py: "on conflict (<pk>) do update"), and no api view or web/src file looks a row up by these columns.

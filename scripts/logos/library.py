@@ -656,7 +656,7 @@ HTML = """<!DOCTYPE html>
 <script>
 const data = JSON.parse(document.getElementById("catalog").textContent);
 const lead = document.getElementById("lead");
-lead.textContent = data.marks.length + " marks · " + data.copied + " files copied · " + data.pd + " public domain · " + data.free + " other free licence. An open-source package needs John's yes.";
+lead.textContent = data.marks.length + " marks · " + data.copied + " files copied · " + data.pd + " public domain · " + data.free + " other free licence. An open-source package needs the owner's yes.";
 function fill(id, values) {
   const sel = document.getElementById(id);
   const first = document.createElement("option");

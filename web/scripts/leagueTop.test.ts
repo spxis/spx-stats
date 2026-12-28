@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 /**
- * The top of a league's home page (John, 2026-11-02: "the latest champ moves to the bottom of the page, and the stats don't even start until page 2"): heading and buttons, one row with the
+ * The top of a league's home page: heading and buttons, one row with the
  * latest champion beside "Today in history" (equal height; on a phone the champion first), then the seasons, with the other leagues below the stats. Measured in a real browser against a
  * built site, on a port of this project's block:
  *   PAGES_URL=http://localhost:7715 pnpm test:leaguetop        (pnpm build && pnpm start first, SPX_REST_URL at the preview, SPX_AUTH_CONFIGURED=1)

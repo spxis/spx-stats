@@ -62,7 +62,7 @@ export async function decide(_previous: DecideState, form: FormData): Promise<De
 }
 
 /**
- * Put a waiting auto-approvable release back for John. Same checks as decide: admin, Origin, a valid id. The database
+ * Put a waiting auto-approvable release back for the owner. Same checks as decide: admin, Origin, a valid id. The database
  * only allows it for an eligible daily_scores release that has not started, and a repeat is reported as success.
  */
 export async function hold(_previous: DecideState, form: FormData): Promise<DecideState> {

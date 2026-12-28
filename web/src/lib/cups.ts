@@ -1,4 +1,4 @@
-/* The cups and medals the pages draw, from John's package @johnmorrisdotca/dougu-sports (MIT): its generic cups suggest each league's trophy rather than reproduce it.
+/* The cups and medals the pages draw, from the owner's package @johnmorrisdotca/dougu-sports (MIT): its generic cups suggest each league's trophy rather than reproduce it.
    Drawn on the server, when a page is built, from each emblem's own module (never the package's registry, which holds every emblem), so no drawing code reaches the
    browser. Line style where the cup is small (a table, a badge), metal where it is large (a banner, a medal). Credited on /terms. */
 import "server-only";

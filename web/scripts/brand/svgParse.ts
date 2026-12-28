@@ -1,5 +1,5 @@
 /**
- * A tiny reader for the PDF-converted SVGs John's corporate logos came in (cairo output: only M L C Z paths, `<use>` of
+ * A tiny reader for the PDF-converted SVGs the owner's corporate logos came in (cairo output: only M L C Z paths, `<use>` of
  * glyph paths for text, one flip transform). It turns each file into a flat, painted-in-order list of absolute paths, so
  * marks can be cut out, recoloured and written back as small standalone SVGs (extractBrand.ts). No dependencies.
  */

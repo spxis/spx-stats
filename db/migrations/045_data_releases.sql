@@ -1,5 +1,5 @@
--- Data releases: production changes only through numbered, validated, logged releases that John approves at /admin/data.
--- DS1 holds the full content of every release; production holds the same row plus John's approval. Nothing in these
+-- Data releases: production changes only through numbered, validated, logged releases that the owner approves at /admin/data.
+-- DS1 holds the full content of every release; production holds the same row plus the owner's approval. Nothing in these
 -- tables is readable or writable by the public API roles. The site reaches them through the three api functions below,
 -- each of which needs the approval secret (a long random string kept in the site's environment; only its sha256 is stored).
 -- Apply on DS1 and on production. Then, on production only, store the secret's hash (the hash is not secret):

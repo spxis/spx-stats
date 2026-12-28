@@ -4,12 +4,12 @@ import type { Speaker } from "@/lib/i18n/i18n";
 import { Rich } from "./i18n/Rich";
 
 /**
- * The credits for John's libraries and the data behind them: the one place that says who made what, so every page that
+ * The credits for the owner's libraries and the data behind them: the one place that says who made what, so every page that
  * draws a map, a flag or a formatted address says it the same way, with both links (npm and GitHub) for the library.
  * Plain markup with no server-only code: pages and client components both use it, handing over their own `say`.
  */
 
-/** John's libraries. */
+/** The owner's libraries. */
 export type Lib = "chizu" | "hata" | "address-plus" | "kyogijo-stadiums" | "dougu-sports" | "taisen-brackets" | "senshu-jerseys" | "meigen-sports" | "koyomi-calendars";
 
 const SCOPE = "@johnmorrisdotca";

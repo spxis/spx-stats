@@ -1,5 +1,5 @@
 #!/bin/bash
-# Startup check on John's Mac: one line per connection, "ok" or "MISSING: <the one fix>". Read-only, no values printed.
+# Startup check on the owner's Mac: one line per connection, "ok" or "MISSING: <the one fix>". Read-only, no values printed.
 # DS1 (nas1) is tried on the home LAN and over the VPN; a Mac on the home network needs no VPN. Addresses and names come from the
 # private host mapping (scripts/mac/lib/hosts.sh); without it the lines say MISSING and how to create it.
 # Run it any time: bash scripts/mac/spx-check.sh. The session-start hook runs it too. Always exits 0.
@@ -153,6 +153,6 @@ for i in 13 14 1 2 3 4 5 6 7 8 9 10 11 12 15; do
   case "$l" in *MISSING*) n=$((n + 1));; esac
 done
 if [ "$n" -gt 0 ]; then
-  echo "[spx-check] fix list: $n missing. Report each to John as NEED FROM YOU: with the fix shown above, then carry on with what works."
+  echo "[spx-check] fix list: $n missing. Report each to the owner as NEED FROM YOU: with the fix shown above, then carry on with what works."
 fi
 exit 0

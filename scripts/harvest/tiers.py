@@ -1,6 +1,6 @@
 """Priorities. A higher number is read first. The gap queue (nothing in DS1 yet) always outranks a re-read of what DS1 holds.
 
-John, 2026-10-14: "first be sure to scrape the data that we don't have". Biggest gaps first: NBA rosters, then NFL, then CFL, then team
+Missing data comes first. Biggest gaps first: NBA rosters, then NFL, then CFL, then team
 statistics (and the awards and drafts of seasons that have none), then bios; newest seasons first within a league.
 """
 

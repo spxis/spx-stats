@@ -7,11 +7,11 @@ requests, one request at a time), how long a fetched answer is reused (`ttl`), w
 (limiter.py) calls the first before it queues anything and every fetcher calls the second right before a request.
 
     green   terms allow storing and reuse. Needs terms.checked_by, terms.checked_on and terms.clause. May be a default.
-    grey    no terms found (John, 2026-10-19). A backup or cross-check only: never a default, fetched only by the once-a-day job and by an admin's
+    grey    no terms found. A backup or cross-check only: never a default, fetched only by the once-a-day job and by an admin's
             manual request (purpose "daily" or "manual"), at most `daily_cap` requests a day, a handful of endpoints. The admin tools show a
             "grey area" marker with the notes.
     red     the terms forbid it, or AGENTS.md section 3 bars it: never fetched, not even to test.
-    red-confirm  a red source John allowed to be READ to confirm a result other sources gave (2026-10-19; NHL APIs, MLB statsapi, stats.nba.com,
+    red-confirm  a red source the owner allowed to be READ to confirm a result other sources gave (2026-10-19; NHL APIs, MLB statsapi, stats.nba.com,
             PWHL feed, stats.wnba.com, Yahoo Sports and USA TODAY scoreboards). Only purpose "confirm" (limiter.confirm), through the same limiter, and NEVER stored: no cache, no archive, no copied value,
             only an outcome (agrees, disagrees, unavailable). Never selectable, never a default; the admin tools show a "confirm-only" marker.
 
@@ -19,14 +19,14 @@ requests, one request at a time), how long a fetched answer is reused (`ttl`), w
     python3 -I scripts/daily/sources.py --web         the registry as web/src/lib/liveSources.ts (the admin source picker); scripts/liveRequest.test.ts checks the file is current
 
 To add a source: read its terms first. If they forbid automated collection it goes in as red. A source whose terms cannot be found goes in
-as grey with notes, an evidence link when there is one, and only John's yes makes it green.
+as grey with notes, an evidence link when there is one, and only the owner's yes makes it green.
 """
 import json, os, sys
 from urllib.parse import urlsplit
 
 GREY_PURPOSES = ("daily", "manual")
 CONFIRM_PURPOSE = "confirm"
-# Confirm-only sources an admin may ask for on a click in the Refresh dialog (John, 2026-11-02): a manual request for one game or one day's list, read in memory
+# Confirm-only sources an admin may ask for on a click in the Refresh dialog: a manual request for one game or one day's list, read in memory
 # and compared with the other sources' scores, nothing stored but the outcome. Never a default, never from a timer, a job, an agent or a test.
 CLICK_CONFIRM = ("nhl_api",)
 SEED = "John Morris, 2026-10-19 (ticket cmveuseuh0006kw069tlpou4d)"
@@ -51,12 +51,12 @@ def _green(id, name, reason, spacing, hosts, leagues=(), default=False, clause="
 
 def _grey(id, name, hosts, leagues=(), url_contains=(), notes="", evidence=None):
     return _s(id, name, "grey", "No terms found; backup or cross-check only, once a day and on manual request.", spacing=5, hosts=hosts, leagues=leagues, daily_cap=20, url_contains=url_contains,
-              notes=notes or "No terms of use found for automated collection. Tier set by John on 2026-10-19; the clause and an evidence link are to be added by the terms check.", evidence=evidence)
+              notes=notes or "No terms of use found for automated collection. Tier set by hand; the clause and an evidence link are to be added by the terms check.", evidence=evidence)
 
 
 def _red_confirm(id, name, reason, hosts=(), url_contains=(), evidence=None, leagues=(), spacing=5, on="2026-10-19"):
     return _s(id, name, "red-confirm", reason, spacing=spacing, hosts=hosts, leagues=leagues, url_contains=url_contains, evidence=evidence, daily_cap=20, ttl=0,
-              notes=reason + " Confirm-only (John, %s): read to confirm a result, never stored." % on)
+              notes=reason + " Confirm-only: read to confirm a result, never stored.")
 
 
 def _red(id, name, reason, hosts=(), url_contains=(), evidence=None):
@@ -86,21 +86,21 @@ SOURCES = {x["id"]: x for x in [
            clause="Terms of Use (effective 2026-08-12), section 3: \"Commercial use is permitted.\" Section 4 allows private storage of responses and displaying reasonable portions of factual data; section 5 bars selling or publishing API data as a standalone dataset or bulk download, a raw feed or database mirror, and using multiple accounts or keys to evade quotas. Attribution is appreciated, not required (\"Data provided by CollegeFootballData.com\").",
            notes="One free key (never create a second); 1,000 requests a calendar month, shared with the basketball API. Fetch through scripts/grey/cfbd_fetch.py (monthly budget and request log). Never expose the raw responses or the legacy_cfbd tables as a download.",
            evidence="https://collegefootballdata.com/terms"),
-    _green("odds_api", "The Odds API", "Free tier with a key.", 1, ("api.the-odds-api.com",), clause="Seeded green by John 2026-10-19; a key is needed.", key_needed=True, evidence="https://the-odds-api.com/terms-and-conditions.html"),
+    _green("odds_api", "The Odds API", "Free tier with a key.", 1, ("api.the-odds-api.com",), clause="Seeded green; a key is needed.", key_needed=True, evidence="https://the-odds-api.com/terms-and-conditions.html"),
     # ---- grey: no terms found
     _grey("hockeytech", "HockeyTech feeds (lscluster.hockeytech.com), leagues other than the PWHL", ("lscluster.hockeytech.com",), ("ahl", "echl"),
-          url_contains=(), notes="Grey for leagues other than the PWHL only; any request naming the PWHL is red (pwhl_hockeytech). No terms found for the others. Tier set by John on 2026-10-19."),
+          url_contains=(), notes="Grey for leagues other than the PWHL only; any request naming the PWHL is red (pwhl_hockeytech). No terms found for the others. Tier set by hand."),
     _grey("cfl_api", "api.cfl.ca", ("api.cfl.ca",), ("cfl",),
-          notes="Tier set by John on 2026-10-19 (no terms found). Check 2026-10-25: the host does not answer; checked again 2026-10-30: its name does not resolve at all. Terms check 2026-10-30 (the api.cfl.ca pages could not be read, so this is from search results of those pages and needs a person to confirm): the API is for non-commercial individual developers with a key the CFL approves, 30 requests a minute, no product the CFL thinks competes with its own, and the data is under the \"CFL Public Licence\" (non-commercial, share-alike, revocable). The cfl.ca Terms of Use (cfl.ca/terms-of-use, read through a search result because the site answers 403) bar systematic retrieval of content to compile a database and bots or spiders for commercial purposes (cfl_ca is red). John to decide whether this makes it red; no request is sent until he does, and no parser while the host is gone.",
+          notes="Tier set by hand (no terms found). Check 2026-10-25: the host does not answer; checked again 2026-10-30: its name does not resolve at all. Terms check 2026-10-30 (the api.cfl.ca pages could not be read, so this is from search results of those pages and needs a person to confirm): the API is for non-commercial individual developers with a key the CFL approves, 30 requests a minute, no product the CFL thinks competes with its own, and the data is under the \"CFL Public Licence\" (non-commercial, share-alike, revocable). The cfl.ca Terms of Use (cfl.ca/terms-of-use, read through a search result because the site answers 403) bar systematic retrieval of content to compile a database and bots or spiders for commercial purposes (cfl_ca is red). The owner to decide whether this makes it red; no request is sent until he does, and no parser while the host is gone.",
           evidence="https://api.cfl.ca/key-request/public-licence"),
     _grey("ncaa_stats", "stats.ncaa.org", ("stats.ncaa.org",),
-          notes="Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-30: stats.ncaa.org has no terms page of its own that could be read; the NCAA.org Terms of Service (section 4) bar \"unauthorized robots, spiders, offline readers, or like devices, scraping, or harvesting of content or information\" and more requests than a typical human would make, and section 9 bars capturing, harvesting or collecting any part of the Site or Content without advance written consent. Those terms cover NCAA.ORG \"together with its subpages and microsites\"; whether that includes stats.ncaa.org is not stated. The site's edge answers 403 Access Denied to a plain request, even for robots.txt, so robots.txt could not be read. John to decide whether this makes it red; no request is sent until he does. CollegeFootballData (green) already covers college football.",
+          notes="Tier set by hand (no terms found). Terms check 2026-10-30: stats.ncaa.org has no terms page of its own that could be read; the NCAA.org Terms of Service (section 4) bar \"unauthorized robots, spiders, offline readers, or like devices, scraping, or harvesting of content or information\" and more requests than a typical human would make, and section 9 bars capturing, harvesting or collecting any part of the Site or Content without advance written consent. Those terms cover NCAA.ORG \"together with its subpages and microsites\"; whether that includes stats.ncaa.org is not stated. The site's edge answers 403 Access Denied to a plain request, even for robots.txt, so robots.txt could not be read. The owner to decide whether this makes it red; no request is sent until he does. CollegeFootballData (green) already covers college football.",
           evidence="https://www.ncaa.org/terms-of-service/"),
     _grey("fangraphs", "FanGraphs", ("www.fangraphs.com", "fangraphs.com"), ("mlb",),
-          notes="Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-25: the Terms of Service section 17 says not to access the Service by any means other than the interface FanGraphs provides, and section 8 bars reusing the site's contents. John to decide whether this makes it red; no request is sent until he does.",
+          notes="Tier set by hand (no terms found). Terms check 2026-10-25: the Terms of Service section 17 says not to access the Service by any means other than the interface FanGraphs provides, and section 8 bars reusing the site's contents. The owner to decide whether this makes it red; no request is sent until he does.",
           evidence="https://www.fangraphs.com/about/terms-of-service"),
     _grey("transfermarkt", "Transfermarkt", ("www.transfermarkt.com", "transfermarkt.com"),
-          notes="Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-25: the terms page could not be read by the checking tool (fetch blocked). Check 2026-10-30: still blocked (the site answers a plain request with a bot challenge and the checking tool may not fetch it), so the page itself is unread; a proxy vendor's article quotes section 11.1 as \"not permitted to access or copy the Digital Content using bots, spiders, screen scraping\" and says it reserves text and data mining. That is second-hand: a person must read https://www.transfermarkt.com/intern/anb. John to decide whether this makes it red; no request is sent until he does.",
+          notes="Tier set by hand (no terms found). Terms check 2026-10-25: the terms page could not be read by the checking tool (fetch blocked). Check 2026-10-30: still blocked (the site answers a plain request with a bot challenge and the checking tool may not fetch it), so the page itself is unread; a proxy vendor's article quotes section 11.1 as \"not permitted to access or copy the Digital Content using bots, spiders, screen scraping\" and says it reserves text and data mining. That is second-hand: a person must read https://www.transfermarkt.com/intern/anb. The owner to decide whether this makes it red; no request is sent until he does.",
           evidence="https://www.transfermarkt.com/intern/anb"),
     # ---- red-confirm: read to confirm a result, never stored
     _red_confirm("nhl_api", "NHL API (confirm-only)", "NHL.com's terms bar spidering, scraping and entering NHL content into a database.",
@@ -108,7 +108,7 @@ SOURCES = {x["id"]: x for x in [
     _red_confirm("mlb_statsapi", "MLB statsapi (confirm-only)", "MLB's notice bars automated use.", ("statsapi.mlb.com",), evidence="http://gdx.mlb.com/components/copyright.txt"),
     _red_confirm("nba_stats", "stats.nba.com (confirm-only)", "NBA.com's terms forbid automated collection.", ("stats.nba.com",)),
     _red_confirm("wnba_stats", "stats.wnba.com (confirm-only)",
-                 "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until John moved it on 2026-10-28.",
+                 "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until the owner moved it on 2026-10-28.",
                  ("stats.wnba.com",), evidence="https://www.wnba.com/terms-of-use", leagues=("wnba",), on="2026-10-28"),
     _red_confirm("pwhl_hockeytech", "thepwhl.com and the PWHL HockeyTech feed (confirm-only)", "The PWHL's terms forbid it; any HockeyTech request for the PWHL is this source.",
                  ("thepwhl.com", "www.thepwhl.com"), url_contains=("client_code=pwhl", "/pwhl/")),

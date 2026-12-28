@@ -19,7 +19,7 @@ import { test } from "node:test";
  *   league             4      31      2   (4 since "Today in history": the block asks for its day's small kept answer, /<league>/rows/today/MM-DD, one run per view; the document, /api/me and the champion's logo are the others)
  *   season             6      33      5
  *   team season        5      44      4
- *   franchise         22      60     20   (12 of them are jersey and title banners, still behind the gate: a decision for John)
+ *   franchise         22      60     20   (12 of them are jersey and title banners, still behind the gate: a decision for the owner)
  *   game               3      30      2
  *   player             8      37      6
  *   players            6      40      4   (hosted club logos, /team-logos/, stay behind the gate)

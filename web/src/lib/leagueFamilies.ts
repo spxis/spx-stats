@@ -74,7 +74,7 @@ export type Group = Pick<LeagueFamily, "primary" | "members" | "plus" | "name" |
   lanes?: readonly Group[];
 };
 
-/** The five categories of the site (John, 2026-11-03: "the top is the template"). */
+/** The five categories of the site. */
 export type CategoryId = "nhl" | "nba" | "mlb" | "football" | "soccer";
 
 /**

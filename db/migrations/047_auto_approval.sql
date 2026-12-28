@@ -2,7 +2,7 @@
 -- Apply on DS1 and on production (after 045). Rerunnable.
 --
 -- The auto-approval itself is done by the release runner, which holds the Supabase token and re-checks the policy; the
--- site can only (1) hold a release back for John, (2) pause and (3) resume automatic approvals, through the three
+-- site can only (1) hold a release back for the owner, (2) pause and (3) resume automatic approvals, through the three
 -- security definer functions below. Each needs the approval secret (as in 045) and validates the state change in SQL.
 -- No new table is readable or writable by anon or authenticated.
 
@@ -11,7 +11,7 @@ alter table meta.data_release drop constraint if exists data_release_kind_check;
 alter table meta.data_release add constraint data_release_kind_check
   check (kind in ('publish', 'ds1_step', 'rollback', 'daily_scores'));
 
--- set when John (through the site) holds a release back: the runner never auto-approves a release with held_at set
+-- set when the owner (through the site) holds a release back: the runner never auto-approves a release with held_at set
 alter table meta.data_release add column if not exists held_by text;
 alter table meta.data_release add column if not exists held_at timestamptz;
 
@@ -62,7 +62,7 @@ revoke all on function api.approve_release(text, bigint, boolean, text) from pub
 grant execute on function api.approve_release(text, bigint, boolean, text) to anon, authenticated;
 
 -- Hold: a daily_scores release that is waiting for its automatic approval (pending, flagged eligible) or has been
--- auto-approved but has not started goes back to pending, for John. Nothing else changes state here.
+-- auto-approved but has not started goes back to pending, for the owner. Nothing else changes state here.
 create or replace function api.hold_release(p_secret text, p_id bigint, p_actor text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare

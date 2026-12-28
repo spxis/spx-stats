@@ -118,7 +118,7 @@ def confirm(games, limiter=None, http=None, env=None, now=None, log=print):
 
 
 def confirm_click(games, day, fids, fid_of, limiter=None, http=None, now=None, log=print):
-    """An admin's click (the Refresh dialog, John 2026-11-02): confirm the final NHL games of ONE day whose clubs are in `fids`, a request for a game or a day's list.
+    """An admin's click (the Refresh dialog): confirm the final NHL games of ONE day whose clubs are in `fids`, a request for a game or a day's list.
     Not the daily switch: a person asked. One request at most, through the limiter, in memory, nothing cached, stored or logged but the outcome rows.
     `day` is YYYY-MM-DD, `fid_of(club name)` -> franchise id or None. -> (outcome rows, summary counts). A 403 or 429 stops it at once and the limiter keeps the source quiet."""
     want = [g for g in games if g.get("league") == "nhl" and g["status"] == "final" and g["date"].isoformat() == day and fid_of(g.get("home")) in fids and fid_of(g.get("away")) in fids]

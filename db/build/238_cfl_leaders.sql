@@ -3,8 +3,8 @@
 -- people through the rosters and Wikidata ids they made) and migration 175. Rerunnable: the rows of this source are deleted and written again. Nothing else points at a
 -- row (a row is keyed by team season, category and place in the article), so a rerun changes no id and every row comes back as it was.
 --
--- A name is linked to a person ONLY where the match is certain (John, 2026-10-29: "don't do anything like linking unless you're absolutely positive on the match.
--- If we don't have ids or corroborating data, then just show the name"). Two ways, nothing else, never the name alone:
+-- A name is linked to a person ONLY where the match is certain; without
+-- ids or other supporting data only the name is shown. Two ways, nothing else, never the name alone:
 --   wikidata  the name links to an article of English Wikipedia, that article is a Wikidata item (or a merged one: legacy_rosters.redirect), and the item is the
 --             Wikidata id of a person in core.external_id (source wikidata, entity_kind person, the Q-number). A person born after the season less 14 years or dead
 --             before it is not accepted.

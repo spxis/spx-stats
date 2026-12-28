@@ -6,7 +6,7 @@
 
 Grey area (scripts/daily/sources.py "hockeytech"): no terms found; a backup or cross-check only, at most the registry's daily cap of requests a day, one at a time,
 5 s apart, through the shared limiter. NEVER the PWHL: `client_code=pwhl` is refused here, and by the registry (the PWHL feed is red-confirm and is never stored).
-Each league's feed key is public in that league's own site but is John's to supply: one environment variable per league, HOCKEYTECH_KEY_<CODE>; never printed or saved.
+Each league's feed key is public in that league's own site but is the owner's to supply: one environment variable per league, HOCKEYTECH_KEY_<CODE>; never printed or saved.
 The answer's shape (SiteKit.Schedule, string numbers, "Final" status) was written from memory of the modulekit feed and tested only on a saved sample: the first real
 run is watched, and a row the parser cannot read goes to the unparsed list.
 """
@@ -67,7 +67,7 @@ def load_sql(rows, client, fetched_on):
 def fetch(client, season_id, raw_dir, purpose="manual", fetcher=None):
     key = os.environ.get("HOCKEYTECH_KEY_" + client.upper())
     if not key:
-        raise SystemExit("NEED: HOCKEYTECH_KEY_%s in the environment (the league's public feed key; John supplies it)" % client.upper())
+        raise SystemExit("NEED: HOCKEYTECH_KEY_%s in the environment (the league's public feed key; the owner supplies it)" % client.upper())
     url = feed_url(client, season_id, key)
     f = fetcher or C.Fetcher(SOURCE, purpose)
     status, body = f.get(url, {"Accept": "application/json"})

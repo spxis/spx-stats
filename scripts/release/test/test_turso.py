@@ -321,7 +321,7 @@ def records_flow(env, side):
     ok("approved by its own name, on both sides", n and field(n, "approved_by") == ACTOR and psql(DS1, "select approved_by from meta.data_release where number = '%s'" % n) == ACTOR)
     tables = field(n, "array_to_string(tables, ',')").split(",")
     ok("only tables of the set, and only those that differ", set(tables) <= set(RECORDS) and "meta.data_issue" in tables, tables)
-    ok("the other Turso tables are left for John", turso_rows(side, "core_external_id") == [] and turso_rows(side, "core_betting_line") == [])
+    ok("the other Turso tables are left for the owner", turso_rows(side, "core_external_id") == [] and turso_rows(side, "core_betting_line") == [])
     ok("Turso has the data issues and checks", len(turso_rows(side, "meta_data_issue")) == 12 and len(turso_rows(side, "meta_verification")) == 10)
     ok("sync status says they match, with Turso's counts",
        psql(PROD, "select state || ' ' || prod_rows || ' ' || detail from meta.sync_status where table_name = 'meta.data_issue'") == "same 12 Turso")

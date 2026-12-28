@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Load SPX's 2004 European results capture (Data/efl/2004-regular/data/efl-2004-schedules.csv of the SportsInteractive folder) into
-legacy_spx_extras.efl_result (migration 140). DS1 only, and only after John has decided about the file (its pages were ESPN Soccernet's).
+legacy_spx_extras.efl_result (migration 140). DS1 only, and only after the owner has decided about the file (its pages were ESPN Soccernet's).
 Usage: efl.py <efl-2004-schedules.csv> <archive name> [--sql-out FILE]
        e.g. efl.py ~/Library/CloudStorage/Dropbox/Projects/SportsInteractive/Data/efl/2004-regular/data/efl-2004-schedules.csv spx-extras/2026-10-19/efl/efl-2004-schedules.csv --sql-out efl.sql
 <archive name> is the name the same file has in legacy_files.raw_archive (scripts/archive_raw.py), so each row points back at its bytes.

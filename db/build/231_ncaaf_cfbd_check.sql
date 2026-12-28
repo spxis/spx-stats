@@ -1,4 +1,4 @@
--- College football: Wikipedia's scores checked against CollegeFootballData (legacy_cfbd.game on DS1), a cross-check only (John, 2026-10-28: the site shows
+-- College football: Wikipedia's scores checked against CollegeFootballData (legacy_cfbd.game on DS1), a cross-check only (the site shows
 -- Wikipedia's data). For every game of db/build/230 that CFBD also lists (same season, the same two programs, a day apart at most: CFBD's times are UTC)
 -- it writes one meta.verification row on the game, field 'score': 'confirmed' when the two agree, 'disputed' when they do not. A disputed game also
 -- gets a meta.data_issue row saying that CFBD differs, kept Wikipedia's. No CFBD value is copied: their_value stays empty and the issue text carries

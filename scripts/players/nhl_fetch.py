@@ -13,7 +13,7 @@ import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 BASE = "https://api.nhle.com/stats/rest/en"
 UA = "spx-stats/0.1 (https://github.com/spxis/spx-stats)"
-REFUSAL = "NHL endpoints are not used for new requests: AGENTS.md section 3 (John, 2026-10-14). Loaded data stays; use nhl_load.py on files already saved."
+REFUSAL = "NHL endpoints are not used for new requests: AGENTS.md section 3. Loaded data stays; use nhl_load.py on files already saved."
 KINDS = {"skater": "skater/summary", "goalie": "goalie/summary"}
 
 def get(url, tries=8):

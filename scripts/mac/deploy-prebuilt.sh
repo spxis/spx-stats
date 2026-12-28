@@ -44,8 +44,8 @@ set -u
 
 SCOPE="spxis-projects-0d6306b4"
 PROJECT="spx-stats"
-PIN="spx-stats-1p836thn0"   # a known-good deployment John keeps
-PORT="${SPX_BUILD_PGRST_PORT:-7790}"   # John's port block for spx-stats is 7700-7799
+PIN="spx-stats-1p836thn0"   # a known-good deployment the owner keeps
+PORT="${SPX_BUILD_PGRST_PORT:-7790}"   # the owner's port block for spx-stats is 7700-7799
 NAME="spx-build-pgrst-$$"
 
 SHA="" CHECK_ONLY=0 NO_DEPLOY=0 NO_PRUNE=0 FORCE=0 KEEP=0 TMP=""
@@ -184,7 +184,7 @@ fi   # end of the settings a build on this Mac needs
 hosted_logos_export "$TMP/web"
 # The site's own small copies of every logo (docs/logos-serving.md): OFF unless SPX_LOGO_COPIES=1, because each file passes the invite gate (one function run per
 # logo per view) and whether they leave the gate is not decided. Rendered from what the API names, from a source cache. It never stops the deploy.
-LOGO_NOTE="logo copies: off (SPX_LOGO_COPIES=1 turns them on; waits for John's decision on the invite gate, docs/logos-serving.md)"
+LOGO_NOTE="logo copies: off (SPX_LOGO_COPIES=1 turns them on; waits for the owner's decision on the invite gate, docs/logos-serving.md)"
 if [ "${SPX_LOGO_COPIES:-0}" = 1 ]; then
   hosted_logos_render "$TMP/web" "${LOCAL:-${SPX_LOGO_REST:-http://127.0.0.1:7750/}}"
   if [ -f "$TMP/web/public/team-logos/manifest.json" ]; then LOGO_NOTE="logo copies: rendered"

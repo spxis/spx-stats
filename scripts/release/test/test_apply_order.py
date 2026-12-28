@@ -822,16 +822,16 @@ def scenario_withdraw(snap):
     row3 = R.prepare_publish(ctx_b, "Third", RP_TABLES, quiet=True)
     ok("another actor's pending release is not withdrawn", release_row("wd_prod", row2["number"]).startswith("pending")
        and release_row("wd_prod", row3["number"]).startswith("pending"))
-    psql("wd_prod", "update meta.data_release set status = 'approved', approved_by = 'John', approved_at = now() where number = '%s'" % row2["number"])
+    psql("wd_prod", "update meta.data_release set status = 'approved', approved_by = 'the owner', approved_at = now() where number = '%s'" % row2["number"])
     row4 = R.prepare_publish(ctx, "Fourth", RP_TABLES, quiet=True)
-    ok("an approved release is never withdrawn by a newer one", release_row("wd_prod", row2["number"]).startswith("approved|John"), release_row("wd_prod", row2["number"]))
+    ok("an approved release is never withdrawn by a newer one", release_row("wd_prod", row2["number"]).startswith("approved|the owner"), release_row("wd_prod", row2["number"]))
 
     # withdraw by hand
     args = types.SimpleNamespace(release=row4["number"], reason="wrong tables")
     ok("withdraw refuses an empty reason", raises(lambda: R.cmd_withdraw(ctx, types.SimpleNamespace(release=row4["number"], reason="  "))))
     ok("withdraw refuses an unknown release", raises(lambda: R.cmd_withdraw(ctx, types.SimpleNamespace(release="2026.01.01-999", reason="x"))))
     ok("withdraw refuses an approved release", raises(lambda: R.cmd_withdraw(ctx, types.SimpleNamespace(release=row2["number"], reason="x"))))
-    ok("a refused withdraw changes nothing", release_row("wd_prod", row2["number"]).startswith("approved|John") and release_row("wd_ds1", row2["number"]).startswith("pending"))
+    ok("a refused withdraw changes nothing", release_row("wd_prod", row2["number"]).startswith("approved|the owner") and release_row("wd_ds1", row2["number"]).startswith("pending"))
     ok("withdraw of a pending release works", R.cmd_withdraw(ctx, args) == 0)
     ok("it is rejected with the reason and who, on both sides, and keeps no approver",
        release_row("wd_prod", row4["number"]) == "rejected|-|Withdrawn by tester: wrong tables" == release_row("wd_ds1", row4["number"]),
@@ -839,8 +839,8 @@ def scenario_withdraw(snap):
     ok("the result says it was a withdrawal",
        psql("wd_prod", "select result -> 'withdrawn' ->> 'by' from meta.data_release where number = '%s'" % row4["number"]) == "tester")
     ok("withdrawing twice is refused", raises(lambda: R.cmd_withdraw(ctx, args)))
-    # production decided first (John approved between the read and the write): nothing on DS1 changes
-    psql("wd_prod", "update meta.data_release set status = 'approved', approved_by = 'John', approved_at = now() where number = '%s'" % row3["number"])
+    # production decided first (the owner approved between the read and the write): nothing on DS1 changes
+    psql("wd_prod", "update meta.data_release set status = 'approved', approved_by = 'the owner', approved_at = now() where number = '%s'" % row3["number"])
     ok("a release approved on production meanwhile is not withdrawn", raises(lambda: R.cmd_withdraw(ctx, types.SimpleNamespace(release=row3["number"], reason="late"))))
     ok("and DS1 still shows it pending", release_row("wd_ds1", row3["number"]).startswith("pending"))
 

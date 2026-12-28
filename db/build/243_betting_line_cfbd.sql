@@ -58,7 +58,7 @@ select p.game_id, 'cfbd:' || p.source_key || ':' || l.provider as source_key, l.
        abs(l.spread)::numeric as point_spread, (case when l.over_under >= 0 then l.over_under end)::numeric as total, l.home_moneyline, l.away_moneyline
 from pairs p join legacy_cfbd.betting_line l on l.game_id = p.cfbd_id
 where (l.spread is not null or l.over_under is not null or l.home_moneyline is not null or l.away_moneyline is not null)
-  and l.provider not ilike '%espn%'   -- John, 2026-11-03: no ESPN, not even ESPN Bet's lines through CFBD
+  and l.provider not ilike '%espn%'   -- the owner: no ESPN, not even ESPN Bet's lines through CFBD
 union all
 select p.game_id, 'cfbd:' || p.source_key || ':' || l.provider || ':open', l.provider, 'open',
        case when l.spread_open < 0 then 'home' when l.spread_open > 0 then 'away' end, p.swapped,

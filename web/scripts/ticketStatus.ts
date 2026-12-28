@@ -3,7 +3,7 @@ import { BoardError, createBoard, isHeld } from "@johnmorrisdotca/sumilabu-clien
 import { diskCache, savedBoardKey } from "@johnmorrisdotca/sumilabu-client/node";
 
 /**
- * `pnpm task status`: one summary of every ticket board, for John's phone.
+ * `pnpm task status`: one summary of every ticket board, for the owner's phone.
  *
  *   pnpm task status          short text
  *   pnpm task status --json   the same numbers for a tool
@@ -160,7 +160,7 @@ export function render(s: Status): string {
     for (const h of b.holds) out.push(`  ${h.stale ? "STALE " : "held "}${h.id} ${h.who}${h.stale ? ` (${h.days}d)` : ""}`);
     out.push("");
   }
-  out.push("== Waiting for John's release");
+  out.push("== Waiting for the owner's release");
   if (s.waiting.length === 0) out.push("  nothing (main matches npm)");
   for (const w of s.waiting) out.push(`  ${w.name}: main ${w.main}, npm ${w.npm}`);
   out.push("", "== Totals", `${s.totals.open} open, ${s.totals.inProgress} in progress`, `${s.totals.done7d} done in 7d`, `${s.totals.stale} stale holds, ${s.totals.waiting} releases waiting`);

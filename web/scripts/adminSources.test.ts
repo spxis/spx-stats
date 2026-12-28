@@ -11,7 +11,7 @@ test("the snapshot agrees with the registry and the db/build step", () => {
   execFileSync("python3", ["-I", "scripts/daily/sources_export.py", "--check"], { cwd: new URL("../..", import.meta.url) });
 });
 
-test("every grey source carries notes, a daily cap and a spacing; the grey list is John's", () => {
+test("every grey source carries notes, a daily cap and a spacing; the grey list is the owner's", () => {
   const grey = SOURCE_REGISTRY.filter(isGrey);
   assert.deepEqual(grey.map((s) => s.id).sort(), ["cfl_api", "fangraphs", "hockeytech", "ncaa_stats", "transfermarkt"]);
   for (const s of grey) {

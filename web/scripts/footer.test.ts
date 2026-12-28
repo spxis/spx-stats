@@ -12,7 +12,7 @@ const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.met
 const english = PHRASES as Readonly<Record<string, string>>;
 const SENTENCE = "SPXN is an unofficial fan project. It is not affiliated with, or endorsed by, the NHL, NBA, MLB, NFL, CFL or any team or league.";
 
-test("the sentence is word for word what John asked for, with French, German and Japanese lines", () => {
+test("the sentence is word for word what the owner asked for, with French, German and Japanese lines", () => {
   assert.equal(english["footer.unofficial"], SENTENCE);
   for (const [name, dict] of [["French", FR], ["German", DE], ["Japanese", JA]] as const) {
     const line = dict["footer.unofficial"];

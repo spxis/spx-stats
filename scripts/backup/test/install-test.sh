@@ -53,7 +53,7 @@ eq "…the first dump was started" "$(grep -c 'entry.sh once$' "$ROOT/docker.log
 KC_NO_ROLE=1 bash "$REPO/scripts/backup/install-nas2.sh" > "$ROOT/o" 2>&1; eq "no role password in the keychain: exit 1" "$?" 1
 eq "…names the fix" "$(grep -c 'backup-role-login.sh' "$ROOT/o")" 1
 DOCKER_FAIL=1 bash "$REPO/scripts/backup/install-nas2.sh" > "$ROOT/o" 2>&1; eq "docker not usable without sudo: exit 1" "$?" 1
-eq "…says what John has to do" "$(grep -c 'One step for John' "$ROOT/o")" 1
+eq "…says what the owner has to do" "$(grep -c 'One step for the owner' "$ROOT/o")" 1
 NAS2_DOCKER_DIR=relative/docker bash "$REPO/scripts/backup/install-nas2.sh" > "$ROOT/o" 2>&1; eq "a relative path is refused: exit" "$?" 1
 echo; echo "passed $PASS, failed $FAIL"
 [ "$FAIL" = 0 ]

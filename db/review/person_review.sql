@@ -1,9 +1,9 @@
--- The people records that might be one person, for John to decide. Read-only: it changes nothing.
+-- The people records that might be one person, for the owner to decide. Read-only: it changes nothing.
 -- Run on DS1 after db/build/185_person_merge.sql (which logs each undecided pair in meta.data_issue as 'possible-duplicate:...'):
 --   bash scripts/mac/ds1-apply.sh db/review/person_review.sql --dry-run
 -- It prints the list as CSV between the lines ---CSV-START--- and ---CSV-END---. That text is db/seed/person_review.csv, copied to
 -- web/src/data/person-review.csv for the admin page (/admin/people); web/scripts/personReview.test.ts checks the two are equal.
--- Nothing here merges anything. A pair John says is one person is merged with the rules of 185_person_merge.sql.
+-- Nothing here merges anything. A pair the owner says is one person is merged with the rules of 185_person_merge.sql.
 create temp table pr on commit drop as
 select (regexp_match(issue, 'person (\d+),.*person (\d+),'))[1]::bigint as a, (regexp_match(issue, 'person (\d+),.*person (\d+),'))[2]::bigint as b
 from meta.data_issue where entity_kind = 'person' and entity_key like 'possible-duplicate:%';

@@ -1,5 +1,5 @@
 -- PRODUCTION ONLY. Never run this on DS1 or a working copy (it stops at once on DS1: see the first statement).
--- NOT APPLIED. Apply it only after the checklist below, with John's yes in chat.
+-- NOT APPLIED. Apply it only after the checklist below, with the owner's yes in chat.
 --
 -- Takes six objects off production because their data now lives in Turso (docs: AGENTS.md section 8, scripts/release/README.md):
 --   api.person_admin (matview, 27 MB) and its five chip views, meta.verification + meta.data_issue (26 MB), core.external_id (16 MB),

@@ -106,7 +106,7 @@ def auto_basic(env):
     ok("the switch stays off", flag().startswith("false"))
     ok("the footer view counts a daily_scores release", psql(PROD, "select number from api.data_version", role="anon") == n)
     rc, out, err = env.rel("rollback", "--release", n)
-    ok("a daily_scores release can be rolled back (and needs John)", number_of(out) and status(number_of(out)) == "pending", out + err)
+    ok("a daily_scores release can be rolled back (and needs the owner)", number_of(out) and status(number_of(out)) == "pending", out + err)
 
 
 def auto_ineligible(env):
@@ -139,7 +139,7 @@ def auto_ineligible(env):
         ids = sched(3)
         psql(DS1, "update core.game set broadcaster = 'Somebody' where game_id = %s" % ids[0])
     n = case("another column", other, "column broadcaster")
-    ok("John can still approve it by hand", approve(n)[0])
+    ok("the owner can still approve it by hand", approve(n)[0])
     env.rel("run")
     ok("and it runs as a manual approval", status(n) == "done" and psql(PROD, "select approved_by from meta.data_release where number = '%s'" % n) == "tester@example.com")
     case("verification for another game",
@@ -183,7 +183,7 @@ def auto_hold(env):
     ok("a held release is not approved after the hold", status(n) == "pending", out + err)
     approve(n)
     env.rel("run")
-    ok("John approves it by hand and it runs", status(n) == "done")
+    ok("the owner approves it by hand and it runs", status(n) == "done")
 
     # the runner approved it a moment ago but has not started it: hold takes it back
     fresh()
@@ -227,7 +227,7 @@ def auto_pause(env):
     ok("and it is not approved again while paused, even after the hold", status(n) == "pending" and "paused" in out + err, out + err)
     approve(n)
     env.rel("run")
-    ok("John's own approval still works while paused", status(n) == "done")
+    ok("the owner's own approval still works while paused", status(n) == "done")
     ok("resume clears the switch", resume()[0] and flag().startswith("false|"))
     ok("resume when not paused is harmless", resume()[0])
 
@@ -275,7 +275,7 @@ def auto_failure(env):
     ok("while paused the next eligible release waits", status(n2) == "pending", out + err)
     resume()
     env.rel("run")
-    ok("John resumes and it is approved and applied", status(n2) == "done")
+    ok("the owner resumes and it is approved and applied", status(n2) == "done")
 
     # a manual release failing does not pause
     fresh()

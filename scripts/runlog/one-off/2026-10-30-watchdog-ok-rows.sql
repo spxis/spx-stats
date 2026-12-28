@@ -1,4 +1,4 @@
--- One-off cleanup of the run log (Turso, SQLite dialect). NOT run by any script: the coordinating session runs it after John's OK.
+-- One-off cleanup of the run log (Turso, SQLite dialect). NOT run by any script: the coordinating session runs it after the owner's OK.
 -- Until the watchdog fix is deployed it wrote a "probes are answering" entry on every good probe (about 720 a day).
 -- This keeps the first such entry of every UTC hour (a proof that the watchdog ran) and deletes the rest that are more than a day old.
 -- Only these rows are touched: job 'watchdog', outcome 'ok', the beat's own summary. Incidents, reloads, restarts and "answers again" entries stay.

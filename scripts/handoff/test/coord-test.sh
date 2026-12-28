@@ -84,14 +84,14 @@ expect "cleared" "[ \$(jq -r .frozen $D/FREEZE.json) = false ] && $C freeze show
 
 echo "handover"
 expect "builder cannot hand over" "[ \$(rc $C handover --as machine2 --to grok --reason r) = 1 ]"
-expect "taking without John's word refused" "[ \$(rc $C handover --as machine2 --to machine2 --reason 'laptop is up') = 1 ]"
-$C handover --as machine1 --to machine2 --reason "John asked" >/dev/null
+expect "taking without the owner's word refused" "[ \$(rc $C handover --as machine2 --to machine2 --reason 'laptop is up') = 1 ]"
+$C handover --as machine1 --to machine2 --reason "the owner asked" >/dev/null
 expect "ROLES.json now names machine2" "[ \$(jq -r '.roles[\"release-master\"].holders[0]' $D/ROLES.json) = machine2 ] && jq -r '.roles[\"release-master\"].handover' $D/ROLES.json | grep -q 'machine1 -> machine2'"
 expect "old holder can no longer freeze" "[ \$(rc $C freeze set --as machine1 --reason r) = 1 ]"
 expect "handover posted to all" "ls $D/inbox/all/*.json | xargs grep -l 'release-master: machine2' >/dev/null"
-$C handover --as machine1 --to machine1 --reason "back at the desk" --john-said "2026-10-19 chat: machine1 again" >/dev/null
-expect "taking back with --john-said works" "[ \$(jq -r '.roles[\"release-master\"].holders[0]' $D/ROLES.json) = machine1 ]"
-$C handover --as machine1 --to gpt --role outside-builder --add --reason "John asked" >/dev/null
+$C handover --as machine1 --to machine1 --reason "back at the desk" --approved >/dev/null
+expect "taking back with --approved works" "[ \$(jq -r '.roles[\"release-master\"].holders[0]' $D/ROLES.json) = machine1 ]"
+$C handover --as machine1 --to gpt --role outside-builder --add --reason "the owner asked" >/dev/null
 expect "--add keeps the other holders" "[ \$(jq -r '.roles[\"outside-builder\"].holders|join(\",\")' $D/ROLES.json) = grok,gpt ]"
 
 echo "log"

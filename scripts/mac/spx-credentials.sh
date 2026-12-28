@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Per-Mac credential and connection setup on John's Macs (machine1 = the main desktop Mac, machine2 = the laptop). Contains no
+# Per-Mac credential and connection setup on the owner's Macs (machine1 = the main desktop Mac, machine2 = the laptop). Contains no
 # values; secrets are never printed. Addresses, host names and the NAS login are NOT here: they come from the private host
 # mapping ~/.config/spx-stats/hosts.env (scripts/mac/lib/hosts.sh), which the `hosts` subcommand writes.
 #   spx-credentials.sh hosts [--check] [--from <file>]

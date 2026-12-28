@@ -36,7 +36,7 @@ export const sourceRow = (id: string): SourceRow | undefined => SOURCE_REGISTRY.
 /** Whether a source may be ticked: green or grey in the registry (the terms gate) and it has a score parser. */
 export const isTickable = (s: SourceRow): boolean => s.selectable && (SCORE_PARSERS as readonly string[]).includes(s.id);
 
-/** Whether a confirm-only source may be asked on a click (the registry's CLICK_CONFIRM, John 2026-11-02): one game or one day's list, nothing stored but the outcome. */
+/** Whether a confirm-only source may be asked on a click (the registry's CLICK_CONFIRM): one game or one day's list, nothing stored but the outcome. */
 export const isClickConfirm = (s: SourceRow): boolean => s.confirmOnly && s.onClick;
 
 /** Whether a source reads a league's scores. A source with no league list reads any. */

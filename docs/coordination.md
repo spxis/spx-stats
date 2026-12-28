@@ -89,7 +89,7 @@ Each call must never fail the script (`|| true`; it exits 3 when the machine has
 Only when the owner says so. Either the current holder or the new one runs it:
 
     python3 -I scripts/handoff/coord.py handover --as machine1 --to machine2 --reason "the owner asked, machine1 offline"
-    python3 -I scripts/handoff/coord.py handover --as machine2 --to machine2 --reason "..." --john-said "<what the owner said, when>"   # taking it yourself
+    python3 -I scripts/handoff/coord.py handover --as machine2 --to machine2 --reason "..." --approved   # taking it yourself
 
 It rewrites `ROLES.json` (new holder, `since`, the `handover` note), posts to `all` and logs a `decision`. `--role builder --add` adds a holder to
 another role. The freeze stays as it is; the new release-master reads it first.

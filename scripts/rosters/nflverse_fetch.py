@@ -6,7 +6,7 @@
 Saves <raw dir>/roster_<season>.csv and prints its sha256 and size. A file that exists is not fetched again. One request a second,
 with the project's User-Agent; a season the release does not hold (404) is skipped.
 The published files carry other sites' player ids (ESPN, Pro Football Reference, PFF, Yahoo, Sleeper and more) and NFL.com headshot links.
-John's rule: Pro Football Reference and ESPN ids are not stored anywhere. So the columns in DROP are removed from every file as it is saved,
+The owner's rule: Pro Football Reference and ESPN ids are not stored anywhere. So the columns in DROP are removed from every file as it is saved,
 before it is written; every other column and every row is kept exactly as published (the nflverse/gsis id stays)."""
 import csv, hashlib, io, os, ssl, sys, time, urllib.error, urllib.request
 

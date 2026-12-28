@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""stats.wnba.com (RED-CONFIRM, John 2026-10-28): a read-only reader of the league game log. It stores nothing.
+"""stats.wnba.com (RED-CONFIRM): a read-only reader of the league game log. It stores nothing.
 
     python3 -I scripts/grey/wnba.py parse <saved leaguegamelog.json>   counts games and unparsed rows, prints no value, writes nothing
     python3 -I scripts/grey/wnba.py fetch ...                          refuses: this source is confirm-only
 
 The WNBA Terms of Use (wnba.com/terms-of-use, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the
-clause that made stats.nba.com confirm-only. John moved the source from grey to red-confirm on 2026-10-28 (scripts/daily/sources.py): it may be READ, only through the
+clause that made stats.nba.com confirm-only. The owner moved the source from grey to red-confirm on 2026-10-28 (scripts/daily/sources.py): it may be READ, only through the
 shared limiter with purpose "confirm" (scripts/daily/limiter.py), to check a result other sources gave, and NEVER stored: no raw archive, no Dropbox copy, no legacy_* load,
 no core row, no copied value; the only thing kept is an outcome (agrees, disagrees, unavailable). So this file has no load SQL and no fetch. parse_gamelog reads the shape of
 the NBA stats API's league game log (resultSets[].headers / rowSet, one row per team per game; from memory, checked on the first real answer) and returns the games in memory for

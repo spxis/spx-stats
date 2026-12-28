@@ -23,7 +23,7 @@ kc() { security find-generic-password -s "$1" -w 2>/dev/null || true; }
 
 PW="$(kc 'spx-stats spx_backup DS1 55440')"
 [ -n "$PW" ] || { echo "FAIL: keychain item 'spx-stats spx_backup DS1 55440' is missing (bash scripts/backup/backup-role-login.sh)" >&2; exit 1; }
-r "$DK ps >/dev/null 2>&1" || { echo "FAIL: the docker command on nas2 ($DK) did not run for this login without sudo. One step for John: let this login use docker on nas2 (add it to nas2's docker group, then log in again), or set NAS2_DOCKER_BIN" >&2; exit 1; }
+r "$DK ps >/dev/null 2>&1" || { echo "FAIL: the docker command on nas2 ($DK) did not run for this login without sudo. One step for the owner: let this login use docker on nas2 (add it to nas2's docker group, then log in again), or set NAS2_DOCKER_BIN" >&2; exit 1; }
 echo "ok: docker runs on nas2"
 
 r "mkdir -p '$D/data' '$BK/daily' '$BK/weekly'" || { echo "FAIL: cannot create the folders on nas2" >&2; exit 1; }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "spx-stats coordination roles",
-  "description": "Dropbox /Projects/Handoff/<project>/ROLES.json. Who holds which role. Changed only through `coord.py handover` (or `roles init` once), only when John says so. No secrets, no private host names or addresses.",
+  "description": "Dropbox /Projects/Handoff/<project>/ROLES.json. Who holds which role. Changed only through `coord.py handover` (or `roles init` once), only when the owner says so. No secrets, no private host names or addresses.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "project", "updated", "roles"],

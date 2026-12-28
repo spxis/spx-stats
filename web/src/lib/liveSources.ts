@@ -186,7 +186,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": true,
     "default": false,
     "reason": "No terms found; backup or cross-check only, once a day and on manual request.",
-    "notes": "Grey for leagues other than the PWHL only; any request naming the PWHL is red (pwhl_hockeytech). No terms found for the others. Tier set by John on 2026-10-19.",
+    "notes": "Grey for leagues other than the PWHL only; any request naming the PWHL is red (pwhl_hockeytech). No terms found for the others. Tier set by hand.",
     "leagues": [
       "ahl",
       "echl"
@@ -205,7 +205,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": true,
     "default": false,
     "reason": "No terms found; backup or cross-check only, once a day and on manual request.",
-    "notes": "Tier set by John on 2026-10-19 (no terms found). Check 2026-10-25: the host does not answer; checked again 2026-10-30: its name does not resolve at all. Terms check 2026-10-30 (the api.cfl.ca pages could not be read, so this is from search results of those pages and needs a person to confirm): the API is for non-commercial individual developers with a key the CFL approves, 30 requests a minute, no product the CFL thinks competes with its own, and the data is under the \"CFL Public Licence\" (non-commercial, share-alike, revocable). The cfl.ca Terms of Use (cfl.ca/terms-of-use, read through a search result because the site answers 403) bar systematic retrieval of content to compile a database and bots or spiders for commercial purposes (cfl_ca is red). John to decide whether this makes it red; no request is sent until he does, and no parser while the host is gone.",
+    "notes": "Tier set by hand (no terms found). Check 2026-10-25: the host does not answer; checked again 2026-10-30: its name does not resolve at all. Terms check 2026-10-30 (the api.cfl.ca pages could not be read, so this is from search results of those pages and needs a person to confirm): the API is for non-commercial individual developers with a key the CFL approves, 30 requests a minute, no product the CFL thinks competes with its own, and the data is under the \"CFL Public Licence\" (non-commercial, share-alike, revocable). The cfl.ca Terms of Use (cfl.ca/terms-of-use, read through a search result because the site answers 403) bar systematic retrieval of content to compile a database and bots or spiders for commercial purposes (cfl_ca is red). The owner to decide whether this makes it red; no request is sent until he does, and no parser while the host is gone.",
     "leagues": [
       "cfl"
     ],
@@ -223,7 +223,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": true,
     "default": false,
     "reason": "No terms found; backup or cross-check only, once a day and on manual request.",
-    "notes": "Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-30: stats.ncaa.org has no terms page of its own that could be read; the NCAA.org Terms of Service (section 4) bar \"unauthorized robots, spiders, offline readers, or like devices, scraping, or harvesting of content or information\" and more requests than a typical human would make, and section 9 bars capturing, harvesting or collecting any part of the Site or Content without advance written consent. Those terms cover NCAA.ORG \"together with its subpages and microsites\"; whether that includes stats.ncaa.org is not stated. The site's edge answers 403 Access Denied to a plain request, even for robots.txt, so robots.txt could not be read. John to decide whether this makes it red; no request is sent until he does. CollegeFootballData (green) already covers college football.",
+    "notes": "Tier set by hand (no terms found). Terms check 2026-10-30: stats.ncaa.org has no terms page of its own that could be read; the NCAA.org Terms of Service (section 4) bar \"unauthorized robots, spiders, offline readers, or like devices, scraping, or harvesting of content or information\" and more requests than a typical human would make, and section 9 bars capturing, harvesting or collecting any part of the Site or Content without advance written consent. Those terms cover NCAA.ORG \"together with its subpages and microsites\"; whether that includes stats.ncaa.org is not stated. The site's edge answers 403 Access Denied to a plain request, even for robots.txt, so robots.txt could not be read. The owner to decide whether this makes it red; no request is sent until he does. CollegeFootballData (green) already covers college football.",
     "leagues": [],
     "spacing": 5.0,
     "keyNeeded": false,
@@ -239,7 +239,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": true,
     "default": false,
     "reason": "No terms found; backup or cross-check only, once a day and on manual request.",
-    "notes": "Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-25: the Terms of Service section 17 says not to access the Service by any means other than the interface FanGraphs provides, and section 8 bars reusing the site's contents. John to decide whether this makes it red; no request is sent until he does.",
+    "notes": "Tier set by hand (no terms found). Terms check 2026-10-25: the Terms of Service section 17 says not to access the Service by any means other than the interface FanGraphs provides, and section 8 bars reusing the site's contents. The owner to decide whether this makes it red; no request is sent until he does.",
     "leagues": [
       "mlb"
     ],
@@ -257,7 +257,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": true,
     "default": false,
     "reason": "No terms found; backup or cross-check only, once a day and on manual request.",
-    "notes": "Tier set by John on 2026-10-19 (no terms found). Terms check 2026-10-25: the terms page could not be read by the checking tool (fetch blocked). Check 2026-10-30: still blocked (the site answers a plain request with a bot challenge and the checking tool may not fetch it), so the page itself is unread; a proxy vendor's article quotes section 11.1 as \"not permitted to access or copy the Digital Content using bots, spiders, screen scraping\" and says it reserves text and data mining. That is second-hand: a person must read https://www.transfermarkt.com/intern/anb. John to decide whether this makes it red; no request is sent until he does.",
+    "notes": "Tier set by hand (no terms found). Terms check 2026-10-25: the terms page could not be read by the checking tool (fetch blocked). Check 2026-10-30: still blocked (the site answers a plain request with a bot challenge and the checking tool may not fetch it), so the page itself is unread; a proxy vendor's article quotes section 11.1 as \"not permitted to access or copy the Digital Content using bots, spiders, screen scraping\" and says it reserves text and data mining. That is second-hand: a person must read https://www.transfermarkt.com/intern/anb. The owner to decide whether this makes it red; no request is sent until he does.",
     "leagues": [],
     "spacing": 5.0,
     "keyNeeded": false,
@@ -273,7 +273,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "NHL.com's terms bar spidering, scraping and entering NHL content into a database.",
-    "notes": "NHL.com's terms bar spidering, scraping and entering NHL content into a database. Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "NHL.com's terms bar spidering, scraping and entering NHL content into a database. Confirm-only: read to confirm a result, never stored.",
     "leagues": [
       "nhl"
     ],
@@ -291,7 +291,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "MLB's notice bars automated use.",
-    "notes": "MLB's notice bars automated use. Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "MLB's notice bars automated use. Confirm-only: read to confirm a result, never stored.",
     "leagues": [],
     "spacing": 5.0,
     "keyNeeded": false,
@@ -307,7 +307,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "NBA.com's terms forbid automated collection.",
-    "notes": "NBA.com's terms forbid automated collection. Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "NBA.com's terms forbid automated collection. Confirm-only: read to confirm a result, never stored.",
     "leagues": [],
     "spacing": 5.0,
     "keyNeeded": false,
@@ -322,8 +322,8 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "tier": "red-confirm",
     "selectable": false,
     "default": false,
-    "reason": "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until John moved it on 2026-10-28.",
-    "notes": "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until John moved it on 2026-10-28. Confirm-only (John, 2026-10-28): read to confirm a result, never stored.",
+    "reason": "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until the owner moved it on 2026-10-28.",
+    "notes": "The WNBA Terms of Use (wnba.com, section 9) bar using NBA Statistics in connection with any website, product or service that features a database, the same clause as stats.nba.com. Was grey until the owner moved it on 2026-10-28. Confirm-only: read to confirm a result, never stored.",
     "leagues": [
       "wnba"
     ],
@@ -341,7 +341,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "The PWHL's terms forbid it; any HockeyTech request for the PWHL is this source.",
-    "notes": "The PWHL's terms forbid it; any HockeyTech request for the PWHL is this source. Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "The PWHL's terms forbid it; any HockeyTech request for the PWHL is this source. Confirm-only: read to confirm a result, never stored.",
     "leagues": [],
     "spacing": 5.0,
     "keyNeeded": false,
@@ -357,7 +357,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "Yahoo's Terms (section 2, member conduct) forbid it: \"access or collect data, or attempt to access or collect data, from our Services using any automated means, devices, programs, algorithms or methodologies, including but not limited to robots, spiders, scrapers, data mining tools, or data gathering or extraction tools, for any purpose without our express, prior permission.\" (read 2026-10-19).",
-    "notes": "Yahoo's Terms (section 2, member conduct) forbid it: \"access or collect data, or attempt to access or collect data, from our Services using any automated means, devices, programs, algorithms or methodologies, including but not limited to robots, spiders, scrapers, data mining tools, or data gathering or extraction tools, for any purpose without our express, prior permission.\" (read 2026-10-19). Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "Yahoo's Terms (section 2, member conduct) forbid it: \"access or collect data, or attempt to access or collect data, from our Services using any automated means, devices, programs, algorithms or methodologies, including but not limited to robots, spiders, scrapers, data mining tools, or data gathering or extraction tools, for any purpose without our express, prior permission.\" (read 2026-10-19). Confirm-only: read to confirm a result, never stored.",
     "leagues": [
       "nhl",
       "nba",
@@ -378,7 +378,7 @@ export const SOURCE_REGISTRY: readonly SourceRow[] = [
     "selectable": false,
     "default": false,
     "reason": "USA TODAY's Terms of Service forbid it: \"use robots, spiders, scripts, code or any other automatic or manual device, tool or process to 'crawl', 'scrape', search or monitor this Site and/or access, retrieve or copy Content or related information\" (read 2026-10-19).",
-    "notes": "USA TODAY's Terms of Service forbid it: \"use robots, spiders, scripts, code or any other automatic or manual device, tool or process to 'crawl', 'scrape', search or monitor this Site and/or access, retrieve or copy Content or related information\" (read 2026-10-19). Confirm-only (John, 2026-10-19): read to confirm a result, never stored.",
+    "notes": "USA TODAY's Terms of Service forbid it: \"use robots, spiders, scripts, code or any other automatic or manual device, tool or process to 'crawl', 'scrape', search or monitor this Site and/or access, retrieve or copy Content or related information\" (read 2026-10-19). Confirm-only: read to confirm a result, never stored.",
     "leagues": [
       "nhl",
       "nba",

@@ -1,4 +1,4 @@
--- View rewrite of api.standings and api.team_seasons (same columns, types and rows). Production needs John's go (it replaces two
+-- View rewrite of api.standings and api.team_seasons (same columns, types and rows). Production needs the owner's go (it replaces two
 -- live views; nothing is stored, no table or index is added). Needs 028_api_alignment.sql. Rerunnable.
 --
 -- Both views joined core.standing_from_games, which adds up every final game side (738,550 on 2026-10-14) before the join, so a read

@@ -1,6 +1,6 @@
 -- Olympic results: Games, events, races and every athlete's line in a race (lane, reaction time, time, place, marks, splits), from English Wikipedia's event
 -- articles (CC BY-SA 4.0) through legacy_wikipedia_olympics (migration 193; scripts/olympics/; built by db/build/241). Add-only: four tables and two views, no
--- existing object changes. Apply to DS1 first. Production only when the Olympic pages ticket is under way (John, 2026-11-03: data on DS1 to start).
+-- existing object changes. Apply to DS1 first. Production only when the Olympic pages ticket is under way (data on DS1 to start).
 --   core.olympic_games   one row per Games (season and year); held_year is the year it was held (Tokyo's 2020 Games were held in 2021)
 --   core.olympic_event   one row per event at a Games (the men's 100 metres at 2008): sport, gender, distance, stroke, the Wikidata item of the event
 --   core.olympic_race    one row per heat, quarterfinal, semifinal or final: round, number in the round, wind

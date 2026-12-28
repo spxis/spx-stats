@@ -3,7 +3,7 @@
 -- SPX stays the base: Retrosheet fills a result SPX never entered, confirms a
 -- result that agrees (meta.verification) and flags one that does not. Every
 -- other season comes from Retrosheet alone. Runs after 100-130 and 139, before 155.
--- Dates: where Retrosheet and SPX disagree on a game's date, Retrosheet's date wins (John, 2026-11-02/03: "use the other sites as gospel"). The SPX row is
+-- Dates: where Retrosheet and SPX disagree on a game's date, Retrosheet's date wins. The SPX row is
 -- paired with the Retrosheet game, keeps its game id, and its date is updated in place; each change is logged in meta.data_issue and the log survives a rerun.
 -- The one exception is a game Retrosheet records as suspended and completed on the day SPX has: SPX dates it by the day it was finished and that stays.
 -- A game belongs to the season of its own league: the National Association (na, 1871-75), the American Association (aa), the Union Association (ua),
@@ -232,7 +232,7 @@ begin
     -- The date moves in place, so the game keeps its id (the site's game addresses carry it). Logged once: the first run moves it, a rerun finds the date equal.
     insert into meta.data_issue (source_id, entity_kind, entity_key, issue, resolution)
     select (select source_id from src), 'game', (select source_key from core.game where game_id = l.game_id),
-           format('SPX (spx_database) dates this game %s, Retrosheet %s', l.sd, l.rd), 'Moved to Retrosheet''s date (John, 2026-11-03); kept SPX''s row and game id'
+           format('SPX (spx_database) dates this game %s, Retrosheet %s', l.sd, l.rd), 'Moved to Retrosheet''s date; kept SPX''s row and game id'
     from late l
     where not l.kept and not exists (select 1 from meta.data_issue d where d.source_id = (select source_id from src) and d.entity_kind = 'game'
                                        and d.entity_key = (select source_key from core.game where game_id = l.game_id)

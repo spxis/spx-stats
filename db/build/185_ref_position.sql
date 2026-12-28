@@ -5,7 +5,7 @@
 --  * NHL: C, LW, RW, F, D, G (F, forward: a source that says only "forward" does not say which of C, LW and RW). NBA: PG, SG, SF, PF, C, and G, F, G-F, F-C where SPX's rosters use them. MLB: P, C, 1B, 2B, 3B, SS, LF, CF, RF,
 --    DH, and OF, IF (a source that only says outfielder or infielder) and TWP (two-way player). NFL and CFL: the standard football codes
 --    SPX's lookup holds (the CFL also SB, slotback).
---  * LN (lineman) is the group of offensive and defensive linemen for a source that does not say which (John, 2026-10-28), LS the long snapper; both in the NFL and the CFL. The code is not L, which the older words map to LW.
+--  * LN (lineman) is the group of offensive and defensive linemen for a source that does not say which, LS the long snapper; both in the NFL and the CFL. The code is not L, which the older words map to LW.
 --  * Starting pitchers, relief pitchers and closers are all P. A raw value that is two positions ("rf/lf", "Forward/center") maps to both,
 --    in order. An unsided "winger" is both LW and RW (two rows, in that order). A raw value that fits no list
 --    ("utility player", SPX's "U4") has no row here: the build step logs it in meta.data_issue and leaves the position empty. Nothing is guessed.
@@ -419,7 +419,7 @@ insert into ref.position_alias (source_code, league_code, raw_value, ord, code) 
   ('wikidata', 'nfl', 'middle linebacker', 1, 'LB'),
   ('wikidata', 'nfl', 'outside linebacker', 1, 'LB'),
   ('wikidata', 'nfl', 'inside linebacker', 1, 'LB'),
-  -- Wikidata Q1060160: lineman, the group of offensive and defensive linemen (John, 2026-10-28: the group code LN is fine); https://www.wikidata.org/wiki/Q1060160
+  -- Wikidata Q1060160: lineman, the group of offensive and defensive linemen (the group code LN is fine); https://www.wikidata.org/wiki/Q1060160
   ('wikidata', 'nfl', 'lineman', 1, 'LN'),
   ('wikidata', 'nfl', 'q1060160', 1, 'LN'),
   -- Wikidata Q530348: long snapper; https://www.wikidata.org/wiki/Q530348
