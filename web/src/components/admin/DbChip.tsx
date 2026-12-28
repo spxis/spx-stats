@@ -1,3 +1,5 @@
+"use client";
+
 import type { PhraseKey } from "@/lib/i18n/phrases.constants";
 import { useSpeaker } from "@/components/i18n/LocaleProvider";
 

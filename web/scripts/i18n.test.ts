@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { createTranslator } from "next-intl";
 import { DEFAULT_LOCALE, LOCALES } from "../src/lib/locale.ts";
@@ -19,6 +19,15 @@ const keys = found.map((f) => f.key);
 test("every say() call in the About, Terms, Privacy and footer files names its phrase as a literal", () => {
   assert.deepEqual(unreadable, []);
   assert.ok(keys.length > 60, `only ${keys.length} keys found; did the files move?`);
+});
+
+test("every file that calls useSpeaker() is marked as a Client Component", () => {
+  const src = new URL("../src/", import.meta.url);
+  const files = readdirSync(src, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f));
+  const text = (f: string) => readFileSync(new URL(encodeURI(f), src), "utf8");
+  const calls = files.filter((f) => /=\s*useSpeaker\(\)/.test(text(f)));
+  assert.ok(calls.length > 20, `only ${calls.length} files found; was it renamed?`);
+  assert.deepEqual(calls.filter((f) => !/^\s*["']use client["']/.test(text(f))), []);
 });
 
 test("every key those files use is in the English source", () => {
