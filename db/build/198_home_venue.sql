@@ -230,6 +230,16 @@ where not isempty(piece);
 delete from legacy_game_venue.home_prelim;
 insert into legacy_game_venue.home_prelim select franchise_id, venue_id, valid_during, basis, source_id from core.franchise_home_venue;
 
+-- A club with no venue on its brand rows today takes the one it plays in from the periods above: Wikidata has two items of one name (the Winnipeg Jets) or
+-- venues without dates (the Bears, the Blue Bombers), and the club's page would fall back to an arena it has left, or to none.
+update core.franchise_brand b set home_venue = n.name, latitude = v.latitude, longitude = v.longitude
+from core.franchise_home_venue h
+join core.venue v using (venue_id)
+join core.venue_name n on n.venue_id = v.venue_id and n.valid_during @> current_date
+where h.franchise_id = b.franchise_id and h.valid_during @> current_date and v.latitude is not null
+  and b.source_id = (select source_id from meta.source where code = 'wikidata') and upper_inf(b.valid_during) and b.home_venue is null and b.latitude is null
+  and not exists (select 1 from core.franchise_brand x where x.franchise_id = b.franchise_id and x.latitude is not null and x.valid_during @> current_date);
+
 select 'home venue periods' as what, count(*) as n from core.franchise_home_venue
 union all select '  from seed rows', count(*) from core.franchise_home_venue where basis = 'seed'
 union all select '  from franchise_brand', count(*) from core.franchise_home_venue where basis = 'brand'
