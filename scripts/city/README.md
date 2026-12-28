@@ -70,7 +70,7 @@ Run from the repo root. Raw files go outside the repo; DS1 steps go through `scr
     bash scripts/mac/spx-raw-export.sh --check && bash scripts/mac/spx-raw-export.sh     # the Dropbox copy
     bash scripts/mac/ds1-apply.sh db/migrations/062_city.sql --dry-run    # once
     bash scripts/mac/ds1-apply.sh db/build/197_city.sql --dry-run && bash scripts/mac/ds1-apply.sh db/build/197_city.sql
-    # production only through a data release (AGENTS.md section 8; John approves at /admin/data), after the migration is applied there:
+    # production only through a data release (AGENTS.md section 8; the owner approves at /admin/data), after the migration is applied there:
     python3 -I scripts/release/release.py prepare --title "Cities" --tables ref.metro,ref.city,ref.city_alias,core.team_season_city,core.team_season_country
 
 `fetch.py` matches the English label inside the state or province by the ISO 3166-2 code (P300 of an administrative area the item is

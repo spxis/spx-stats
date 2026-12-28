@@ -1,7 +1,7 @@
 # Sources we chose not to use
 
-John, 2026-11-02: we do not need these sites, so we do not use them. Nothing is fetched from them, and `scripts/grey/common.py` holds them so no job can.
-Check this page before proposing a source. To reconsider one, ask John; do not fetch it to find out. The full registry, with every source's tier, is `scripts/daily/sources.py` (`/admin/sources`).
+We do not need these sites, so we do not use them. Nothing is fetched from them, and `scripts/grey/common.py` holds them so no job can.
+Check this page before proposing a source. To reconsider one, ask the owner; do not fetch it to find out. The full registry, with every source's tier, is `scripts/daily/sources.py` (`/admin/sources`).
 
 | Source | Why not (terms read 2026-10-30) | Note |
 |---|---|---|

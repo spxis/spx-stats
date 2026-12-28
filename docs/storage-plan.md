@@ -1,6 +1,6 @@
 # Storage plan B: keeping production under 500 MB
 
-Written 2026-10-13 for John to decide. Design only: nothing here has been applied. Sizes are from read-only queries on
+Written 2026-10-13 for the owner to decide. Design only: nothing here has been applied. Sizes are from read-only queries on
 production (Supabase project `njpvfrceahkvnrduerkk`) and DS1 on 2026-10-13. Provider limits were read from the providers' own pages
 on the same day (URLs inline).
 
@@ -86,7 +86,7 @@ a lot more (see step 4).
 - Free plan ([supabase.com/pricing](https://supabase.com/pricing)): **2 active projects**, 500 MB each, unlimited API requests, projects
   **pause after 1 week without activity**. The limit is **per account across all organizations**, and a paused project does not count
   ([supabase.com/docs/guides/platform/billing-on-supabase](https://supabase.com/docs/guides/platform/billing-on-supabase)).
-- John's account has exactly two active projects now (`wazadb` and `spx-stats`; `list_projects` 2026-10-13). A third needs wazadb
+- The owner's account has exactly two active projects now (`wazadb` and `spx-stats`; `list_projects` 2026-10-13). A third needs wazadb
   paused or deleted, or a paid plan. A paid project breaks the $0 to $10 a month budget, so this option needs a decision about WazaDB
   first and is otherwise closed.
 - If wazadb were freed it would be the best fit technically: same PostgREST, same Zod code, same `api` view pattern, and the release
@@ -143,7 +143,7 @@ check. This applies to any later bulk delete.
 **Step 2 detail.** `alter table core.game drop constraint game_source_id_source_key_key;` and the same for `meta.verification`
 (`verification_entity_kind_entity_id_field_source_id_key`) and `core.betting_line` (`betting_line_source_id_source_key_key`).
 `release.py` upserts with `on conflict (<primary key>)` (lines 645 to 647) and the site never looks games up by source key
-(the 7 scans in 11 days are unexplained; re-check before dropping). Dropping a constraint is not an add-only migration, so it needs John's
+(the 7 scans in 11 days are unexplained; re-check before dropping). Dropping a constraint is not an add-only migration, so it needs the owner's
 go (memory "Add-only migrations pre-approved"). Keep the constraints on DS1, where `ingest.report_results` relies on them
 (`on conflict (source_id, source_key)`). Put the migration under `db/migrations/` with a header saying "production only, never run on
 DS1", and have `db/checks` ignore these constraint names. Rollback: `create unique index concurrently` on production, which takes
@@ -198,6 +198,6 @@ If neither holds, the fallback is frozen data as static JSON (option c) for fini
   (memory "Matview rebuilds block production"); build `_new` and swap.
 - **DS1 itself is bloated**: `core.game` is 384 MB there for the same rows that take 103 MB on production (heap 269 MB against 54 MB).
   Not a production problem, but a `VACUUM FULL` on DS1 will make dumps and the cloud restore faster. Separate ticket.
-- **Wazadb pause (option b)** is John's call about another project; I assume it stays active.
-- **Pending decisions for John:** (1) go for the production-only index drops in step 2, (2) whether to prefer Turso or a freed Supabase
+- **Wazadb pause (option b)** is the owner's call about another project; I assume it stays active.
+- **Pending decisions for the owner:** (1) go for the production-only index drops in step 2, (2) whether to prefer Turso or a freed Supabase
   slot for event data later, (3) whether NBA/NFL/CFL player stats are next, because that triggers step 4.

@@ -1,6 +1,6 @@
 # Serving team logos: measurement and proposal
 
-Status: built (2026-10-19) and measured on 2026-10-31: the deploy renders them only with `SPX_LOGO_COPIES=1` (default off) but they stay off until John decides whether `/team-logos/` leaves the invite gate. Ticket cmv99sy290000l606fpdcpjf4 and SPX-819. Measured 2026-10-18 with the dev server (`next dev`, kept pages
+Status: built (2026-10-19) and measured on 2026-10-31: the deploy renders them only with `SPX_LOGO_COPIES=1` (default off) but they stay off until the owner decides whether `/team-logos/` leaves the invite gate. Ticket cmv99sy290000l606fpdcpjf4 and SPX-819. Measured 2026-10-18 with the dev server (`next dev`, kept pages
 drawn against production's public API; spxn.com itself is behind a bot check) and by fetching every logo URL the pages name.
 Each page was fetched once, images fetched from Wikimedia 1.2 s apart with the project User-Agent.
 
@@ -52,7 +52,7 @@ All logos in the database (296 distinct URLs, 223 external plus 73 hosted Sports
 5. Expected result: /teams logos about 966 KB to about 45 KB, a season page 721 KB to about 40 KB, requests to third parties from about 30 to 0,
    repeat visits free. Deploy size grows by roughly 0.5 MB for all 296 logos at two sizes.
 
-Needs from John: yes to building B. Build order after a yes: the render script plus `TeamLogo` change (site only, no data), then one
+Needs from the owner: yes to building B. Build order after a yes: the render script plus `TeamLogo` change (site only, no data), then one
 hand-off. Because original bytes already sit in the library and the archive, no new data rows are needed.
 
 ## Found on the way (separate tickets, not part of this one)
@@ -61,7 +61,7 @@ hand-off. Because original bytes already sit in the library and the archive, no 
   about 80 KB each). The same treatment (cleaned, minified flags, immutable) would cut that by about 90 percent.
 - `/team-logos/sl/*` returns 404 on any checkout that has not run `export_hosted.py`; the dev server shows missing logos for 73 hosted marks.
 
-## Implemented (John said "get these done", 2026-10-19)
+## Implemented (2026-10-19)
 
 - `scripts/logos/render_site.py` (Pillow with WebP; Mac venv `~/.cache/spx-stats/logo-venv`) reads every logo address from the PostgREST
   (`team_brand`, `logo_fit`), takes the bytes from the local library's `render-src/` cache, the hosted SportsLogos.Net files or Wikimedia (1.5 s apart,

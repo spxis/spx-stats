@@ -129,7 +129,7 @@ its 10 GB. Function Invocations would not fall while the proxy stays.
 - **Static, per visit:** a file from the edge, and still the proxy while the invite gate stays (so no change to
   invocations or the 3 to 5 ms).
 - **What it saves:** the draws and cache writes. At 1,000 visits a day and 300 first-visit draws (0.15 s each), that is about 45 s of
-  CPU a day (about 0.4 h a month of the 4 h allowance). **Illustration, my arithmetic, not John's real traffic.**
+  CPU a day (about 0.4 h a month of the 4 h allowance). **Illustration, my arithmetic, not the owner's real traffic.**
 - **What it costs:** hours of build on machine1, a rebuild pipeline with a new dependency record, a second system to keep
   in step, and a place to put 8 GB or more.
 - **Where it would pay:** only if the site is opened to the public. Crawling 100,000 uncached pages at 0.1 s each is about
@@ -138,12 +138,12 @@ its 10 GB. Function Invocations would not fall while the proxy stays.
   screenshot that would settle it: Vercel, team usage page, project spx-stats, last 14 days, showing Function
   Invocations, Active CPU, ISR Writes and Reads, Edge Requests and Fast Data Transfer.
 
-## 8. Recommendation and phases if John says yes
+## 8. Recommendation and phases if the owner says yes
 
 **Recommendation: do not start. Revisit when the invite gate is lifted.** If that day comes, the cheaper first step is
 to keep Vercel and put a free cache in front of it (not evaluated here), not to rebuild the site.
 
-If John still wants static files, in order, each stoppable:
+If the owner still wants static files, in order, each stoppable:
 
 1. **Trial on machine1 only (about 2 days).** Draw the English sitemap tier into a folder (18,182 pages), record which
    rows each page read, and check size and speed. Risk: none outside the Mac. Stop here if the size is not under

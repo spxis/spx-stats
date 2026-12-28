@@ -1,13 +1,13 @@
-# SPX extras: what is in John's SportsInteractive folder
+# SPX extras: what is in the owner's SportsInteractive folder
 
-Inventory of three folders of John's Dropbox, `Projects/SportsInteractive/` (read-only; paths below are relative to it): `Data/`, `Miscellaneous/`
+Inventory of three folders of the owner's Dropbox, `Projects/SportsInteractive/` (read-only; paths below are relative to it): `Data/`, `Miscellaneous/`
 and `wwwroot extras/`. Made 2026-10-19 by walking every file name and size (6,935 files, about 1.18 GB), opening a few lines of each kind of file to
 classify it, and listing the members of every `.zip` and `.rar` without extracting. Nothing was written, moved or deleted there and nothing from it is in
 this repository: only loaders, parsers, reference seeds and docs go into git; the data itself belongs in DS1 (`legacy_files.raw_archive`) and Dropbox
 (`/Backups/spx-stats/raw/spx-extras/`).
 
 Verdicts: **import** (SPX's own data, not on DS1 yet) · **keep-only** (archive to DS1/Dropbox as raw bytes, build nothing) · **skip** (do not copy at all) ·
-**John decides** (SPX's archive of another site's pages: the origin matters, AGENTS.md section 3).
+**the owner decides** (SPX's archive of another site's pages: the origin matters, AGENTS.md section 3).
 
 ## The finding that shapes everything
 
@@ -23,12 +23,12 @@ that no `core` build has used (step 100 builds the five leagues only).
 
 | Area | Files | Size | What it is | Verdict |
 |---|---|---|---|---|
-| `Data/efl/` | 4 | 3.3 MB | SPX's 2004 capture of 320 European clubs' results pages (ESPN Soccernet) | John decides, then import (+962 scores) |
-| `Data/fifa/` | 9 | 1.0 MB | 2002 World Cup squads, copied from ESPN Soccernet and CNNSI pages | John decides; redundant with the World Cup data we hold |
-| `Data/games/*/…soccernet…`, `…bbc…` | about 950 | 150 MB | daily football scoreboards 2005 to 2008-09 (ESPN Soccernet, BBC Sport) | John decides (ESPN never; BBC terms unchecked), keep-only meanwhile |
+| `Data/efl/` | 4 | 3.3 MB | SPX's 2004 capture of 320 European clubs' results pages (ESPN Soccernet) | The owner decides, then import (+962 scores) |
+| `Data/fifa/` | 9 | 1.0 MB | 2002 World Cup squads, copied from ESPN Soccernet and CNNSI pages | The owner decides; redundant with the World Cup data we hold |
+| `Data/games/*/…soccernet…`, `…bbc…` | about 950 | 150 MB | daily football scoreboards 2005 to 2008-09 (ESPN Soccernet, BBC Sport) | The owner decides (ESPN never; BBC terms unchecked), keep-only meanwhile |
 | `Data/games/` (other) | about 1,500 | 180 MB | daily scoreboards of USA Today, Canoe, TSN, odds pages, scrape logs, `archive.rar` per year | keep-only |
-| `Data/mlb`, `nba`, `nfl`, `nhl` | 3,560 | 490 MB | saved stat/roster/injury/schedule pages (CBS, CNNSI, ESPN, Yahoo, USA Today, league sites) and their parsed CSVs | keep-only; John decides if any is ever to be loaded |
-| `Data/pub/`, `wwwroot extras/` | 650 | 98 MB | SPX's download packages ("Gold/Free Players", schedules, scores) 2003 to 2008 | John decides (built from third-party pages); only copy of weekly player snapshots |
+| `Data/mlb`, `nba`, `nfl`, `nhl` | 3,560 | 490 MB | saved stat/roster/injury/schedule pages (CBS, CNNSI, ESPN, Yahoo, USA Today, league sites) and their parsed CSVs | keep-only; the owner decides if any is ever to be loaded |
+| `Data/pub/`, `wwwroot extras/` | 650 | 98 MB | SPX's download packages ("Gold/Free Players", schedules, scores) 2003 to 2008 | The owner decides (built from third-party pages); only copy of weekly player snapshots |
 | `Data/cbb`, `cbl`, `cfb`, `cfl`, `pga` | 23 | 1.0 MB | NCAA basketball/football and CBL/CFL schedules, team insert scripts, a PGA page | keep-only (schedules also in `legacy_spx`) |
 | `Data/gaming/` | 9 | 2.2 MB | the wagering game's score scrapes (five sites) | keep-only |
 | `Data/Lahman Database/` | 32 | 82 MB | Lahman baseball database v5.3 (2007) | keep-only (we load a newer Lahman) |
@@ -46,15 +46,15 @@ Not in scope (not walked): the other folders next to these in `SportsInteractive
 
 | File | Type | Rows | What it holds | Verdict |
 |---|---|---|---|---|
-| `Data/efl/2004-regular/data/efl-2004-schedules.csv` | CSV, cp1252 | 8,961 | results and fixtures of 243 club pages, 2004-03-17 to 2005-05-14: club page id, date (with kick-off), away, score, home, score, status. Each match is on two clubs' pages: 2,601 distinct matches, 1,086 distinct with a score (status Final, captured about 2004-11-22) | John decides (the pages were ESPN Soccernet's), then import: 962 of the 1,086 land on SPX fixtures that have no score on DS1 (none overlaps a score DS1 already has; the rest name clubs outside SPX's list) |
+| `Data/efl/2004-regular/data/efl-2004-schedules.csv` | CSV, cp1252 | 8,961 | results and fixtures of 243 club pages, 2004-03-17 to 2005-05-14: club page id, date (with kick-off), away, score, home, score, status. Each match is on two clubs' pages: 2,601 distinct matches, 1,086 distinct with a score (status Final, captured about 2004-11-22) | The owner decides (the pages were ESPN Soccernet's), then import: 962 of the 1,086 land on SPX fixtures that have no score on DS1 (none overlaps a score DS1 already has; the rest name clubs outside SPX's list) |
 | `Data/efl/2004-regular/data/EFLGames.txt` | text | 1 | the fetch recipe: a list of 300 ESPN Soccernet club ids and the URL pattern | keep-only (it is the provenance record) |
 | `Data/efl/2004-regular/data/efl-2004-schedules.html`, `archive/efl-2004-schedules-20041122.html` | HTML | 2 | the saved pages (2.6 MB and 0.3 MB) the CSV was parsed from | keep-only |
-| `Data/fifa/espn_soccer.csv`, `.html`, `.txt` (empty), `links.txt` | CSV/HTML | 8 squads | 2002 World Cup squads (number, name, position, caps, goals, height, weight, age, club) from ESPN Soccernet; the CSV has broken accents | John decides; redundant (World Cup 2002 squads come from jfjelstul) |
-| `Data/fifa/cnnsi_soccer.csv`, `.txt`, `.html` | CSV/HTML | 8 squads | the same squads from CNNSI | John decides; redundant |
+| `Data/fifa/espn_soccer.csv`, `.html`, `.txt` (empty), `links.txt` | CSV/HTML | 8 squads | 2002 World Cup squads (number, name, position, caps, goals, height, weight, age, club) from ESPN Soccernet; the CSV has broken accents | The owner decides; redundant (World Cup 2002 squads come from jfjelstul) |
+| `Data/fifa/cnnsi_soccer.csv`, `.txt`, `.html` | CSV/HTML | 8 squads | the same squads from CNNSI | The owner decides; redundant |
 | `Data/fifa/squad_argentina.txt` | HTML | 1 | one ESPN squad page | keep-only |
 | `Data/fifa/cnnsi_hockey.txt` | tab text | about 700 | NHL club rosters from CNNSI, filed here by mistake | keep-only (NHL rosters come from other sources) |
 | `Data/nhl/2012-regular/teams-fifa.csv` | CSV | 1,256 | SPX's own `tblTeams` export for the European-football clubs (ids, league, division, conference, names, logo paths) | keep-only: the same rows are in `legacy_spx.tbl_teams` and `xref_sport_team_leagues` |
-| `Data/games/*/batch/games-scores-soccernet.html`, `games-scores-bbc.html`, the `archive/html/` dailies, `*/archive.rar` | HTML | 473 days of each, 2007-06 to 2008-09; 136 days of 2005; the 2006 `.rar` | the daily football scoreboards SPX scraped: all matches of the day worldwide, 2005 to 2008-09 | John decides: ESPN Soccernet is never a source; BBC Sport's terms are unchecked. Keep as raw bytes meanwhile; this is where 2006-07 to 2008 European scores (a gap in `legacy_spx`, which stops 2006-07) would come from |
+| `Data/games/*/batch/games-scores-soccernet.html`, `games-scores-bbc.html`, the `archive/html/` dailies, `*/archive.rar` | HTML | 473 days of each, 2007-06 to 2008-09; 136 days of 2005; the 2006 `.rar` | the daily football scoreboards SPX scraped: all matches of the day worldwide, 2005 to 2008-09 | The owner decides: ESPN Soccernet is never a source; BBC Sport's terms are unchecked. Keep as raw bytes meanwhile; this is where 2006-07 to 2008 European scores (a gap in `legacy_spx`, which stops 2006-07) would come from |
 | `Data/gaming/batch/GamingScores-soccernet.html`, `-bbc.html` | HTML | 2 | the same pages for the wagering game | keep-only |
 
 No other soccer: no Premier League, La Liga, Bundesliga, Serie A or Ligue 1 file of its own; those leagues exist only inside the EFL capture and
@@ -64,7 +64,7 @@ No other soccer: no Premier League, La Liga, Bundesliga, Serie A or Ligue 1 file
 
 Provenance by file name suffix (count of saved pages or CSVs): CBS SportsLine, CNNSI, ESPN, Yahoo Sports, USA Today, BBC, Canoe, TSN, nfl.com, mlb.com,
 nhl.com. Not one is an open licence. ESPN is never a source; Yahoo Sports and USA Today scoreboards are confirm-only (store nothing); the others have no tier
-yet. Hence **keep-only**: copy the bytes to DS1 and Dropbox as the record, build nothing, and ask John before anything is loaded.
+yet. Hence **keep-only**: copy the bytes to DS1 and Dropbox as the record, build nothing, and ask the owner before anything is loaded.
 
 | Folder | Seasons | What it holds |
 |---|---|---|
@@ -75,7 +75,7 @@ yet. Hence **keep-only**: copy the bytes to DS1 and Dropbox as the record, build
 | `Data/cfl/` | 2003, 2004 | schedules and a few pages |
 | `Data/cfb/`, `Data/cbb/`, `Data/cbl/`, `Data/pga/` | 2003 to 2004 | NCAA football/basketball schedules (SPX-made CSV, one row per team per game) and team insert SQL; the CBL's 2003 schedule; a 2002 PGA page. Games of these are also in `legacy_spx` |
 
-Verdicts above stay keep-only. The one exception to consider (John decides): `Data/nhl/2012-regular/schedule-*.csv` and `teams-*.csv` are exports of SPX's own
+Verdicts above stay keep-only. The one exception to consider (the owner decides): `Data/nhl/2012-regular/schedule-*.csv` and `teams-*.csv` are exports of SPX's own
 tables made after the last SQL backup used for `legacy_spx` (max game date there 2012-04-07); check them against `legacy_spx.tbl_games` before deciding they add nothing.
 
 ## SPX download packages
@@ -83,7 +83,7 @@ tables made after the last SQL backup used for `legacy_spx` (max game date there
 `Data/pub/` (326 files) and `wwwroot extras/pub` + `wwwroot extras/zip` (322 files, 250 zips): the files SPX published for its members and sold as "Gold Players",
 "Free Players", schedules, scores, in CSV and XML, 2001 to 2008 (NHL, NBA, MLB, NFL, CFL). Each zip holds one to a few files of the same name (the zips under these three folders list as 1 to 217 members, except two in `Data/nfl/` of about 1,100 pages each; none holds soccer). Their columns are SPX's own (`#PlayerName,ESPNPlayerID,TeamAbbName,…`,
 `#LAST UPDATED: 2003/12/31`): season-to-date or weekly player statistics, rosters, injuries. SPX built them from the pages listed above, so the origin is third
-party, but they are the **only copy of SPX's weekly player-statistics snapshots 2003 to 2007** (the history tables were emptied). Verdict: John decides; keep-only
+party, but they are the **only copy of SPX's weekly player-statistics snapshots 2003 to 2007** (the history tables were emptied). Verdict: the owner decides; keep-only
 meanwhile. `Data/pub/AlternateNames.csv` (302 name pairs), `LastNameMaps.csv` and the `ESPN*Maps.csv` files are SPX's name-matching tables: keep-only (the
 alternate-names table is already in `legacy_spx.tbl_alternate_names`).
 
@@ -111,9 +111,9 @@ and site-message tables (`Data/pub/tblForumMessages-20030729.csv`, `tblUIMessage
 registrar notes and anything that looks like a login (`GoDaddy.txt`, `IXWebHosting.txt`, `NetSol Customer Care.txt`, `domains.txt`, `SPX Moving Server Notes.txt`,
 `Favourites/`). They must not go to DS1, Dropbox backups of raw data, git or a ticket.
 
-## Decisions for John
+## Decisions for the owner
 
-**Decided 2026-10-28, repeated 2026-10-29 (ticket SPX-602): option A.** Every keep-only area and every "John decides" area below, including the ESPN, BBC and other third-party pages SPX saved, is archived as raw bytes to DS1 `legacy_files.raw_archive` and Dropbox `raw/spx-extras`, and nothing is built: no `legacy_spx_extras` load, no migration 140 on DS1, no `core` rows, no ESPN data in any table. Skip-verdict files (member data, credentials, GeoIP, forum and site messages) are never copied. The tool is `scripts/spx_extras/archive_keep.py` (allow list, name-based refusals, rerunnable); how to run it is in `scripts/spx_extras/README.md`. Loading anything later (the EFL scores, the weekly player snapshots) is a new decision. The questions below are kept as the record.
+**Decided (ticket SPX-602): option A.** Every keep-only area and every "the owner decides" area below, including the ESPN, BBC and other third-party pages SPX saved, is archived as raw bytes to DS1 `legacy_files.raw_archive` and Dropbox `raw/spx-extras`, and nothing is built: no `legacy_spx_extras` load, no migration 140 on DS1, no `core` rows, no ESPN data in any table. Skip-verdict files (member data, credentials, GeoIP, forum and site messages) are never copied. The tool is `scripts/spx_extras/archive_keep.py` (allow list, name-based refusals, rerunnable); how to run it is in `scripts/spx_extras/README.md`. Loading anything later (the EFL scores, the weekly player snapshots) is a new decision. The questions below are kept as the record.
 
 1. **ESPN-origin soccer** (`Data/efl/`, `Data/fifa/espn_*`, the Soccernet dailies): load as SPX's archive (`legacy_spx_extras`, flagged ESPN), use only to confirm, or leave as raw bytes? Recommended: raw bytes now; load the EFL capture as confirm-only (it fills 962 scores but stores an ESPN page's facts); never build from the Soccernet dailies.
 2. **BBC Sport dailies** (2005 to 2008-09): the only wide football score source of those years in the folder. Terms unchecked; recommend checking BBC's terms once, and until then raw bytes only.

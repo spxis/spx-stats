@@ -38,7 +38,7 @@ Worked examples: [docs/stanley-cup-finals.md](../../../docs/stanley-cup-finals.m
    `172` champion links, `175` team brands and logos, `178` alignment, `183` season notes, `190`, `191`, `192` indexes, `209` venue games,
    then refresh `api.season_summary`. Then `db/checks/051` to `053` must stay at baseline.
 10. **Production** only after DS1 is checked: the migration, then one data release of the tables you name (`release.py prepare`).
-    `meta.data_issue` goes to Turso with the other admin tables. Ask John before any delete.
+    `meta.data_issue` goes to Turso with the other admin tables. Ask the owner before any delete.
 11. **Hand-off** (kind `data`, steps in order with expected row counts, `release_tables`, `pages`, `notes_for_john`). Format in
     [spx-builder](../spx-builder/SKILL.md).
 

@@ -25,12 +25,12 @@ timeout, so DS1 sees one read stream and no long waits; compression runs on nas2
 Space: each dump is the database's compressed size (a guess: 2 to 4 GB); 14 + 8 dumps stay well under 100 GB; nas2 has terabytes free. Check
 the real size after the first dump (the run log summary and `backup-status.sh` print it).
 
-## Install (coordinating session only; nothing here needs John except one possible step)
+## Install (coordinating session only; nothing here needs the owner except one possible step)
 
 Needs on nas2: its container app (Docker) with a docker command the login can run **without sudo** (passwordless sudo is not available there),
 and the job folder and dump folder as **absolute** paths in the private mapping (`NAS2_DOCKER_DIR`, `NAS2_BACKUP_DIR`; rsync and scp resolve a
 relative path against a different home than the ssh shell does, which lost a file in testing). If `docker ps` fails for the login, the install
-says so: **one step for John**, letting that login use docker on nas2 (its docker group), then log in again.
+says so: **one step for the owner**, letting that login use docker on nas2 (its docker group), then log in again.
 
 1. **DS1 step (coordinating session; add-only, reversible with `drop role spx_backup`):**
 

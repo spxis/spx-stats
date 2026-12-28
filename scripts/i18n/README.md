@@ -19,7 +19,7 @@ only read. The rest of this file describes how the tool worked.
 - **Never a source of facts.** A translation only carries the English across. Names (teams, players, venues, cities in club names),
   league codes and award names stay untranslated (AGENTS.md section 9); `{placeholders}` and markup are kept exactly.
 - **Languages.** The site ships EN, FR (Canadian French) and JA (`LANGUAGES` in `web/src/lib/locale.ts`). The words are ICU messages in
-  `web/messages/<language>/<topic>.json`. DE and ES are not site languages; the tool drafts whatever `web/messages/<language>/` lacks. Every Japanese item carries a literal English back-translation, because John does not read Japanese.
+  `web/messages/<language>/<topic>.json`. DE and ES are not site languages; the tool drafts whatever `web/messages/<language>/` lacks. Every Japanese item carries a literal English back-translation, because the owner does not read Japanese.
 
 ## Commands
 
@@ -51,4 +51,4 @@ longer what the batch reviewed (`stale`), and it keeps a no-break space before `
 message also comes off `web/messages/untranslated.json`.
 Items added after a batch was built are not in it: build a new batch for them.
 
-Applying a fix is a separate, small commit to the message files after John agrees; run the AGENTS.md section 6 checks first. Use `check` before the first batch of a new prompt: it is the only real-request validation of the shape.
+Applying a fix is a separate, small commit to the message files after the owner agrees; run the AGENTS.md section 6 checks first. Use `check` before the first batch of a new prompt: it is the only real-request validation of the shape.

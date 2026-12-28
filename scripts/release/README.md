@@ -1,6 +1,6 @@
 # Data releases
 
-DS1 is the only place data is written. Production changes only through numbered, checked, logged releases that John approves
+DS1 is the only place data is written. Production changes only through numbered, checked, logged releases that the owner approves
 at `/admin/data`. Release numbers look like `2026.10.12-1`. The runner on the NAS (`runner/README.md`) does the work.
 
     python3 -I scripts/release/release.py prepare --title "NHL 2012 games" --tables core.game,core.team_season [--ticket ..] [--notes ..] [--replace]
@@ -18,7 +18,7 @@ Exit code: 0 ok, 1 refused or blocked or (drift) differences found, 2 error.
    pending release to `meta.data_release` on DS1 (full content) and on production (so the site can show it). The preview lists
    rows to add, change and remove per table, the size change and any blockers (failed check, table would shrink by more than
    5 percent without `--replace`, the peak size estimate would pass 450 MB, a column or table missing on production). See "The size guard".
-2. **approve**: John taps Approve at `/admin/data`. The site calls `api.approve_release` (below). Nothing else approves.
+2. **approve**: the owner taps Approve at `/admin/data`. The site calls `api.approve_release` (below). Nothing else approves.
 3. **run** (every minute on the NAS): for each approved release it checks that production's row matches DS1's copy (same digest,
    tables, options), re-runs the checks and the comparison and refuses if anything changed since the preview, saves the rows
    it will change (gzip TSV under `RELEASE_SNAPSHOT_DIR/<number>/` and DS1 schema `backup_release_<id>`; never in production),
@@ -75,7 +75,7 @@ that column. The restore then fails as a whole and leaves production as the rele
 ### Rehearsal at prepare
 
 Releases 2026.10.15-9 to -11 were approved and then failed on production. So `prepare` (publish, daily_scores and rollback) now proves the
-apply before John sees the release, when it has no other blocker: it stages the release on production exactly as the real apply does
+apply before the owner sees the release, when it has no other blocker: it stages the release on production exactly as the real apply does
 (`stage_plan`, the same batches), then sends the same DO block with one more statement, a final `raise exception` (`rehearse`,
 `rehearsal_block`). The statement therefore never completes, so nothing in it can commit, whatever the Management API does around a
 query text; it needs no begin/rollback and survives being wrapped in one (tested with psql autocommit, `psql -1` and `begin; ...; commit;`).
@@ -92,10 +92,10 @@ one per 900 KB). `RELEASE_REHEARSAL=off` skips it (tests only).
 
     python3 -I scripts/release/release.py --by "<who>" withdraw --release 2026.10.15-11 --reason "<why>"
 
-Takes a pending release off John's list. It is stored as status `rejected` (a status the site, the runner and the dashboard already
+Takes a pending release off the owner's list. It is stored as status `rejected` (a status the site, the runner and the dashboard already
 handle, so there is no migration and no change to `api.approve_release`), with no approver, `error` = `Withdrawn by <who>: <why>` (which
 `/admin/data` shows under the title) and `result.withdrawn` = `{by, reason}`. Production is updated first, only while it is still
-`pending` there: a release John approved in the meantime is refused and nothing changes on DS1. An approved, running or finished release
+`pending` there: a release the owner approved in the meantime is refused and nothing changes on DS1. An approved, running or finished release
 cannot be withdrawn; a reason is required.
 
 `prepare` withdraws by itself the older pending releases a new one supersedes: same tables (as a set), same kind, same `created_by`, not
@@ -153,7 +153,7 @@ Rules and behaviour:
 ## The record-keeping copy publishes itself
 
 `api.provenance`, `api.quality`, `api.totals`, `api.grey_only_rows`, `meta.data_issue` and `meta.verification` in Turso publish
-themselves after each scores run (`turso_records_pass`, a step of `run`). Nothing else does: every other table waits for John, and
+themselves after each scores run (`turso_records_pass`, a step of `run`). Nothing else does: every other table waits for the owner, and
 production is never written this way.
 
 - **When.** The newest finished run in `ingest.daily_run` (`ok`, `warning`, or any that committed data) has not been looked after, no
@@ -161,7 +161,7 @@ production is never written this way.
   `auto:turso-records` and applies it in the same pass.
 - **One attempt per run**, remembered in `.turso-records-run` beside the run lock (delete it to try again). Nothing differs: no release.
 - **Reads of Turso per publish: three** (compare, check right before the apply, read back). Nothing differs: one.
-- **It waits for John**, with the reason shown, when there is a blocker (a failed check, the 5 percent shrink rule, a missing table)
+- **It waits for the owner**, with the reason shown, when there is a blocker (a failed check, the 5 percent shrink rule, a missing table)
   or more than 20,000 rows would change. The next run replaces it.
 - **Moved data** between prepare and apply: the release is withdrawn and the next finished run makes a new one.
 - **A failure** is recorded on the release and raises an alert. It never pauses the automatic approval of scores. The snapshot is
@@ -209,14 +209,14 @@ other kind, a game not in the release) makes the release ineligible, with the re
   else except "The record-keeping copy publishes itself" above: at apply time an `auto:` approval is refused unless the release is `daily_scores` and approved as exactly
   `auto:daily-scores`, and a release that no longer meets the policy (or changed since the preview) goes back to `pending`
   with the reasons, untouched.
-- **Ineligible:** stays pending for John, reasons shown at `/admin/data`. John can approve it by hand as usual.
+- **Ineligible:** stays pending for the owner, reasons shown at `/admin/data`. The owner can approve it by hand as usual.
 - **Hold** (per release, `/admin/data`): `api.hold_release` puts an eligible pending release, or one the runner approved but has
   not started, back to pending and sets `held_at`; the runner never auto-approves a held release.
 - **Hold all auto-approvals** (`meta.auto_approval`, migration 047, on production and mirrored to DS1): releases are still prepared
   but stay pending. The runner reads production's switch before approving and the approval and the start of every automatic
   release are conditional on it in the same SQL statement; a release approved but not started goes back to pending. A switch
   that cannot be read stops the automatic step. Resume (`api.resume_auto_approvals`) only clears the switch; the runner then
-  re-checks and approves the queue, one release per run, oldest first. John's own approvals are never affected.
+  re-checks and approves the queue, one release per run, oldest first. The owner's own approvals are never affected.
 - **Auto-pause** (actor `system`, reason recorded): an automatic release failed or was refused, an automatic approval is on a
   release that is not a daily_scores or does not match DS1's copy, a runner stopped during an automatic release, or the nightly
   drift check finds production rows that an automatic release wrote (row hashes are saved in the result's `touched`, kept 14 days)
@@ -243,13 +243,13 @@ The runner needs no extra timer: `release.py run` (every minute) also reads the 
    (`DAILY_PREPARE_RELEASE=1`, `DAILY_RELEASE_KIND=daily_scores`). It never changes that job's rules; it only calls it.
 3. The job prepares a `daily_scores` release. The runner approves it as `request:<admin email>`, with no 10 minute wait, only if the
    release is `daily_scores`, Hold all auto-approvals is off, the policy passes now (`auto_gate`, the same checks as the automatic
-   approval) and the release is unchanged since its preview. Otherwise it stays pending with the reason for John. A release that
+   approval) and the release is unchanged since its preview. Otherwise it stays pending with the reason for the owner. A release that
    changes more than scores (the job's review route) is never approved this way.
 4. A `request:` approval is treated like an automatic one right before the apply: policy and Hold are checked again (a release that fails
    goes back to pending), only `daily_scores` with a non-empty name is accepted, a failure pauses automatic approvals, and the drift check
    watches the rows it wrote for 14 days. The site cannot make such an approval: `approve_release` refuses `request:` names.
 
-Outcomes written on the request: `done` (release approved, or prepared and waiting for John, with the reason), `nothing` (the job found
+Outcomes written on the request: `done` (release approved, or prepared and waiting for the owner, with the reason), `nothing` (the job found
 nothing new), `failed` (the job exited non-zero or timed out after `RELEASE_DAILY_TIMEOUT` seconds, default 2400; or the release could not be
 prepared). A request left `running` by a runner that stopped is marked `failed`.
 

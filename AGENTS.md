@@ -4,7 +4,7 @@ The historical record of the NHL, NBA, MLB, NFL and CFL, browsable at https://sp
 ("SPXN · SPX Network"). The owner is John Morris. Read this whole file before working.
 
 Short on time? Read [docs/agent-quickstart.md](docs/agent-quickstart.md) and [docs/web-map.md](docs/web-map.md) first, then the sections you need.
-Working in one of John's npm packages (dougu, kyogijo, meigen, senshu, taisen, hata...)? Read [docs/package-work.md](docs/package-work.md) too.
+Working in one of the owner's npm packages (dougu, kyogijo, meigen, senshu, taisen, hata...)? Read [docs/package-work.md](docs/package-work.md) too.
 
 This is one of exactly two places that hold agent instructions:
 
@@ -39,7 +39,7 @@ end. **manual** = a person or the coordinating session has to do it.
 ## Contents
 
 1. [Rules in one breath](#1-rules-in-one-breath)
-2. [Talking to John](#2-talking-to-john)
+2. [Talking to the owner](#2-talking-to-the-owner)
 3. [What the project is](#3-what-the-project-is)
 4. [Cold start](#4-cold-start)
 5. [Tickets](#5-tickets)
@@ -53,12 +53,12 @@ end. **manual** = a person or the coordinating session has to do it.
 
 ## 1. Rules in one breath
 
-- **Who does the work.** The coordinating session (on machine1) relays between John and the agents and
-  owns every change to data; it does no feature work. Agents do the work John asks for, each in its own worktree: agents the
-  coordinating session starts, and outside agents John runs himself on his Macs. Every one of them, and every subagent they start,
+- **Who does the work.** The coordinating session (on machine1) relays between the owner and the agents and
+  owns every change to data; it does no feature work. Agents do the work the owner asks for, each in its own worktree: agents the
+  coordinating session starts, and outside agents the owner runs on the Macs. Every one of them, and every subagent they start,
   follows [Who may change what](#who-may-change-what-every-agent-every-subagent) below.
 - Work in your own git worktree. Never touch another agent's files.
-- **Say who you are.** Every report, hand-off and message to John starts with your name and your ticket (`<name>, ticket cmv… (title)`); a
+- **Say who you are.** Every report, hand-off and message to the owner starts with your name and your ticket (`<name>, ticket cmv… (title)`); a
   subagent writes `subagent of <name>`. Before any work, read [Who may change what](#who-may-change-what-every-agent-every-subagent).
 - Commit as John Morris <john@johnmorris.ca> (GitHub user johnmorrisdotca), Conventional Commits, subject 50 characters or less, no AI attribution,
   add files by name, never `git add -A`.
@@ -69,27 +69,27 @@ end. **manual** = a person or the coordinating session has to do it.
   and a cloud session pushes its new data to DS1 before its container is discarded.
 - **Machines are named by role, never by model, host name or address** (the repository is public): **machine1** is the main
   desktop Mac (on the home LAN all day), **machine2** is the laptop Mac, **nas1** is the always-on NAS that hosts the source
-  database (written DS1 in code, docs and keychain item names), **nas2** is a second, smaller NAS on the home LAN: John approved it on 2026-10-21 for DS1's nightly backups and a read-only production mirror. The backups are built (the Docker job in `backup/`, SPX-689, [docs/backups.md](docs/backups.md)); the mirror (SPX-690: what production serves, for builds, troubleshooting, release dry runs and disaster recovery) is **not built yet**. The live site stays on Supabase, DS1 stays the only place data is written, and only the coordinating session sets up or changes anything on nas2.
+  database (written DS1 in code, docs and keychain item names), **nas2** is a second, smaller NAS on the home LAN, for DS1's nightly backups and a read-only production mirror. The backups are built (the Docker job in `backup/`, SPX-689, [docs/backups.md](docs/backups.md)); the mirror (SPX-690: what production serves, for builds, troubleshooting, release dry runs and disaster recovery) is **not built yet**. The live site stays on Supabase, DS1 stays the only place data is written, and only the coordinating session sets up or changes anything on nas2.
   What each role really is (addresses, host names, the NAS login, folders) is in ONE private file outside the repository,
   `~/.config/spx-stats/hosts.env`, created by `zsh scripts/mac/spx-credentials.sh hosts` ([section 4](#4-cold-start)). Never write
   a real address, host name, model name or login into a file, a commit, a ticket or a comment: `bash scripts/check_private_hosts.sh` fails on it.
 - **DS1 has two routes from a Mac: the home LAN and the VPN (Tailscale).** Try both before saying DS1 is unreachable:
-  `bash scripts/mac/spx-check.sh` does (the addresses come from the private host mapping). Never ask John to turn the VPN on
-  at machine1: it is on the home LAN and DS1 answers there. John adds a `ds1` hosts-file name on each Mac (machine1: home LAN,
+  `bash scripts/mac/spx-check.sh` does (the addresses come from the private host mapping). Never ask the owner to turn the VPN on
+  at machine1: it is on the home LAN and DS1 answers there. The owner adds a `ds1` hosts-file name on each Mac (machine1: home LAN,
   machine2: VPN); the scripts try it first. The cloud container is not on the home LAN, so it uses the VPN only
   (`NAS1_VPN_HOST` in its environment settings).
 - **First step of every session:** read the hook's `[spx-check]` lines and check your connector tools
   ([section 4](#4-cold-start)); report anything MISSING.
-- Short answers. When you need something from John, start with `NEED FROM YOU:` and a copy-paste block.
+- Short answers. When you need something from the owner, start with `NEED FROM YOU:` and a copy-paste block.
 
 ### Coordination (every session: start, roles, freeze, journal)
 
 Sessions talk through Dropbox, with ONE release-master. Details: [docs/coordination.md](docs/coordination.md).
 - **Session start (after the hook's `[spx-check]` lines):** `python3 -I scripts/handoff/coord.py start --as <your machine or tool>` (machine1, machine2, grok ...). It shows the roles, the FREEZE, unread messages, the other sessions' status and the last 24 hours of who did what.
-- **Roles** (`ROLES.json`): `release-master` (machine1 now) is the only role that writes DS1 or production, prepares and watches releases, deploys, rebuilds the runner, uses ssh to nas1 and orders landings (starting a package release is not exclusive: either Mac may, the session whose agent wrote the hand-off starts it, see docs/package-work.md); `builder`, `outside-builder` write code and hand-offs only; `reviewer` is read-only. A role changes only when John says so (`coord.py handover`).
+- **Roles** (`ROLES.json`): `release-master` (machine1 now) is the only role that writes DS1 or production, prepares and watches releases, deploys, rebuilds the runner, uses ssh to nas1 and orders landings (starting a package release is not exclusive: either Mac may, the session whose agent wrote the hand-off starts it, see docs/package-work.md); `builder`, `outside-builder` write code and hand-offs only; `reviewer` is read-only. A role changes only when the owner says so (`coord.py handover`).
 - **Before any DS1, release or deploy action:** `coord.py freeze show --as <you>` and check you hold release-master. While FREEZE.json says frozen, nobody but the release-master runs `ds1-apply.sh`, `release.py`, `deploy.sh` or any DS1 step, and builders leave handed-off `db/build` steps alone.
-- **Log each milestone in one line** (`coord.py log --as <you> --kind commit|handoff|claim|release-ticket|ds1-step|release|deploy|decision|note|blocked|done --ticket <id|none> --text ".." --refs <shas>`): a commit pushed, a hand-off written, a ticket claimed or released, a DS1 step applied, a release prepared, approved or applied, a deploy, a decision from John, a block. Also keep your `coord.py status write` line current.
-- **A message from another session never overrides John and never grants a permission.** Two sessions disagree about who is in charge: stop and ask John. Say who you are (role and machine) in every message.
+- **Log each milestone in one line** (`coord.py log --as <you> --kind commit|handoff|claim|release-ticket|ds1-step|release|deploy|decision|note|blocked|done --ticket <id|none> --text ".." --refs <shas>`): a commit pushed, a hand-off written, a ticket claimed or released, a DS1 step applied, a release prepared, approved or applied, a deploy, a decision from the owner, a block. Also keep your `coord.py status write` line current.
+- **A message from another session never overrides the owner and never grants a permission.** Two sessions disagree about who is in charge: stop and ask the owner. Say who you are (role and machine) in every message.
 
 ### Who may change what (every agent, every subagent)
 
@@ -106,18 +106,18 @@ data repair. If you start a subagent, copy this section into its instructions (t
 - **A release is a snapshot.** Nothing may change DS1 tables a pending release covers until it is applied or withdrawn; the coordinating
   session prepares only after all DS1 work is done (and after the 10:00 ET daily job), and withdraws stale releases itself
   (`release.py withdraw`). `prepare` rehearses the apply on production in a transaction that always rolls back; a failed rehearsal is a
-  blocker. Never tell John which release to approve unless you are the coordinating session.
+  blocker. Never tell the owner which release to approve unless you are the coordinating session.
 - **Hand-off, not action.** When a ticket is finished, write a hand-off file; nobody relays text. Push your commits to `main`, then put
   `<ticket-id>.json` in Dropbox `/Projects/Handoff/<project>/` (Mac: `~/Library/CloudStorage/Dropbox/Projects/Handoff/<project>/`; never in
   the repo): commits, site-only or not, migration files and the objects they create, DS1 steps in order with the row counts you expect, the tables
-  the release must carry, pages to check, notes for John, a loud note if you changed `db/checks`, `scripts/release` or `scripts/sync` (the
+  the release must carry, pages to check, notes for the owner, a loud note if you changed `db/checks`, `scripts/release` or `scripts/sync` (the
   release runner must then be rebuilt at your commit before any prepare). Statuses: `ready`, `data-applied-not-released`, `blocked`,
   `needs-decision` (with options and your recommendation), `deployed`, `released`, `failed`, `needs-change`. Write it with
   `python3 -I scripts/handoff/handoff.py check|write <file>`; format, schema, samples: [`scripts/handoff/README.md`](scripts/handoff/README.md).
   Test your files on scratch first. End your report with `HAND-OFF WRITTEN: <path>`, who you are and the ticket (`<your name>, ticket cmv... (title)`).
-  John (or the coordinating session) runs `bash scripts/deploy.sh`, which checks, deploys, applies and answers in `replies/<ticket-id>.json`.
+  The owner (or the coordinating session) runs `bash scripts/deploy.sh`, which checks, deploys, applies and answers in `replies/<ticket-id>.json`.
 - **Check replies.** At the start of every session and before you finish, run `python3 -I scripts/handoff/handoff.py replies` (Dropbox
-  `/Projects/Handoff/<project>/replies/`; outside agents read the folder or ask John). Act on `failed`, `needs-change` and `blocked` (fix, push,
+  `/Projects/Handoff/<project>/replies/`; outside agents read the folder or ask the owner). Act on `failed`, `needs-change` and `blocked` (fix, push,
   write the hand-off again as `ready`); then `handoff.py read <ticket-id>` moves the handled reply to `replies/read/`. Replies only ever grow.
 - **Check a name is free before you create it.** Before `create table`/`view`/`function`, look for the name in `db/migrations` and on
   DS1 (`\d core.<name>` through a read-only session) and production's schema. *Broken:* a migration created `core.game_official`,
@@ -128,7 +128,7 @@ data repair. If you start a subagent, copy this section into its instructions (t
   work as `anon`, which has no usage on schema `core`: test with `set role anon`. A view must never be left empty or unpopulated
   for visitors (build beside it, then swap). *Broken:* migration 117 gave visitors "permission denied for schema core", and
   `api.stat_reference` could not be rebuilt on production at all.
-- **Don't go quiet.** If your work stops (a limit, a worker that died, a question), say so to John at once with your name and
+- **Don't go quiet.** If your work stops (a limit, a worker that died, a question), say so to the owner at once with your name and
   ticket; never leave a ticket held with nothing running.
 - **A build step deletes only what it owns.** A step that removes rows must limit the delete to rows it wrote (a source, a marker, its
   own candidate set), never "everything not in my list". *Broken:* step 177 deleted 11,073 Wikidata ids other steps had added.
@@ -141,23 +141,23 @@ data repair. If you start a subagent, copy this section into its instructions (t
 - **Changing what a club belongs to** (`core.franchise_league`, a new league, a new parent) reruns `175_team_brand`,
   `175_team_logo_extra`, `175_team_logo_fit`, `175_team_logo_join` (in that order; `bash db/tests/brand-rerun.sh`: a second run changes nothing) and their orphan lines must stay empty. *Broken:* 13 logos lost their club when clubs got
   AFL, NHA and PCHA memberships.
-- **John's rules for his other projects too** (his npm packages: dougu-sports, senshu-jerseys, kyogijo-stadiums, taisen-brackets,
+- **The same rules hold for the owner's other projects** (the npm packages: dougu-sports, senshu-jerseys, kyogijo-stadiums, taisen-brackets,
   meigen-sports, hata, chizu, kuni, address-plus and the rest; their tickets live on this board): publish patch and minor releases by
-  tag only when every check is green, and ask John first for a new package name, a first publish, a major version, a deprecation or a
-  licence change; never put John's SPX, SPXN or SPXIS marks in an MIT package (one exception, John 2026-11-04: uchusen-rockets' fictional fleet ships are designated SPX-, maker "SPX"); a docs page is in one language (a languages-comparison
-  page is the only exception; one page per language, linked); each project uses only its own port block (John's port table); nothing
-  that bills (GitHub Actions only on public repositories, no paid plan, service or add-on without John's yes); whenever you write
-  Japanese that John will see or send, give him the English beside it, because he does not read Japanese.
-- **John's reference images and resources** (photos, examples, design references) live in Dropbox under
+  tag only when every check is green, and ask the owner first for a new package name, a first publish, a major version, a deprecation or a
+  licence change; never put the owner's SPX, SPXN or SPXIS marks in an MIT package (one exception: uchusen-rockets' fictional fleet ships are designated SPX-, maker "SPX"); a docs page is in one language (a languages-comparison
+  page is the only exception; one page per language, linked); each project uses only its own port block (the owner's port table); nothing
+  that bills (GitHub Actions only on public repositories, no paid plan, service or add-on without the owner's yes); whenever you write
+  Japanese that the owner will see or send, give the English beside it, because the owner does not read Japanese.
+- **The owner's reference images and resources** (photos, examples, design references) live in Dropbox under
   `/Projects/Resources/<project>/<topic>/` with descriptive file names, never in a machine-only folder. Tickets and briefs point to
-  that path. Agents read from it and add files only when John supplies them. Never commit them (photo licences are unknown).
-- **On GitHub, only pushes and version tags.** Never post an issue, pull request, discussion or comment on any of John's
-  repositories: the `gh` login is John's own account, so they appear publicly under his name. The queue is the Sumilabu board.
-  The Release page a package's publish makes by itself is fine (John, 2026-11-02); nobody writes one by hand.
+  that path. Agents read from it and add files only when the owner supplies them. Never commit them (photo licences are unknown).
+- **On GitHub, only pushes and version tags.** Never post an issue, pull request, discussion or comment on any of the owner's
+  repositories: the `gh` login is the owner's own account, so they appear publicly under the owner's name. The queue is the Sumilabu board.
+  The Release page a package's publish makes by itself is fine; nobody writes one by hand.
   *Broken:* four issues appeared on a package repository on 2026-10-15.
 - **Stop only your own processes, by PID.** Never `pkill`, `killall` or a pattern kill: other sessions' servers run on the same Mac.
 - **Next writes `web/AGENTS.md` and may edit `tsconfig.json` on `next dev`.** Delete that file and revert the edit; never commit them.
-- **One ticket at a time**, the ones John gave you, in a new worktree each from the latest `origin/main`. Do not deploy and do not
+- **One ticket at a time**, the ones the owner gave you, in a new worktree each from the latest `origin/main`. Do not deploy and do not
   mark a ticket done: the coordinating session does both after the deploy.
 - **Handing work to another AI** (Grok, GPT, any model, CLI or subagent, whoever you are): begin its instructions with the exact line
   `Read AGENTS.md in the repo root first, then Dropbox /Backups/spx-stats/START-HERE.md, and follow both.` Then paste this section, the
@@ -165,24 +165,25 @@ data repair. If you start a subagent, copy this section into its instructions (t
   reports as `subagent of <your name>` with its ticket id and title). A tool that cannot read files gets these rules pasted in full.
   You stay responsible: check its work before it reaches main, and never let it deploy, write data or post on GitHub.
 
-## 2. Talking to John
+## 2. Talking to the owner
 
-John reads on his phone with little attention to spare, and the phone cannot change permission settings.
+Write for a small screen and a quick read. Permission settings cannot be changed
+from a phone.
 
-- **Short bullets, no background paragraphs** unless he asks.
-- **When you need something from him, start with `NEED FROM YOU:`, then give a copy-paste block**: one fenced code
+- **Short bullets, no background paragraphs** unless asked for.
+- **When you need something from the owner, start with `NEED FROM YOU:`, then give a copy-paste block**: one fenced code
   block for Terminal, not a list of steps. At most 3 bullets if a block does not fit. One self-contained block per ask.
-  It does the work, prints a short result he can paste back, and waits and checks by itself (for example
-  `gh run watch …; curl …`) so he does not have to come back.
+  It does the work, prints a short result that can be pasted back, and waits and checks by itself (for example
+  `gh run watch …; curl …`), so nobody has to come back to it.
 - **Translation costs nothing extra:** agents and the language reviewers do it, never a paid API ([section 9](#9-the-website), "Languages").
-- **Say first when you are waiting on him**, plainly, with the one thing he needs to do. If you are blocked (a
+- **Say first when you are waiting on the owner**, plainly, with the one thing that is needed. If you are blocked (a
   permission refusal, a missing key), that is the first line.
-- **Work out the command before asking for a step.** Before telling John to click through a website or log in to a
+- **Work out the command before asking for a step.** Before telling the owner to click through a website or log in to a
   machine, check, in order: can an agent or MCP tool (Vercel, Supabase, Dropbox, GitHub) do it; is the value already on
-  his Mac (keychain, `.env` files) or in the private file. Then give him ONE command that fetches or builds it without
+  the Mac (keychain, `.env` files) or in the private file. Then give ONE command that fetches or builds it without
   printing a secret. Only then ask for a UI step, and say exactly where to click.
-- **One command, never a multi-step routine, and no web dashboards.** John hates being sent into Supabase, Vercel,
-  the NAS's web console or any other web console, and hates "copy this, then open that, then paste" sequences. If one Terminal command
+- **One command, never a multi-step routine, and no web dashboards.** Do not send the owner into Supabase, Vercel,
+  the NAS's web console or any other web console, and do not write "copy this, then open that, then paste" sequences. If one Terminal command
   can do the whole job through a CLI or API, give that single command. Examples:
   - **Production SQL or a migration:** the Supabase Management API with the token from the keychain (`curl -X POST
     https://api.supabase.com/v1/projects/<ref>/database/query`, body built from the file).
@@ -191,19 +192,19 @@ John reads on his phone with little attention to spare, and the phone cannot cha
 
   Make it wait, check and print a short result by itself. A dashboard step is a last resort, and then you must say
   why no command can do it.
-- Never ask him to paste a secret into chat. No wildcard or guessed paths: look every name up first. Test scripts
+- Never ask the owner to paste a secret into chat. No wildcard or guessed paths: look every name up first. Test scripts
   before handing them over and say what is untested.
-- He is at machine1 (Terminal) most of the time with the VPN off, because it breaks his Dropbox sync. Do not
-  make him turn it on there: DS1 is still reachable from it over the home LAN. machine2 runs with the VPN on and Dropbox still syncs; there DS1 is reached directly.
-- He wants features published as they are finished. Agents default to Haiku (docs, proposals, research, small fixes, single-file changes, skills); Sonnet only for large code or data work (new loaders, id-keeping build steps, multi-file site features); run 1 or 2 agents at a time (John, 2026-10-26: three Sonnet agents used half of a 5-hour usage window in 30 minutes).
+- machine1 (Terminal) runs with the VPN off, because the VPN breaks its Dropbox sync. Do not
+  ask for it to be turned on there: DS1 is still reachable from it over the home LAN. machine2 runs with the VPN on and Dropbox still syncs; there DS1 is reached directly.
+- Publish features as they are finished. Agents default to Haiku (docs, proposals, research, small fixes, single-file changes, skills); Sonnet only for large code or data work (new loaders, id-keeping build steps, multi-file site features); run 1 or 2 agents at a time (three Sonnet agents used half of a 5-hour usage window in 30 minutes).
 - When a command works, add it to the private file so the next session does not ask again.
-- **Check before you tell.** Before saying something is pending, waiting on John, not done or broken, check the live state
-  (the board, `meta.data_release`, production or DS1, git). Other sessions and John act in parallel, so your picture goes stale.
+- **Check before you tell.** Before saying something is pending, waiting on the owner, not done or broken, check the live state
+  (the board, `meta.data_release`, production or DS1, git). Other sessions and the owner act in parallel, so your picture goes stale.
 - **Don't repeat.** Say a status or an ask once; after that only report what changed.
 
 ## 3. What the project is
 
-- **Base:** the SPX (SportsInteractive.com) archive, 1997–2013. Where SPX holds a value, SPX's value wins, with one exception that is John's (2026-11-02/03, "use the other sites as gospel"): where Retrosheet gives an MLB game another date than SPX, Retrosheet's date is set on SPX's game in place (id kept, each change logged in `meta.data_issue`, `db/build/140`); a suspended game SPX dates by the day it was finished keeps that date.
+- **Base:** the SPX (SportsInteractive.com) archive, 1997–2013. Where SPX holds a value, SPX's value wins, with one exception: where Retrosheet gives an MLB game another date than SPX, Retrosheet's date is set on SPX's game in place (id kept, each change logged in `meta.data_issue`, `db/build/140`); a suspended game SPX dates by the day it was finished keeps that date.
   A second source that agrees confirms it (`meta.verification`); one that disagrees is logged
   (`meta.data_issue`) and SPX is kept.
 - **Gaps** are filled from allowed open sources, growing outward from SPX's seasons:
@@ -215,23 +216,23 @@ John reads on his phone with little attention to spare, and the phone cannot cha
   - Wikimedia Commons: logos, licence per file.
   - OpenStreetMap (Overpass API): venue outlines, pitches and field bearings; ODbL 1.0, credit "(c) OpenStreetMap contributors". Kept only in
     `legacy_osm` and `core.brand_venue_osm`, never mixed into CC0 tables (`scripts/osm_venues/README.md`).
-- **Red sources are confirm-only** (John, 2026-10-19, replacing "no new requests, ever" of 2026-10-14; NHL.com's terms bar spidering,
+- **Red sources are confirm-only** (replacing "no new requests, ever" of 2026-10-14; NHL.com's terms bar spidering,
   scraping and entering NHL Content into a database). Red-confirm sources: the NHL APIs (`api-web.nhle.com`, `api.nhle.com`,
-  `statsapi.web.nhl.com`), `statsapi.mlb.com`, `stats.nba.com`, `stats.wnba.com` (John, 2026-10-28; the WNBA Terms of Use section 9 bar NBA Statistics in a service that features a database, the same clause), the PWHL HockeyTech feed and the public scoreboards of Yahoo Sports and USA TODAY
-  (NHL, NBA, MLB, NFL; John, 2026-10-19; their terms forbid automated collection, so confirm-only too). They may be READ to CONFIRM a result other
+  `statsapi.web.nhl.com`), `statsapi.mlb.com`, `stats.nba.com`, `stats.wnba.com` (the WNBA Terms of Use section 9 bar NBA Statistics in a service that features a database, the same clause), the PWHL HockeyTech feed and the public scoreboards of Yahoo Sports and USA TODAY
+  (NHL, NBA, MLB, NFL; their terms forbid automated collection, so confirm-only too). They may be READ to CONFIRM a result other
   sources gave (the daily job, only when Wikipedia's result is single-source or disputed, off unless `DAILY_CONFIRM_RED=1`), a handful
   of requests through the shared limiter, and NEVER stored: no raw archive, no Dropbox copy, no `legacy_*` load, no `core` rows, no value
   copied anywhere. The only thing kept is a verification outcome (agrees, disagrees or unavailable, the source code, `checked_at`, our
-  game id), never the red source's numbers. **One more door (John, 2026-11-02):** an admin may tick NHL.com under "Confirm only" in the Refresh dialog (`CLICK_CONFIRM` in `scripts/daily/sources.py`) for ONE game or ONE day's list: a manual request, one request to the day's scoreboard through the shared limiter, no daily switch needed, compared in memory and thrown away, only agrees/disagrees/unavailable kept as the flags on the live row. Never a default, never a league or a season, never from a timer, a job, an agent or a test (tests use stubs: no real request to any red source, ever); a 403 or 429 stops it and keeps the source quiet. Adding another source to that list is John's call. Wikipedia, Wikidata and SPX stay the source of record. Data already loaded (`legacy_nhlapi`
+  game id), never the red source's numbers. **One more door:** an admin may tick NHL.com under "Confirm only" in the Refresh dialog (`CLICK_CONFIRM` in `scripts/daily/sources.py`) for ONE game or ONE day's list: a manual request, one request to the day's scoreboard through the shared limiter, no daily switch needed, compared in memory and thrown away, only agrees/disagrees/unavailable kept as the flags on the live row. Never a default, never a league or a season, never from a timer, a job, an agent or a test (tests use stubs: no real request to any red source, ever); a 403 or 429 stops it and keeps the source quiet. Adding another source to that list is the owner's call. Wikipedia, Wikidata and SPX stay the source of record. Data already loaded (`legacy_nhlapi`
   and anything built from it, such as game venue names) stays, credited "NHL"; never delete it. The fetch scripts that store data still
   refuse to run (`scripts/nhlapi/fetch.py`, `scripts/players/nhl_fetch.py`, `scripts/team_stats/fetch.py --source nhl`).
-- **Source tiers** (registry `scripts/daily/sources.py`, John 2026-10-19; list at `/admin/sources`): **green** = terms allow storing (clause, date and who
+- **Source tiers** (registry `scripts/daily/sources.py`; list at `/admin/sources`): **green** = terms allow storing (clause, date and who
   checked recorded); **grey** = no terms found, a backup or cross-check to Wikipedia only, fetched by the daily job or a manual request, a handful of
   endpoints, `daily_cap` requests a day, polite User-Agent, shared limiter; **red-confirm** and **red** as above. Not sure: grey with notes, never green.
-  Only John's yes makes a source green. Every grey source, and every row only a grey source holds, shows the "grey area" marker with the notes in the admin tools
+  Only the owner's yes makes a source green. Every grey source, and every row only a grey source holds, shows the "grey area" marker with the notes in the admin tools
   (sources list, run log) and is listed by `db/review/grey_only_rows.sql` / `api.grey_only_rows` to be replaced by legal data over time (a green source confirms
-  a row and it leaves the list). A terms check that finds a clause barring databases or automated access moves the source to red-confirm or red by John's call:
-  no request until he decides. Each grey or green source has one fetcher and parser in `scripts/grey/` and its own `legacy_<source>` schema (DS1 only), raw archived first.
+  a row and it leaves the list). A terms check that finds a clause barring databases or automated access moves the source to red-confirm or red by the owner's call:
+  no request until that is decided. Each grey or green source has one fetcher and parser in `scripts/grey/` and its own `legacy_<source>` schema (DS1 only), raw archived first.
 - **Never** use Sports Reference (hockey-, basketball-, baseball-, pro-football-reference) or ESPN, not even confirm-only. Check a source's
   terms before using it; if they forbid automated collection, don't.
 - **Provenance** goes in `source_id`, `source_key` and `external_id`, never in free-text notes.
@@ -255,13 +256,13 @@ John reads on his phone with little attention to spare, and the phone cannot cha
    `gh login: ok`, so do not report GitHub MISSING in that case. For a missing one the
    fix is "claude.ai > Settings > Connectors > <name> > Connect". Without Supabase: no production migrations or loads.
    Without the Vercel connector: deploy with `bash scripts/deploy.sh` ([section 7](#7-deploying)).
-3. Report everything MISSING to John as `NEED FROM YOU:` with the one fix, then carry on with what works.
+3. Report everything MISSING to the owner as `NEED FROM YOU:` with the one fix, then carry on with what works.
 
 Turso: the second database, on its free plan (database `spx-stats`; its URL is private). It holds the admin and bulky tables that no longer fit
 on production ([section 8](#8-data-work), "Turso"); the site and the release runner read the environment variables `TURSO_DATABASE_URL` and
 `TURSO_AUTH_TOKEN`. Agents never need the token: they test against a local libSQL server in Docker (`ghcr.io/tursodatabase/libsql-server`,
-a port in 7740-7749). The Turso connector (or `turso auth login`) is for John's own checks; `spx-check.sh` reports the optional `turso` CLI as info.
-Neon: not used by this project; don't ask John to connect it.
+a port in 7740-7749). The Turso connector (or `turso auth login`) is for the owner's own checks; `spx-check.sh` reports the optional `turso` CLI as info.
+Neon: not used by this project; don't ask the owner to connect it.
 
 **Setting up a machine or a cloud session** (connecting everything, the keychain, the cloud working copy, the session-start hook, the environment variables, rebuilding a wiped Mac): [docs/setup.md](docs/setup.md). Only the coordinating session starts Postgres.
 
@@ -274,7 +275,7 @@ Neon: not used by this project; don't ask John to connect it.
 
 ## 5. Tickets
 
-When John asks for ticket status, run `cd web && pnpm task status` and show its output as it is.
+When the owner asks for ticket status, run `cd web && pnpm task status` and show its output as it is.
 
 The queue is the spx-stats board on Sumilabu (`api.sumilabu.com`, project key `spx-stats`), the same board UmaKuma and
 Itsutsu use. Run from `web/`. It needs Node 22.18 or newer (it runs the `.ts` file directly) and **no** `pnpm install`
@@ -321,14 +322,14 @@ no database query on Sumilabu; a short id (`SPX-142`) is looked up as one ticket
 - `/tickets` on the site is a read-only view of the board. It answers 404 unless `TICKETS_PAGE=1`, which must never be
   set in production (the board has no read-only key and tickets may hold internal notes).
 
-**The board works** (checked 2026-10-11: the `spx-stats` key returns 200 from John's Mac and from the cloud
+**The board works** (checked 2026-10-11: the `spx-stats` key returns 200 from the owner's Mac and from the cloud
 environment). The first eight tickets are filed; list them with `pnpm task`. A ticket's kind defaults to feature;
 `--bug` and `--chore` file the other two.
 
 If `pnpm task` says "Sumilabu refused the board key" (401), do not retry in a loop. The cause is usually Sumilabu not
 redeployed after `BOARD_TOKENS_JSON` changed: that variable is write-only, saving replaces the whole map, and a
 prebuilt Vercel deployment ignores new env vars. Sumilabu deploys through GitHub Actions (workflow
-`vercel-deploy.yml`), so John re-runs it; the command and the map rebuild script are in the private file. Tell the
+`vercel-deploy.yml`), so the owner re-runs it; the command and the map rebuild script are in the private file. Tell the
 coordinating session, put the ticket in a new create-only Dropbox file
 `/Backups/spx-stats/tickets-pending-<date>-<letter>.md`, and carry on.
 
@@ -338,7 +339,7 @@ coordinating session, put the ticket in a new create-only Dropbox file
     cd web && pnpm install --frozen-lockfile                  # about 10 seconds (tested)
     pnpm dev                                                  # http://localhost:7701, no .env needed
 
-This project owns local ports **7700-7799** (John's port table; it moved here from 3100-3199 on 2026-10-15). Check `lsof -iTCP:<port> -sTCP:LISTEN` first. Never 3000-3099 or
+This project owns local ports **7700-7799** (the owner's port table; it moved here from 3100-3199 on 2026-10-15). Check `lsof -iTCP:<port> -sTCP:LISTEN` first. Never 3000-3099 or
 another project's block; give every server and headless-browser base URL an explicit port. The map:
 
 - 7700: the always-on DS1 preview site (`ds1-preview.sh --install`), real Google sign-in. **A deliberate fixed port**: the Google OAuth client allows only `http://localhost:7700` and its callback `http://localhost:7700/api/auth/callback/google`, so it cannot move
@@ -395,7 +396,7 @@ The coordinating session deploys a finished feature and runs `done`. An agent de
 a commit that is on `origin/main` and passed the checks above; a deployment carries everything on `main`, not just
 your commit. Deploy a clean copy of the commit, never the working checkout (worktrees and other agents' files would be uploaded).
 
-Every deploy path ends with the sign-in guard: `bash scripts/mac/check-live-auth.sh`. If it fails, roll back and tell John; never mark the ticket done while it fails. Exit 3 is UNVERIFIED (HTTP 429 or a bot-protection challenge, or the invite gate, with no bypass secret): nothing was checked, so say "checks skipped", never "checks passed"; the fix is the keychain item `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET` on that Mac. If a deploy is refused, stop and report the exact command to the coordinating session; never edit permission settings yourself.
+Every deploy path ends with the sign-in guard: `bash scripts/mac/check-live-auth.sh`. If it fails, roll back and tell the owner; never mark the ticket done while it fails. Exit 3 is UNVERIFIED (HTTP 429 or a bot-protection challenge, or the invite gate, with no bypass secret): nothing was checked, so say "checks skipped", never "checks passed"; the fix is the keychain item `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET` on that Mac. If a deploy is refused, stop and report the exact command to the coordinating session; never edit permission settings yourself.
 
 [docs/deploying.md](docs/deploying.md) has the rest: the normal path (`bash scripts/deploy.sh`, which runs `scripts/mac/deploy-prebuilt.sh`: built on this Mac against DS1; untested end to end), what `--remote-build` and the manual Vercel routes cost (they read production), confirming READY, the sign-in guard in full, the checks after a deploy and rolling back.
 
@@ -408,7 +409,7 @@ The short, plain-language version of this section is [`docs/data-flow.md`](docs/
 - **DS1** (Postgres in Docker on nas1, reached on the home LAN or over the VPN; the addresses are in the private host mapping, `scripts/mac/lib/hosts.sh`) is the
   permanent **source of truth**: all `legacy_*` schemas, `legacy_files.raw_archive`, `core`, `meta`, `ref`, `api`.
 - **Dropbox** `/Backups/spx-stats/raw/<source>/<year or date>/` holds a hard copy of every raw download.
-  John's reference images go in `/Projects/Resources/<project>/<topic>/` (Mac: `~/Library/CloudStorage/Dropbox/Projects/Resources/`), not in the repo.
+  The owner's reference images go in `/Projects/Resources/<project>/<topic>/` (Mac: `~/Library/CloudStorage/Dropbox/Projects/Resources/`), not in the repo.
 - **Production** is Supabase project `njpvfrceahkvnrduerkk`: a published subset (schemas meta, ref, core and api only;
   no `legacy_*`), changed only by approved data releases (item 5). It is on a 500 MB plan and held 347 MB on 2026-10-11. Read it any time
   with the Supabase MCP `execute_sql` (tested).
@@ -424,11 +425,11 @@ The short, plain-language version of this section is [`docs/data-flow.md`](docs/
 
 - **The rule: DS1 first, then production.** Production is a copy of DS1 and never holds a row DS1 lacks. The nightly
   drift check (item 5) compares them by primary key and row hash; `scripts/sync/compare.py` (see `scripts/sync/README.md`)
-  is the same comparison by hand. Rows found only in production are removed only by a release John approved.
+  is the same comparison by hand. Rows found only in production are removed only by a release the owner approved.
 
 **For agents:** never write production or DS1 yourself ([who may change what](#who-may-change-what-every-agent-every-subagent)). Write data to your own local copy and hand the coordinating session the DS1
 steps (SQL files under `db/`). The coordinating session applies them with `bash scripts/mac/ds1-apply.sh <file> [--dry-run]`
-(only files under `db/`), then prepares a data release that John approves at `/admin/data`. A schema migration still needs
+(only files under `db/`), then prepares a data release that the owner approves at `/admin/data`. A schema migration still needs
 applying to production (item 4) before the release that fills it. DS1 has the nologin roles `anon` and `authenticated`, so
 migrations with grants apply unchanged.
 
@@ -443,16 +444,16 @@ core rebuild; the release runner runs `select api.refresh();` after each release
 2. **Load season by season** (or award by award) into a `legacy_<source>` schema with a script under `scripts/<source>/`. Raw is kept as it came.
 3. **Build `core`** from raw with rerunnable steps in `db/build/NNN_*.sql`, matched by stable keys. Every enrichment is a build step, never a one-off update. Unfinished steps go in `db/build/pending/`. Never run `build_core.sh` while another agent is loading.
 4. **Migrations:** `db/migrations/NNN_name.sql`, the next free number after `git fetch && git rebase origin/main`; `scripts/check_migration_numbers.sh` must pass before push. On the working copy, then DS1, then production, before any load.
-5. **Production changes only through data releases.** Prepare from DS1, John approves at `/admin/data`, the runner applies. Never approve a release yourself, and never load, update or delete production by hand. Never `truncate`, never `load.py --replace`, never a full load. A nightly drift check compares every table and proposes a fix release; it never approves anything.
+5. **Production changes only through data releases.** Prepare from DS1, the owner approves at `/admin/data`, the runner applies. Never approve a release yourself, and never load, update or delete production by hand. Never `truncate`, never `load.py --replace`, never a full load. A nightly drift check compares every table and proposes a fix release; it never approves anything.
 6. **After every release** the runner verifies, refreshes `api`, re-compares and refreshes the changed pages; look at one affected page on spxn.com.
 7. **Season notes** live in `core.season_note` (`db/seed/season_note.csv`). **A load of new seasons is not done** until the after-load steps have run on DS1 and its report names each one: the list is in this item of the doc.
-8. **DS1 is permanent; cloud and Mac copies are temporary.** Work on a copy counts only once it is on DS1. Never apply anything over an existing DS1 database without asking John. The commands for applying to DS1 and for machine2's Docker copy are in this item of the doc.
+8. **DS1 is permanent; cloud and Mac copies are temporary.** Work on a copy counts only once it is on DS1. Never apply anything over an existing DS1 database without asking the owner. The commands for applying to DS1 and for machine2's Docker copy are in this item of the doc.
 
 **Materialized views never block reads.** Every `api` materialized view has a unique index on its natural key, created in the same migration. Refresh only with `concurrently` or through `api.refresh()`. To change a materialized view's definition, build `<name>_new` beside it and swap with `api.swap_matview`, never `drop` + `create` in place, and never `drop ... cascade` on an `api` view: packed views hang on the views they read. No `api` view or function that is in production reads `core.external_id` (production holds a filtered copy and a build from DS1 applies no filter); if a view ever reads it, filter it in the view or add the same condition to the build ([docs/deploying.md](docs/deploying.md)).
 
 **Turso** holds the admin and bulky tables that no longer fit on production (`TABLES` in `scripts/release/turso.py`), plus the run log and the admin alerts. `release.py` publishes those tables to Turso and never to production, and one release goes to one place. The site reads them through `web/src/lib/turso`. Every automated job and every deploy, release step, approval and `ds1-apply` writes one run-log entry through `scripts/runlog/runlog.py`.
 
-Ask John before deleting or overwriting data. Production changes only through approved data releases; anything else needs John's OK.
+Ask the owner before deleting or overwriting data. Production changes only through approved data releases; anything else needs the owner's OK.
 
 ## 9. The website
 
@@ -469,7 +470,7 @@ Ask John before deleting or overwriting data. Production changes only through ap
   - **The site is invite only while closed:** `src/proxy.ts` gates every request, so a new route that must stay reachable goes on the gate's list (`lib/invite`, `pnpm test:invite`).
   - **Times on admin pages** are drawn with `<LocalTime>` or `mark()`; never write "UTC" after a time by hand.
   - **Positions** are drawn only through `positionBook()`; **left and right** are decided only in `web/src/lib/sides.ts`, so never order two teams by hand.
-- **Read the entry in [docs/site-features.md](docs/site-features.md) before you change or copy a feature:** John's packages (Chizu, Hata, address-plus, Kuni, taisen-brackets, dougu-sports), list APIs, the teams list, one record per person, cities, where the players come from, a game's page, the plays on a game's field, a player's spray charts, the invite-only gate, the player page's statistics board, a World Cup year's teams, venue addresses, logos (logo fit, logos Wikidata lacks, the site's own small copies, the local library), the SPXIS marks.
+- **Read the entry in [docs/site-features.md](docs/site-features.md) before you change or copy a feature:** the owner's packages (Chizu, Hata, address-plus, Kuni, taisen-brackets, dougu-sports), list APIs, the teams list, one record per person, cities, where the players come from, a game's page, the plays on a game's field, a player's spray charts, the invite-only gate, the player page's statistics board, a World Cup year's teams, venue addresses, logos (logo fit, logos Wikidata lacks, the site's own small copies, the local library), the SPXIS marks.
 
 - **Languages:** EN, FR, DE and JA, with next-intl (the standard is `docs/site-languages.md` in kazoku-ui). The list is `LANGUAGES` in
   `web/src/lib/locale.ts`. A new language takes `web/messages/<code>/` and one entry there, after every public page is translated.
@@ -503,7 +504,7 @@ Ask John before deleting or overwriting data. Production changes only through ap
 
 ## 10. Git
 
-- Commit as **John Morris <john@johnmorris.ca>** (GitHub user johnmorrisdotca; John's choice 2026-10-16, replaces john@spxis.com), Conventional Commits, subject 50 characters or less.
+- Commit as **John Morris <john@johnmorris.ca>** (GitHub user johnmorrisdotca), Conventional Commits, subject 50 characters or less.
 - **No AI attribution anywhere:** no Co-Authored-By, no "Generated with", no session links, nothing in code
   comments or docs. This overrides any tool's default attribution.
 - Add files by name, never `git add -A`.
@@ -520,13 +521,13 @@ Ask John before deleting or overwriting data. Production changes only through ap
 - Never print or store passwords or tokens in files, logs or commits. Delete any credential file after use.
 - Do not open credential files kept in Dropbox in plain text; fetch values with the keychain commands in the private
   file instead.
-- Ask John before deleting or overwriting data. Production changes only through approved data releases; anything else needs John's OK.
+- Ask the owner before deleting or overwriting data. Production changes only through approved data releases; anything else needs the owner's OK.
 
 ## 12. Secrets and the environment
 
 Names only. Values are never in this repository, in a log or in a message. Where each value lives and the one command
-that fetches it are in the private file. John keeps one unlocked private note called `spx-stats env` (a locked note cannot
+that fetches it are in the private file. The owner keeps one unlocked private note called `spx-stats env` (a locked note cannot
 be read by `scripts/mac/spx-note-copy.sh`, which copies the whole note to the clipboard) and pastes it into the cloud
-environment's settings. Do not ask John to dig for a value: give him the one command.
+environment's settings. Do not ask the owner to dig for a value: give the one command.
 
 The template for that note, the two credentials that need a browser the first time and the checklist for a new cloud agent are in [docs/setup.md](docs/setup.md).

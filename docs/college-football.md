@@ -1,6 +1,6 @@
 # College football (NCAA FBS and FCS): proposal
 
-Ticket cmveusfgn0008kw06569ggz2p. Status: proposal, waiting on John's decisions (section 8). John chose, 2026-10-28, to take every season from 1869 and CFBD as a green source: what that fetched and how it changes sections 2 to 5 is in [cfbd-data.md](cfbd-data.md). Nothing is written to DS1 or production.
+Ticket cmveusfgn0008kw06569ggz2p. Status: proposal, waiting on the owner's decisions (section 8). Decided since: take every season from 1869, with CFBD as a green source. What that fetched and how it changes sections 2 to 5 is in [cfbd-data.md](cfbd-data.md). Nothing is written to DS1 or production.
 Facts were read on 2026-10-25: the local DS1 working copy (read only, `legacy_spx`), production (read only: size and counts), twelve sample
 English Wikipedia pages (one request every 3 s, kept outside the repository), and the repository. DS1 may differ a little.
 
@@ -18,7 +18,7 @@ English Wikipedia pages (one request every 3 s, kept outside the repository), an
   240 distinct teams (237 look like colleges). **2004 has nothing; 2006 to 2010 have bowls only, no regular season**, and 2011 on is absent. The 2003-04 CSV
   schedules in `Data/cfb` (`docs/spx-extras-inventory.md`) are said to repeat these rows; I did not open them. SPX's value wins where it has one (AGENTS.md section 3).
 - **`legacy_cfbd.game`** already exists as a parser target: `scripts/grey/cfbd.py` and migration 154 (ticket cmveusf6k0007kw06f34fcddt). It is written against samples; no real
-  answer has been seen because John has not created the key. CollegeFootballData.com is a registry row, tier green, `key_needed` (`scripts/daily/sources.py`).
+  answer has been seen because the owner has not created the key. CollegeFootballData.com is a registry row, tier green, `key_needed` (`scripts/daily/sources.py`).
   `stats.ncaa.org` is grey (`ncaa_stats`).
 - **No `ref.league` row, no `core.season`, no site page** for college football. The `core` model is already general enough: `core.season` (league and year),
   `core.conference` and `core.division` with `team_season.conference_id/division_id`, `core.franchise` / `franchise_identity` / `franchise_league`, `core.award_winner` for champions,
@@ -32,7 +32,7 @@ English Wikipedia pages (one request every 3 s, kept outside the repository), an
 |---|---|---|---|
 | English Wikipedia, CC BY-SA 4.0 | green | **source of record**: season articles, conference-season articles, team-season articles, the national-championship list | credit; `source_key` is `enwiki:<title>@<revision id>` |
 | SPX (`legacy_spx`) | base | 2003, 2005 and bowls 2003 to 2010 | SPX wins where it holds a value |
-| CollegeFootballData.com API | green, free key | **cross-check and gap fill**, 2000 on (where its coverage is good; check on a first sample) | John creates the key (`NEED FROM YOU` below). Credit line "Data provided by CollegeFootballData.com". **I did not read its terms**: the registry says "no bulk redistribution", so the safe reading is verification rows plus the few values Wikipedia lacks (neutral site, attendance), never a copy of its dataset. John or the terms check confirms before more |
+| CollegeFootballData.com API | green, free key | **cross-check and gap fill**, 2000 on (where its coverage is good; check on a first sample) | The owner creates the key (`NEED FROM YOU` below). Credit line "Data provided by CollegeFootballData.com". **I did not read its terms**: the registry says "no bulk redistribution", so the safe reading is verification rows plus the few values Wikipedia lacks (neutral site, attendance), never a copy of its dataset. The owner or the terms check confirms before more |
 | `stats.ncaa.org` | grey | last resort for a hole, 2000s on; through the daily cap (20 a day) only | session and bot checks make it a poor bulk source |
 | ESPN, Sports Reference (`sports-reference.com/cfb`, `fbref`) | banned | never | Wikipedia's schedule templates carry `source = [espn.com/...]` links and its articles cite Sports Reference: the parser must drop those addresses and never fetch them (same rule as the NHL links) |
 
@@ -96,7 +96,7 @@ Before 1978 "FBS" did not exist: the NCAA's "FBS records" include earlier major 
 
 ## 5. How it would be built (phases)
 
-0. **Decisions** (section 8), and John creates the CollegeFootballData key.
+0. **Decisions** (section 8), and the owner creates the CollegeFootballData key.
 1. **Pilot, FBS 2003 to 2010** (about 960 team articles, about 6,500 games; SPX covers the 2003 and 2005 regular seasons and the bowls of 2003 and 2005 to 2010, so the Wikipedia parse is checked against 1,843 SPX games).
    Migration (`fbs` in `ref.league` and `league_name`, `core.bowl`), `scripts/cfb/` (fetch, parse, tests offline on short samples written in the articles' own shape), the `legacy_wikipedia_cfb` schema,
    `db/seed/cfb_club.csv`, a build step `db/build/NNN_cfb_from_wikipedia.sql` that keeps ids on a rerun (`spx-build-step-ids`), alignment from the standings templates (`scripts/alignment/`),
@@ -120,7 +120,7 @@ standings, "Other leagues" for FCS. English text only; FR and JA from a batch.
 - **Risk: `/teams`** sends every franchise once (about 270 today). Adding about 190 programs (not the guests) makes it about 460 rows. Either the board keeps college football behind the league filter
   (fetch when chosen) or the budget is re-measured; decide in phase 1.
 - **Production:** 395 MB now, release stop 450 MB. Option A costs about 15 MB and fits; A plus FCS about 28 MB and does not leave room for the soccer release (about 38 MB) without the storage-plan
-  steps (`docs/storage-plan.md`, about 119 MB freed). So: FBS releases before FCS, and FCS waits for the storage plan or for John to decide on space.
+  steps (`docs/storage-plan.md`, about 119 MB freed). So: FBS releases before FCS, and FCS waits for the storage plan or for the owner to decide on space.
 - Raw archive (DS1 only, not production): about 6,400 articles of 60 to 180 KB is **about 0.5 GB of wikitext** (about 0.1 GB compressed); the Dropbox copy is the larger cost. Nothing is cut: raw is kept as it came.
 
 ## 7. Risks
@@ -134,7 +134,7 @@ standings, "Other leagues" for FCS. English text only; FR and JA from a batch.
 - Terms of CollegeFootballData.com not read by me (section 2); `stats.ncaa.org` has no terms found (grey).
 - The dependent change in `db/build/140`-style steps: a rerun must not renumber ids (`db/checks/093`), tested on scratch before the hand-off.
 
-## 8. Decisions for John
+## 8. Decisions for the owner
 
 1. **Scope.** (a) FBS from 1978 **(recommended)**; (b) FBS and FCS from 1978 in one go; (c) FBS from 1936; (d) from 1869. FCS follows (a) as phase 3 either way.
 2. **Pilot first?** (a) Pilot FBS 2003 to 2010, checked against SPX, then the rest **(recommended)**; (b) all of 1978 to 2025 straight away (the same parser, one big load).

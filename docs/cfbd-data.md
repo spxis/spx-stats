@@ -1,6 +1,6 @@
 # College football from CollegeFootballData.com (CFBD): what was fetched and what it changes
 
-Tickets cmveusfgn0008kw06569ggz2p (college football) and cmveusf6k0007kw06f34fcddt (`scripts/grey/cfbd.py`). Fetched 2026-10-28 with John's free key (1,000 requests a
+Tickets cmveusfgn0008kw06569ggz2p (college football) and cmveusf6k0007kw06f34fcddt (`scripts/grey/cfbd.py`). Fetched 2026-10-28 with the owner's free key (1,000 requests a
 calendar month, resetting 2026-11-01). Nothing here is built into `core`, loaded to DS1 or published; the section "Model" is a proposal that updates
 [college-football.md](college-football.md).
 
@@ -82,7 +82,7 @@ Each one is one transaction (temp table, COPY, delete of the seasons it carries,
    `conference_affiliation`. The `team_id`s are the key for `core.external_id` (entity kind franchise).
 4. **Standings** can be computed from the games and checked against `team_record` (total, conference, home, away, neutral, regular season, postseason by team and year; 33,360 rows).
 5. **Polls:** `final_rank` from the last regular-season or `isFinal` poll week; the other weeks make a weekly polls page. National champion: still from Wikipedia and the NCAA's list; CFBD has no champion field.
-6. **Production room (first release, John's rule):** FBS 2000 to now. Games with an FBS side 2000 to 2025: 21,281 (plus 14,932 FCS-only games if `fcs` follows), at about 290 bytes a game with indexes
+6. **Production room (first release, the owner's rule):** FBS 2000 to now. Games with an FBS side 2000 to 2025: 21,281 (plus 14,932 FCS-only games if `fcs` follows), at about 290 bytes a game with indexes
    (college-football.md section 6) is about 6 MB for FBS and 4 MB more for FCS; team seasons and box scores are the bigger line: `team_game_stat` has 1.18 million rows from 2004 and is
    **not a candidate for production** (DS1 only, or a per-game summary). Decide the box-score summary (first downs, yards, penalties, possession, turnovers per team and game) when the site page is designed.
 7. **Players:** rosters and player season lines are DS1 only and need a person-matching step (CFBD player ids, no Wikidata ids) before they can touch `core.person`; the NFL draft table has the college

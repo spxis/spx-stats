@@ -53,7 +53,7 @@ first if a club moved. Raw files go outside the repo. On a Mac the DS1 steps go 
     python3 -I scripts/wikidata_venues/postal_check.py <scratch dir> --sql-out postal.sql   # PG* set; npm installs the pinned package in the scratch dir
     bash scripts/mac/ds1-apply.sh postal.sql --dry-run && bash scripts/mac/ds1-apply.sh postal.sql
     bash scripts/mac/ds1-apply.sh db/build/193_venue_names.sql --dry-run && bash scripts/mac/ds1-apply.sh db/build/193_venue_names.sql
-    # 4. production only through a data release (AGENTS.md section 8, item 5; John approves at /admin/data)
+    # 4. production only through a data release (AGENTS.md section 8, item 5; the owner approves at /admin/data)
     python3 -I scripts/release/release.py prepare --title "Venue names and facts $day" --tables core.brand_venue_name,core.brand_venue_info,core.brand_venue_period,ref.venue_surface,ref.venue_surface_rule
 
 Street addresses: `193_venue_names.sql` takes `legacy_franchise_info.place.address_street`, then Wikidata P6375 (`venue.address`), then P669 street with the

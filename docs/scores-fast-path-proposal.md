@@ -1,13 +1,13 @@
 # Scores: a fast path? A proposal (SPX-583)
 
-Written 2026-10-31 by a subagent of machine1. Nothing was built or run. John decides; the options are at the end.
+Written 2026-10-31 by a subagent of machine1. Nothing was built or run. The owner decides; the options are at the end.
 
 ## The short version
 
 - **Much of it already exists.** Since 2026-10-26 an admin's Refresh puts unofficial scores on the scoreboards through Turso in about 1 to 3 minutes (estimate). No production write is involved.
 - **The 10-minute wait is already gone for a click.** Only the scheduled daily run waits 10 minutes.
 - **What is still slow is the official path** (DS1, a release, production, the site's pages). Run 19 took about 13 minutes on DS1 alone; the rest is in "Where the time goes".
-- **The literal ask** (push scores straight into production) breaks a rule only John can change. I do not think it is needed.
+- **The literal ask** (push scores straight into production) breaks a rule only the owner can change. It does not look necessary.
 - **Separate bug:** rerunning db/build/145 can undo daily results. See "The rerun bug".
 
 ## The seven wants, from the code
@@ -47,7 +47,7 @@ The live overlay appears on the scoreboards only (`Scoreboard.tsx`, `LiveScores.
 - **To confirm without touching DS1:** restore a dump to a scratch Postgres (port 7740 to 7749), mark one NHL 2026-27 game final through `ingest.report_results`, apply 145, and look at that game's status; then apply 153 and see it return. The detector to add is a check, baseline 0: games where the newest applied observation says `final` but `core.game.status` is not `final`.
 - **Suggested fixes** (a ticket for the build-step skill, not this one): add "final is terminal" to the update in 145 and its siblings; run 153 right after any step that writes game status; make `ds1-apply.sh` print status counts per league before and after for files that mention `core.game`; add the check above.
 
-## Options for John
+## Options for the owner
 
 **1. The live layer is enough. Close the production fast path.**
 - Reader: scoreboards show an "Unofficial" score in about 1 to 3 minutes after a click. Everything else catches up with the next release.
@@ -65,10 +65,10 @@ The live overlay appears on the scoreboards only (`Scoreboard.tsx`, `LiveScores.
 
 **4. What the ticket literally asks: a narrow write path into production.**
 - A security-definer function on production that sets scores of named games only, called by the runner, logged, with the admin's click as the approval. Production would then move before the release record.
-- **Breaks:** AGENTS.md section 8 item 5, "Production changes only through data releases", and the 2026-10-18 rule SPX-586, "production Supabase gets no new reads or writes from this feature". **Only John can change either.**
+- **Breaks:** AGENTS.md section 8 item 5, "Production changes only through data releases", and the 2026-10-18 rule SPX-586, "production Supabase gets no new reads or writes from this feature". **Only the owner can change either.**
 - Reader: official pages in about 2 to 4 minutes, but standings and matviews stay old until `api.refresh()` runs, so you would still wait for those.
 - Risk: production and DS1 disagree if one write fails; the drift check would then propose a fix release. Needs an add-only migration on production. Work: large. Cost: $0, same egress.
 
 ## Recommendation
 
-**Option 1 now.** It meets "you ask for a score and see it in minutes" for the place people look for a live score, at $0, with no rule change. Do two small things with it: (a) stage timings in the run log, so the official path's real time is known after a week; (b) the rerun fix, which is a real bug today. Decide on option 3 only if the timings show the official path matters; take option 2 if John wants unofficial scores on game and team pages. I would not take option 4: it needs a rule change for a gain (official pages a few minutes earlier) that matviews and page regeneration partly cancel.
+**Option 1 now.** It meets "you ask for a score and see it in minutes" for the place people look for a live score, at $0, with no rule change. Do two small things with it: (a) stage timings in the run log, so the official path's real time is known after a week; (b) the rerun fix, which is a real bug today. Decide on option 3 only if the timings show the official path matters; take option 2 if the owner wants unofficial scores on game and team pages. I would not take option 4: it needs a rule change for a gain (official pages a few minutes earlier) that matviews and page regeneration partly cancel.

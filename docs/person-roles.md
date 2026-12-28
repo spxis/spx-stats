@@ -70,7 +70,7 @@ counted (the note on the page says so). It is wholly rebuilt by one step, so a r
 
 ## Remaining
 
-- **Assistant coaches.** Needs a source decision (John): Wikipedia staff tables for the NFL and MLB (more rows, parser work, undated),
+- **Assistant coaches.** Needs a source decision (the owner): Wikipedia staff tables for the NFL and MLB (more rows, parser work, undated),
   Wikidata P6087 (clean, dated, about 500 statements), or both. Recommendation: Wikidata P6087 first (small, CC0, dated, matched by
   Wikidata id), then NFL staff tables if the pages prove regular.
 - **MLB and NFL general managers.** NHL, NBA and CFL come from infoboxes already saved. MLB club-season articles have not been fetched

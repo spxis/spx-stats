@@ -6,14 +6,14 @@ The coordinating session deploys a finished feature and runs `done`. An agent de
 a commit that is on `origin/main` and passed the checks in [AGENTS.md section 6](../AGENTS.md#6-doing-the-work); a deployment carries everything on `main`, not just
 your commit.
 
-**Normal path: `bash scripts/deploy.sh`** (John or the coordinating session; `--dry-run` changes nothing). It reads the waiting hand-offs
+**Normal path: `bash scripts/deploy.sh`** (the owner or the coordinating session; `--dry-run` changes nothing). It reads the waiting hand-offs
 ([section 1](../AGENTS.md#who-may-change-what-every-agent-every-subagent), [`scripts/handoff/README.md`](../scripts/handoff/README.md)), confirms every
 migration object a hand-off needs exists on production (`to_regclass` through the Management API, keychain item `spx-stats SUPABASE_ACCESS_TOKEN`)
 and every Turso table, and refuses with the names if not. It then deploys `origin/main` by running `scripts/mac/deploy-prebuilt.sh` (below), reads what
 happened from the file that script writes (`--result`), checks each listed page with the Vercel protection-bypass header (keychain item
 `spx-stats VERCEL_AUTOMATION_BYPASS_SECRET`; skipped, and the reply says so, when absent), marks the tickets done, writes `replies/<ticket-id>.json`
 and moves the hand-offs to `done/`. If the deploy stops, the reply and the summary give the reason, no ticket is closed and nothing is pruned.
-Data steps show the `ds1-apply --dry-run` plan, apply only after a y/N, then `release.py prepare`; John still approves
+Data steps show the `ds1-apply --dry-run` plan, apply only after a y/N, then `release.py prepare`; the owner still approves
 at `/admin/data`. Packages get a tag push (after a y/N) instead of a deploy. Tests: `bash scripts/handoff/test/handoff-test.sh`.
 
 **`bash scripts/deploy.sh --remote-build` is the fallback** for a Mac that cannot build (no Docker). Vercel builds the site, so **the build reads
@@ -30,7 +30,7 @@ production on 2026-10-14). One command from the repo root builds the pages from 
   checks with `scripts/mac/same-data.py` that it serves what production serves (latest release number, `api.season_summary`, and every
   published table by row count and the drift check's bucket hashes; the DS1 side of `PUBLISH_FILTER` is filtered) and **stops if not**: DS1 can be
   ahead (a release waiting for approval, scores loaded since the last release) or have a stale materialized view, and a build from it would publish
-  rows John has not approved. A table that is empty on DS1 and not on production yet is named and not counted. `--force` continues when the data differs. A side that cannot be read (exit 2) always stops, `--force` included.
+  rows the owner has not approved. A table that is empty on DS1 and not on production yet is named and not counted. `--force` continues when the data differs. A side that cannot be read (exit 2) always stops, `--force` included.
   The tables of `TABLES` in `scripts/release/turso.py` (`meta.verification`, `meta.data_issue`, `core.external_id`, `core.batted_ball_player`, `core.batted_ball_player_hand`,
   `core.betting_line`, the derived `api` tables) are not on production, so they are compared DS1 against Turso (the release runner's own
   `turso.diff_table`; Turso from `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` or `TURSO_READ_TOKEN`, else the keychain items `spx-stats TURSO_DATABASE_URL`
@@ -71,7 +71,7 @@ token to `.env.local` in that temporary copy; Vercel does not upload it and the 
 
 An agent deploys only when its brief directs it to (default: the coordinating session deploys), by the scripts above. If a manual route is needed, run it from
 the temporary copy as shown (or with `--cwd` pointing at it), never from the working checkout. The allow rules are in
-`.claude/settings.json`. If a deploy is still refused, report the exact block to the coordinating session (John runs
+`.claude/settings.json`. If a deploy is still refused, report the exact block to the coordinating session (the owner runs
 it). Never edit permission settings yourself.
 
 Add `forceNew: "1"` if Vercel reuses an earlier deployment of the same commit. The project is `nextjs`, root
@@ -94,7 +94,7 @@ because the build could not see the sign-in variables, and nothing noticed. Two 
   takes that result and does not run it again. Exit 3 is UNVERIFIED (not a failure, never "passed"): the deploy goes on and says so. If it fails it prints the exact
   rollback command, `vercel promote https://<previous deployment> --scope spxis-projects-0d6306b4 --yes` (the newest READY production deployment that is not the new one),
   and the deploy stops without pruning, because the previous deployment is the way back. A deploy made with the Vercel connector or the CLI block runs the script by hand
-  right after READY and, on a failure, rolls back (the connector's `request_rollback` also works) and tells John. Never mark the ticket done while it fails.
+  right after READY and, on a failure, rolls back (the connector's `request_rollback` also works) and tells the owner. Never mark the ticket done while it fails.
   `bash scripts/mac/test/check-live-auth-test.sh` tests both checks against a fake site (nothing reaches production).
 
 **Then check once**, on the real domain (the `*.vercel.app` URLs sit behind Vercel login; `check-live-auth.sh` above already made the two requests for `/` and the auth routes):
@@ -108,4 +108,4 @@ Then, only if the brief directs it, `pnpm task done <id> --by "<who>" --version 
 **Roll back.** Find the last good deployment (`list_deployments` with `rollbackCandidate: true`, state READY), then
 `request_rollback` with `projectId: prj_MfgGl5vzVccEhmtSyvgze6hhgXJg`, `deploymentId: <that dpl_ id>`,
 `teamId: team_3B0yHsuwmVZw2RDT0ar7k07l`, `description: "<why>"`. This reverts the site only, never the database.
-Then fix forward on `main`, redeploy, and tell John.
+Then fix forward on `main`, redeploy, and tell the owner.

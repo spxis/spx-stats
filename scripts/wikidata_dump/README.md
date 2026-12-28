@@ -121,7 +121,7 @@ Nothing in `legacy_wikidata_dump` is published, so no pending release is affecte
 
        cd ~/Projects/spx-stats && D=~/Projects/backups/spx-stats/2026-10-12-wikidata-dump-out && T=$(mktemp -d) && cp "$D/summary.json" "$D/labels-summary.json" "$D/latest-all.json.gz.sha256" "$T/" && python3 -I scripts/archive_raw.py wikidata-dump "$T" 2026-10-12 --sql-out "$T/archive.sql" && bash scripts/mac/ds1-apply.sh "$T/archive.sql" --force; rm -rf "$T"
 
-   The filtered files (about 0.7 to 1.2 GB gzipped in all; each is under the 1 GB bytea limit but `archive_raw.py` reads a file whole into one SQL statement) stay as files: nas1 `out/`, the backups folder and Dropbox, with the size and sha256 of each recorded in `load_run.files`. If John wants them in `raw_archive` too, split `people.jsonl.gz` into parts first.
+   The filtered files (about 0.7 to 1.2 GB gzipped in all; each is under the 1 GB bytea limit but `archive_raw.py` reads a file whole into one SQL statement) stay as files: nas1 `out/`, the backups folder and Dropbox, with the size and sha256 of each recorded in `load_run.files`. If the owner wants them in `raw_archive` too, split `people.jsonl.gz` into parts first.
 
 9. **Load.** Dry run first (reads and counts, no database), then the real load. Both reach DS1 through `scripts/daily/ds1.sh` (`--ds1`: the host from the host mapping, the password from the keychain, `PG*` ignored):
 

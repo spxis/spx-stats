@@ -1,6 +1,6 @@
 # Soccer: the European club leagues (proposal and first load)
 
-Proposal for John's ticket "European soccer leagues (Premier League, La Liga, Bundesliga, Serie A, Ligue 1)" and the soccer part of "Import SPX archive extras"
+Proposal for the owner's ticket "European soccer leagues (Premier League, La Liga, Bundesliga, Serie A, Ligue 1)" and the soccer part of "Import SPX archive extras"
 ([spx-extras-inventory.md](spx-extras-inventory.md)). The soccer family so far is the World Cup ([soccer.md](soccer.md)) and MLS ([mls.md](mls.md)). International stays the
 FIFA side (national teams, `wc`/`wwc`); this adds club leagues next to MLS.
 
@@ -19,8 +19,8 @@ FIFA side (national teams, `wc`/`wwc`); this adds club leagues next to MLS.
 
   1,320 matches and 159 clubs in all. Everything else SPX filed under those leagues is either unscored (5,549 fixtures), a friendly filed under a league (left out
   and counted in `meta.data_issue`), or a cup. There is no standings table, no scorer, no lineup, no venue.
-- **SPX folder** (John's Dropbox): one soccer results capture of 2004 (Data/efl, ESPN Soccernet pages): +962 scores for the same fixtures, needing John's decision on ESPN;
-  and the daily Soccernet/BBC scoreboards 2005 to 2008-09 (ESPN/BBC, John decides). Nothing for earlier years and nothing with standings.
+- **SPX folder** (the owner's Dropbox): one soccer results capture of 2004 (Data/efl, ESPN Soccernet pages): +962 scores for the same fixtures, needing the owner's decision on ESPN;
+  and the daily Soccernet/BBC scoreboards 2005 to 2008-09 (ESPN/BBC, the owner decides). Nothing for earlier years and nothing with standings.
 - So the leagues have to come from open sources. Wikipedia would have to fill all of the following (no allowed source holds them as data):
   season tables (position, played, won, drawn, lost, goals for/against, points, qualification and relegation marks) for every season of every league; champions
   and promoted/relegated clubs; the club identity and Wikidata id; per-match data before openfootball's coverage (England before 2000, Germany before 2010, Spain
@@ -34,8 +34,8 @@ FIFA side (national teams, `wc`/`wwc`); this adds club leagues next to MLS.
 | English Wikipedia season and club articles | CC BY-SA 4.0 | tables, champions, promotion/relegation, results cross-tables, leaders, awards | tables and honours for all years; matches before openfootball |
 | Wikidata | CC0 | club, stadium and league ids, founded/dissolved dates, stadium and city | identity (`core.soccer_team.wikidata_id`), venues |
 | SPX database | owned | 2004-06 scores above | the base where it has a score ("SPX wins"); others confirm it |
-| Transfermarkt | grey (ticket's tier rule) | squads, transfers, market values | only if John allows; not for results |
-| ESPN Soccernet, FBref, BBC Sport, the leagues' sites | no | | never (BBC: John decides) |
+| Transfermarkt | grey (ticket's tier rule) | squads, transfers, market values | only if the owner allows; not for results |
+| ESPN Soccernet, FBref, BBC Sport, the leagues' sites | no | | never (BBC: the owner decides) |
 
 ## League model
 
@@ -69,7 +69,7 @@ Same shape as MLS, so the existing soccer API and page code carry over; migratio
 
 - Migration 139 (`ref.soccer_league_system`, two columns on `core.soccer_team`, one on `core.soccer_tournament`, the two views), add-only.
 - `db/build/220_soccer_europe_spx.sql`: the SPX seasons above, rerunnable, ids kept (tested: a second run leaves every id, slug and row identical).
-- Migration 140 (`legacy_spx_extras.efl_result`) and `scripts/spx_extras/efl.py`: the loader for the EFL capture. **Not to be run before John decides about ESPN-origin files.**
+- Migration 140 (`legacy_spx_extras.efl_result`) and `scripts/spx_extras/efl.py`: the loader for the EFL capture. **Not to be run before the owner decides about ESPN-origin files.**
 
 ## Built since (ticket "European soccer: fill from openfootball and Wikipedia", 2026-10-26)
 
@@ -110,7 +110,7 @@ Same shape as MLS, so the existing soccer API and page code carry over; migratio
    `core.soccer_match`, `core.soccer_group_standing`, `meta.verification`, `meta.data_issue`).
 5. **EFL, Scottish and the other leagues** by the same steps; the UEFA competitions as their own tournaments (`europe-champions-league` from openfootball).
 
-## Decisions for John
+## Decisions for the owner
 
 - ESPN-origin soccer files (EFL capture): load as confirm-only, or never. See the inventory.
 - Whether to publish phase 1 before phase 2 exists (recommended: no).

@@ -67,7 +67,7 @@ EXCLUSIVE lock for the whole rebuild. So:
    Dropbox does not hold yet (`--dry-run` lists them; `--min-bytes 0` includes small ones). It needs the three
    `DROPBOX_*` variables (**untested**); if they are missing, say so and keep going, because the archive row is still
    the record. The Dropbox MCP is not an alternative for data: it takes inline text only (no binary, no big files; a
-   truncated upload has happened), and an agent write through it needs John's own confirmation in chat, not a relayed
+   truncated upload has happened), and an agent write through it needs the owner's own confirmation in chat, not a relayed
    one.
 2. **Load season by season** (or award by award), so the database shows progress as it goes, into a `legacy_<source>`
    schema with a script under `scripts/<source>/`. Raw is kept as it came.
@@ -94,17 +94,17 @@ EXCLUSIVE lock for the whole rebuild. So:
      [--replace]` (needs DS1 and `SUPABASE_ACCESS_TOKEN`). It runs `db/checks/*.sql` on DS1, compares the tables by key and
      writes a pending numbered release (for example `2026.10.12-1`) with a preview: rows to add, change and remove,
      size change, blockers. Fix every blocker first. A table shrinking by more than 5 percent needs `--replace`.
-   - **Approve:** John approves or rejects at `/admin/data` on his phone. Nothing else can approve.
+   - **Approve:** the owner approves or rejects at `/admin/data`. Nothing else can approve.
    - **Apply:** the runner on the NAS (`runner/README.md`) runs approved releases within a minute: it re-checks, snapshots
      the rows it will change (gzip TSV on the NAS and schema `backup_release_<id>` on DS1, never in production), applies
      all tables in one transaction, verifies production equals DS1 and marks the release done or failed (production is
      then unchanged if the apply itself failed). Once an apply has committed, `api.refresh()` always runs, even when verification
-     fails and the snapshot is restored; the result records `refresh`. `release.py rollback --release <number>` prepares an undo that John approves the same way.
+     fails and the snapshot is restored; the result records `refresh`. `release.py rollback --release <number>` prepares an undo that the owner approves the same way.
    - A schema change (new table or column) is a `ds1_step` release (`prepare --kind ds1_step --file db/migrations/NNN.sql`,
      committed and pushed first), then the same migration on production (item 4) before the release that fills it.
    - A nightly drift check compares every table, shows the result at `/admin/data` and proposes a fix release when
      production differs from DS1; it never approves anything.
-   - Emergency only, with John's OK in chat: fix DS1 first, then make the hand fix through the Supabase MCP
+   - Emergency only, with the owner's OK in chat: fix DS1 first, then make the hand fix through the Supabase MCP
      `execute_sql`, then run the drift check (`release.py drift`) and confirm it is clean. Never `truncate`, never
      `load.py --replace`, never a full load.
    - `scripts/sync/compare.py` is still the read-only comparison (and what the release code reuses).
@@ -121,7 +121,7 @@ EXCLUSIVE lock for the whole rebuild. So:
      prepared, only if games change just in status, score, overtime/shootout and the scheduled start, only on games not final in production,
      no inserts or deletes, at most 500 games, verification/data issue rows are new rows about those games (the one exception: an existing `wikipedia_daily` game issue
      about a changed game may change only `resolution` and `resolved_at`), and all checks pass;
-     it re-checks the policy before applying. Anything else stays pending for John, with the reasons at `/admin/data`. John can
+     it re-checks the policy before applying. Anything else stays pending for the owner, with the reasons at `/admin/data`. The owner can
      Hold a release, or "Hold all auto-approvals" (migration 047); the runner also sets that switch itself when an automatic
      release fails or the drift check finds rows an automatic release wrote changed. Never approve a release yourself.
    - **Requests from `/admin/data`** (migration 053, `scripts/release/README.md`): an admin's "Request scores update" (Settings) or
@@ -168,19 +168,19 @@ EXCLUSIVE lock for the whole rebuild. So:
 8. **DS1 and working copies.** DS1 is permanent; cloud and Mac copies are temporary. Work done on a working copy
    (the cloud agent holds a lot of it) is pushed to DS1 before the production load and before the copy is discarded.
    Migrations and `db/build` steps are rerunnable SQL. Never apply anything over an existing DS1 database without
-   asking John. The DS1 commands below are all **untested**.
+   asking the owner. The DS1 commands below are all **untested**.
    - **Cloud to DS1** (the sync direction stays): a cloud session pushes its new data to DS1 before its container is
      discarded. With the VPN up and the `scripts/cloud/fwd.py` forwarder running (the session-start hook shows the
      paths), dump the changed schemas or tables and restore them into a **new** database on DS1 (or apply the
-     rerunnable steps in a transaction, below); check counts, and ask John before replacing anything. The cloud
+     rerunnable steps in a transaction, below); check counts, and ask the owner before replacing anything. The cloud
      container cannot be reached from outside, so this is always a push from the cloud.
-   - **Apply to DS1** (from a session that reaches it: the cloud forwarder, or John's Mac): the coordinating session
+   - **Apply to DS1** (from a session that reaches it: the cloud forwarder, or the owner's Mac): the coordinating session
      uses `bash scripts/mac/ds1-apply.sh <file.sql> [--dry-run]` (one file, one transaction, stops at the first error,
      prints row counts before and after; it reads `SPX_DS1_HOST` or finds DS1, and the password from the keychain).
      By hand, one step or migration
      in a single transaction, `psql -h <DS1 host> -p 55440 -U postgres -d spx_stats -1 -v ON_ERROR_STOP=1 -f <file>`.
      A full `build_core.sh` or a big load goes into a NEW database on DS1 (restore a dump of `spx_stats` into
-     `spx_stats_new`, run there); compare counts, then ask John before swapping names. If your session cannot reach
+     `spx_stats_new`, run there); compare counts, then ask the owner before swapping names. If your session cannot reach
      DS1, report the exact command as `NEED FROM YOU:`.
    - **Compare counts** for each table you touched (`select count(*) from core.game`, and so on): working copy, DS1,
      then production with the Supabase MCP `execute_sql`.
@@ -190,7 +190,7 @@ EXCLUSIVE lock for the whole rebuild. So:
            -e POSTGRES_DB=spx_stats -p 127.0.0.1:55432:5432 -v spx-stats-pgdata:/var/lib/postgresql/data postgres:17-alpine
 
      `btree_gist` is included. Restore from DS1 with the dump piped from inside the container; the password comes
-     from the keychain item `spx-stats-db DS1 55440` and is never printed. Agents may not read the keychain, so John
+     from the keychain item `spx-stats-db DS1 55440` and is never printed. Agents may not read the keychain, so the owner
      runs this (the DS1 host is in the private file):
 
          docker exec -e PGPASSWORD="$(security find-generic-password -s 'spx-stats-db DS1 55440' -w)" spx-stats-local \

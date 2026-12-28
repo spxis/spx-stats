@@ -1,6 +1,6 @@
 # Release runner (on nas1)
 
-A small container that sits next to DS1 (nas1, the always-on NAS that hosts the source database). Every 60 seconds it runs `release.py run` (applies the data releases John approved at
+A small container that sits next to DS1 (nas1, the always-on NAS that hosts the source database). Every 60 seconds it runs `release.py run` (applies the data releases the owner approved at
 `/admin/data`) and once a night `release.py drift` (compares DS1 and production). It needs DS1 on the local network and the
 internet (Supabase and GitHub). Production cannot reach DS1, so this is the only way data gets to production.
 It cannot approve anything on its own: approval is a button on the site. Two exceptions, both limited to `daily_scores` releases and

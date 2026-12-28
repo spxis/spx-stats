@@ -1,8 +1,8 @@
 # Venue outlines, pitches and bearings (OpenStreetMap, ODbL)
 
 For each home venue (and the World Cup stadiums): the stadium outline, the playing fields inside it with their sport, the field's bearing, and a
-mapped baseball outfield wall. Source: OpenStreetMap through the Overpass API, **(c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright**
-(John approved it on 2026-10-13). No tile server, and the site never calls Overpass: the data is extracted here, kept in our database, and drawn from it.
+mapped baseball outfield wall. Source: OpenStreetMap through the Overpass API, **(c) OpenStreetMap contributors, ODbL 1.0, openstreetmap.org/copyright**.
+No tile server, and the site never calls Overpass: the data is extracted here, kept in our database, and drawn from it.
 
 ## Licence: keep it apart
 
@@ -68,7 +68,7 @@ Raw files go outside the repo. DS1 steps go through `scripts/mac/ds1-apply.sh` (
     bash scripts/mac/ds1-apply.sh load.sql --dry-run && bash scripts/mac/ds1-apply.sh load.sql
     bash scripts/mac/ds1-apply.sh db/build/204_venue_osm.sql --dry-run && bash scripts/mac/ds1-apply.sh db/build/204_venue_osm.sql
     bash scripts/mac/ds1-apply.sh db/checks/061_venue_osm.sql --dry-run             # must print no problem rows
-    # 4. production only through a data release (AGENTS.md section 8, item 5; John approves at /admin/data), after migration 077 is on production
+    # 4. production only through a data release (AGENTS.md section 8, item 5; the owner approves at /admin/data), after migration 077 is on production
     python3 -I scripts/release/release.py prepare --title "Venue outlines (OpenStreetMap) $day" --tables core.brand_venue_osm
 
 `meta.source` gets its OpenStreetMap row from migration 077. If `source_id` for `openstreetmap` differs between DS1 and production, include `meta.source`

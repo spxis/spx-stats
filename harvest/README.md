@@ -5,11 +5,11 @@ history DS1 does not have yet. It writes to **DS1 only**: the raw answers into `
 Dropbox), and what it could read from them into `legacy_wikipedia_harvest.*` and `legacy_wikidata_harvest.*`. It builds **no `core` rows**: that is
 the job of `db/build` steps ([below](#what-reads-the-tables-and-what-is-missing)). It never touches production. $0, no cloud.
 
-Ticket: "scrape Wikipedia and Wikidata for all historic season data; DS1 should be doing this 24/7" (John, 2026-10-14). Code: `scripts/harvest/`.
+Ticket: "scrape Wikipedia and Wikidata for all historic season data; DS1 should be doing this 24/7". Code: `scripts/harvest/`.
 
 ## The rule it follows: gaps first
 
-John, 2026-10-14: "first be sure to scrape the data that we don't have."
+Data that DS1 does not have comes before any re-read.
 
 1. **Pass 1 (always).** The planner measures DS1 itself, every 6 hours, and queues only what DS1 holds nothing for:
    team seasons with no `core.roster_stint` rows, team seasons with no `core.team_season_stat` rows, seasons with no `core.award_winner` rows, draft years
@@ -73,7 +73,7 @@ The enabled static seeds total 125 historic league-season pages and 25 historic 
 
 ## Why the queue ran dry, and what was added (2026-10-31, SPX-425)
 
-John, 2026-10-16: "see why it doesn't continuously collect data. so much data to collect." On 2026-10-30 the worker was alive, the queue empty and 0 requests that day:
+The job is meant to collect all the time. On 2026-10-30 the worker was alive, the queue empty and 0 requests that day:
 
 - **Because everything it was told to read has been read.** Pass 1 queues only what `core` lacks (the five leagues' club seasons, league seasons, drafts, people) plus the historic leagues'
   fixed lists; both are finished (9,544 club seasons, 595 league seasons, 393 drafts, 75,338 people). Pass 2 re-reads are not due: a page of an older season is asked about every 120 days,
@@ -104,14 +104,14 @@ Checked title by title against English Wikipedia on 2026-10-31 (`prop=info`, 50 
 
 **Not asked for, because another pipeline holds it** (`legacy_files.raw_archive`): WNBA (385 club seasons, 30 seasons), NWSL (135, 13, the championships), PWHL (25, 4, playoffs), NCAA football (every FBS season and club),
 AHL and ECHL seasons and their playoffs (`wikipedia-hockey-minor/`), the Stanley Cup finals, all-star games, awards. **Not asked for, on purpose:** the players' own articles (75,338 people, about 4 GB of
-wikitext): they carry prose about family, health and politics that AGENTS.md section 3 says never to collect, and the allowed fields are already read from Wikidata. John's call if he ever wants them.
+wikitext): they carry prose about family, health and politics that AGENTS.md section 3 says never to collect, and the allowed fields are already read from Wikidata. Reading them later is the owner's call.
 
 **Honest totals** (measured with `prop=info` on every title, not guessed): about 1,460 new jobs, about 1,300 pages that exist, **about 52 MB of wikitext** (about 55 MB received, about 25 MB on DS1 with the parsed rows), about 150 content requests
 at 10 titles each, plus about 150 for the Wikipedia titles and Wikidata items of the roster names those pages show (the club seasons of 1879-1986 name players DS1 may not hold). **About 300 requests, so under an
 hour at the same one request a second.** After that the queue is empty again; what is left is the revision-id checks: 2 days for the current season's pages (about 40 titles, one request), 30 days for the lists
 (275 titles, 6 requests a month), 120 days for the rest, roughly **3 requests a day** on top of the old ones. That is the truthful size of "24/7": the pages that exist and that no other pipeline holds
 are now queued, and a job that sat idle for lack of work will again. There is no loop that re-reads for its own sake. More work appears when `core` gains a league or season (the planner measures it every 6 hours)
-or when John decides on a new family (the players' articles above; Wikipedia's award articles for the later leagues).
+or when the owner decides on a new family (the players' articles above; Wikipedia's award articles for the later leagues).
 
 ## Being polite
 

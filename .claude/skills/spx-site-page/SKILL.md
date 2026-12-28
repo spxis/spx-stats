@@ -37,11 +37,11 @@ Read `web/node_modules/next/dist/docs/` before writing Next.js code (this is Nex
     plus `pnpm test:revalidate`, `pnpm test:weight`, `pnpm test:siteversions` when relevant. Then `pnpm start` and check a second request
     answers `x-nextjs-cache: HIT` for a kept page.
 
-## Screenshots for John
+## Screenshots for the owner
 
 - Give the clickable URL with the port of your own server: the dev server is 7701 (`http://localhost:7701/nhl/all-star`), a worktree
   server 7702-7749. Check `lsof -iTCP:<port> -sTCP:LISTEN` first; stop your own server by PID afterwards.
-- Give exact steps. John cannot read kanji: for every Japanese label give the romaji and an English gloss.
+- Give exact steps. The owner cannot read kanji: for every Japanese label give the romaji and an English gloss.
 - Admin pages: `/admin/dev` on your own server with `SPXN_DEV_LOGIN=1 NEXTAUTH_URL=http://localhost:<port>` (read-only admin; writes throw).
 
 ## Pitfalls that broke things

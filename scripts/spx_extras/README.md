@@ -3,9 +3,9 @@
 What the folder holds and what to do with each part: [docs/spx-extras-inventory.md](../../docs/spx-extras-inventory.md). The European soccer plan:
 [docs/soccer-europe.md](../../docs/soccer-europe.md).
 
-## archive_keep.py: keep the folder as raw bytes (option A, John 2026-10-28 and 2026-10-29)
+## archive_keep.py: keep the folder as raw bytes (option A)
 
-John's decision: archive the keep-only files of the SportsInteractive folder as raw bytes, to DS1 `legacy_files.raw_archive` and Dropbox
+Archive the keep-only files of the SportsInteractive folder as raw bytes, to DS1 `legacy_files.raw_archive` and Dropbox
 `raw/spx-extras`, and **build nothing**: no `legacy_spx_extras` load, no migration 140 on DS1 (the file `db/migrations/140_legacy_spx_extras.sql` stays
 unapplied), no `core` rows, no ESPN data in any table. This covers SPX's archive of other sites' pages (ESPN Soccernet, BBC, CBS, Yahoo and the rest): bytes only.
 
@@ -34,8 +34,8 @@ Tests: `python3 -I scripts/spx_extras/test_archive_keep.py` (fake folder, Docker
 ## efl.py: the 2004 European results capture (loading is NOT approved)
 
 `Data/efl/2004-regular/data/efl-2004-schedules.csv` is SPX's capture of ESPN Soccernet club pages. Under option A it is archived as raw bytes by `archive_keep.py` like
-the rest and **not loaded**. The parser below stays for a later decision (load as confirm-only, or never); do not run the commands below, which need migration 140, without John's go.
-If he approves loading (coordinating session, from the repo root; the folder path is John's Dropbox `Projects/SportsInteractive`):
+the rest and **not loaded**. The parser below stays for a later decision (load as confirm-only, or never); do not run the commands below, which need migration 140, without the owner's go.
+If loading is approved (coordinating session, from the repo root; the folder path is the owner's Dropbox `Projects/SportsInteractive`):
 
     D=~/Library/CloudStorage/Dropbox/Projects/SportsInteractive/Data/efl/2004-regular
     bash scripts/mac/ds1-apply.sh db/migrations/140_legacy_spx_extras.sql

@@ -22,7 +22,7 @@ ticket work. Each row says what breaks without it. Exact commands with private v
 | Docker (machine2, optional) | Docker Desktop running; then the working-copy block in item 8 of [data-work.md](data-work.md) | no local working copy |
 | Production Supabase, read-only | nothing to set up: the public URL and key the site uses; `spx-check.sh` and the cloud hook both test it | no way to compare counts against production |
 | Cloud environment variables | the `spx-stats env` note ([section 12](../AGENTS.md#12-secrets-and-the-environment)) | no tickets, no DS1 restore |
-| Permission rules | Nothing to do: the deploy rules (`vercel deploy`, `link`, `ls`, `whoami`) are in the committed `.claude/settings.json`. The only per-machine step is `vercel login` (or the Vercel connector) | an agent deploy is refused; credential reads are still refused and John runs those blocks himself |
+| Permission rules | Nothing to do: the deploy rules (`vercel deploy`, `link`, `ls`, `whoami`) are in the committed `.claude/settings.json`. The only per-machine step is `vercel login` (or the Vercel connector) | an agent deploy is refused; credential reads are still refused and the owner runs those blocks |
 
 Then check: `cd web && pnpm task` lists tickets, `vercel whoami` prints `spxis`, and the private file's DS1 `psql`
 line answers.
@@ -64,13 +64,13 @@ message. With no `TS_AUTHKEY` it stops after starting Postgres, leaving no `spx_
 current as DS1, and the container is not permanent: push new data to DS1 before the session ends
 (item 8 of [data-work.md](data-work.md)).
 
-**On one of John's Macs** (new or existing; no cloud container). One command sets it up:
+**On one of the owner's Macs** (new or existing; no cloud container). One command sets it up:
 `zsh scripts/mac/spx-credentials.sh setup` with the variables the private file gives (tested on machine2,
-keychain path; the Dropbox path is **untested** end to end). It first creates the private host mapping (`hosts`, from `SPX_HOSTS_SOURCE`, a file holding its NAME=value lines, or by asking). It copies the DS1 password and the board key from his
+keychain path; the Dropbox path is **untested** end to end). It first creates the private host mapping (`hosts`, from `SPX_HOSTS_SOURCE`, a file holding its NAME=value lines, or by asking). It copies the DS1 password and the board key from the
 synced Dropbox into the keychain and prints one ok/FAIL line each for DS1, board, node, pnpm and gh. After that
 `pnpm task` reads the board key from the keychain by itself, and DS1 answers with `psql` on the home LAN or over the VPN (the scripts try both).
 machine2 reaches DS1 over the home LAN or the VPN and runs Docker; machine1 is reached over ssh.
-Agents may not read the Dropbox key files or another Mac's keychain (the permission check refuses it): give John
+Agents may not read the Dropbox key files or another Mac's keychain (the permission check refuses it): give the owner
 the command from the private file instead.
 
 ## Secrets and the environment (from AGENTS.md section 12)
@@ -106,7 +106,7 @@ prints a secret; both put the `NAME=value` lines on the clipboard:
 - **Dropbox.** Create a Scoped-access, Full Dropbox app at https://www.dropbox.com/developers/apps/create. On its
   Permissions tab tick `files.content.write`, `files.content.read` and `files.metadata.read`, and Submit. Then
   `zsh scripts/mac/spx-credentials.sh dropbox` asks for the app key and secret, opens the Allow page
-  (`token_access_type=offline`), asks for the access code and saves three keychain services. John's Dropbox root is his
+  (`token_access_type=offline`), asks for the access code and saves three keychain services. The owner's Dropbox root is a
   home namespace, so plain paths work; only if it ever becomes a team namespace, also set `DROPBOX_ROOT_NAMESPACE`.
 - **Tailscale.** At https://login.tailscale.com/admin/settings/keys generate a key with Reusable on, Ephemeral on,
   Expiry 90 days (the maximum, so repeat every quarter), no tags. Then `zsh scripts/mac/spx-credentials.sh tailscale`.
@@ -115,7 +115,7 @@ prints a secret; both put the `NAME=value` lines on the clipboard:
 cloud environment's settings and start the session; then in the session run `echo ${SUMILABU_BOARD_TOKEN:+ok}`,
 `pg_isready -h /tmp -p 55432` (the cloud working copy), `psql -h /tmp -p 55432 -U postgres -d spx_stats -c 'select 1'`, and `cd web && pnpm task`.
 Raw downloads: `python3 scripts/dropbox_put.py <file> <source>`; the backlog:
-`python3 scripts/dropbox_put.py --from-archive`. On John's Mac,
+`python3 scripts/dropbox_put.py --from-archive`. On the owner's Mac,
 `~/bin/spx-raw-export.sh` (`scripts/mac/spx-raw-export.sh`; `--check` first, `--install-schedule` for an hourly run) copies
 every `legacy_files.raw_archive` row from DS1 into `~/Library/CloudStorage/Dropbox/Backups/spx-stats/raw/<name>`: it finds
 DS1 on the home network or Tailscale, skips files already there with the same sha256, never overwrites a different one,

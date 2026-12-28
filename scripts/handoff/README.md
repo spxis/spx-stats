@@ -1,6 +1,6 @@
 # Hand-offs and replies
 
-An agent that finishes a ticket writes ONE file; `scripts/deploy.sh` (run by John or the coordinating session) does the rest and
+An agent that finishes a ticket writes ONE file; `scripts/deploy.sh` (run by the owner or the coordinating session) does the rest and
 answers in a reply file. Nobody relays text between sessions. The files live in Dropbox, never in the repository
 (`examples/` here is the only exception).
 
@@ -29,9 +29,9 @@ Fields (all in the schema): `ticket_id`, `title`, `status`, `written_by`, `writt
 | status | meaning | who sets it |
 |---|---|---|
 | `ready` | pushed, tested, waiting for deploy.sh | the developer |
-| `data-applied-not-released` | DS1 steps done, release prepared, waiting for John's approval at `/admin/data` | deploy.sh (or the developer, when a coordinating session already applied it) |
+| `data-applied-not-released` | DS1 steps done, release prepared, waiting for the owner's approval at `/admin/data` | deploy.sh (or the developer, when a coordinating session already applied it) |
 | `blocked` | cannot go on; `blocked_reason` says why | the developer |
-| `needs-decision` | John must pick; `decision` has `question`, `options` (id, label, note) and `recommendation` (an option id) | the developer |
+| `needs-decision` | The owner must pick; `decision` has `question`, `options` (id, label, note) and `recommendation` (an option id) | the developer |
 | `deployed`, `released` | done | deploy.sh |
 | `failed`, `needs-change` | the developer must act | whoever found it |
 
@@ -51,8 +51,8 @@ the recommended one).
     python3 -I scripts/handoff/handoff.py replies --ticket <id>
     python3 -I scripts/handoff/handoff.py read <id>                  # handled: moves it to replies/read/
 
-Act on `failed`, `needs-change` and `blocked` (fix, push, write the hand-off again with status `ready`). Outside agents John runs
-himself read the same folder (or ask him for the file). A later reply continues the history of a reply already moved to `read/`.
+Act on `failed`, `needs-change` and `blocked` (fix, push, write the hand-off again with status `ready`). Outside agents the owner runs
+read the same folder (or ask for the file). A later reply continues the history of a reply already moved to `read/`.
 
 ## Commands
 
@@ -83,7 +83,7 @@ Anything missing: it refuses with the names, replies `blocked`, and deploys noth
 Then: `scripts/mac/deploy-prebuilt.sh` for that commit (built against DS1, uploaded, sign-in checked, old deployments pruned; untested end to end,
 [docs/deploying.md](../../docs/deploying.md)), each `pages` entry (200, no
 "Couldn't load"), `task done`, status `deployed`, reply, file to `done/`. Data: `ds1-apply --dry-run` for every step, one y/N, the
-steps in order, `release.py prepare --tables ... --ticket ...`; John approves at `/admin/data`; the next run sees the release finish
+steps in order, `release.py prepare --tables ... --ticket ...`; the owner approves at `/admin/data`; the next run sees the release finish
 (`meta.data_release.status`), replies `released`, and deploys when `deploy_after_release` is true. Packages: y/N, then the tag is pushed
 (the package's publish workflow does the rest).
 

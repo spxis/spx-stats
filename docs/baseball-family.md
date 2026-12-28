@@ -1,7 +1,7 @@
 # The baseball family: proposal
 
 Ticket cmvf25bw10002l8066p4gigqr. Status: built for the five 19th and early 20th century leagues (section 6). The Negro leagues (section 4) are not built.
-John decided on 2026-10-26: all of 1 to 4 as recommended in section 5, and decision 5 as recommended but not in this run.
+Decided: all of 1 to 4 as recommended in section 5, and decision 5 as recommended but not in this run.
 Facts below were read on 2026-10-25 from production's public `api`/`core` tables and from the Retrosheet files already archived in Dropbox
 (`raw/retrosheet/2026-10-10`). DS1 may differ a little.
 
@@ -78,14 +78,14 @@ League (1937-48).
 |---|---|---|---|
 | **Retrosheet Negro Leagues** (`retrosheet.org/NegroLeagues/`, `downloads/negroleagues.zip`, `allngldata.zip`) | green: same source, same notice as the MLB logs ("The information used here was obtained free of charge from and is copyrighted by Retrosheet."; "free to make any desired use") | game-level CSVs (gameinfo, teamstats, batting, pitching, fielding, plays, allplayers) for 8,214 games as of the Summer 2026 release; seasons 1933-1949 so far (NNL II 1933-48 whole, NAL 1937-49), earlier years (1920-32) only as notable games, adding backwards each release; "incomplete" by their own words; stat lines tagged value/lower/upper | **use**, as `legacy_retrosheet_negro`; the NNL II and NAL 1937-48 can be loaded now |
 | English Wikipedia (CC BY-SA 4.0) | green | league and club articles; the NNL I article has a pennant-winner table 1920-31 but no standings table; season standings sit in the "<year> in baseball" articles | champions and clubs for 1920-32, via `scripts/mlb_early`-style fetch |
-| Seamheads Negro Leagues Database | no licence found; page says "All data, copyright 2011-2023 Agate Type Research LLC", no terms page | the reference dataset (standings, players, stats 1920-48) | **do not store**; grey at most. Needs John's yes after an email to the maintainer asking for terms |
+| Seamheads Negro Leagues Database | no licence found; page says "All data, copyright 2011-2023 Agate Type Research LLC", no terms page | the reference dataset (standings, players, stats 1920-48) | **do not store**; grey at most. Needs the owner's yes after an email to the maintainer asking for terms |
 | Baseball-Reference / Sports Reference | banned (AGENTS.md section 3) | the same Seamheads data | never |
 
 Plan: the recognised leagues as leagues under MLB (parent `mlb`) with codes `nnl` (I) and `nnl2` (II), `ecl`, `anl`, `ewl`, `nsl`, `nal` (decision 5). Loaded after the first split, from Retrosheet 1933-49
 first, Wikipedia for the champion list and the clubs before that. Standings would be computed from the games where games exist and left empty
 where they do not (holes are fine). It is a separate ticket after decisions 1 to 5.
 
-## 5. Decisions for John
+## 5. Decisions for the owner
 
 1. **Is the National Association part of the MLB family?** MLB's own list (1969 committee) does not call it a major league; Retrosheet and the
    site do today. Options: (a) its own league `na`, child of MLB, shown under Other leagues with a note "not recognised by MLB" **(recommended)**;

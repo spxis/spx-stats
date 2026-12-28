@@ -1,6 +1,6 @@
-# Working on John's npm packages
+# Working on the owner's npm packages
 
-For every agent (subagent, machine2, Grok, GPT) that builds in one of John's package repos: dougu-sports, kyogijo-stadiums,
+For every agent (subagent, machine2, Grok, GPT) that builds in one of the owner's package repos: dougu-sports, kyogijo-stadiums,
 meigen-sports, senshu-jerseys, taisen-brackets, hata and the rest. Most of their tickets live on the spx-stats board (see "Boards, filing and reporting"). Read
 [AGENTS.md](../AGENTS.md) first (its "Who may change what" applies here too), then this page. A prompt for a package
 agent can then be short: who you are, the ticket ids, and "follow docs/package-work.md".
@@ -18,7 +18,7 @@ board name from the private START-HERE file, or "John Morris"; never an AI name)
 
 ## Boards, filing and reporting
 
-When John asks for ticket status, run `cd ~/Projects/spx-stats/web && pnpm task status` and show its output as it is (every board, stale holds, releases waiting for John).
+When the owner asks for ticket status, run `cd ~/Projects/spx-stats/web && pnpm task status` and show its output as it is (every board, stale holds, releases waiting for the owner).
 
 Every project has exactly one home board. Find yours here before you look for a ticket (the project key is the board's name):
 
@@ -36,7 +36,7 @@ Every project has exactly one home board. Find yours here before you look for a 
 **Filing rule.** A ticket goes to its project's board. On `modules` and `kazoku-ui` the title must start with the project's full npm or repo name and a colon
 (`meigen-sports: ...`, `uchusen-rockets: ...`, `fuda-cards: F12 ...`), and the ticket's area is set to the same word (`--area <name>`), so
 counts per project stay true. A non-package item uses a clear project word (`family: ...` for work across several packages, `meet-prompter: ...`).
-No ticket on a shared board may be without a project prefix. A project that passes 40 tickets, or that John calls major, gets its own board and its tickets move by prefix.
+No ticket on a shared board may be without a project prefix. A project that passes 40 tickets, or that the owner calls major, gets its own board and its tickets move by prefix.
 Nothing that is a package goes on `spx-stats`, and no site or data work goes anywhere else.
 
 **Using a board.** `cd ~/Projects/spx-stats/web && pnpm task --board <key> <command>` works on any board whose key is in this Mac's keychain
@@ -47,14 +47,14 @@ If you can't reach a board, ask the session that started you; never guess a tick
 **Filing a ticket.** File it before you start the work. Do the same for anything you find that is outside your ticket: file it
 and name the new id in your report, rather than widening your ticket.
 
-    pnpm task --board <key> add "<npm name>: <what>" --area <npm name> --detail "<what and why, John's words with the date, reference paths>" --by "<actor>" [--bug|--chore]
+    pnpm task --board <key> add "<npm name>: <what>" --area <npm name> --detail "<what and why as a plain rule, reference paths>" --by "<actor>" [--bug|--chore]
 
 The title is 8 to 120 characters. The detail says what done looks like. Reference images are linked by their Dropbox path
 (`/Projects/Resources/<project>/<topic>/`) and never attached. A gap in a shared kazoku-ui part gets its own `kazoku-ui:` ticket on the `kazoku-ui` board
 with the repo and case that found it. Don't work around it in your repo; say in your report that you are blocked on it.
 
 **Reporting.** The first line is `<your name>, ticket <id> (<title>)`, and a subagent writes `subagent of <name>`. Keep the
-report under 12 lines: what changed, the shas, CI, the picture path, any decision John must make (with your recommendation),
+report under 12 lines: what changed, the shas, CI, the picture path, any decision the owner must make (with your recommendation),
 and new tickets. It ends with `HAND-OFF WRITTEN: <path>`. If you stop for any reason (a usage limit, a question, a failure),
 say so at once. Work committed in your worktree is kept, and the session that started you resumes you.
 
@@ -79,29 +79,29 @@ say so at once. Work committed in your worktree is kept, and the session that st
 
 Only one agent works in a package repo at a time. Work in a new git worktree from `origin/main`
 (`~/Projects/<repo>-worktrees/<name>`), never in the main checkout (some are stale), never in another agent's worktree.
-Ports: only the repo's block in John's port table (dougu 7200-7299, kyogijo 6900-6999, senshu 7300-7399, taisen 7100-7199,
-meigen 7400-7499, hako-devices 7800-7899, kazoku-ui 8400-8499, and the space packages sharing 8200-8299 at 25 each: chikyu-earth 8200-8224, wakusei-planets 8225-8249, hoshi-stars 8250-8274, uchusen-rockets 8275-8299; a repo with no block yet asks John for one); check `lsof -iTCP:<port> -sTCP:LISTEN` first, stop only your own processes by PID, never `pkill`.
+Ports: only the repo's block in the owner's port table (dougu 7200-7299, kyogijo 6900-6999, senshu 7300-7399, taisen 7100-7199,
+meigen 7400-7499, hako-devices 7800-7899, kazoku-ui 8400-8499, and the space packages sharing 8200-8299 at 25 each: chikyu-earth 8200-8224, wakusei-planets 8225-8249, hoshi-stars 8250-8274, uchusen-rockets 8275-8299; a repo with no block yet asks the owner for one); check `lsof -iTCP:<port> -sTCP:LISTEN` first, stop only your own processes by PID, never `pkill`.
 
-## What John expects of the packages
+## What the owner expects of the packages
 
 - Draw everything yourself from public facts; cite the facts. Never copy, trace or ship artwork, photos, logos, wordmarks,
   stock icons or a commercial map's 3D. No brand, league, federation or sponsor marks, and no company names in theme or preset
-  names (a theme may be similar to a look, with a generic name). Never John's SPX, SPXN or SPXIS marks in an MIT package.
+  names (a theme may be similar to a look, with a generic name). Never the owner's SPX, SPXN or SPXIS marks in an MIT package.
 - Data: open sources only, licence checked before use, credited in NOTICE, each licence kept in its own data file (ODbL apart
-  from CC0). John's reference images live in Dropbox `/Projects/Resources/<project>/<topic>/`: look only, never commit them.
+  from CC0). The owner's reference images live in Dropbox `/Projects/Resources/<project>/<topic>/`: look only, never commit them.
 - Small packages: no new runtime dependency without saying so; bake data at build time; state the bytes a change adds.
 - README: opens on the still hero picture; animations lower down, at half speed; in a row or grid only the centre item moves.
   Demos: still until hover or tap, controls on or beside the view and usable while it turns, choices kept in the address,
   the camera kept when the choice changes. Light and dark. A finger-wide hit target (48 px).
 - 3D pieces always have a side profile: flat things have thickness, a back face and their attachments from behind.
 - Japanese: whatever you write, give the English beside it in your report and hand-off; have it reviewed when you can.
-- One feature per release, with a demo link, so John can check it before the next piece of the same package.
+- One feature per release, with a demo link, so the owner can check it before the next piece of the same package.
 
-## Quality bar (John has rejected work for each of these)
+## Quality bar (the owner has rejected work for each of these)
 
-Tests passing is not enough: John judges by looking. Before any push that changes what a person sees:
+Tests passing is not enough: the owner judges by looking. Before any push that changes what a person sees:
 
-- **Match a named reference.** Every picture is compared with something real: John's reference photos for the ticket, or the
+- **Match a named reference.** Every picture is compared with something real: the owner's reference photos for the ticket, or the
   package's own best existing piece (dougu's Stanley Cup, senshu's turning jerseys, kyogijo's real venues). If a drawing would
   not pass next to that reference, it is not done. Where no real reference exists, keep the existing generic piece rather than
   inventing one (an honest plain cup beats a made-up trophy).
@@ -116,7 +116,7 @@ Tests passing is not enough: John judges by looking. Before any push that change
 - **Real proportions and detail, never cartoon.** Soft shading and folds where cloth is drawn, crisp edges, true ratios (a puck
   is 3:1, a floor slab has thickness), nothing that reads as a blob.
 
-## The must-have list: no first release without it (John, 2026-11-02)
+## The must-have list: no first release without it
 
 chikyu-earth shipped 0.3.0, 0.4.0 and 0.5.0 with no published demo, no embed page, no documentation site and no guide to using it, and nothing said no: this page had no list of what a package must have, and the release checks only built and tested the code. The list is below; **a package's first release is refused** (by the session that starts the Release workflow) unless every item is there, and a later release is refused if an item has gone. A package that cannot have an item says so in `package.json`, with the reason, and a reviewer reads it (`"family": { "notApplicable": { "angular": "a data package: there is no element to put in a template" } }`).
 
@@ -134,7 +134,7 @@ chikyu-earth shipped 0.3.0, 0.4.0 and 0.5.0 with no published demo, no embed pag
 
 **The release session checks too.** Before starting a Release, the session reads the package's `node scripts/check-standard.mjs` output (or, for a repo that has not adopted it, the list above against its repo and `https://johnmorrisdotca.github.io/<repo>/`); a missing item is a ticket and no release.
 
-## A drag moves the object with the pointer (John, 2026-11-03)
+## A drag moves the object with the pointer
 
 chikyu-earth 0.9.1 turned the opposite way to the drag (MODULES-200), and the shared drag constants (180 degrees across the width, 60 down the height) moved a globe's ground about 1.5 pixels for each pixel sideways. The rule for every 3D or turnable view, in every package and app:
 
@@ -144,7 +144,7 @@ chikyu-earth 0.9.1 turned the opposite way to the drag (MODULES-200), and the sh
 - **Every package with a turnable view runs the shared check** in its e2e: kazoku-ui's `templates/e2e-ground.mjs`, copied unchanged as `e2e/ground.mjs` (`checkFollowsTheHand`, `checkExactGrab`). The sign is fixed in the package's drawing, never in the controls. The rule, the option and the helper are in kazoku-ui's `docs/drag-rule.md`.
 - A package that fails the check gets a ticket on its board that says which part fails.
 
-## No 3D release without a freeze test (CRITICAL, John 2026-11-02)
+## No 3D release without a freeze test (CRITICAL)
 
 A test run on machine1 panicked the kernel in the graphics driver (Chrome's GPU process, 2026-11-02). It must not happen again. Every package and app with **live 3D (WebGL)** has both of these, and its release does not go out without them. CSS 3D transforms and SVG are not WebGL and need neither.
 
@@ -153,9 +153,9 @@ A test run on machine1 panicked the kernel in the graphics driver (Chrome's GPU 
 
 Who has live WebGL (swept 2026-11-02 on origin/main): hako-devices and uchusen-rockets (both done), senshu-jerseys (the judogi designer: done in 0.33.3), kazoku-ui (the shared renderer: done in 0.9.1), hotaru (its own ticket) and chikyu-earth (on machine2). fuda-cards has no WebGL. A new package that adds WebGL adds the freeze test in the same change.
 
-## No long pages of fold-open sections (John, 2026-11-02)
+## No long pages of fold-open sections
 
-John: "I hate having to scroll all the way down to see stuff." In every package demo, docs site and app (spxn.com, hotaru included), a stack or loop of sections that fold open and are scrolled through to find things is not allowed. How to choose and show options instead:
+Nobody should have to scroll down a long page to find things. In every package demo, docs site and app (spxn.com, hotaru included), a stack or loop of sections that fold open and are scrolled through to find things is not allowed. How to choose and show options instead:
 
 - **Clicks in a row**: kind, then family, then model; the chosen thing and its options sit on one screen. A tile or chip row, a segmented picker or a small grid.
 - **Tabs**, a **grid** of pictures, or a **search box** with the matches below it, for a long list.
@@ -172,23 +172,23 @@ Sweep and file: when you touch a demo or site page, count its folds first. A pag
 3. Make a release commit: bump `package.json` (and `src/version.ts` where it exists) from the highest tag, regenerate
    version-dependent fixtures and snapshots, move the CHANGELOG's Unreleased block under the version. Push it.
 4. **Agents do not tag and do not publish.** When CI on the release commit is green, a coordinating session (machine1 or
-   machine2) or John starts the repo's Release workflow (`gh workflow run release.yml -R johnmorrisdotca/<repo> --ref main`);
+   machine2) or the owner starts the repo's Release workflow (`gh workflow run release.yml -R johnmorrisdotca/<repo> --ref main`);
    it publishes by trusted publishing and tags `v<version>`. Never publish from a Mac or with a token. **Coordinate:** the
-   session whose agent wrote the hand-off starts that release (John may start any). Before starting, check that no Release
+   session whose agent wrote the hand-off starts that release (the owner may start any). Before starting, check that no Release
    run is already going (`gh run list -R johnmorrisdotca/<repo> --workflow release.yml -L 1`) and that the version is not
    on npm yet; right after, log it (`coord.py log --as <you> --kind release --ticket <id> --text "<pkg> <version>"`) so the
    other session does not start a second run.
-5. Ask John first for a new package name, a first publish, a major version, a deprecation or a licence change.
+5. Ask the owner first for a new package name, a first publish, a major version, a deprecation or a licence change.
 
-## Main stays green (John, 2026-11-03)
+## Main stays green
 
-On 2026-11-03 six package mains were red and John's inbox filled with "Run failed" mails. A red main hides the next real failure, blocks releases (fuda 0.10.0, hako 0.16.0) and lowers the scorecard's Crashes grade, so it is something to solve, not part of development. The causes were a shared template change that broke the repos with a strict CSP, pushes after only part of the checks, flaky or slow tests, and several sessions pushing to one repo at once. The rules:
+On 2026-11-03 six package mains were red, each with its "Run failed" mails. A red main hides the next real failure, blocks releases (fuda 0.10.0, hako 0.16.0) and lowers the scorecard's Crashes grade, so it is something to solve, not part of development. The causes were a shared template change that broke the repos with a strict CSP, pushes after only part of the checks, flaky or slow tests, and several sessions pushing to one repo at once. The rules:
 
 - **a. Run all of what a release runs before every push to main**, not a subset: `pnpm check`, the browser tests (`pnpm test:demo`, or the repo's own), `pnpm test:usage`, and `pnpm test:freeze` where there is live 3D.
 - **b. A change to a shared file (the family template, the thumbnail, `docs-site.mjs`, `check-standard.mjs`, a workflow) is tried in every repo's CI before it lands in any.** Push it to a branch of each repo, watch every run go green, then push it to each main. New Hotaru gates its changes this way.
 - **c. Whoever turns a main red fixes it or reverts it within the hour, and says so** (`coord.py log --kind note`, naming the repo and the commit).
 - **d. A flaky test gets a ticket at once and is fixed.** Never run it again until it goes green.
-- **e. machine1 checks every main once a day**, with one `gh run list --branch main --limit 1` for each repo (it costs nothing), puts the red ones in the day's hand-off and names the owner, the session that pushed last. GitHub's failure mails can go to a filter, so that John's inbox gets only that list.
+- **e. machine1 checks every main once a day**, with one `gh run list --branch main --limit 1` for each repo (it costs nothing), puts the red ones in the day's hand-off and names the owner, the session that pushed last. GitHub's failure mails can go to a filter, so that the owner's inbox gets only that list.
 
 ## Moving a repo to the shared release workflow
 
@@ -198,9 +198,9 @@ command", and "The `id-token: write` permission must also be given to both paren
 on npmjs.com keeps naming the repo's own `release.yml` (the caller), never the shared file. It is also proved: kazoku-ui 0.7.2 was
 released through it on 2026-11-02 (npm, with provenance).
 
-Do it when the repo is being touched anyway, one agent per repo, and tell John in the hand-off:
+Do it when the repo is being touched anyway, one agent per repo, and tell the owner in the hand-off:
 
-1. Keep the file name `release.yml` and replace its steps with the call (pin to a released kazoku-ui tag, not `@main`; a tag exists only after John's release run):
+1. Keep the file name `release.yml` and replace its steps with the call (pin to a released kazoku-ui tag, not `@main`; a tag exists only after the owner's release run):
 
        name: Release
        on: { push: { tags: ["v*"] }, workflow_dispatch: }
@@ -211,8 +211,8 @@ Do it when the repo is being touched anyway, one agent per repo, and tell John i
            # with: { check-command: pnpm check, node-version: "24", github-release: true }
 
 2. The repo needs pnpm with a `packageManager` field, and a check script that builds and tests what is published (the default is `pnpm check`).
-3. A repo with no trusted-publisher entry yet (fuda-cards) needs John to add it first: workflow filename `release.yml`.
-4. Do not run it. John runs the Release workflow; it checks the tag against `package.json`, runs the check, skips a version already on npm,
+3. A repo with no trusted-publisher entry yet (fuda-cards) needs the owner to add it first: workflow filename `release.yml`.
+4. Do not run it. The owner runs the Release workflow; it checks the tag against `package.json`, runs the check, skips a version already on npm,
    tags `v<version>` if missing, and publishes with provenance. Details: kazoku-ui `docs/release-workflow.md`.
 
 ## Hand-off (every finished ticket, packages included)
@@ -233,6 +233,6 @@ Log milestones with `coord.py log --as <you> --kind commit|handoff|claim|done|bl
 
 ## Never
 
-GitHub issues, pull requests, discussions or comments (the `gh` login is John's own account; a publish's automatic Release page is fine); DS1, production or Supabase; AI
+GitHub issues, pull requests, discussions or comments (the `gh` login is the owner's own account; a publish's automatic Release page is fine); DS1, production or Supabase; AI
 attribution anywhere (commits as John Morris <john@johnmorris.ca>, Conventional Commits, subject 50 characters or less,
 files by name); anything that bills. If you get stuck, blocked or stop, say so at once with your name and the ticket.

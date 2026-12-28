@@ -1,8 +1,8 @@
 # DS1 and production sync check
 
 **The rule: DS1 first, then production.** DS1 is the source of truth; production is a copy. Never write a production row
-DS1 does not hold. Run `compare.py` after every load. Rows found only in production are reported to John and are never
-deleted without his OK.
+DS1 does not hold. Run `compare.py` after every load. Rows found only in production are reported to the owner and are never
+deleted without the owner's OK.
 
 ## Run
 
@@ -39,7 +39,7 @@ missing in production says so (apply the migration first). Files in `--out`, wri
 | File | Meaning | What to do |
 |---|---|---|
 | `<table>.to_prod.sql` | rows DS1 has and production lacks: `insert ... overriding system value ... on conflict do nothing`, ids exactly as on DS1, identity sequence reset at the end | run on production (Supabase MCP `execute_sql`, or the `prod_load.py` route), in the order of `apply_order.txt` (parents before children), then compare again |
-| `<table>.prod_only.tsv` | keys production has and DS1 lacks | report to John; never delete |
+| `<table>.prod_only.tsv` | keys production has and DS1 lacks | report to the owner; never delete |
 | `<table>.diff.tsv` | same key, different values: key, column, DS1 value, production value | decide which side is right (DS1 wins unless DS1 is wrong, then fix DS1 first); insert-only SQL cannot change an existing row |
 
 Big `to_prod.sql` files (more than a few thousand rows) are too large for one MCP call; split them or load through a

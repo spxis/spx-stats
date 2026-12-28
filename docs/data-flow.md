@@ -4,9 +4,10 @@ One page for people and agents. Details live in the files linked at the end.
 
 ## The one rule
 
-- **DS1 is the only place data is written.** DS1 is our main database, on John's NAS.
+- **DS1 is the only place data is written.** DS1 is our main database, on the owner's NAS.
 - **Production is a published copy.** It is the database the site reads (Supabase).
-  It changes only through a **data release**: a numbered, checked, logged update that John approves.
+  It changes only through a **data release**: a numbered, checked, logged update that the owner
+  approves.
 - Nobody edits production by hand.
 
 ## The path
@@ -16,7 +17,7 @@ One page for people and agents. Details live in the files linked at the end.
       -> legacy_<source> schema on DS1 (raw, kept as it came)
       -> core build on DS1 (the cleaned history)
       -> release prepared: preview + checks
-      -> John approves at /admin/data
+      -> the owner approves at /admin/data
          (daily scores approve themselves after 10 minutes if they pass the policy)
       -> NAS runner applies the release, checks production equals DS1,
          refreshes the views, writes the log
@@ -31,7 +32,7 @@ The **runner** is a small program on the NAS that applies approved releases, onc
   They hand the coordinating session the DS1 steps (SQL files under `db/`).
 - **Coordinating session** applies DS1 steps with `bash scripts/mac/ds1-apply.sh <file> [--dry-run]`
   and prepares releases with `scripts/release/release.py prepare`.
-- **John** approves or rejects at `/admin/data` (works on a phone). Nothing else approves,
+- **The owner** approves or rejects at `/admin/data` (works on a phone). Nothing else approves,
   except the daily-scores rule below.
 - **Runner** applies approved releases. It holds the production token; the site does not.
 
@@ -40,7 +41,7 @@ The **runner** is a small program on the NAS that applies approved releases, onc
 - A daily job writes new scores to DS1 only, then prepares a `daily_scores` release.
 - It approves itself 10 minutes later, only if: just score and status fields change, only games not
   final yet, no inserts or deletes, at most 500 games, all checks pass.
-- Anything else waits for John, with the reasons shown at `/admin/data`.
+- Anything else waits for the owner, with the reasons shown at `/admin/data`.
 
 ## The NHL's own servers are off limits
 
@@ -66,12 +67,14 @@ message if anyone runs them.
 - **Shrink and space guards:** a table shrinking more than 5 percent needs `--replace`.
   A release that would take production past 450 MB is blocked.
 - **Snapshot and undo:** before changing production the runner saves the old rows (on the NAS and on DS1,
-  never in production). `release.py rollback --release <number>` prepares an undo; John approves it.
+  never in production). `release.py rollback --release <number>` prepares an undo; the owner
+  approves it.
 - **Verify:** after applying, the runner checks production equals DS1. If not, it restores the snapshot.
 - **Nightly drift check:** compares every table on both sides, shows the result at `/admin/data`,
   and proposes a fix release. It never approves.
 - **Hold:** stops one release from auto-approving.
-- **Pause:** "Hold all auto-approvals" stops every automatic approval. John's own approvals still work.
+- **Pause:** "Hold all auto-approvals" stops every automatic approval. The owner's own approvals
+  still work.
 - **Auto-pause:** the system pauses itself if an automatic release fails or the drift check finds
   rows an automatic release wrote have changed.
 
@@ -85,11 +88,12 @@ message if anyone runs them.
 
 1. **Wrong auto-approvals?** Pause auto-approvals at `/admin/data`.
 2. **A bad release is live?** `python3 -I scripts/release/release.py rollback --release <number>`,
-   then John approves the undo.
-3. **Need a hand fix on production?** Only with John's OK in chat. Fix DS1 first, then the hand fix
+   then the owner approves the undo.
+3. **Need a hand fix on production?** Only with the owner's OK in chat. Fix DS1 first, then the hand
+   fix
    on production, then run the drift check (`release.py drift`) and confirm it is clean.
    Never `truncate`, never `load.py --replace`, never a full load.
-4. **Production empty or broken?** Tell John first. Do not rebuild it by hand.
+4. **Production empty or broken?** Tell the owner first. Do not rebuild it by hand.
 
 ## Where the details live
 

@@ -56,12 +56,12 @@ checks + 14 content batches of 10 pages); a run when nothing changed is 3 API re
 |---|---|---|
 | English Wikipedia, MediaWiki API | main source: club-season articles' game logs, MLB postseason page | CC BY-SA 4.0; authors are each article's history; `meta.source` code `wikipedia`. Pages and revision ids are kept as provenance. |
 | nflverse `games.csv` (nflverse-data release `schedules`) | NFL second check | CC BY 4.0; credit "NFL data from nflverse (github.com/nflverse), CC BY 4.0." (`meta.source` code `nflverse`) |
-| balldontlie, free tier (`api.balldontlie.io/v1`, `/mlb/v1`, `/nfl/v1`, docs `docs.balldontlie.io`) | the NBA schedule and scores (second check beside the clubs' articles, and the only source for a season the articles do not carry yet); the MLB and NFL games as an independent second check | John's free account (teams and games endpoints only; never a paid endpoint, never a trial). Its terms allow storing and publishing the data (John, 2026-10-12). Credit "NBA schedule and scores from balldontlie.io". Provenance: `balldontlie@<sha256 of the archived file>`. See [balldontlie](#balldontlie-the-nba-schedule) and [MLB and NFL](#balldontlie-mlb-and-nfl-the-second-check) |
+| balldontlie, free tier (`api.balldontlie.io/v1`, `/mlb/v1`, `/nfl/v1`, docs `docs.balldontlie.io`) | the NBA schedule and scores (second check beside the clubs' articles, and the only source for a season the articles do not carry yet); the MLB and NFL games as an independent second check | The owner's free account (teams and games endpoints only; never a paid endpoint, never a trial). Its terms allow storing and publishing the data. Credit "NBA schedule and scores from balldontlie.io". Provenance: `balldontlie@<sha256 of the archived file>`. See [balldontlie](#balldontlie-the-nba-schedule) and [MLB and NFL](#balldontlie-mlb-and-nfl-the-second-check) |
 
 **Never fetched, not even to test:** NBA.com and `cdn.nba.com`, NFL.com, `cfl.ca` / `api.cfl.ca`, ESPN, Sports Reference sites,
 newspapers and TV sites. Articles link to some of those (the "Recap" columns); the parsers drop external links and nothing follows them.
 
-**Confirm-only (red-confirm, John 2026-10-19; AGENTS.md section 3):** the NHL APIs, `statsapi.mlb.com`, `stats.nba.com`, `stats.wnba.com` (John, 2026-10-28) and the PWHL feed may be
+**Confirm-only (red-confirm; AGENTS.md section 3):** the NHL APIs, `statsapi.mlb.com`, `stats.nba.com`, `stats.wnba.com` and the PWHL feed may be
 read to confirm a result other sources gave, and are never stored. `confirm_red.py` does it for the NHL: only when `DAILY_CONFIRM_RED=1`, only for
 NHL finals that are single-source or disputed, one request per day of games (at most `DAILY_CONFIRM_MAX`, default 5), through the shared limiter
 (`limiter.confirm`: queued and spaced, no cache read or write; the stores and `apply.py` refuse any answer of a confirm-only source). The answer is
@@ -71,7 +71,7 @@ disputed / not_found, source `nhl_api`, `checked_at`; no score, no `their_value`
 `db/build/145_nhl_from_nhlapi.sql` (data already loaded stays, credited "NHL"); the fetch scripts that store data still refuse to run.
 Tests: `python3 -I scripts/daily/confirm_red_test.py` (stub HTTP, no request).
 
-**Confirm-only: Yahoo Sports and USA TODAY** (`confirm_sites.py`, John 2026-10-19; the same rules, the same `DAILY_CONFIRM_RED=1` switch, `DAILY_CONFIRM_MAX`
+**Confirm-only: Yahoo Sports and USA TODAY** (`confirm_sites.py`; the same rules, the same `DAILY_CONFIRM_RED=1` switch, `DAILY_CONFIRM_MAX`
 requests per source and run; `DAILY_CONFIRM_YAHOO=0` or `DAILY_CONFIRM_USATODAY=0` turns one off). NHL, NBA, MLB and NFL finals that are single-source or
 disputed; neither site carries the CFL. Yahoo: `sports.yahoo.com/<league>/scoreboard/?date=`, one request per day of games (the NFL page carries the whole
 week, so one covers it). USA TODAY: `sportsdata.usatoday.com/<sport>/<league>/scores`, one request per league and run (the page ignores a date; it carries the
@@ -280,7 +280,7 @@ breaks one league's rows and requires the others to pass.
 
 ## The ingest API (migrations 044 and 046)
 
-Decision (John, 2026-10-12): history stays bulk; **daily and later live scores go through a narrow API**, not through table privileges
+Decision: history stays bulk; **daily and later live scores go through a narrow API**, not through table privileges
 with exceptions. The function exists on DS1 only; production gets the results through data releases.
 
 **What it is.** The `ingest` schema (not exposed through PostgREST; production exposes only `api`), the append-only table
@@ -387,7 +387,7 @@ ingest function is **not** installed on production, there is no production login
     on games not final in production (`scripts/release/README.md` has the exact lane).
   - **Review.** Anything else (a new season, `core.season`, `core.team_season`, `core.external_id`, `meta.source` ..., or no
     `DAILY_RELEASE_KIND`): a normal publish release, `prepare --title "Daily scores <date> (needs review)" --tables <all the tables the run
-    wrote to>`. It waits for John at `/admin/data`.
+    wrote to>`. It waits for the owner at `/admin/data`.
     An ordinary day writes only `core.game` and the tables set aside. db/build/152 makes the `wikipedia_daily` row of `meta.source` once and never
     touches it again (it used to set `retrieved_on` to the pages' fetch day, so every day wrote `meta.source` and took the review route). Test:
     `bash scripts/daily/test/route-test.sh` (scratch Postgres: first load of a season and a new team season take review, an ordinary day takes auto).
@@ -397,7 +397,7 @@ ingest function is **not** installed on production, there is no production login
     DS1 and production already match); `refused` (any other exit 1); `failed`; `skipped`; `off`. None of them fails the daily run (DS1 is
     already committed).
 - **Release kind.** Set `DAILY_RELEASE_KIND=daily_scores` to enable the auto route; unset, every run takes the review route.
-- **Until then** the nightly drift check on the release runner proposes the difference and John approves it at `/admin/data`.
+- **Until then** the nightly drift check on the release runner proposes the difference and the owner approves it at `/admin/data`.
 
 ## Known gaps (stage 2)
 
