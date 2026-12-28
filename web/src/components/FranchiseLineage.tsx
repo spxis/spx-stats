@@ -84,7 +84,7 @@ export function FranchiseLineage() {
       return {
         id: l.id, source: l.source, target: l.target, value: l.value, href: l.franchise.href, tone,
         title: from.kind === "entry" ? s.name : `${from.stretch!.name} → ${s.name}`,
-        lines: [from.kind === "entry" ? say("lineage.joined", { season: seasonLabel(lg, s.from) }) : say("lineage.became", { name: s.name, season: seasonLabel(lg, s.from) })],
+        lines: [from.kind === "entry" || s.from > from.stretch!.to + 1 ? say("lineage.joined", { season: seasonLabel(lg, s.from) }) : say("lineage.became", { name: s.name, season: seasonLabel(lg, s.from) })],
       };
     });
     const columnTitles = [say("lineage.colEntry"), ...Array.from({ length: g.columns - 1 }, (_, i) => say("lineage.colName", { n: fmt(i + 1) }))];
