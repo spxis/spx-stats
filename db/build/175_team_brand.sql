@@ -105,12 +105,21 @@ with ident as (
       and not exists (select 1 from pl d where d.qid = pl.qid and d.kind = 'home_venue')
       and not exists (select 1 from seedpl s where s.qid = pl.qid)
     order by qid, has_xy desc, (kind = 'headquarters') desc, place_qid) f
+), era as (   -- the item a name's years belong to: where two items share a name (the Winnipeg Jets of 1972 and of today), the one that was there then
+  select t.qid, i.franchise_id, i.valid_during
+  from (select x.*, daterange(date_trunc('year', x.inception)::date, (date_trunc('year', x.dissolved) + interval '1 year')::date) as yrs from legacy_team_brand.team x) t
+  join ident i on i.league_code = t.league_code and i.n = pg_temp.norm(t.label)
+  where t.yrs && i.valid_during
+     or not exists (select 1 from legacy_team_brand.team o
+                    where o.league_code = t.league_code and o.qid <> t.qid and pg_temp.norm(o.label) = i.n
+                      and daterange(date_trunc('year', o.inception)::date, (date_trunc('year', o.dissolved) + interval '1 year')::date) && i.valid_during)
 ), cand as (
   select distinct on (i.franchise_id, rng)
          i.franchise_id, rng, c.p, c.s, l.thumb_url, l.licence, l.page_url, t.qid,
          v.label as venue, v.latitude, v.longitude
   from legacy_team_brand.team t
   join ident i on i.league_code = t.league_code and i.n = pg_temp.norm(t.label)
+  join (select distinct * from era) e on e.qid = t.qid and e.franchise_id = i.franchise_id and e.valid_during = i.valid_during
   cross join lateral (select daterange(case when i.is_first then null else lower(i.valid_during) end,
                                         case when i.is_last then null else upper(i.valid_during) end) as vd) x
   left join pick v on v.qid = t.qid and not isempty(x.vd * v.vr)
@@ -126,6 +135,7 @@ with ident as (
   select i.franchise_id, t.qid, x.vd, l.thumb_url, l.licence, l.page_url
   from legacy_team_brand.team t
   join ident i on i.league_code = t.league_code and i.n = pg_temp.norm(t.label)
+  join (select distinct * from era) e on e.qid = t.qid and e.franchise_id = i.franchise_id and e.valid_during = i.valid_during
   cross join lateral (select daterange(case when i.is_first then null else lower(i.valid_during) end,
                                         case when i.is_last then null else upper(i.valid_during) end) as vd) x
   join logo l on l.qid = t.qid and (not l.fallback or i.is_last_name)

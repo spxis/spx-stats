@@ -4,7 +4,7 @@
 -- (records.nhl.com, franchise 35) now starts that franchise in 1979-80, and the Coyotes' (franchise 28) in 1996-97.
 --
 -- Moves the names, seasons, league memberships, brands, venues and farm-club links of 1972-96 from the Coyotes' franchise to the Jets'. Games,
--- standings, rosters and playoff series hang on the team season, so they follow it. Every row keeps its id.
+-- standings, rosters and playoff series hang on the team season, so they follow it. Every row keeps its id. Today's Jets also get their own logo.
 -- db/build/145 and db/seed/hockey_club.csv give the same answer, so a rerun of the build keeps it. Rerunnable: a second run changes nothing.
 -- Apply with scripts/mac/ds1-apply.sh, then select api.refresh().
 begin;
@@ -41,6 +41,12 @@ update core.franchise_brand b set franchise_id = j.jets
 from jets j where b.franchise_id = j.coyotes and b.valid_during << daterange(date '1996-07-01', null);
 update core.franchise_brand b set valid_during = daterange(null, upper(b.valid_during))
 from jets j where b.franchise_id = j.coyotes and b.logo_url like '/team-logos/sl/%' and lower(b.valid_during) = date '1996-07-01';
+
+-- Today's club wore the logo of the first one: Wikidata has an item for each and both are called Winnipeg Jets (db/build/175_team_brand.sql now
+-- takes the item of the years).
+update core.franchise_brand b set logo_url = l.thumb_url, logo_licence = l.licence, logo_page = l.page_url, source_key = l.qid
+from jets j, legacy_team_brand.wikipedia_logo l
+where b.franchise_id = j.jets and b.source_key = 'Q576406' and lower(b.valid_during) = date '2011-07-01' and l.qid = 'Q472741';
 
 update core.franchise_venue v set franchise_id = j.jets
 from jets j where v.franchise_id = j.coyotes and upper(v.valid_during) <= date '1996-07-01';
