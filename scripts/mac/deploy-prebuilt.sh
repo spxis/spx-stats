@@ -216,7 +216,8 @@ if [ "$REMOTE" = 0 ]; then
   out="$(vercel deploy --prebuilt --prod --archive=tgz --yes --scope "$SCOPE")" || die "the deploy failed"
 else
   say "vercel deploy --prod (Vercel builds it; nothing prints until the build is done)"
-  out="$(vercel deploy --prod --yes --scope "$SCOPE")" || die "the deploy failed"
+  # --force here is Vercel's own flag: build without its cache. An old cache brings back old packages, and the install stops on them.
+  out="$(vercel deploy --prod --force --yes --scope "$SCOPE")" || die "the deploy failed"
 fi
 URL="$(vercel_url "$out")"; DPL="$(vercel_dpl "$out")"
 [ -n "$URL" ] || die "vercel deploy printed no URL, so the deployment may be live with sign-in unchecked: run scripts/mac/check-live-auth.sh and look at vercel list"
