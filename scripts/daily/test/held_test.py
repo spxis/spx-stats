@@ -28,7 +28,7 @@ def template():
     for m in ALL_MIGRATIONS: psql(A.strip_txn(m), "tmpl")
     psql("""create schema api; create function api.refresh() returns void language sql as 'select';
 insert into ref.sport values ('baseball', 'Baseball'); insert into ref.country (country_code, name) values ('US', 'United States');
-insert into ref.league (league_code, sport_code) values ('nhl', 'baseball'), ('nba', 'baseball');
+insert into ref.league (league_code, sport_code) values ('nhl', 'baseball'), ('nba', 'baseball'), ('nfl', 'baseball');
 insert into meta.source (code, name, kind) values ('spx_database', 'SPX', 'website');
 insert into core.franchise (sport_code, source_id, source_key) select 'baseball', source_id, g::text from meta.source, generate_series(1, 32) g where code = 'spx_database';
 insert into core.franchise_identity (franchise_id, valid_during, location, nickname, full_name, country_code)
@@ -202,6 +202,17 @@ def already_doubled():
           rc == 0 and len(r.get("games_held", [])) == 1 and sorted(stored()) == sorted(before + [row(g) for g in later]), out + str(r.get("reason")))
 
 
+def moved_football():
+    lg = League("moved_football", "nfl", 8)
+    lg.run([(20, 1, 2, None, None), (20, 3, 4, None, None)])
+    rc, r, out = lg.run([(19, 1, 2, 10, 17), (20, 3, 4, None, None)])
+    held = psql("select game_date - date '2026-10-01', original_date - date '2026-10-01', status, home_score, away_score from core.game order by 1")
+    check("moved_football: a game played a day early stays one game, with its new date and score", rc == 0 and held == "19|20|final|10|17\n20||scheduled||", held + out)
+    rc, r, out = lg.run([(20, 1, 2, None, None), (20, 3, 4, None, None)])
+    again = psql("select game_date - date '2026-10-01', original_date - date '2026-10-01', status, home_score, away_score from core.game order by 1")
+    check("moved_football: an old listing seen again changes nothing", again == held, again + out)
+
+
 def too_many():
     lg = League("too_many", "nhl", 8, same_day_match=False)
     first = season(8, 200)
@@ -242,7 +253,7 @@ def main():
                   lambda: doubled("incident_nhl", "nhl", 32, 1344, flips=1), lambda: doubled("incident_nba", "nba", 30, 1200, repeats=5),
                   lambda: one_bad("refused", refused, "the database refused the report"), lambda: one_bad("not_made", not_made, "every result and cancelled game"),
                   lambda: one_bad("second_report", reported_twice, "the same report a second time"),
-                  changed_final, already_doubled, too_many, lambda: broad("archive_hash", wrong_hash), lambda: broad("team_identity", no_identity)):
+                  changed_final, already_doubled, moved_football, too_many, lambda: broad("archive_hash", wrong_hash), lambda: broad("team_identity", no_identity)):
         try:
             scene()
         except Exception as e:

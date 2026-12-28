@@ -137,7 +137,8 @@ begin
       v_to := 'final'; n_hs := nh; n_as := na;
       n_ot := coalesce(o.overtime, g.went_to_overtime);
       n_so := coalesce(case when o.league = 'nhl' then o.shootout end, g.decided_by_shootout);
-      if g.status = 'postponed' or abs(g.game_date - o.game_date) > 1 then n_date := o.game_date; n_orig := coalesce(g.original_date, g.game_date); end if;
+      -- one day apart can be a time zone, but not in football, whose games do move by a day
+      if g.status = 'postponed' or abs(g.game_date - o.game_date) > (case when o.league in ('nfl', 'cfl') then 0 else 1 end) then n_date := o.game_date; n_orig := coalesce(g.original_date, g.game_date); end if;
     elsif o.status = 'postponed' then
       if g.status in ('scheduled', 'in_progress') then v_to := 'postponed';
       elsif g.status = 'postponed' then v_detail := 'already postponed';

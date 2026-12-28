@@ -3,7 +3,10 @@
 -- A game's key names its home side. When the two clubs' articles stop agreeing on who was home, the key changes, the chain under the old key still
 -- held the game, and the bulk step made a second one: the duplicate-game check then failed the whole league on every run.
 --
--- ingest.match_game is the original of migration 044 with that one change. Rerunnable.
+-- A football game (NFL, CFL) that moved a day or more is matched to the game under its old key: two football clubs never meet twice in three days.
+-- Before, the old key held the game and the result was added as a second one.
+--
+-- ingest.match_game is the original of migration 044 with those two changes. Rerunnable.
 -- Apply with scripts/mac/ds1-apply.sh (run.py --apply applies it itself, after 162).
 begin;
 
@@ -37,7 +40,7 @@ begin
   ) c
   where c.p is not null
     -- held by another chain of observations. Outside MLB two clubs meet at most once a day, so on the report's own day it is the same game under another key
-    and ((p_league <> 'mlb' and c.game_date = p_date) or not exists (
+    and ((p_league <> 'mlb' and c.game_date = p_date) or (p_league in ('nfl', 'cfl') and c.p <= 4) or not exists (
       select 1 from ingest.game_observation o
       where o.league = p_league and o.season = p_season and o.game_date = c.game_date and o.game_ref <> p_ref and o.status <> 'postponed'
         and o.observation_id = (select max(o2.observation_id) from ingest.game_observation o2 where o2.game_ref = o.game_ref)
