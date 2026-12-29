@@ -87,29 +87,35 @@ test("the team games list opens at the current month and the picker focuses toda
   if (typeof browser === "string") return t.skip(browser);
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, timezoneId: "America/Toronto" });
-  await page.clock.setFixedTime(new Date("2025-02-15T15:00:00Z"));
   const path = "/nhl/2024-25/team/toronto-maple-leafs";
   const picker = ".filters .dp-btn";
   const box = ".filters ~ .tablebox";
-  await visit(page, path, picker);
-  await page.waitForFunction((s) => (document.querySelector(s)?.scrollTop ?? 0) > 0, box);
-  const position = await page.locator(box).evaluate((el) => {
-    const first = el.querySelector('tbody tr:has(a[href*="month=2025-02"])');
-    const header = el.querySelector("thead th");
-    return { page: scrollY, gap: first && header ? first.getBoundingClientRect().top - header.getBoundingClientRect().bottom : null };
-  });
-  assert.equal(position.page, 0, "only the list scrolls");
-  assert.ok(position.gap != null && Math.abs(position.gap) <= 2, "the first February game is just below the header");
-  assert.equal(new URL(page.url()).searchParams.has("month"), false);
+  for (const today of ["2025-04-10", "2025-02-15"]) {
+    await page.clock.setFixedTime(new Date(`${today}T15:00:00Z`));
+    await visit(page, path, picker);
+    await page.waitForFunction((s) => (document.querySelector(s)?.scrollTop ?? 0) > 0, box);
+    const position = await page.locator(box).evaluate((el, month) => {
+      const first = el.querySelector(`tbody tr:has(a[href*="month=${month}"])`);
+      const header = el.querySelector("thead th");
+      return { page: scrollY, gap: first && header ? first.getBoundingClientRect().top - header.getBoundingClientRect().bottom : null };
+    }, today.slice(0, 7));
+    assert.equal(position.page, 0, "only the list scrolls");
+    assert.ok(position.gap != null && Math.abs(position.gap) <= 2, `the first game of ${today.slice(0, 7)} is just below the header`);
+    assert.equal(new URL(page.url()).searchParams.has("month"), false);
+  }
   await page.locator(picker).click();
   await page.waitForFunction(() => document.activeElement?.matches('.filters [data-day="2025-02-15"]'));
   assert.equal(await count(page, '.filters [aria-selected="true"]'), 0, "opening does not pick a day");
   await page.keyboard.press("Escape");
 
-  await visit(page, path + "?month=2024-10&day=2024-10-09", picker);
-  assert.equal(await page.locator(box).evaluate((el) => el.scrollTop), 0);
-  await page.locator(picker).click();
-  await page.waitForFunction(() => document.activeElement?.matches('.filters [data-day="2024-10-09"]'));
+  for (const query of ["?day=2024-10-09", "?month=2024-10&day=2024-10-09"]) {
+    await visit(page, path + query, picker);
+    await page.waitForFunction(() => new URL(location.href).searchParams.get("month") === "2024-10");
+    assert.equal(await page.locator(box).evaluate((el) => el.scrollTop), 0);
+    await page.locator(picker).click();
+    await page.waitForFunction(() => document.activeElement?.matches('.filters [data-day="2024-10-09"]'));
+    assert.equal(await count(page, '.filters [aria-selected="true"] [data-day="2024-10-09"]'), 1);
+  }
 });
 
 test("menus, pickers and dialogs by keyboard and pointer", async (t) => {

@@ -21,7 +21,7 @@ import { getAllStar } from "@/lib/allStar";
 import { orElse } from "@/lib/api/soften";
 import { allStarPath } from "@/lib/allStarView";
 import { getCupTitles } from "@/lib/cupData";
-import { getBrands, getSeasonBounds, getSummary } from "@/lib/data";
+import { getBrands, getSeasonAround, getSummary } from "@/lib/data";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { hasPlayers, isLeague, isMoreHockey, LEAGUE_CODES, leagueInfo } from "@/lib/leagues";
 import { currentSeason, leagueSeasonRows } from "@/lib/leagueSeasonRows";
@@ -83,8 +83,8 @@ export default guard(async function LeaguePage({ params }: PageProps<"/[locale]/
   const latest = boxes.find((b) => b.kind === "recent");
   const most = boxes.find((b) => b.kind === "most");
   const ended = leagueEnded(lg, list.at(-1)?.year ?? null, Math.max(0, ...s.seasons.map((x) => x.year)));
-  const current = ended ? undefined : await currentSeason(list, todayUtc(), (year) => orElse(getSeasonBounds(lg, year), null));
-  const currentPath = current && seasonPath(lg, current.year);
+  const today = todayUtc();
+  const current = await currentSeason(lg, list, today, (year) => orElse(getSeasonAround(lg, year, today), null));
   const champLabel = ended ? "trophy.final" : "trophy.latest";
   const showHistory = hasHistory(lg) && !!fam;
   return (
@@ -98,10 +98,10 @@ export default guard(async function LeaguePage({ params }: PageProps<"/[locale]/
         {lg === "na" ? <p className="note">{say("league.naNote")}</p> : null}
         {lg === "ncaaf" && withGames[0] ? <p className="note">{say("ncaaf.note", { first: withGames[0].year })}</p> : null}
         <nav className="quicklinks">
-          {current && currentPath ? (
+          {current ? (
             <>
-              <Link href={currentPath}>{say("season.title", { label: current.label })}</Link>
-              <Link href={`${currentPath}#games`}>{say("league.schedule", { label: current.label })}</Link>
+              <Link href={current.path}>{say("season.title", { label: current.label })}</Link>
+              <Link href={current.schedule}>{say("league.schedule", { label: current.label })}</Link>
             </>
           ) : null}
           <Link href={`/${lg}/scores`}>{say("nav.scores")}</Link>

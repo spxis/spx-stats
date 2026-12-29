@@ -23,6 +23,14 @@ test("a team's games open at the start of the current month, even past the first
   assert.equal(openingGameIndex(rows, parseSelection({}), [{ key: "n", dir: "asc" }], "2026-12-28"), -1);
 });
 
+test("a day alone opens its month only when the selection has a game that day", () => {
+  const games = [game("2024-10-09", 1), game("2025-04-17", 2)];
+  const chosen = resolveSelection(games, parseSelection({ day: "2024-10-09" }));
+  assert.deepEqual([chosen.month, chosen.day], ["2024-10", "2024-10-09"]);
+  const missing = resolveSelection(games, parseSelection({ day: "2024-10-10" }));
+  assert.deepEqual([missing.month, missing.day], ["2025-04", ""]);
+});
+
 test("a month is cut into Monday to Sunday weeks, the first and last cut at the month's ends", () => {
   assert.deepEqual(monthWeeks("2000-04").map((w) => [w.n, w.start, w.end]), [
     [1, "2000-04-01", "2000-04-02"], [2, "2000-04-03", "2000-04-09"], [3, "2000-04-10", "2000-04-16"], [4, "2000-04-17", "2000-04-23"], [5, "2000-04-24", "2000-04-30"],

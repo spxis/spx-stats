@@ -111,6 +111,7 @@ export function resolveSelection(games: GameTuple[], want: Selection, today = ""
   }
   const months = monthRun([...new Set(sel.map((g) => ymOf(g[0])))].sort());
   let { month, day } = want;
+  if (!month && day && byDay.has(day)) month = ymOf(day);
   if (months.length && !months.includes(month)) { month = months[months.length - 1]; day = ""; }
   if (day && !byDay.has(day)) day = "";
   const weeks: MonthWeek[] = month

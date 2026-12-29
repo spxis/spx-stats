@@ -323,10 +323,16 @@ export const getGameBounds = cache(async (lg: string): Promise<{ first: GameDay;
 export const getSeasonLastDay = cache(async (lg: string, y: number): Promise<string | null> =>
   (await rows("games", `league=eq.${lg}&year=eq.${y}&select=game_date,year&order=game_date.desc&limit=1`, gameDaySchema))[0]?.game_date ?? null);
 
-/** The first and last game days without reading the whole schedule. */
-export const getSeasonBounds = cache(async (lg: string, y: number) => {
-  const [first, last] = await Promise.all([firstGameDay(lg, [y], "", "game_date.asc"), getSeasonLastDay(lg, y)]);
-  return first && last ? { first: first.game_date, last } : null;
+/** A game on either side of today puts it inside the season, even during a break. */
+export const getSeasonAround = cache(async (lg: string, y: number, today: string) => {
+  const query = `league=eq.${lg}&year=eq.${y}&select=game_date,phase&limit=1`;
+  const schema = z.object({ game_date: z.string(), phase: z.string() });
+  const [[before], [next]] = await Promise.all([
+    rows("games", `${query}&game_date=lte.${today}&order=game_date.desc,game_id.desc`, schema),
+    rows("games", `${query}&game_date=gte.${today}&order=game_date.asc,game_id.asc`, schema),
+  ]);
+  if (!before || !next) return null;
+  return { before: PHASE[before.phase] ?? "r", next: PHASE[next.phase] ?? "r", date: next.game_date };
 });
 
 /** Every day a league's season has a game, ascending (the date picker puts a dot on each). */

@@ -102,9 +102,8 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
   // With no month asked for, the calendar opens on today's month while the season is under way. The server's date is what the
   // page is first drawn with, so the two agree until the reader's own clock takes over.
   const now = useSyncExternalStore(() => () => {}, localToday, () => "");
-  const month = months.includes(want.month) ? resolved.month : (openMonth(months, now || today) ?? resolved.month);
-  // The Month filter is only what was asked for; the calendar falls back to the last month with games.
-  const filterMonth = months.includes(want.month) ? want.month : "";
+  const filterMonth = day || months.includes(want.month) ? resolved.month : "";
+  const month = filterMonth || (openMonth(months, now || today) ?? resolved.month);
   // The Result choice only narrows the table: the charts, the calendar and the game numbers keep counting every game of the selection above.
   const rows = useMemo(() => locRows.filter((g) => (!filterMonth || g.date.startsWith(filterMonth)) && matchesResult(g, result)), [locRows, filterMonth, result]);
   const gameDays = useMemo(() => new Set(locRows.map((g) => g.date)), [locRows]);
@@ -113,7 +112,7 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
   const opened = useRef(false);
   const opening = openingGameIndex(rows, initial, initialSort, now);
   // Show all when the cutoff hides the opening game or splits the month.
-  const showAll = head != null && opening >= 0 && (opening >= head || rows[head]?.date.startsWith(now.slice(0, 7)));
+  const showAll = head != null && opening >= 0 && (opening >= head || rows[head]?.date.slice(0, 7) === rows[opening].date.slice(0, 7));
   const limit = showAll ? undefined : head;
   useEffect(() => {
     if (!now || opened.current) return;
@@ -124,8 +123,20 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
     const row = table?.tBodies[0]?.rows[opening];
     if (!table || !row) return;
     const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop;
-    el.scrollTop += top - (table.tHead?.offsetHeight ?? 0);
-  }, [now, opening]);
+    const target = el.scrollTop + top - (table.tHead?.offsetHeight ?? 0);
+    // A short final month needs room below the last row for the first one to reach the header.
+    const extra = Math.ceil(target + el.clientHeight - el.scrollHeight);
+    if (extra > 0) {
+      // Keep a short table from growing with the padding instead of scrolling.
+      el.style.height = `${el.offsetHeight}px`;
+      el.style.paddingBottom = `${extra}px`;
+    }
+    el.scrollTop = target;
+    return () => {
+      el.style.height = "";
+      el.style.paddingBottom = "";
+    };
+  }, [now, opening, rows, initialSort]);
 
   useEffect(() => {
     replaceQuery({ phase: phase !== "r" ? phase : null, loc: loc !== "all" ? loc : null, result: result !== "all" ? result : null, month: filterMonth || null, day: day || null });

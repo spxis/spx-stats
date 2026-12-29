@@ -1,5 +1,6 @@
-import { seasonLabel } from "./leagues.ts";
+import { leagueInfo, seasonLabel } from "./leagues.ts";
 import { leagueSat } from "./noSeason.ts";
+import { seasonPath } from "./slug.ts";
 
 /**
  * One season of a league as the league page's season chips, heat strip and bar chart need it, as short plain data: the three of them read this one list
@@ -25,15 +26,22 @@ export interface LeagueSeasonRow {
 export const FULL_SHARE = 0.98;
 
 /** The league's own seasons, oldest first. A season can run into the next year or have a break between games. */
-export async function currentSeason<T extends { year: number; games: number; champion: string | null }>(
-  list: readonly T[], today: string, bounds: (year: number) => Promise<{ first: string; last: string } | null>,
-): Promise<T | undefined> {
+export async function currentSeason(
+  league: string, list: readonly { year: number; games: number; champion: string | null }[], today: string,
+  around: (year: number) => Promise<{ date: string; before: string; next: string } | null>,
+) {
+  if (leagueInfo(league)?.closed) return;
   const year = Number(today.slice(0, 4));
   for (const season of [...list].reverse()) {
     if (season.year < year - 1) break;
     if (season.year > year || !season.games || season.champion) continue;
-    const days = await bounds(season.year);
-    if (days && days.first <= today && today <= days.last) return season;
+    const games = await around(season.year);
+    if (!games) continue;
+    const path = seasonPath(league, season.year);
+    const phase = games.next === "r" || games.next === "p" ? games.next : "";
+    // On a break the calendar still has this month, unless the next phase starts later.
+    const month = (phase && phase !== games.before ? games.date : today).slice(0, 7);
+    return { label: seasonLabel(league, season.year), path, schedule: `${path}?month=${month}&phase=${phase}#games` };
   }
 }
 

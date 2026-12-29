@@ -17,6 +17,7 @@ import { AT_HEAD, atGrid, atKeys, atPoints, atSort, buildAtList, lineAt, pickAt,
 import { sortRows } from "../src/lib/sort.ts";
 import { COUNTRIES_HEAD } from "../src/lib/countryLines.ts";
 import { currentSeason, FULL_SHARE, leagueSeasonBars, leagueSeasonRows } from "../src/lib/leagueSeasonRows.ts";
+import { parseSelection, resolveSelection, type GameTuple } from "../src/lib/season.ts";
 import { packHeat, unpackHeat, type HeatSeason } from "../src/lib/heatWire.ts";
 import { seasonLabel } from "../src/lib/leagues.ts";
 import { packTeams, unpackTeams } from "../src/lib/teamWire.ts";
@@ -156,17 +157,42 @@ test("the season chips, the strip and the bars read one short list of rows", () 
 test("the league links follow the season under way across New Year, even with a later schedule", async () => {
   const season = { year: 2026, games: 82, champion: null };
   const list = [{ year: 2025, games: 82, champion: "Ottawa" }, season, { ...season, year: 2027 }];
-  const bounds = async (year: number) => ({ first: `${year}-10-01`, last: `${year + 1}-04-15` });
-  assert.equal(await currentSeason(list, "2026-10-01", bounds), season);
-  assert.equal(await currentSeason(list, "2027-01-01", bounds), season);
-  assert.equal(await currentSeason(list, "2027-04-15", bounds), season);
-  assert.equal(await currentSeason(list, "2027-04-16", bounds), undefined);
-  assert.equal(await currentSeason(list, "2027-10-01", bounds), list[2]);
-  assert.equal(await currentSeason([{ ...season, games: 0 }], "2026-12-28", bounds), undefined);
-  assert.equal(await currentSeason([{ ...season, champion: "Ottawa" }], "2026-12-28", bounds), undefined);
-  assert.equal(await currentSeason(list, "2026-12-28", async () => null), undefined);
-  assert.ok(read("app/[locale]/s/[league]/page.tsx").includes("${currentPath}#games"));
-  assert.ok(read("app/[locale]/q/[league]/[year]/page.tsx").includes('id="games"'));
+  const fixture = (year: number): GameTuple[] => [
+    [`${year}-10-01`, 1, 2, 1, 2, "r", "f", "spx", 0, null, 1],
+    [`${year}-12-28`, 1, 2, 1, 2, "r", "f", "spx", 0, null, 2],
+    [`${year + 1}-03-31`, 2, 1, 2, 1, "r", "f", "spx", 0, null, 3],
+    [`${year + 1}-04-15`, 2, 1, 2, 1, "p", "f", "spx", 0, null, 4],
+  ];
+  const at = (today: string, seasons = list, league = "nhl") => currentSeason(league, seasons, today, async (year) => {
+    const games = fixture(year);
+    const before = games.findLast((g) => g[0] <= today);
+    const next = games.find((g) => g[0] >= today);
+    return before && next ? { before: before[5], next: next[5], date: next[0] } : null;
+  });
+  const path = "/nhl/2026-27";
+  assert.equal((await at("2026-10-01"))?.path, path);
+  assert.equal((await at("2027-01-01"))?.schedule, path + "?month=2027-01&phase=r#games");
+  assert.equal((await at("2027-04-01"))?.schedule, path + "?month=2027-04&phase=p#games");
+  assert.equal(await at("2027-04-16"), undefined);
+  assert.equal((await at("2027-10-01"))?.path, "/nhl/2027-28");
+  assert.equal(await at("2026-12-28", [{ ...season, games: 0 }]), undefined);
+  assert.equal(await at("2026-12-28", [{ ...season, champion: "Ottawa" }]), undefined);
+  assert.equal(await at("2026-12-28", list, "wha"), undefined);
+  assert.equal(await currentSeason("nhl", list, "2026-12-28", async () => null), undefined);
+
+  for (const today of ["2026-12-28", "2027-04-15"]) {
+    const links = await at(today);
+    assert.ok(links);
+    assert.equal(links.label, "2026-27");
+    const url = new URL(links.schedule, "https://example.invalid");
+    assert.equal(url.pathname, path);
+    assert.equal(url.hash, "#games");
+    const selection = parseSelection(Object.fromEntries(url.searchParams));
+    const shown = resolveSelection(fixture(2026), selection, today);
+    assert.equal(shown.month, today.slice(0, 7));
+    assert.equal(shown.shownWeek, shown.weeks.find((w) => w.start <= today && w.end >= today)?.start);
+    assert.deepEqual(shown.sel.filter((g) => g[0].startsWith(shown.month)).map((g) => g[0]), [today]);
+  }
 });
 
 test("the league page keeps its long lists out of the page and its drawings in the browser", () => {
