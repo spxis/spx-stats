@@ -16,9 +16,11 @@ export type SiteRelease = {
   readonly needsReview?: true;
 };
 
-export const NEXT_RELEASE_NOTE = "During the season, the team games list opens at the current month and the date picker opens on today. League pages link straight to the current season and its schedule.";
-
 export const SITE_RELEASES: readonly SiteRelease[] = [
+  { version: "0.187.0", date: "2026-12-29", href: "/nhl",
+    title: "Season pages open on the current month",
+    text: "During the season, a team's list of games opens at the current month and its date picker opens on today. League pages link straight to the season in play and to its schedule.",
+  },
   { version: "0.186.0", date: "2026-12-27", href: "/trophies",
     title: "The trophy pages are in every language",
     text: "The line that describes each trophy, a winner's position, league and team, and the name of college football can now be read in French, Japanese and German. The pages for five early baseball pennants, which showed no winners, now list their champions.",
