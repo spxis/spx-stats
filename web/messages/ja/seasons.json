@@ -23,7 +23,7 @@
     "metaDesc": "{league}のシーズン、順位表、優勝チーム、各賞：開催{seasons}、記録上の{champions}。",
     "lede": "開催{seasons}、うち試合データのあるシーズンは{withGames}。記録上の{champions}。",
     "seasons": "シーズン",
-    "schedule": "{label}年の日程",
+    "schedule": "{label}年シーズンの日程",
     "seasonTip": "{games}試合のうち{finals}試合に結果あり",
     "awardsOnly": "各賞のみ",
     "barsTitle": "シーズン別の試合数と結果",
