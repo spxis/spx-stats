@@ -45,6 +45,7 @@
     "metaDesc": "{league}: Saisons, Tabellen, Meister und Auszeichnungen – {seasons} erfasst, {champions}.",
     "lede": "{seasons} erfasst, {withGames} mit Spielen. Erfasst: {champions}.",
     "seasons": "Saisons",
+    "schedule": "Spielplan {label}",
     "seasonTip": "{finals} von {games} mit Ergebnis",
     "awardsOnly": "Nur Auszeichnungen",
     "barsTitle": "Spiele und Ergebnisse nach Saison",

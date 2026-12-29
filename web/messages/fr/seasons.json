@@ -23,6 +23,7 @@
     "metaDesc": "Saisons, classements, champions et récompenses de la {league} : {seasons} disputées, {champions} au dossier.",
     "lede": "{seasons} disputées, dont {withGames} avec des matchs. {champions} au dossier.",
     "seasons": "Saisons",
+    "schedule": "Calendrier {label}",
     "seasonTip": "{finals} sur {games} avec résultat",
     "awardsOnly": "Récompenses seulement",
     "barsTitle": "Matchs et résultats par saison",
