@@ -45,6 +45,7 @@
     "metaDesc": "{league} seasons, standings, champions and awards: {seasons} held, {champions} on record.",
     "lede": "{seasons} held, {withGames} with games. {champions} on record.",
     "seasons": "Seasons",
+    "schedule": "{label} schedule",
     "seasonTip": "{finals} of {games} with a result",
     "awardsOnly": "Awards only",
     "barsTitle": "Games and results by season",

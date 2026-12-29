@@ -24,6 +24,19 @@ export interface LeagueSeasonRow {
 /** A share that counts as the whole season (the chip is drawn full). */
 export const FULL_SHARE = 0.98;
 
+/** The league's own seasons, oldest first. A season can run into the next year or have a break between games. */
+export async function currentSeason<T extends { year: number; games: number; champion: string | null }>(
+  list: readonly T[], today: string, bounds: (year: number) => Promise<{ first: string; last: string } | null>,
+): Promise<T | undefined> {
+  const year = Number(today.slice(0, 4));
+  for (const season of [...list].reverse()) {
+    if (season.year < year - 1) break;
+    if (season.year > year || !season.games || season.champion) continue;
+    const days = await bounds(season.year);
+    if (days && days.first <= today && today <= days.last) return season;
+  }
+}
+
 /** The rows of a league's seasons, oldest first, from the summary rows with their share (lib/coverage.ts). */
 export function leagueSeasonRows(list: readonly { year: number; games: number; finals: number; share: number; champion: string | null; teams: number }[]): LeagueSeasonRow[] {
   return list.map((x) => {

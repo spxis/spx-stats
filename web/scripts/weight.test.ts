@@ -16,7 +16,7 @@ import type { Franchise, SeasonMark } from "../src/lib/allTime.ts";
 import { AT_HEAD, atGrid, atKeys, atPoints, atSort, buildAtList, lineAt, pickAt, resolveAt, shownAt, allTimeRestPath } from "../src/lib/allTimeLines.ts";
 import { sortRows } from "../src/lib/sort.ts";
 import { COUNTRIES_HEAD } from "../src/lib/countryLines.ts";
-import { FULL_SHARE, leagueSeasonBars, leagueSeasonRows } from "../src/lib/leagueSeasonRows.ts";
+import { currentSeason, FULL_SHARE, leagueSeasonBars, leagueSeasonRows } from "../src/lib/leagueSeasonRows.ts";
 import { packHeat, unpackHeat, type HeatSeason } from "../src/lib/heatWire.ts";
 import { seasonLabel } from "../src/lib/leagues.ts";
 import { packTeams, unpackTeams } from "../src/lib/teamWire.ts";
@@ -151,6 +151,22 @@ test("the season chips, the strip and the bars read one short list of rows", () 
   assert.ok(JSON.stringify(rows[0]).length < 80, "a row is a few dozen bytes");
   assert.deepEqual(leagueSeasonBars("nhl", rows).map((b) => b.year), [1917, 1918, 1920], "the bars skip a season with clubs and no games");
   assert.equal(leagueSeasonBars("nhl", rows)[0].label, "1917-18");
+});
+
+test("the league links follow the season under way across New Year, even with a later schedule", async () => {
+  const season = { year: 2026, games: 82, champion: null };
+  const list = [{ year: 2025, games: 82, champion: "Ottawa" }, season, { ...season, year: 2027 }];
+  const bounds = async (year: number) => ({ first: `${year}-10-01`, last: `${year + 1}-04-15` });
+  assert.equal(await currentSeason(list, "2026-10-01", bounds), season);
+  assert.equal(await currentSeason(list, "2027-01-01", bounds), season);
+  assert.equal(await currentSeason(list, "2027-04-15", bounds), season);
+  assert.equal(await currentSeason(list, "2027-04-16", bounds), undefined);
+  assert.equal(await currentSeason(list, "2027-10-01", bounds), list[2]);
+  assert.equal(await currentSeason([{ ...season, games: 0 }], "2026-12-28", bounds), undefined);
+  assert.equal(await currentSeason([{ ...season, champion: "Ottawa" }], "2026-12-28", bounds), undefined);
+  assert.equal(await currentSeason(list, "2026-12-28", async () => null), undefined);
+  assert.ok(read("app/[locale]/s/[league]/page.tsx").includes("${currentPath}#games"));
+  assert.ok(read("app/[locale]/q/[league]/[year]/page.tsx").includes('id="games"'));
 });
 
 test("the league page keeps its long lists out of the page and its drawings in the browser", () => {
@@ -561,7 +577,8 @@ test("a team's season sends its games table as a head until Show all, with the s
   const page = read("app/[locale]/q/[league]/[year]/team/[franchise]/page.tsx");
   assert.ok(/head=\{sp\.full === "1" \? undefined : GAMES_HEAD\}/.test(page) && page.includes('{ full: "1" }'), "Show all links to the table drawn in full");
   assert.ok(page.includes("abbrsForYear(abbrs,"), "the league's whole abbreviation history is not a prop");
-  assert.ok(read("components/TeamSeasonView.tsx").includes("limit={head}"));
+  const view = read("components/TeamSeasonView.tsx");
+  assert.ok(view.includes("limit={limit}") && view.includes("showAll ? undefined : head"), "keep the head unless it cuts off the opening month");
   assert.ok(QUERY_KEYS.includes("full"));
 });
 

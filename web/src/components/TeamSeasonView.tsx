@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { abbrFor, officialAbbr, type AbbrMap } from "@/lib/abbr";
 import { atUtc, localToday } from "@/lib/format";
 import { gamePath } from "@/lib/gamePath";
@@ -13,7 +13,7 @@ import { matchesResult, resultOptions, type ResultFilter } from "@/lib/resultFil
 import { openMonth, resolveSelection, type ClubTeam, type Selection } from "@/lib/season";
 import { tableOf, type ColumnSpec, type SortKey } from "@/lib/sort";
 import { heatGamesFromTeam } from "@/lib/resultHeat";
-import { playedInOrder, teamGamesFromLines, type RecordTotals, type TeamGame, type TeamLine } from "@/lib/teamSeason";
+import { openingGameIndex, playedInOrder, teamGamesFromLines, type RecordTotals, type TeamGame, type TeamLine } from "@/lib/teamSeason";
 import { replaceQuery } from "@/lib/urlQuery";
 import { Donut } from "./Donut";
 import { ResultHeatNear } from "./ResultHeatNear";
@@ -101,13 +101,31 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
   const { byDay, months, day } = resolved;
   // With no month asked for, the calendar opens on today's month while the season is under way. The server's date is what the
   // page is first drawn with, so the two agree until the reader's own clock takes over.
-  const now = useSyncExternalStore(() => () => {}, localToday, () => today);
-  const month = months.includes(want.month) ? resolved.month : (openMonth(months, now) ?? resolved.month);
+  const now = useSyncExternalStore(() => () => {}, localToday, () => "");
+  const month = months.includes(want.month) ? resolved.month : (openMonth(months, now || today) ?? resolved.month);
   // The Month filter is only what was asked for; the calendar falls back to the last month with games.
   const filterMonth = months.includes(want.month) ? want.month : "";
   // The Result choice only narrows the table: the charts, the calendar and the game numbers keep counting every game of the selection above.
   const rows = useMemo(() => locRows.filter((g) => (!filterMonth || g.date.startsWith(filterMonth)) && matchesResult(g, result)), [locRows, filterMonth, result]);
   const gameDays = useMemo(() => new Set(locRows.map((g) => g.date)), [locRows]);
+
+  const box = useRef<HTMLDivElement>(null);
+  const opened = useRef(false);
+  const opening = openingGameIndex(rows, initial, initialSort, now);
+  // Show all when the cutoff hides the opening game or splits the month.
+  const showAll = head != null && opening >= 0 && (opening >= head || rows[head]?.date.startsWith(now.slice(0, 7)));
+  const limit = showAll ? undefined : head;
+  useEffect(() => {
+    if (!now || opened.current) return;
+    opened.current = true;
+    const el = box.current;
+    if (!el || opening <= 0) return;
+    const table = el.querySelector("table");
+    const row = table?.tBodies[0]?.rows[opening];
+    if (!table || !row) return;
+    const top = row.getBoundingClientRect().top - el.getBoundingClientRect().top - el.clientTop;
+    el.scrollTop += top - (table.tHead?.offsetHeight ?? 0);
+  }, [now, opening]);
 
   useEffect(() => {
     replaceQuery({ phase: phase !== "r" ? phase : null, loc: loc !== "all" ? loc : null, result: result !== "all" ? result : null, month: filterMonth || null, day: day || null });
@@ -213,7 +231,7 @@ export function TeamSeasonView({ lg, abbrs, season, year, meId, lines, f, otl, t
         <MonthFilter months={months} month={filterMonth} days={gameDays} day={day}
           onMonth={(m) => set({ month: m, day: "" })} onDay={(d) => set({ month: d.slice(0, 7), day: d })} />
         <p className="note">{say("teamgames.note", { games: plural("count.games", rows.length), finals: fmt(done.length) })}</p>
-        <div className="tablebox"><SortTable {...table} def="date.asc" initial={initialSort} remote link={link} limit={head} allHref={allHref} /></div>
+        <div className="tablebox" ref={box}><SortTable {...table} def="date.asc" initial={initialSort} remote link={link} limit={limit} allHref={allHref} /></div>
       </section>
       <section className="section">
         <div className="sechead"><h2>{say("teamcal.title")}</h2>{seasonNav}</div>

@@ -21,6 +21,8 @@ interface Props {
   label: string;
   /** The chosen day (YYYY-MM-DD), or "" for none. */
   value: string;
+  /** With no day chosen, start on today if it is in range. */
+  openToday?: boolean;
   /** The first and last day that can be chosen; days outside are shown and disabled. */
   min: string;
   max: string;
@@ -41,7 +43,7 @@ interface Props {
  * Home and End to the start and end of the week, Enter or Space chooses; Escape closes it and returns to the button, and
  * so does a press anywhere outside. On a phone the pop-up is a sheet along the foot of the screen.
  */
-export function DatePicker({ label, value, min, max, marked, onChange, placeholder, alignEnd = false, markedWord }: Props) {
+export function DatePicker({ label, value, min, max, marked, onChange, placeholder, alignEnd = false, markedWord, openToday = false }: Props) {
   const { say, dt } = useSpeaker();
   const markWord = markedWord ?? say("picker.gamesPlayed");
   const [open, setOpen] = useState(false);
@@ -52,7 +54,13 @@ export function DatePicker({ label, value, min, max, marked, onChange, placehold
   const id = useId();
   const month = focus.slice(0, 7);
 
-  const show = useCallback(() => { setFocus(clamp(value || max, min, max)); setToday(localToday()); setOpen(true); }, [value, min, max]);
+  const show = useCallback(() => {
+    const today = localToday();
+    const start = openToday && today >= min && today <= max ? today : max;
+    setFocus(clamp(value || start, min, max));
+    setToday(today);
+    setOpen(true);
+  }, [value, min, max, openToday]);
   const close = useCallback((back: boolean) => { setOpen(false); if (back) trigger.current?.focus(); }, []);
 
   // A press outside the picker closes it.

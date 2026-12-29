@@ -1,6 +1,15 @@
 /** One franchise's season as its own games: each game from the team's side, with the running record of its part of the season. */
 import type { GameRow, StandingRow } from "./api/types";
-import type { ClubTeam, GameTuple, Phase } from "./season";
+import type { ClubTeam, GameTuple, Phase, Selection } from "./season";
+import type { SortKey } from "./sort";
+
+/** The first game of this month in the table's opening order. A break in play leads to the next game. */
+export function openingGameIndex(rows: readonly Pick<TeamGame, "date">[], initial: Selection, sort: SortKey[], today: string): number {
+  if (initial.month || initial.day || sort[0]?.key !== "date" || sort[0].dir !== "asc") return -1;
+  if (!today || !rows.length || today < rows[0].date || today > rows[rows.length - 1].date) return -1;
+  const month = today.slice(0, 7);
+  return rows.findIndex((g) => g.date >= month);
+}
 
 export type Result = "W" | "L" | "T" | "OTL" | "";
 

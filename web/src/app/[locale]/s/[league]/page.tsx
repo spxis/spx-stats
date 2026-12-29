@@ -21,16 +21,17 @@ import { getAllStar } from "@/lib/allStar";
 import { orElse } from "@/lib/api/soften";
 import { allStarPath } from "@/lib/allStarView";
 import { getCupTitles } from "@/lib/cupData";
-import { getBrands, getSummary } from "@/lib/data";
+import { getBrands, getSeasonBounds, getSummary } from "@/lib/data";
 import { currentSpeaker } from "@/lib/i18n/currentLocale";
 import { hasPlayers, isLeague, isMoreHockey, LEAGUE_CODES, leagueInfo } from "@/lib/leagues";
-import { leagueSeasonRows } from "@/lib/leagueSeasonRows";
+import { currentSeason, leagueSeasonRows } from "@/lib/leagueSeasonRows";
 import { FamilyNav } from "@/components/FamilyNav";
 import { familyOf } from "@/lib/leagueFamilies";
 import { familyOtherLeagues } from "@/lib/otherLeagues";
 import { pageMeta } from "@/lib/meta";
 import { hasHistory, historyHost, sportLeagues } from "@/lib/todayHistory/types";
 import { leagueEnded } from "@/lib/leagueEnded";
+import { todayUtc } from "@/lib/scores";
 import { tableOf } from "@/lib/sort";
 import { seasonPath } from "@/lib/slug";
 import { guard, guardMeta } from "@/lib/loadGuard";
@@ -82,6 +83,8 @@ export default guard(async function LeaguePage({ params }: PageProps<"/[locale]/
   const latest = boxes.find((b) => b.kind === "recent");
   const most = boxes.find((b) => b.kind === "most");
   const ended = leagueEnded(lg, list.at(-1)?.year ?? null, Math.max(0, ...s.seasons.map((x) => x.year)));
+  const current = ended ? undefined : await currentSeason(list, todayUtc(), (year) => orElse(getSeasonBounds(lg, year), null));
+  const currentPath = current && seasonPath(lg, current.year);
   const champLabel = ended ? "trophy.final" : "trophy.latest";
   const showHistory = hasHistory(lg) && !!fam;
   return (
@@ -95,6 +98,12 @@ export default guard(async function LeaguePage({ params }: PageProps<"/[locale]/
         {lg === "na" ? <p className="note">{say("league.naNote")}</p> : null}
         {lg === "ncaaf" && withGames[0] ? <p className="note">{say("ncaaf.note", { first: withGames[0].year })}</p> : null}
         <nav className="quicklinks">
+          {current && currentPath ? (
+            <>
+              <Link href={currentPath}>{say("season.title", { label: current.label })}</Link>
+              <Link href={`${currentPath}#games`}>{say("league.schedule", { label: current.label })}</Link>
+            </>
+          ) : null}
           <Link href={`/${lg}/scores`}>{say("nav.scores")}</Link>
           <Link href={`/${lg}/all-time`}>{say("allTime.title")}</Link>
           <Link href={`/${lg}/alignment`}>{say("align.title")}</Link>

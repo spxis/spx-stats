@@ -323,6 +323,12 @@ export const getGameBounds = cache(async (lg: string): Promise<{ first: GameDay;
 export const getSeasonLastDay = cache(async (lg: string, y: number): Promise<string | null> =>
   (await rows("games", `league=eq.${lg}&year=eq.${y}&select=game_date,year&order=game_date.desc&limit=1`, gameDaySchema))[0]?.game_date ?? null);
 
+/** The first and last game days without reading the whole schedule. */
+export const getSeasonBounds = cache(async (lg: string, y: number) => {
+  const [first, last] = await Promise.all([firstGameDay(lg, [y], "", "game_date.asc"), getSeasonLastDay(lg, y)]);
+  return first && last ? { first: first.game_date, last } : null;
+});
+
 /** Every day a league's season has a game, ascending (the date picker puts a dot on each). */
 export const getSeasonDays = cache(async (lg: string, y: number): Promise<string[]> => {
   const all = await rows("games", `league=eq.${lg}&year=eq.${y}&select=game_date,year&order=game_date`, gameDaySchema);

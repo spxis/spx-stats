@@ -16,6 +16,8 @@ export type SiteRelease = {
   readonly needsReview?: true;
 };
 
+export const NEXT_RELEASE_NOTE = "During the season, the team games list opens at the current month and the date picker opens on today. League pages link straight to the current season and its schedule.";
+
 export const SITE_RELEASES: readonly SiteRelease[] = [
   { version: "0.186.0", date: "2026-12-27", href: "/trophies",
     title: "The trophy pages are in every language",

@@ -1,9 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { defaultWeek, monthRun, monthWeeks, parseSelection, resolveSelection, type GameTuple } from "../src/lib/season.ts";
+import { openingGameIndex } from "../src/lib/teamSeason.ts";
 
 /** Run in web/: pnpm test:weeks */
 const game = (date: string, id: number): GameTuple => [date, 1, 2, 3, 2, "r", "f", "spx", 0, null, id];
+
+test("a team's games open at the start of the current month, even past the first 40 rows", () => {
+  const rows = [
+    ...Array.from({ length: 40 }, (_, i) => ({ date: i < 20 ? "2026-10-20" : "2026-11-20" })),
+    { date: "2026-12-02" }, { date: "2026-12-29" }, { date: "2027-02-01" },
+  ];
+  const opening = (today: string, query: Record<string, string> = {}) =>
+    openingGameIndex(rows, parseSelection(query), [{ key: "date", dir: "asc" }], today);
+  assert.equal(opening("2026-12-28"), 40);
+  assert.equal(opening("2027-01-05"), 42, "a month off leads to the next game");
+  for (const date of ["", "2026-10-19", "2027-02-02"]) assert.equal(opening(date), -1);
+  assert.equal(opening("2026-12-28", { month: "2026-11" }), -1);
+  assert.equal(opening("2026-12-28", { day: "2026-11-20" }), -1);
+  assert.equal(openingGameIndex([], parseSelection({}), [{ key: "date", dir: "asc" }], "2026-12-28"), -1);
+  assert.equal(openingGameIndex(rows, parseSelection({}), [{ key: "date", dir: "desc" }], "2026-12-28"), -1);
+  assert.equal(openingGameIndex(rows, parseSelection({}), [{ key: "n", dir: "asc" }], "2026-12-28"), -1);
+});
 
 test("a month is cut into Monday to Sunday weeks, the first and last cut at the month's ends", () => {
   assert.deepEqual(monthWeeks("2000-04").map((w) => [w.n, w.start, w.end]), [

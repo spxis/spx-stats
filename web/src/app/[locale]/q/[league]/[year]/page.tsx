@@ -321,7 +321,7 @@ export default guard(async function SeasonPage({ params, searchParams }: PagePro
         </section>
       ) : null}
       {d.games.length ? (
-        <section className="section">
+        <section className="section" id="games">
           <SeasonGames lg={lg} abbrs={abbrsForYear(abbrs, d.teams.map((t) => t.f), y)} year={y} initial={regular.length === 0 && sp.phase === undefined ? { ...selection, phase: "p" } : selection} groupFilter={typeof sp.conf === "string" || typeof sp.div === "string"}>
             {note ? <p className="note">{note.text}{note.src ? <>{" "}<a href={note.src} rel="noopener noreferrer">{say("sched.source")}</a></> : null}</p> : null}
           </SeasonGames>

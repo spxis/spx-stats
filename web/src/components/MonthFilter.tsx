@@ -30,7 +30,7 @@ export function MonthFilter({ months, month, days, day, onMonth, onDay }: Props)
       </div>
       {days.size ? (
         <DatePicker label={say("filter.jumpDate")} value={day ?? ""} min={[...days].sort()[0]} max={[...days].sort().at(-1) as string} marked={days}
-          placeholder={say("filter.pickDate")} onChange={onDay} />
+          placeholder={say("filter.pickDate")} onChange={onDay} openToday />
       ) : null}
     </div>
   );
